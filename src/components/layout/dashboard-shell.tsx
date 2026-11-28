@@ -1,0 +1,355 @@
+
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  Bell,
+  Boxes,
+  CalendarClock,
+  ChevronDown,
+  ChevronRight,
+  ClipboardList,
+  Droplets,
+  LogOut,
+  Users,
+  Waves,
+  Wallet,
+} from "lucide-react";
+
+type UserRole = "ADMIN" | "PENGELOLA";
+
+type DashboardUser = {
+  id: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  role: UserRole;
+  isActive: boolean;
+  mustChangePassword: boolean;
+};
+
+const navigation = [
+  {
+    label: "Monitoring Kualitas Air",
+    href: "/monitoring",
+    icon: Droplets,
+  },
+  {
+    label: "Jadwal & Pengingat",
+    href: "/reminders",
+    icon: CalendarClock,
+  },
+  {
+    label: "Catat Aktivitas Operasional",
+    href: "/activities",
+    icon: ClipboardList,
+  },
+  {
+    label: "Aktivitas & Biaya",
+    href: "/operations",
+    icon: Wallet,
+  },
+  {
+    label: "Kelola Pengguna",
+    href: "/users",
+    icon: Users,
+  },
+  {
+    label: "Kelola Kolam",
+    href: "/ponds",
+    icon: Waves,
+  },
+  {
+    label: "Kelola Stok",
+    href: "/inventory",
+    icon: Boxes,
+  },
+];
+
+export default function DashboardShell({
+  user,
+  children,
+}: {
+  user: DashboardUser;
+  children: React.ReactNode;
+}) {
+  const pathname = usePathname();
+  const router = useRouter();
+
+  const initials = user.name
+    .split(" ")
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
+
+  const activeItem = navigation.find(
+    (item) =>
+      pathname === item.href ||
+      pathname.startsWith(item.href + "/")
+  );
+
+  const title =
+    activeItem?.href === "/monitoring"
+      ? "Monitoring Kualitas Air Kolam"
+      : activeItem?.label ??
+        (pathname === "/dashboard" ? "Dashboard" : "SMART-POND");
+
+  const roleLabel =
+    user.role === "ADMIN"
+      ? "Administrator"
+      : "Pengelola Tambak";
+
+  async function handleLogout() {
+    try {
+      const response = await fetch("/api/auth/logout", {
+        method: "POST",
+      });
+
+      if (!response.ok) {
+        throw new Error("Logout gagal");
+      }
+
+      router.replace("/login");
+      router.refresh();
+    } catch {
+      window.alert(
+        "Tidak dapat melakukan logout. Silakan coba kembali."
+      );
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-white lg:flex">
+
+      {/* SIDEBAR DESKTOP */}
+      <aside className="
+        sticky top-0 hidden h-screen w-[264px]
+        shrink-0 flex-col overflow-hidden
+        rounded-2xl border border-slate-200
+        bg-white lg:flex
+      ">
+
+        {/* BRAND LOGO */}
+        <div className="
+          flex h-[80px] shrink-0 items-center
+          border-b border-slate-100 px-5
+        ">
+          <Image
+            src="/logo_smartpond.png"
+            alt="SMART-POND"
+            width={300}
+            height={90}
+            priority
+            className="h-auto w-[150px] max-w-full object-contain object-left"
+          />
+        </div>
+
+        {/* MENU NAVIGASI */}
+        <nav className="flex-1 space-y-2 overflow-y-auto p-4">
+
+          {navigation.map((item) => {
+            const Icon = item.icon;
+
+            const active =
+              pathname === item.href ||
+              pathname.startsWith(item.href + "/");
+
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`
+                  flex min-h-[48px] items-center gap-3
+                  rounded-xl px-3 py-3
+                  text-[13px] transition-colors duration-150
+                  ${
+                    active
+                      ? "bg-[#edf4ff] font-semibold text-blue-600"
+                      : "bg-[#fcfbfb] text-slate-600 hover:bg-slate-100"
+                  }
+                `}
+              >
+                <Icon
+                  size={19}
+                  strokeWidth={1.8}
+                  className="shrink-0"
+                />
+
+                <span className="min-w-0 flex-1">
+                  {item.label}
+                </span>
+
+                {active && (
+                  <ChevronRight
+                    size={17}
+                    className="shrink-0"
+                  />
+                )}
+              </Link>
+            );
+          })}
+
+        </nav>
+      </aside>
+
+      {/* AREA KONTEN */}
+      <div className="min-w-0 flex-1">
+
+        {/* HEADER */}
+        <header className="
+          sticky top-0 z-30 flex h-[78px]
+          items-center justify-between
+          border-b border-slate-200
+          bg-white px-5 sm:px-7 xl:px-8
+        ">
+
+          {/* LOGO MOBILE */}
+          <div className="flex items-center lg:hidden">
+            <Image
+              src="/logo_smartpond.png"
+              alt="SMART-POND"
+              width={300}
+              height={90}
+              priority
+              className="h-auto w-[145px] object-contain"
+            />
+          </div>
+
+          {/* JUDUL DESKTOP */}
+          <h1 className="
+            hidden truncate text-[20px]
+            font-semibold text-[#242424] lg:block
+          ">
+            {title}
+          </h1>
+
+          {/* HEADER KANAN */}
+          <div className="ml-auto flex items-center gap-3 sm:gap-4">
+
+            {/* ROLE BADGE */}
+            <div className="
+              hidden items-center gap-2
+              rounded-full bg-[#e9f1ff]
+              px-3 py-1 text-[13px]
+              font-medium text-blue-600 sm:flex
+            ">
+              <span className="
+                h-[11px] w-[11px] rounded-full
+                border border-blue-500
+              " />
+              {roleLabel}
+            </div>
+
+            {/* DIVIDER */}
+            <div className="
+              hidden h-9 border-l border-slate-200 sm:block
+            " />
+
+            {/* NOTIFIKASI */}
+            <Link
+              href="/notifications"
+              className="
+                relative rounded-lg p-2
+                text-slate-700 transition
+                hover:bg-slate-50
+              "
+              title="Notifikasi"
+            >
+              <Bell size={20} strokeWidth={1.8} />
+            </Link>
+
+            {/* PROFILE DROPDOWN */}
+            <details className="group relative">
+
+              <summary className="
+                flex cursor-pointer list-none
+                items-center gap-2
+                [&::-webkit-details-marker]:hidden
+              ">
+
+                {/* AVATAR */}
+                <div className="
+                  flex h-9 w-9 shrink-0
+                  items-center justify-center
+                  rounded-full bg-[#dfe7ff]
+                  text-sm font-medium text-slate-700
+                ">
+                  {initials}
+                </div>
+
+                {/* USER INFO */}
+                <div className="hidden min-w-0 text-left sm:block">
+                  <p className="
+                    max-w-[145px] truncate
+                    text-[13px] font-semibold text-slate-800
+                  ">
+                    {user.name}
+                  </p>
+
+                  <p className="
+                    max-w-[165px] truncate
+                    text-[11px] text-slate-500
+                  ">
+                    {user.email}
+                  </p>
+                </div>
+
+                <ChevronDown
+                  size={16}
+                  className="
+                    hidden text-slate-500
+                    transition-transform
+                    group-open:rotate-180 sm:block
+                  "
+                />
+              </summary>
+
+              {/* DROPDOWN CONTENT */}
+              <div className="
+                absolute right-0 top-full z-50 mt-3
+                w-48 rounded-xl border border-slate-200
+                bg-white p-2 shadow-lg
+              ">
+                <div className="border-b border-slate-100 px-3 py-2">
+                  <p className="truncate text-xs font-semibold">
+                    {user.name}
+                  </p>
+                  <p className="truncate text-[10px] text-slate-500">
+                    {roleLabel}
+                  </p>
+                </div>
+
+                <button
+                  onClick={handleLogout}
+                  className="
+                    mt-1 flex w-full items-center
+                    gap-2 rounded-lg px-3 py-2
+                    text-left text-sm text-red-600
+                    hover:bg-red-50
+                  "
+                >
+                  <LogOut size={16} />
+                  Keluar
+                </button>
+              </div>
+
+            </details>
+          </div>
+        </header>
+
+        {/* MAIN CONTENT */}
+        <main className="
+          mx-auto min-h-[calc(100vh-78px)]
+          w-full max-w-[1600px]
+          bg-white p-5 sm:p-6 xl:p-8
+        ">
+          {children}
+        </main>
+
+      </div>
+    </div>
+  );
+}

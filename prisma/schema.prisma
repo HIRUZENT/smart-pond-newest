@@ -1,0 +1,979 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+// ======================================================
+// ENUMS
+// ======================================================
+
+enum UserRole {
+  ADMIN
+  PENGELOLA
+}
+
+enum DeviceType {
+  SENSOR
+  FEEDER
+}
+
+enum WaterParameter {
+  PH
+  TEMPERATURE
+  TDS
+}
+
+enum ReminderTriggerType {
+  WATER_QUALITY
+  DEVICE_METRIC
+  MAINTENANCE_SCHEDULE
+  INVENTORY_LOW
+}
+
+enum ReminderActionMode {
+  MANUAL
+  AUTOMATIC
+  BOTH
+}
+
+enum ReminderLogicOperator {
+  AND
+  OR
+}
+
+enum ReminderMetricSource {
+  WATER_QUALITY
+  DEVICE_TELEMETRY
+}
+
+enum ReminderConditionOperator {
+  LT
+  LTE
+  GT
+  GTE
+  EQ
+  NEQ
+  BETWEEN
+  OUTSIDE_RANGE
+}
+
+enum ActivityType {
+  FEEDING
+  WATER_CHANGE
+  WATER_ADDITION
+  AERATOR_USE
+  POND_CLEANING
+  WATER_QUALITY_CHECK
+  PROBIOTIC_TREATMENT
+  FOLLOW_UP
+  INVENTORY_ADJUSTMENT
+  OTHER
+}
+
+enum ActivityStatus {
+  TODO
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum ActivitySource {
+  MANUAL
+  AUTOMATIC
+}
+
+enum ExpenseCategory {
+  FEED
+  MEDICINE
+  ELECTRICITY
+  MAINTENANCE
+  EQUIPMENT
+  TRANSPORT
+  OTHER
+}
+
+enum InventoryDirection {
+  IN
+  OUT
+}
+
+enum InventoryMovementSource {
+  MANUAL
+  FEEDER
+  CORRECTION
+}
+
+enum FeederExecutionStatus {
+  PENDING
+  SENT
+  SUCCEEDED
+  PARTIAL
+  FAILED
+  UNKNOWN
+}
+
+enum AttachmentStorageProvider {
+  LOCAL
+  OBJECT_STORAGE
+  FIREBASE_STORAGE
+}
+
+// ======================================================
+// FR-5: USER MANAGEMENT & AUTHENTICATION
+// ======================================================
+
+model User {
+  id                 String    @id @default(cuid()) @db.VarChar(30)
+  name               String    @db.VarChar(120)
+  email              String    @unique @db.VarChar(191)
+  phone              String?   @db.VarChar(30)
+  passwordHash       String    @db.VarChar(255)
+  role               UserRole  @default(PENGELOLA)
+  isActive           Boolean   @default(true)
+  mustChangePassword Boolean   @default(false)
+  lastLoginAt        DateTime?
+  createdById        String?   @db.VarChar(30)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Self relation
+  createdBy    User?  @relation("UserCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdUsers User[] @relation("UserCreatedBy")
+
+  // Authentication
+  sessions            UserSession[]
+  passwordResetTokens PasswordResetToken[]
+
+  // FR-7
+  pondsCreated   Pond[]   @relation("PondCreatedBy")
+  devicesCreated Device[] @relation("DeviceCreatedBy")
+
+  // FR-2
+  reminderRulesCreated  ReminderRule[] @relation("ReminderRuleCreatedBy")
+  reminderRulesAssigned ReminderRule[] @relation("ReminderRuleAssignedTo")
+
+  // FR-3 / FR-4
+  activitiesCreated           OperationalActivity[]   @relation("ActivityCreatedBy")
+  activitiesAssigned          OperationalActivity[]   @relation("ActivityAssignedTo")
+  activitiesPerformed         OperationalActivity[]   @relation("ActivityPerformedBy")
+  activityStatusChanges       ActivityStatusHistory[] @relation("ActivityStatusChangedBy")
+  activityAttachmentsUploaded ActivityAttachment[]    @relation("ActivityAttachmentUploadedBy")
+
+  // FR-2 Notification
+  reminderRecipients ReminderRecipient[]
+
+  // FR-6
+  inventoryItemsCreated     InventoryItem[]     @relation("InventoryItemCreatedBy")
+  inventoryMovementsCreated InventoryMovement[] @relation("InventoryMovementCreatedBy")
+
+  // Audit
+  auditLogs AuditLog[] @relation("AuditLogActor")
+
+  @@index([role, isActive])
+  @@map("users")
+}
+
+model UserSession {
+  id         String    @id @default(cuid()) @db.VarChar(30)
+  userId     String    @db.VarChar(30)
+  tokenHash  String    @unique @db.VarChar(64)
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  lastUsedAt DateTime?
+  ipAddress  String?   @db.VarChar(45)
+  userAgent  String?   @db.Text
+  createdAt  DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
+  @@index([expiresAt])
+  @@map("user_sessions")
+}
+
+model PasswordResetToken {
+  id        String @id @default(cuid()) @db.VarChar(30)
+  userId    String @db.VarChar(30)
+  tokenHash String @unique @db.VarChar(191)
+
+  expiresAt DateTime
+  usedAt    DateTime?
+
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@map("password_reset_tokens")
+}
+
+// ======================================================
+// FR-7: POND MANAGEMENT
+// ======================================================
+
+model Pond {
+  id          String  @id @default(cuid()) @db.VarChar(30)
+  name        String  @unique @db.VarChar(100)
+  description String? @db.Text
+  isActive    Boolean @default(true)
+
+  createdById String? @db.VarChar(30)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  createdBy User? @relation("PondCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  devices              Device[]
+  waterReadings        WaterQualityReading[]
+  deviceMetricReadings DeviceMetricReading[]
+
+  reminderRules  ReminderRule[]  @relation("ReminderRulePond")
+  reminderEvents ReminderEvent[] @relation("ReminderEventPond")
+
+  activities       OperationalActivity[]
+  feederExecutions FeederExecution[]
+
+  @@index([isActive, name])
+  @@map("ponds")
+}
+
+// ======================================================
+// FR-7: DEVICE MANAGEMENT
+// ======================================================
+
+model Device {
+  id         String     @id @default(cuid()) @db.VarChar(30)
+  pondId     String     @db.VarChar(30)
+  name       String     @db.VarChar(100)
+  deviceCode String     @unique @db.VarChar(100)
+  type       DeviceType
+
+  // Konfigurasi koneksi perangkat
+  topic    String? @db.VarChar(191)
+  endpoint String? @db.VarChar(500)
+  tokenId  String? @unique @db.VarChar(191)
+
+  // Metadata tambahan dari tim IoT
+  metadata Json?
+
+  // Status administrasi, bukan indikator online
+  isActive   Boolean   @default(true)
+  lastSeenAt DateTime?
+
+  // Takaran statik feeder
+  feederDoseGramsPerThrow Decimal? @db.Decimal(12, 3)
+
+  createdById String? @db.VarChar(30)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  pond      Pond  @relation(fields: [pondId], references: [id], onDelete: Restrict)
+  createdBy User? @relation("DeviceCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  // FR-1
+  readings       WaterQualityReading[]
+  metricReadings DeviceMetricReading[]
+
+  // FR-2
+  reminderRules ReminderRule[]      @relation("ReminderRuleFeederDevice")
+  conditions    ReminderCondition[]
+
+  // FR-3
+  feederExecutions FeederExecution[]
+
+  @@index([pondId, isActive])
+  @@index([type, isActive])
+  @@map("devices")
+}
+
+// ======================================================
+// FR-1: WATER QUALITY MONITORING
+// ======================================================
+
+model WaterQualityReading {
+  id       String  @id @default(cuid()) @db.VarChar(30)
+  pondId   String  @db.VarChar(30)
+  deviceId String? @db.VarChar(30)
+
+  parameter WaterParameter
+  value     Decimal        @db.Decimal(12, 4)
+  unit      String         @db.VarChar(20)
+
+  // Waktu pengukuran dari perangkat
+  measuredAt DateTime
+
+  // Waktu diterima aplikasi
+  receivedAt DateTime @default(now())
+
+  // ID unik dari sumber IoT untuk idempotensi
+  externalEventId String? @unique @db.VarChar(191)
+
+  rawPayload Json?
+
+  createdAt DateTime @default(now())
+
+  pond   Pond    @relation(fields: [pondId], references: [id], onDelete: Restrict)
+  device Device? @relation(fields: [deviceId], references: [id], onDelete: SetNull)
+
+  reminderEvents ReminderEvent[] @relation("ReminderEventWaterReading")
+
+  @@index([pondId, parameter, measuredAt])
+  @@index([deviceId, measuredAt])
+  @@index([receivedAt])
+  @@map("water_quality_readings")
+}
+
+// Telemetri tambahan perangkat.
+// Misalnya metric feeder yang disepakati dengan tim IoT.
+
+model DeviceMetricReading {
+  id       String @id @default(cuid()) @db.VarChar(30)
+  pondId   String @db.VarChar(30)
+  deviceId String @db.VarChar(30)
+
+  metricKey String  @db.VarChar(100)
+  value     Decimal @db.Decimal(14, 4)
+  unit      String  @db.VarChar(30)
+
+  measuredAt DateTime
+  receivedAt DateTime @default(now())
+
+  externalEventId String? @unique @db.VarChar(191)
+  rawPayload      Json?
+
+  createdAt DateTime @default(now())
+
+  pond   Pond   @relation(fields: [pondId], references: [id], onDelete: Restrict)
+  device Device @relation(fields: [deviceId], references: [id], onDelete: Restrict)
+
+  reminderEvents ReminderEvent[] @relation("ReminderEventDeviceMetric")
+
+  @@index([pondId, metricKey, measuredAt])
+  @@index([deviceId, measuredAt])
+  @@map("device_metric_readings")
+}
+
+// ======================================================
+// FR-6: INVENTORY MANAGEMENT
+// ======================================================
+
+model InventoryItem {
+  id   String @id @default(cuid()) @db.VarChar(30)
+  name String @unique @db.VarChar(120)
+
+  // Satuan teks, tanpa konversi otomatis
+  unit String @db.VarChar(30)
+
+  currentStock Decimal @default(0) @db.Decimal(14, 3)
+  minimumStock Decimal @default(0) @db.Decimal(14, 3)
+
+  isActive Boolean @default(true)
+
+  createdById String? @db.VarChar(30)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  createdBy User? @relation("InventoryItemCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  movements InventoryMovement[]
+
+  // FR-2
+  triggerRules ReminderRule[] @relation("ReminderTriggerItem")
+  feedRules    ReminderRule[] @relation("ReminderFeedItem")
+
+  reminderRuleActions ReminderRuleInventoryAction[]
+
+  reminderEvents ReminderEvent[] @relation("ReminderEventTriggerItem")
+
+  feederExecutions FeederExecution[] @relation("FeederFeedItem")
+
+  @@index([isActive, name])
+  @@map("inventory_items")
+}
+
+// ======================================================
+// FR-2: REMINDER RULES
+// ======================================================
+
+model ReminderRule {
+  id   String @id @default(cuid()) @db.VarChar(30)
+  name String @db.VarChar(150)
+
+  triggerType ReminderTriggerType
+
+  // Kolam tidak wajib untuk trigger stok global
+  pondId String? @db.VarChar(30)
+
+  // Legacy single-condition fields.
+  // Pertahankan selama transisi dari schema awal.
+  parameter    WaterParameter?
+  minimumValue Decimal?        @db.Decimal(12, 4)
+  maximumValue Decimal?        @db.Decimal(12, 4)
+
+  // Trigger persediaan
+  triggerItemId String? @db.VarChar(30)
+
+  // Trigger jadwal
+  maintenanceTask       String?   @db.VarChar(191)
+  scheduledAt           DateTime?
+  scheduleTimezone      String?   @db.VarChar(64)
+  repeatIntervalMinutes Int?
+  nextRunAt             DateTime?
+  lastTriggeredAt       DateTime?
+
+  // Logika antarkelompok kondisi
+  logicBetweenGroups ReminderLogicOperator @default(AND)
+
+  // Tindakan
+  actionMode ReminderActionMode @default(MANUAL)
+
+  instruction           String? @db.Text
+  assignedToId          String? @db.VarChar(30)
+  plannedIterationCount Int     @default(1)
+
+  // Konfigurasi feeder
+  feederDeviceId String? @db.VarChar(30)
+  feedItemId     String? @db.VarChar(30)
+  throwCount     Int?
+
+  isActive Boolean @default(true)
+
+  createdById String? @db.VarChar(30)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  pond Pond? @relation("ReminderRulePond", fields: [pondId], references: [id], onDelete: SetNull)
+
+  triggerItem InventoryItem? @relation("ReminderTriggerItem", fields: [triggerItemId], references: [id], onDelete: SetNull)
+
+  feedItem InventoryItem? @relation("ReminderFeedItem", fields: [feedItemId], references: [id], onDelete: SetNull)
+
+  feederDevice Device? @relation("ReminderRuleFeederDevice", fields: [feederDeviceId], references: [id], onDelete: SetNull)
+
+  assignedTo User? @relation("ReminderRuleAssignedTo", fields: [assignedToId], references: [id], onDelete: SetNull)
+
+  createdBy User? @relation("ReminderRuleCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  conditionGroups ReminderConditionGroup[]
+
+  inventoryActions ReminderRuleInventoryAction[]
+
+  events ReminderEvent[]
+
+  @@index([triggerType, isActive])
+  @@index([pondId, isActive])
+  @@index([triggerItemId, isActive])
+  @@index([nextRunAt, isActive])
+  @@index([assignedToId])
+  @@map("reminder_rules")
+}
+
+// Grup kondisi dalam satu aturan pengingat.
+
+model ReminderConditionGroup {
+  id     String @id @default(cuid()) @db.VarChar(30)
+  ruleId String @db.VarChar(30)
+
+  label      String? @db.VarChar(100)
+  groupOrder Int
+
+  // Logika kondisi di dalam grup
+  logicOperator ReminderLogicOperator @default(AND)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  rule       ReminderRule        @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  conditions ReminderCondition[]
+
+  @@unique([ruleId, groupOrder])
+  @@index([ruleId])
+  @@map("reminder_condition_groups")
+}
+
+// Kondisi individual pH, suhu, TDS, atau metric IoT lainnya.
+
+model ReminderCondition {
+  id      String @id @default(cuid()) @db.VarChar(30)
+  groupId String @db.VarChar(30)
+
+  source ReminderMetricSource
+
+  // Untuk source WATER_QUALITY
+  parameter WaterParameter?
+
+  // Untuk source DEVICE_TELEMETRY
+  deviceId  String? @db.VarChar(30)
+  metricKey String  @db.VarChar(100)
+
+  operator ReminderConditionOperator
+
+  value      Decimal  @db.Decimal(14, 4)
+  upperValue Decimal? @db.Decimal(14, 4)
+
+  unit String? @db.VarChar(30)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  group ReminderConditionGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  device Device? @relation(fields: [deviceId], references: [id], onDelete: SetNull)
+
+  @@index([groupId])
+  @@index([deviceId, metricKey])
+  @@index([source, parameter])
+  @@map("reminder_conditions")
+}
+
+// Template perubahan barang yang akan menjadi konteks
+// aktivitas ketika pengingat ditindaklanjuti.
+// Tidak langsung mengubah stok.
+
+model ReminderRuleInventoryAction {
+  id     String @id @default(cuid()) @db.VarChar(30)
+  ruleId String @db.VarChar(30)
+  itemId String @db.VarChar(30)
+
+  direction InventoryDirection
+
+  quantity     Decimal @db.Decimal(14, 3)
+  unitSnapshot String  @db.VarChar(30)
+
+  note String? @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  rule ReminderRule  @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  item InventoryItem @relation(fields: [itemId], references: [id], onDelete: Restrict)
+
+  @@index([ruleId])
+  @@index([itemId])
+  @@map("reminder_rule_inventory_actions")
+}
+
+// ======================================================
+// FR-2: REMINDER EVENTS & NOTIFICATIONS
+// ======================================================
+
+model ReminderEvent {
+  id       String @id @default(cuid()) @db.VarChar(30)
+  eventKey String @unique @db.VarChar(191)
+
+  ruleId      String              @db.VarChar(30)
+  triggerType ReminderTriggerType
+
+  pondId String? @db.VarChar(30)
+
+  // Referensi sumber pemicu
+  sourceWaterReadingId        String? @db.VarChar(30)
+  sourceDeviceMetricReadingId String? @db.VarChar(30)
+
+  triggerItemId String? @db.VarChar(30)
+
+  // Snapshot identitas barang
+  triggerItemNameSnapshot String? @db.VarChar(120)
+
+  // Snapshot kualitas air
+  parameter            WaterParameter?
+  observedValue        Decimal?        @db.Decimal(12, 4)
+  minimumValueSnapshot Decimal?        @db.Decimal(12, 4)
+  maximumValueSnapshot Decimal?        @db.Decimal(12, 4)
+
+  // Snapshot stok saat trigger
+  inventoryStockSnapshot   Decimal? @db.Decimal(14, 3)
+  inventoryMinimumSnapshot Decimal? @db.Decimal(14, 3)
+  inventoryUnitSnapshot    String?  @db.VarChar(30)
+
+  // Snapshot jadwal
+  maintenanceTaskSnapshot String? @db.VarChar(191)
+
+  // Snapshot kondisi grup / metric
+  triggerConditionSnapshot Json?
+
+  // Snapshot tindakan
+  actionModeSnapshot     ReminderActionMode @default(MANUAL)
+  instructionSnapshot    String?            @db.Text
+  assignedToNameSnapshot String?            @db.VarChar(120)
+
+  feederDeviceIdSnapshot   String? @db.VarChar(30)
+  feederDeviceCodeSnapshot String? @db.VarChar(100)
+  feederDeviceNameSnapshot String? @db.VarChar(100)
+
+  feedItemIdSnapshot   String? @db.VarChar(30)
+  feedItemNameSnapshot String? @db.VarChar(120)
+  feedItemUnitSnapshot String? @db.VarChar(30)
+
+  throwCountSnapshot Int?
+  doseGramsSnapshot  Decimal? @db.Decimal(12, 3)
+
+  reason String @db.Text
+
+  occurredAt DateTime
+  createdAt  DateTime @default(now())
+
+  rule ReminderRule @relation(fields: [ruleId], references: [id], onDelete: Restrict)
+
+  pond Pond? @relation("ReminderEventPond", fields: [pondId], references: [id], onDelete: SetNull)
+
+  triggerItem InventoryItem? @relation("ReminderEventTriggerItem", fields: [triggerItemId], references: [id], onDelete: SetNull)
+
+  sourceWaterReading WaterQualityReading? @relation("ReminderEventWaterReading", fields: [sourceWaterReadingId], references: [id], onDelete: SetNull)
+
+  sourceDeviceMetricReading DeviceMetricReading? @relation("ReminderEventDeviceMetric", fields: [sourceDeviceMetricReadingId], references: [id], onDelete: SetNull)
+
+  recipients ReminderRecipient[]
+
+  activities OperationalActivity[]
+
+  feederExecution FeederExecution?
+
+  @@index([triggerType, occurredAt])
+  @@index([pondId, occurredAt])
+  @@index([ruleId, occurredAt])
+  @@index([triggerItemId, occurredAt])
+  @@map("reminder_events")
+}
+
+// Inbox per pengguna.
+// Membaca notifikasi tidak berarti tindak lanjut selesai.
+
+model ReminderRecipient {
+  id      String @id @default(cuid()) @db.VarChar(30)
+  eventId String @db.VarChar(30)
+  userId  String @db.VarChar(30)
+
+  readAt DateTime?
+
+  createdAt DateTime @default(now())
+
+  event ReminderEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, userId])
+  @@index([userId, readAt, createdAt])
+  @@map("reminder_recipients")
+}
+
+// ======================================================
+// FR-3 / FR-4: OPERATIONAL ACTIVITIES
+// ======================================================
+
+model OperationalActivity {
+  id     String @id @default(cuid()) @db.VarChar(30)
+  pondId String @db.VarChar(30)
+
+  reminderEventId String? @db.VarChar(30)
+
+  title        String         @db.VarChar(150)
+  activityType ActivityType
+  source       ActivitySource @default(MANUAL)
+
+  status ActivityStatus @default(COMPLETED)
+
+  // Waktu aktivitas dicatat / direncanakan
+  activityAt DateTime @default(now())
+
+  // Arahan untuk tindak lanjut
+  instruction String? @db.Text
+
+  description String? @db.Text
+
+  // Petugas yang ditugaskan
+  assignedToId String? @db.VarChar(30)
+
+  // Petugas yang benar-benar melakukan
+  performedById String?   @db.VarChar(30)
+  performedAt   DateTime?
+
+  actionTaken  String? @db.Text
+  result       String? @db.Text
+  errorMessage String? @db.Text
+
+  // Nomor iterasi jika aktivitas berasal dari aturan berulang
+  iterationNumber Int?
+
+  createdById String @db.VarChar(30)
+
+  completedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  pond Pond @relation(fields: [pondId], references: [id], onDelete: Restrict)
+
+  reminderEvent ReminderEvent? @relation(fields: [reminderEventId], references: [id], onDelete: SetNull)
+
+  createdBy User @relation("ActivityCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+
+  assignedTo User? @relation("ActivityAssignedTo", fields: [assignedToId], references: [id], onDelete: SetNull)
+
+  performedBy User? @relation("ActivityPerformedBy", fields: [performedById], references: [id], onDelete: SetNull)
+
+  expenses ActivityExpense[]
+
+  inventoryMovements InventoryMovement[]
+
+  statusHistory ActivityStatusHistory[]
+
+  attachments ActivityAttachment[]
+
+  feederExecution FeederExecution?
+
+  @@index([pondId, activityAt])
+  @@index([status, activityAt])
+  @@index([activityType, activityAt])
+  @@index([reminderEventId])
+  @@index([createdById, createdAt])
+  @@index([assignedToId, status])
+  @@index([performedById, performedAt])
+  @@map("operational_activities")
+}
+
+// ======================================================
+// FR-3 / FR-4: OPERATIONAL EXPENSES
+// ======================================================
+
+model ActivityExpense {
+  id         String @id @default(cuid()) @db.VarChar(30)
+  activityId String @db.VarChar(30)
+
+  category ExpenseCategory
+
+  amount Decimal @db.Decimal(14, 2)
+
+  spentAt DateTime
+
+  description String? @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  activity OperationalActivity @relation(fields: [activityId], references: [id], onDelete: Restrict)
+
+  attachments ActivityAttachment[]
+
+  @@index([activityId, spentAt])
+  @@index([category, spentAt])
+  @@map("activity_expenses")
+}
+
+// Lampiran bukti aktivitas atau pengeluaran.
+// File fisik disimpan di storage, database hanya menyimpan metadata.
+
+model ActivityAttachment {
+  id         String  @id @default(cuid()) @db.VarChar(30)
+  activityId String  @db.VarChar(30)
+  expenseId  String? @db.VarChar(30)
+
+  originalFileName String @db.VarChar(255)
+  storageKey       String @db.VarChar(500)
+  mimeType         String @db.VarChar(120)
+  sizeBytes        BigInt
+
+  storageProvider AttachmentStorageProvider @default(LOCAL)
+
+  uploadedById String? @db.VarChar(30)
+
+  createdAt DateTime @default(now())
+
+  activity OperationalActivity @relation(fields: [activityId], references: [id], onDelete: Restrict)
+
+  expense ActivityExpense? @relation(fields: [expenseId], references: [id], onDelete: SetNull)
+
+  uploadedBy User? @relation("ActivityAttachmentUploadedBy", fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  @@index([activityId])
+  @@index([expenseId])
+  @@map("activity_attachments")
+}
+
+// ======================================================
+// FR-3: ACTIVITY STATUS HISTORY
+// ======================================================
+
+model ActivityStatusHistory {
+  id         String @id @default(cuid()) @db.VarChar(30)
+  activityId String @db.VarChar(30)
+
+  fromStatus ActivityStatus?
+  toStatus   ActivityStatus
+
+  note String? @db.Text
+
+  changedById String? @db.VarChar(30)
+
+  createdAt DateTime @default(now())
+
+  activity OperationalActivity @relation(fields: [activityId], references: [id], onDelete: Restrict)
+
+  changedBy User? @relation("ActivityStatusChangedBy", fields: [changedById], references: [id], onDelete: SetNull)
+
+  @@index([activityId, createdAt])
+  @@map("activity_status_histories")
+}
+
+// ======================================================
+// FR-6: INVENTORY TRANSACTION LEDGER
+// ======================================================
+
+model InventoryMovement {
+  id     String @id @default(cuid()) @db.VarChar(30)
+  itemId String @db.VarChar(30)
+
+  activityId String? @db.VarChar(30)
+
+  // Satu eksekusi feeder hanya boleh memiliki
+  // satu movement stok.
+  feederExecutionId String? @unique @db.VarChar(30)
+
+  direction InventoryDirection
+
+  source InventoryMovementSource @default(MANUAL)
+
+  // Harus positif. Arah IN/OUT menentukan perubahan saldo.
+  quantity Decimal @db.Decimal(14, 3)
+
+  unitSnapshot String @db.VarChar(30)
+
+  // Snapshot saldo sebelum dan sesudah transaksi
+  balanceBefore Decimal? @db.Decimal(14, 3)
+  balanceAfter  Decimal? @db.Decimal(14, 3)
+
+  note String? @db.Text
+
+  // Mencegah transaksi yang sama diproses dua kali
+  idempotencyKey String? @unique @db.VarChar(191)
+
+  // Untuk koreksi ledger secara immutable
+  reversalOfId     String? @unique @db.VarChar(30)
+  correctionReason String? @db.Text
+
+  occurredAt DateTime
+
+  createdById String? @db.VarChar(30)
+
+  createdAt DateTime @default(now())
+
+  item InventoryItem @relation(fields: [itemId], references: [id], onDelete: Restrict)
+
+  activity OperationalActivity? @relation(fields: [activityId], references: [id], onDelete: SetNull)
+
+  feederExecution FeederExecution? @relation(fields: [feederExecutionId], references: [id], onDelete: SetNull)
+
+  createdBy User? @relation("InventoryMovementCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  reversalOf InventoryMovement? @relation("InventoryMovementReversal", fields: [reversalOfId], references: [id], onDelete: Restrict)
+
+  reversedBy InventoryMovement? @relation("InventoryMovementReversal")
+
+  @@index([itemId, occurredAt])
+  @@index([activityId])
+  @@index([source, occurredAt])
+  @@index([createdById, createdAt])
+  @@map("inventory_movements")
+}
+
+// ======================================================
+// FR-2 / FR-3 / FR-4: FEEDER EXECUTION
+// ======================================================
+
+model FeederExecution {
+  id String @id @default(cuid()) @db.VarChar(30)
+
+  reminderEventId String? @unique @db.VarChar(30)
+  activityId      String? @unique @db.VarChar(30)
+
+  pondId   String @db.VarChar(30)
+  deviceId String @db.VarChar(30)
+
+  feedItemId String? @db.VarChar(30)
+
+  // Snapshot perangkat dan barang
+  deviceCodeSnapshot   String  @db.VarChar(100)
+  deviceNameSnapshot   String  @db.VarChar(100)
+  feedItemNameSnapshot String? @db.VarChar(120)
+  feedItemUnitSnapshot String? @db.VarChar(30)
+
+  // Idempotensi perintah
+  idempotencyKey      String  @unique @db.VarChar(191)
+  externalExecutionId String? @unique @db.VarChar(191)
+
+  // Jumlah lemparan yang diminta
+  targetThrowCount Int
+
+  // NULL berarti belum diketahui / belum terkonfirmasi
+  confirmedSuccessfulThrows Int?
+
+  // Snapshot takaran tetap per lemparan
+  doseGramsPerThrow Decimal? @db.Decimal(12, 3)
+
+  status FeederExecutionStatus @default(PENDING)
+
+  errorCode    String? @db.VarChar(100)
+  errorMessage String? @db.Text
+
+  requestPayload  Json?
+  responsePayload Json?
+
+  requestedAt   DateTime  @default(now())
+  commandSentAt DateTime?
+  completedAt   DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  reminderEvent ReminderEvent? @relation(fields: [reminderEventId], references: [id], onDelete: SetNull)
+
+  activity OperationalActivity? @relation(fields: [activityId], references: [id], onDelete: SetNull)
+
+  pond Pond @relation(fields: [pondId], references: [id], onDelete: Restrict)
+
+  device Device @relation(fields: [deviceId], references: [id], onDelete: Restrict)
+
+  feedItem InventoryItem? @relation("FeederFeedItem", fields: [feedItemId], references: [id], onDelete: SetNull)
+
+  inventoryMovement InventoryMovement?
+
+  @@index([pondId, requestedAt])
+  @@index([deviceId, requestedAt])
+  @@index([status, requestedAt])
+  @@map("feeder_executions")
+}
+
+// ======================================================
+// AUDIT LOG
+// ======================================================
+
+model AuditLog {
+  id String @id @default(cuid()) @db.VarChar(30)
+
+  actorId String? @db.VarChar(30)
+
+  action     String  @db.VarChar(100)
+  entityType String  @db.VarChar(100)
+  entityId   String? @db.VarChar(30)
+
+  beforeData Json?
+  afterData  Json?
+
+  ipAddress String? @db.VarChar(45)
+  userAgent String? @db.Text
+
+  createdAt DateTime @default(now())
+
+  actor User? @relation("AuditLogActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([entityType, entityId, createdAt])
+  @@index([actorId, createdAt])
+  @@map("audit_logs")
+}

@@ -1,0 +1,16 @@
+import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { authorizeApi } from "@/lib/auth/authorization";
+
+export async function GET(request: NextRequest) {
+  const auth = await authorizeApi(["ADMIN", "PENGELOLA"]);
+  if (!auth.ok) return auth.response;
+  const unreadOnly = request.nextUrl.searchParams.get("unread") === "true";
+  const data = await prisma.reminderRecipient.findMany({
+    where: { userId: auth.context.user.id, ...(unreadOnly ? { readAt: null } : {}) },
+    include: { event: { include: { pond: { select: { name: true } }, rule: { select: { name: true } } } } },
+    orderBy: { createdAt: "desc" },
+    take: 100,
+  });
+  return NextResponse.json({ success: true, data });
+}
