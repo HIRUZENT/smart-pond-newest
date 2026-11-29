@@ -2,7 +2,13 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+
+import {
+  useCallback,
+  useEffect,
+  useState,
+} from "react";
+
 import {
   Plus,
   Search,
@@ -24,10 +30,7 @@ type ParameterStatus =
   | "NEEDS_ATTENTION"
   | "NOT_CONFIGURED";
 
-type PondHealth =
-  | "NORMAL"
-  | "NEEDS_ATTENTION"
-  | "NOT_CONFIGURED";
+type PondHealth = ParameterStatus;
 
 type FilterType =
   | "ALL"
@@ -40,6 +43,14 @@ type Reading = {
   measuredAt: string;
 } | null;
 
+type Threshold = {
+  minimumValue: number | null;
+  maximumValue: number | null;
+  isConfigured: boolean;
+  ruleCount: number;
+  isConflict: boolean;
+};
+
 type PondSummary = {
   pond: {
     id: string;
@@ -50,6 +61,10 @@ type PondSummary = {
   latest: Record<Parameter, Reading>;
 
   status: Record<Parameter, ParameterStatus>;
+
+  thresholds: Record<Parameter, Threshold>;
+
+  overallStatus: PondHealth;
 
   devices: {
     id: string;
@@ -71,6 +86,7 @@ type MonitoringResponse = {
   success: boolean;
   message?: string;
   data: PondSummary[];
+  updatedAt?: string;
 };
 
 // ======================================================
@@ -139,19 +155,25 @@ function formatMeasuredAt(value: string) {
     return "—";
   }
 
-  const dateLabel = new Intl.DateTimeFormat("id-ID", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  })
+  const dateLabel = new Intl.DateTimeFormat(
+    "id-ID",
+    {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    }
+  )
     .format(date)
     .replace(/\./g, "");
 
-  const timeLabel = new Intl.DateTimeFormat("en-GB", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).format(date);
+  const timeLabel = new Intl.DateTimeFormat(
+    "en-GB",
+    {
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    }
+  ).format(date);
 
   return `${dateLabel}, ${timeLabel}`;
 }
@@ -170,21 +192,36 @@ function getParameterStatus(
     return "NOT_CONFIGURED";
   }
 
-  return pond.status?.[parameter] ?? "NOT_CONFIGURED";
+  return (
+    pond.status?.[parameter] ??
+    "NOT_CONFIGURED"
+  );
 }
 
 function getPondHealth(
   pond: PondSummary
 ): PondHealth {
-  const statuses = parameters.map((parameter) =>
-    getParameterStatus(pond, parameter.key)
+  if (pond.overallStatus) {
+    return pond.overallStatus;
+  }
+
+  const statuses = parameters.map(
+    (parameter) =>
+      getParameterStatus(
+        pond,
+        parameter.key
+      )
   );
 
   if (statuses.includes("NEEDS_ATTENTION")) {
     return "NEEDS_ATTENTION";
   }
 
-  if (statuses.every((status) => status === "NORMAL")) {
+  if (
+    statuses.every(
+      (status) => status === "NORMAL"
+    )
+  ) {
     return "NORMAL";
   }
 
@@ -211,7 +248,9 @@ function getStatusLabel(
   }
 }
 
-function getStatusColor(status: ParameterStatus) {
+function getStatusColor(
+  status: ParameterStatus
+) {
   switch (status) {
     case "NORMAL":
       return "text-green-600";
@@ -229,10 +268,12 @@ function getStatusColor(status: ParameterStatus) {
 // ======================================================
 
 export default function MonitoringDashboard() {
+  const [ponds, setPonds] = useState<
+    PondSummary[]
+  >([]);
 
-  const [ponds, setPonds] = useState<PondSummary[]>([]);
-
-  const [filter, setFilter] = useState<FilterType>("ALL");
+  const [filter, setFilter] =
+    useState<FilterType>("ALL");
 
   const [search, setSearch] = useState("");
 
@@ -240,85 +281,145 @@ export default function MonitoringDashboard() {
 
   const [error, setError] = useState("");
 
+  const [refreshKey, setRefreshKey] =
+    useState(0);
+
   // ====================================================
-  // FETCH DATA FROM MYSQL THROUGH EXISTING API
+  // FETCH MONITORING DATA
   // ====================================================
 
-  const loadMonitoring = useCallback(async () => {
-    setLoading(true);
-    setError("");
-
-    try {
-      const response = await fetch("/api/monitoring", {
-        method: "GET",
-        cache: "no-store",
-      });
+  const fetchMonitoring = useCallback(
+    async (
+      signal: AbortSignal
+    ): Promise<PondSummary[]> => {
+      const response = await fetch(
+        "/api/monitoring",
+        {
+          method: "GET",
+          cache: "no-store",
+          signal,
+        }
+      );
 
       const json =
         (await response.json()) as MonitoringResponse;
 
       if (!response.ok || !json.success) {
         throw new Error(
-          json.message || "Gagal mengambil data monitoring."
+          json.message ||
+            "Gagal mengambil data monitoring."
         );
       }
 
-      setPonds(
-        Array.isArray(json.data) ? json.data : []
-      );
+      return Array.isArray(json.data)
+        ? json.data
+        : [];
+    },
+    []
+  );
 
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Gagal memuat data kualitas air."
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  // ====================================================
+  // AUTOMATIC REFRESH EVERY 10 SECONDS
+  // ====================================================
 
   useEffect(() => {
-    void loadMonitoring();
-  }, [loadMonitoring]);
+    const controller = new AbortController();
 
-  // ====================================================
-  // FILTER COUNTS
-  // ====================================================
+    let timer:
+      | ReturnType<typeof setTimeout>
+      | undefined;
 
-  const normalCount = ponds.filter(
-    (pond) => getPondHealth(pond) === "NORMAL"
-  ).length;
+    let firstRequest = true;
 
-  const attentionCount = ponds.filter(
-    (pond) => getPondHealth(pond) === "NEEDS_ATTENTION"
-  ).length;
+    async function refreshMonitoring() {
+      if (firstRequest) {
+        setLoading(true);
+      }
+
+      try {
+        const result = await fetchMonitoring(
+          controller.signal
+        );
+
+        if (controller.signal.aborted) {
+          return;
+        }
+
+        setPonds(result);
+        setError("");
+      } catch (err: unknown) {
+        if (controller.signal.aborted) {
+          return;
+        }
+
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Gagal memuat data kualitas air."
+        );
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+
+          firstRequest = false;
+
+          // Refresh setelah request selesai.
+          timer = setTimeout(() => {
+            void refreshMonitoring();
+          }, 10000);
+        }
+      }
+    }
+
+    void refreshMonitoring();
+
+    return () => {
+      controller.abort();
+
+      if (timer) {
+        clearTimeout(timer);
+      }
+    };
+  }, [fetchMonitoring, refreshKey]);
 
   // ====================================================
   // SEARCH AND FILTER
   // ====================================================
 
-  const filteredPonds = ponds.filter((pond) => {
+  const filteredPonds = ponds.filter(
+    (pond) => {
+      const keyword = search
+        .trim()
+        .toLowerCase();
 
-    const keyword = search.trim().toLowerCase();
+      const matchesSearch =
+        !keyword ||
+        pond.pond.name
+          .toLowerCase()
+          .includes(keyword) ||
+        (pond.pond.description ?? "")
+          .toLowerCase()
+          .includes(keyword);
 
-    const matchesSearch =
-      !keyword ||
-      pond.pond.name.toLowerCase().includes(keyword) ||
-      (pond.pond.description ?? "")
-        .toLowerCase()
-        .includes(keyword);
+      const health = getPondHealth(pond);
 
-    const health = getPondHealth(pond);
+      const matchesFilter =
+        filter === "ALL" ||
+        (
+          filter === "NORMAL" &&
+          health === "NORMAL"
+        ) ||
+        (
+          filter === "ATTENTION" &&
+          health === "NEEDS_ATTENTION"
+        );
 
-    const matchesFilter =
-      filter === "ALL" ||
-      (filter === "NORMAL" && health === "NORMAL") ||
-      (filter === "ATTENTION" &&
-        health === "NEEDS_ATTENTION");
-
-    return matchesSearch && matchesFilter;
-  });
+      return (
+        matchesSearch &&
+        matchesFilter
+      );
+    }
+  );
 
   // ====================================================
   // RENDER
@@ -335,7 +436,6 @@ export default function MonitoringDashboard() {
         flex flex-wrap items-center
         justify-between gap-4
       ">
-
         <h2 className="
           text-[20px] font-semibold
           tracking-tight text-[#252525]
@@ -356,7 +456,6 @@ export default function MonitoringDashboard() {
           <Plus size={17} />
           Tambah Kolam
         </Link>
-
       </div>
 
       {/* ============================================== */}
@@ -370,6 +469,7 @@ export default function MonitoringDashboard() {
       ">
 
         {/* FILTER SEMUA */}
+
         <button
           type="button"
           onClick={() => setFilter("ALL")}
@@ -389,6 +489,7 @@ export default function MonitoringDashboard() {
         </button>
 
         {/* FILTER NORMAL */}
+
         <button
           type="button"
           onClick={() => setFilter("NORMAL")}
@@ -409,14 +510,20 @@ export default function MonitoringDashboard() {
             h-[6px] w-[6px] rounded-full
             bg-current
           " />
+
           Normal
         </button>
 
         {/* FILTER PERLU TINDAKAN */}
+
         <button
           type="button"
-          onClick={() => setFilter("ATTENTION")}
-          aria-pressed={filter === "ATTENTION"}
+          onClick={() =>
+            setFilter("ATTENTION")
+          }
+          aria-pressed={
+            filter === "ATTENTION"
+          }
           className={`
             inline-flex h-[29px]
             items-center gap-2 rounded-lg
@@ -433,10 +540,12 @@ export default function MonitoringDashboard() {
             h-[6px] w-[6px] rounded-full
             bg-current
           " />
+
           Perlu Tindakan
         </button>
 
         {/* SEARCH */}
+
         <div className="
           relative ml-auto w-full
           sm:w-[318px]
@@ -469,7 +578,6 @@ export default function MonitoringDashboard() {
             "
           />
         </div>
-
       </section>
 
       {/* ============================================== */}
@@ -489,13 +597,30 @@ export default function MonitoringDashboard() {
 
           <button
             type="button"
-            onClick={() => void loadMonitoring()}
+            disabled={loading}
+            onClick={() => {
+              setLoading(true);
+              setError("");
+
+              setRefreshKey(
+                (previous) => previous + 1
+              );
+            }}
             className="
               inline-flex items-center gap-2
               text-xs font-semibold text-red-700
+              transition hover:underline
+              disabled:cursor-not-allowed
+              disabled:opacity-50
             "
           >
-            <RefreshCw size={14} />
+            <RefreshCw
+              size={14}
+              className={
+                loading ? "animate-spin" : ""
+              }
+            />
+
             Coba Lagi
           </button>
         </div>
@@ -510,7 +635,9 @@ export default function MonitoringDashboard() {
           grid grid-cols-1 gap-4
           md:grid-cols-2 xl:grid-cols-3
         ">
-          {Array.from({ length: 5 }).map((_, index) => (
+          {Array.from({
+            length: 5,
+          }).map((_, index) => (
             <div
               key={index}
               className="
@@ -536,215 +663,235 @@ export default function MonitoringDashboard() {
       {/* POND CARDS */}
       {/* ============================================== */}
 
-      {!loading && filteredPonds.length > 0 && (
+      {!loading &&
+        filteredPonds.length > 0 && (
+          <div className="
+            grid grid-cols-1 gap-4
+            md:grid-cols-2 xl:grid-cols-3
+          ">
+            {filteredPonds.map((pond) => {
+              const health =
+                getPondHealth(pond);
 
-        <div className="
-          grid grid-cols-1 gap-4
-          md:grid-cols-2 xl:grid-cols-3
-        ">
+              const hasAttention =
+                health === "NEEDS_ATTENTION";
 
-          {filteredPonds.map((pond) => {
-
-            const health = getPondHealth(pond);
-
-            const hasAttention =
-              health === "NEEDS_ATTENTION";
-
-            const allAttention = parameters.every(
-              (parameter) =>
-                getParameterStatus(
-                  pond,
-                  parameter.key
-                ) === "NEEDS_ATTENTION"
-            );
-
-            return (
-              <section
-                key={pond.pond.id}
-                className="
-                  min-w-0 rounded-xl
-                  border border-slate-200
-                  bg-white p-4
-                  shadow-[0_1px_2px_rgba(15,23,42,0.04)]
-                  transition-shadow
-                  hover:shadow-sm
-                "
-              >
-
-                {/* POND NAME */}
-                <div className="mb-3">
-                  <h3 className={`
-                    truncate text-[14px]
-                    font-bold
-                    ${
-                      hasAttention
-                        ? "text-red-600"
-                        : "text-[#282828]"
-                    }
-                  `}>
-                    {pond.pond.name}
-                  </h3>
-                </div>
-
-                {/* METRICS CONTAINER */}
-                <div className={`
-                  grid grid-cols-3
-                  divide-x rounded-lg border
-                  ${
-                    allAttention
-                      ? "divide-red-100 border-red-300 bg-red-50/20"
-                      : "divide-slate-100 border-slate-100 bg-[#fdfcfc]"
-                  }
-                `}>
-
-                  {parameters.map((parameter) => {
-
-                    const reading =
-                      pond.latest[parameter.key];
-
-                    const status = getParameterStatus(
+              const allAttention =
+                parameters.every(
+                  (parameter) =>
+                    getParameterStatus(
                       pond,
                       parameter.key
-                    );
+                    ) === "NEEDS_ATTENTION"
+                );
 
-                    return (
-                      <div
-                        key={parameter.key}
-                        className="
-                          min-w-0 px-1.5 py-2.5
-                          text-center
-                        "
-                      >
+              return (
+                <Link
+                  key={pond.pond.id}
+                  href={`/monitoring/${pond.pond.id}`}
+                  aria-label={
+                    `Lihat detail kualitas air ${pond.pond.name}`
+                  }
+                  className="
+                    block min-w-0 rounded-xl
+                    border border-slate-200
+                    bg-white p-4
+                    shadow-[0_1px_2px_rgba(15,23,42,0.04)]
+                    transition-all duration-200
+                    hover:border-blue-300
+                    hover:shadow-md
+                    focus-visible:outline-none
+                    focus-visible:ring-2
+                    focus-visible:ring-blue-500
+                  "
+                >
 
-                        {/* PARAMETER NAME */}
-                        <p className={`
-                          truncate text-[10px]
-                          font-medium
-                          ${
-                            status === "NEEDS_ATTENTION"
-                              ? "text-red-600"
-                              : "text-slate-600"
-                          }
-                        `}>
-                          {parameter.label}
-                        </p>
+                  {/* POND NAME */}
 
-                        {/* VALUE */}
-                        <p className={`
-                          mt-1 whitespace-nowrap
-                          text-[15px] font-bold
-                          leading-tight
-                          ${
-                            status === "NEEDS_ATTENTION"
-                              ? "text-red-600"
-                              : "text-[#292929]"
-                          }
-                        `}>
-                          {formatMeasurement(
-                            parameter.key,
-                            reading
-                          )}
-                        </p>
+                  <div className="mb-3">
+                    <h3
+                      className={`
+                        truncate text-[14px]
+                        font-bold
+                        ${
+                          hasAttention
+                            ? "text-red-600"
+                            : "text-[#282828]"
+                        }
+                      `}
+                    >
+                      {pond.pond.name}
+                    </h3>
+                  </div>
 
-                        {/* STATUS */}
-                        <p className={`
-                          mt-1 truncate
-                          text-[9px] font-semibold
-                          ${getStatusColor(status)}
-                        `}>
-                          {getStatusLabel(
-                            status,
-                            Boolean(reading)
-                          )}
-                        </p>
+                  {/* METRICS CONTAINER */}
 
-                        {/* MEASUREMENT TIME */}
-                        <p className="
-                          mt-1 whitespace-nowrap
-                          text-[8px] text-slate-500
-                        ">
-                          {reading
-                            ? formatMeasuredAt(
-                                reading.measuredAt
-                              )
-                            : "Menunggu sensor"}
-                        </p>
+                  <div
+                    className={`
+                      grid grid-cols-3
+                      divide-x rounded-lg border
+                      ${
+                        allAttention
+                          ? "divide-red-100 border-red-300 bg-red-50/20"
+                          : "divide-slate-100 border-slate-100 bg-[#fdfcfc]"
+                      }
+                    `}
+                  >
+                    {parameters.map(
+                      (parameter) => {
+                        const reading =
+                          pond.latest[parameter.key];
 
-                      </div>
-                    );
-                  })}
+                        const status =
+                          getParameterStatus(
+                            pond,
+                            parameter.key
+                          );
 
-                </div>
+                        return (
+                          <div
+                            key={parameter.key}
+                            className="
+                              min-w-0 px-1.5 py-2.5
+                              text-center
+                            "
+                          >
 
-              </section>
-            );
-          })}
+                            {/* PARAMETER NAME */}
 
-        </div>
-      )}
+                            <p
+                              className={`
+                                truncate text-[10px]
+                                font-medium
+                                ${
+                                  status === "NEEDS_ATTENTION"
+                                    ? "text-red-600"
+                                    : "text-slate-600"
+                                }
+                              `}
+                            >
+                              {parameter.label}
+                            </p>
+
+                            {/* VALUE */}
+
+                            <p
+                              className={`
+                                mt-1 whitespace-nowrap
+                                text-[15px] font-bold
+                                leading-tight
+                                ${
+                                  status === "NEEDS_ATTENTION"
+                                    ? "text-red-600"
+                                    : "text-[#292929]"
+                                }
+                              `}
+                            >
+                              {formatMeasurement(
+                                parameter.key,
+                                reading
+                              )}
+                            </p>
+
+                            {/* STATUS */}
+
+                            <p
+                              className={`
+                                mt-1 truncate
+                                text-[9px] font-semibold
+                                ${getStatusColor(status)}
+                              `}
+                            >
+                              {getStatusLabel(
+                                status,
+                                Boolean(reading)
+                              )}
+                            </p>
+
+                            {/* MEASUREMENT TIME */}
+
+                            <p className="
+                              mt-1 whitespace-nowrap
+                              text-[8px] text-slate-500
+                            ">
+                              {reading
+                                ? formatMeasuredAt(
+                                    reading.measuredAt
+                                  )
+                                : "Menunggu sensor"}
+                            </p>
+
+                          </div>
+                        );
+                      }
+                    )}
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        )}
 
       {/* ============================================== */}
       {/* EMPTY STATE */}
       {/* ============================================== */}
 
-      {!loading && filteredPonds.length === 0 && (
-
-        <div className="
-          flex min-h-[300px]
-          flex-col items-center
-          justify-center rounded-xl
-          border border-dashed
-          border-slate-200 bg-white
-          px-5 text-center
-        ">
-
+      {!loading &&
+        filteredPonds.length === 0 && (
           <div className="
-            flex h-14 w-14 items-center
-            justify-center rounded-full
-            bg-blue-50
+            flex min-h-[300px]
+            flex-col items-center
+            justify-center rounded-xl
+            border border-dashed
+            border-slate-200 bg-white
+            px-5 text-center
           ">
-            <Droplets
-              size={27}
-              className="text-blue-400"
-            />
+            <div className="
+              flex h-14 w-14 items-center
+              justify-center rounded-full
+              bg-blue-50
+            ">
+              <Droplets
+                size={27}
+                className="text-blue-400"
+              />
+            </div>
+
+            <h3 className="
+              mt-4 text-[15px]
+              font-semibold text-slate-800
+            ">
+              {ponds.length === 0
+                ? "Belum ada kolam aktif"
+                : "Kolam tidak ditemukan"}
+            </h3>
+
+            <p className="
+              mt-2 max-w-sm text-xs
+              leading-relaxed text-slate-500
+            ">
+              {ponds.length === 0
+                ? "Tambahkan kolam terlebih dahulu melalui menu Kelola Kolam untuk mulai melakukan monitoring kualitas air."
+                : "Tidak ada kolam yang sesuai dengan pencarian atau filter yang dipilih."}
+            </p>
+
+            {ponds.length === 0 && (
+              <Link
+                href="/ponds"
+                className="
+                  mt-5 inline-flex items-center
+                  gap-2 rounded-lg bg-blue-600
+                  px-4 py-2.5 text-xs
+                  font-semibold text-white
+                  hover:bg-blue-700
+                "
+              >
+                <Plus size={15} />
+                Tambah Kolam
+              </Link>
+            )}
           </div>
-
-          <h3 className="
-            mt-4 text-[15px]
-            font-semibold text-slate-800
-          ">
-            {ponds.length === 0
-              ? "Belum ada kolam aktif"
-              : "Kolam tidak ditemukan"}
-          </h3>
-
-          <p className="
-            mt-2 max-w-sm text-xs
-            leading-relaxed text-slate-500
-          ">
-            {ponds.length === 0
-              ? "Tambahkan kolam terlebih dahulu melalui menu Kelola Kolam untuk mulai melakukan monitoring kualitas air."
-              : "Tidak ada kolam yang sesuai dengan pencarian atau filter yang dipilih."}
-          </p>
-
-          {ponds.length === 0 && (
-            <Link
-              href="/ponds"
-              className="
-                mt-5 inline-flex items-center
-                gap-2 rounded-lg bg-blue-600
-                px-4 py-2.5 text-xs
-                font-semibold text-white
-                hover:bg-blue-700
-              "
-            >
-              <Plus size={15} />
-              Tambah Kolam
-            </Link>
-          )}
-
-        </div>
-      )}
+        )}
 
     </div>
   );

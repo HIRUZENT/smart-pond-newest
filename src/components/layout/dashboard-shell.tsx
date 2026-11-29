@@ -18,7 +18,7 @@ import {
   Wallet,
 } from "lucide-react";
 
-type UserRole = "ADMIN" | "PENGELOLA";
+import type { UserRole } from "@/generated/prisma/enums";
 
 type DashboardUser = {
   id: string;
@@ -30,7 +30,18 @@ type DashboardUser = {
   mustChangePassword: boolean;
 };
 
-const navigation = [
+type NavigationItem = {
+  label: string;
+  href: string;
+  icon: React.ElementType;
+  adminOnly?: boolean;
+};
+
+// ============================================
+// NAVIGATION CONFIGURATION
+// ============================================
+
+const navigation: NavigationItem[] = [
   {
     label: "Monitoring Kualitas Air",
     href: "/monitoring",
@@ -55,11 +66,13 @@ const navigation = [
     label: "Kelola Pengguna",
     href: "/users",
     icon: Users,
+    adminOnly: true,
   },
   {
     label: "Kelola Kolam",
     href: "/ponds",
     icon: Waves,
+    adminOnly: true,
   },
   {
     label: "Kelola Stok",
@@ -78,14 +91,37 @@ export default function DashboardShell({
   const pathname = usePathname();
   const router = useRouter();
 
-  const initials = user.name
-    .split(" ")
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join("")
-    .toUpperCase();
+  // ============================================
+  // ROLE AUTHORITY
+  // ============================================
 
-  const activeItem = navigation.find(
+  const isAdmin = user.role === "ADMIN";
+  const isPengelola = user.role === "PENGELOLA";
+
+  const roleLabel =
+    isAdmin ? "Admin" : "Pengelola Tambak";
+
+  // ADMIN:
+  // - Semua menu dapat diakses.
+  //
+  // PENGELOLA:
+  // - Monitoring Kualitas Air
+  // - Jadwal & Pengingat
+  // - Catat Aktivitas Operasional
+  // - Aktivitas & Biaya
+  // - Kelola Stok
+  //
+  // Menu adminOnly tidak ditampilkan kepada Pengelola.
+
+  const visibleNavigation = navigation.filter(
+    (item) => !item.adminOnly || isAdmin
+  );
+
+  // ============================================
+  // ACTIVE NAVIGATION
+  // ============================================
+
+  const activeItem = visibleNavigation.find(
     (item) =>
       pathname === item.href ||
       pathname.startsWith(item.href + "/")
@@ -95,17 +131,31 @@ export default function DashboardShell({
     activeItem?.href === "/monitoring"
       ? "Monitoring Kualitas Air Kolam"
       : activeItem?.label ??
-        (pathname === "/dashboard" ? "Dashboard" : "SMART-POND");
+      (pathname === "/dashboard"
+        ? "Dashboard"
+        : "SMART-POND");
 
-  const roleLabel =
-    user.role === "ADMIN"
-      ? "Administrator"
-      : "Pengelola Tambak";
+  // ============================================
+  // USER PROFILE
+  // ============================================
+
+  const initials = user.name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
+
+  // ============================================
+  // LOGOUT
+  // ============================================
 
   async function handleLogout() {
     try {
       const response = await fetch("/api/auth/logout", {
         method: "POST",
+        credentials: "same-origin",
       });
 
       if (!response.ok) {
@@ -121,36 +171,52 @@ export default function DashboardShell({
     }
   }
 
+  // ============================================
+  // RENDER
+  // ============================================
+
   return (
     <div className="min-h-screen bg-white lg:flex">
 
+      {/* ================================== */}
       {/* SIDEBAR DESKTOP */}
-      <aside className="
-        sticky top-0 hidden h-screen w-[264px]
-        shrink-0 flex-col overflow-hidden
-        rounded-2xl border border-slate-200
-        bg-white lg:flex
-      ">
+      {/* ================================== */}
+
+      <aside
+        className="
+          sticky top-0 hidden h-screen w-[264px]
+          shrink-0 flex-col overflow-hidden
+          rounded-2xl border border-slate-200
+          bg-white lg:flex
+        "
+      >
 
         {/* BRAND LOGO */}
-        <div className="
-          flex h-[80px] shrink-0 items-center
-          border-b border-slate-100 px-5
-        ">
+
+        <div
+          className="
+            flex h-[80px] shrink-0 items-center
+            border-b border-slate-100 px-5
+          "
+        >
           <Image
             src="/logo_smartpond.png"
             alt="SMART-POND"
             width={300}
             height={90}
             priority
-            className="h-auto w-[150px] max-w-full object-contain object-left"
+            className="
+              h-auto w-[150px] max-w-full
+              object-contain object-left
+            "
           />
         </div>
 
-        {/* MENU NAVIGASI */}
+        {/* NAVIGATION */}
+
         <nav className="flex-1 space-y-2 overflow-y-auto p-4">
 
-          {navigation.map((item) => {
+          {visibleNavigation.map((item) => {
             const Icon = item.icon;
 
             const active =
@@ -165,10 +231,9 @@ export default function DashboardShell({
                   flex min-h-[48px] items-center gap-3
                   rounded-xl px-3 py-3
                   text-[13px] transition-colors duration-150
-                  ${
-                    active
-                      ? "bg-[#edf4ff] font-semibold text-blue-600"
-                      : "bg-[#fcfbfb] text-slate-600 hover:bg-slate-100"
+                  ${active
+                    ? "bg-[#edf4ff] font-semibold text-blue-600"
+                    : "bg-[#fcfbfb] text-slate-600 hover:bg-slate-100"
                   }
                 `}
               >
@@ -193,20 +258,42 @@ export default function DashboardShell({
           })}
 
         </nav>
+
+        {/* SIDEBAR ROLE INFO */}
+
+        <div className="border-t border-slate-100 p-4">
+          <div className="rounded-xl bg-slate-50 px-3 py-3">
+            <p className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
+              Hak Akses
+            </p>
+
+            <p className="mt-1 text-sm font-semibold text-slate-700">
+              {roleLabel}
+            </p>
+          </div>
+        </div>
+
       </aside>
 
-      {/* AREA KONTEN */}
+      {/* ================================== */}
+      {/* MAIN CONTENT AREA */}
+      {/* ================================== */}
+
       <div className="min-w-0 flex-1">
 
         {/* HEADER */}
-        <header className="
-          sticky top-0 z-30 flex h-[78px]
-          items-center justify-between
-          border-b border-slate-200
-          bg-white px-5 sm:px-7 xl:px-8
-        ">
 
-          {/* LOGO MOBILE */}
+        <header
+          className="
+            sticky top-0 z-30 flex h-[78px]
+            items-center justify-between
+            border-b border-slate-200
+            bg-white px-5 sm:px-7 xl:px-8
+          "
+        >
+
+          {/* MOBILE BRAND */}
+
           <div className="flex items-center lg:hidden">
             <Image
               src="/logo_smartpond.png"
@@ -218,37 +305,47 @@ export default function DashboardShell({
             />
           </div>
 
-          {/* JUDUL DESKTOP */}
-          <h1 className="
-            hidden truncate text-[20px]
-            font-semibold text-[#242424] lg:block
-          ">
+          {/* DESKTOP TITLE */}
+
+          <h1
+            className="
+              hidden truncate text-[20px]
+              font-semibold text-[#242424] lg:block
+            "
+          >
             {title}
           </h1>
 
-          {/* HEADER KANAN */}
+          {/* HEADER RIGHT */}
+
           <div className="ml-auto flex items-center gap-3 sm:gap-4">
 
             {/* ROLE BADGE */}
-            <div className="
-              hidden items-center gap-2
-              rounded-full bg-[#e9f1ff]
-              px-3 py-1 text-[13px]
-              font-medium text-blue-600 sm:flex
-            ">
-              <span className="
-                h-[11px] w-[11px] rounded-full
-                border border-blue-500
-              " />
+
+            <div
+              className="
+                hidden items-center gap-2
+                rounded-full bg-[#e9f1ff]
+                px-3 py-1 text-[13px]
+                font-medium text-blue-600 sm:flex
+              "
+            >
+              <span
+                className="
+                  h-[11px] w-[11px] rounded-full
+                  border border-blue-500
+                "
+              />
+
               {roleLabel}
             </div>
 
             {/* DIVIDER */}
-            <div className="
-              hidden h-9 border-l border-slate-200 sm:block
-            " />
 
-            {/* NOTIFIKASI */}
+            <div className="hidden h-9 border-l border-slate-200 sm:block" />
+
+            {/* NOTIFICATIONS */}
+
             <Link
               href="/notifications"
               className="
@@ -262,39 +359,52 @@ export default function DashboardShell({
             </Link>
 
             {/* PROFILE DROPDOWN */}
+
             <details className="group relative">
 
-              <summary className="
-                flex cursor-pointer list-none
-                items-center gap-2
-                [&::-webkit-details-marker]:hidden
-              ">
+              <summary
+                className="
+                  flex cursor-pointer list-none
+                  items-center gap-2
+                  [&::-webkit-details-marker]:hidden
+                "
+              >
 
                 {/* AVATAR */}
-                <div className="
-                  flex h-9 w-9 shrink-0
-                  items-center justify-center
-                  rounded-full bg-[#dfe7ff]
-                  text-sm font-medium text-slate-700
-                ">
+
+                <div
+                  className="
+                    flex h-9 w-9 shrink-0
+                    items-center justify-center
+                    rounded-full bg-[#dfe7ff]
+                    text-sm font-medium text-slate-700
+                  "
+                >
                   {initials}
                 </div>
 
-                {/* USER INFO */}
+                {/* USER INFORMATION */}
+
                 <div className="hidden min-w-0 text-left sm:block">
-                  <p className="
-                    max-w-[145px] truncate
-                    text-[13px] font-semibold text-slate-800
-                  ">
+
+                  <p
+                    className="
+                      max-w-[145px] truncate
+                      text-[13px] font-semibold text-slate-800
+                    "
+                  >
                     {user.name}
                   </p>
 
-                  <p className="
-                    max-w-[165px] truncate
-                    text-[11px] text-slate-500
-                  ">
+                  <p
+                    className="
+                      max-w-[165px] truncate
+                      text-[11px] text-slate-500
+                    "
+                  >
                     {user.email}
                   </p>
+
                 </div>
 
                 <ChevronDown
@@ -305,24 +415,33 @@ export default function DashboardShell({
                     group-open:rotate-180 sm:block
                   "
                 />
+
               </summary>
 
               {/* DROPDOWN CONTENT */}
-              <div className="
-                absolute right-0 top-full z-50 mt-3
-                w-48 rounded-xl border border-slate-200
-                bg-white p-2 shadow-lg
-              ">
+
+              <div
+                className="
+                  absolute right-0 top-full z-50 mt-3
+                  w-48 rounded-xl border border-slate-200
+                  bg-white p-2 shadow-lg
+                "
+              >
+
                 <div className="border-b border-slate-100 px-3 py-2">
+
                   <p className="truncate text-xs font-semibold">
                     {user.name}
                   </p>
+
                   <p className="truncate text-[10px] text-slate-500">
                     {roleLabel}
                   </p>
+
                 </div>
 
                 <button
+                  type="button"
                   onClick={handleLogout}
                   className="
                     mt-1 flex w-full items-center
@@ -334,18 +453,24 @@ export default function DashboardShell({
                   <LogOut size={16} />
                   Keluar
                 </button>
+
               </div>
 
             </details>
+
           </div>
+
         </header>
 
-        {/* MAIN CONTENT */}
-        <main className="
-          mx-auto min-h-[calc(100vh-78px)]
-          w-full max-w-[1600px]
-          bg-white p-5 sm:p-6 xl:p-8
-        ">
+        {/* PAGE CONTENT */}
+
+        <main
+          className="
+            mx-auto min-h-[calc(100vh-78px)]
+            w-full max-w-[1600px]
+            bg-white p-5 sm:p-6 xl:p-8
+          "
+        >
           {children}
         </main>
 

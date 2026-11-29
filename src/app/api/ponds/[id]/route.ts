@@ -5,19 +5,78 @@ import { apiError, isPrismaUniqueError } from "@/lib/api-response";
 
 type Ctx = { params: Promise<{ id: string }> };
 
-export async function GET(_request: NextRequest, { params }: Ctx) {
+export async function GET(
+  _request: NextRequest,
+  { params }: Ctx
+) {
   const auth = await authorizeApi(["ADMIN"]);
-  if (!auth.ok) return auth.response;
+
+  if (!auth.ok) {
+    return auth.response;
+  }
+
   const { id } = await params;
+
   const data = await prisma.pond.findUnique({
-    where: { id },
+    where: {
+      id,
+    },
+
     include: {
-      devices: { orderBy: { createdAt: "desc" } },
-      _count: { select: { waterReadings: true, activities: true } },
+      devices: {
+        orderBy: {
+          createdAt: "desc",
+        },
+
+        select: {
+          id: true,
+          pondId: true,
+          name: true,
+          deviceCode: true,
+          type: true,
+          topic: true,
+          endpoint: true,
+          tokenId: true,
+          isActive: true,
+          lastSeenAt: true,
+          feederDoseGramsPerThrow: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+      },
+
+      _count: {
+        select: {
+          waterReadings: true,
+          activities: true,
+        },
+      },
     },
   });
-  if (!data) return apiError("Kolam tidak ditemukan.", 404);
-  return NextResponse.json({ success: true, data });
+
+  if (!data) {
+    return apiError("Kolam tidak ditemukan.", 404);
+  }
+
+  // Token asli tidak dikirim ke browser.
+
+  const safeData = {
+    ...data,
+
+    devices: data.devices.map((device) => {
+      const { tokenId, ...safeDevice } = device;
+
+      return {
+        ...safeDevice,
+        hasToken: Boolean(tokenId),
+      };
+    }),
+  };
+
+  return NextResponse.json({
+    success: true,
+    data: safeData,
+  });
 }
 
 export async function PATCH(request: NextRequest, { params }: Ctx) {

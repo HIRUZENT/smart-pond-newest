@@ -38,6 +38,7 @@ export type ActivityAttachmentMinAggregateOutputType = {
   id: string | null
   activityId: string | null
   expenseId: string | null
+  inventoryMovementId: string | null
   originalFileName: string | null
   storageKey: string | null
   mimeType: string | null
@@ -51,6 +52,7 @@ export type ActivityAttachmentMaxAggregateOutputType = {
   id: string | null
   activityId: string | null
   expenseId: string | null
+  inventoryMovementId: string | null
   originalFileName: string | null
   storageKey: string | null
   mimeType: string | null
@@ -64,6 +66,7 @@ export type ActivityAttachmentCountAggregateOutputType = {
   id: number
   activityId: number
   expenseId: number
+  inventoryMovementId: number
   originalFileName: number
   storageKey: number
   mimeType: number
@@ -87,6 +90,7 @@ export type ActivityAttachmentMinAggregateInputType = {
   id?: true
   activityId?: true
   expenseId?: true
+  inventoryMovementId?: true
   originalFileName?: true
   storageKey?: true
   mimeType?: true
@@ -100,6 +104,7 @@ export type ActivityAttachmentMaxAggregateInputType = {
   id?: true
   activityId?: true
   expenseId?: true
+  inventoryMovementId?: true
   originalFileName?: true
   storageKey?: true
   mimeType?: true
@@ -113,6 +118,7 @@ export type ActivityAttachmentCountAggregateInputType = {
   id?: true
   activityId?: true
   expenseId?: true
+  inventoryMovementId?: true
   originalFileName?: true
   storageKey?: true
   mimeType?: true
@@ -213,6 +219,7 @@ export type ActivityAttachmentGroupByOutputType = {
   id: string
   activityId: string
   expenseId: string | null
+  inventoryMovementId: string | null
   originalFileName: string
   storageKey: string
   mimeType: string
@@ -249,6 +256,7 @@ export type ActivityAttachmentWhereInput = {
   id?: Prisma.StringFilter<"ActivityAttachment"> | string
   activityId?: Prisma.StringFilter<"ActivityAttachment"> | string
   expenseId?: Prisma.StringNullableFilter<"ActivityAttachment"> | string | null
+  inventoryMovementId?: Prisma.StringNullableFilter<"ActivityAttachment"> | string | null
   originalFileName?: Prisma.StringFilter<"ActivityAttachment"> | string
   storageKey?: Prisma.StringFilter<"ActivityAttachment"> | string
   mimeType?: Prisma.StringFilter<"ActivityAttachment"> | string
@@ -258,6 +266,7 @@ export type ActivityAttachmentWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"ActivityAttachment"> | Date | string
   activity?: Prisma.XOR<Prisma.OperationalActivityScalarRelationFilter, Prisma.OperationalActivityWhereInput>
   expense?: Prisma.XOR<Prisma.ActivityExpenseNullableScalarRelationFilter, Prisma.ActivityExpenseWhereInput> | null
+  inventoryMovement?: Prisma.XOR<Prisma.InventoryMovementNullableScalarRelationFilter, Prisma.InventoryMovementWhereInput> | null
   uploadedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
 
@@ -265,6 +274,7 @@ export type ActivityAttachmentOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   activityId?: Prisma.SortOrder
   expenseId?: Prisma.SortOrderInput | Prisma.SortOrder
+  inventoryMovementId?: Prisma.SortOrderInput | Prisma.SortOrder
   originalFileName?: Prisma.SortOrder
   storageKey?: Prisma.SortOrder
   mimeType?: Prisma.SortOrder
@@ -274,6 +284,7 @@ export type ActivityAttachmentOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   activity?: Prisma.OperationalActivityOrderByWithRelationInput
   expense?: Prisma.ActivityExpenseOrderByWithRelationInput
+  inventoryMovement?: Prisma.InventoryMovementOrderByWithRelationInput
   uploadedBy?: Prisma.UserOrderByWithRelationInput
   _relevance?: Prisma.ActivityAttachmentOrderByRelevanceInput
 }
@@ -285,6 +296,7 @@ export type ActivityAttachmentWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.ActivityAttachmentWhereInput | Prisma.ActivityAttachmentWhereInput[]
   activityId?: Prisma.StringFilter<"ActivityAttachment"> | string
   expenseId?: Prisma.StringNullableFilter<"ActivityAttachment"> | string | null
+  inventoryMovementId?: Prisma.StringNullableFilter<"ActivityAttachment"> | string | null
   originalFileName?: Prisma.StringFilter<"ActivityAttachment"> | string
   storageKey?: Prisma.StringFilter<"ActivityAttachment"> | string
   mimeType?: Prisma.StringFilter<"ActivityAttachment"> | string
@@ -294,6 +306,7 @@ export type ActivityAttachmentWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"ActivityAttachment"> | Date | string
   activity?: Prisma.XOR<Prisma.OperationalActivityScalarRelationFilter, Prisma.OperationalActivityWhereInput>
   expense?: Prisma.XOR<Prisma.ActivityExpenseNullableScalarRelationFilter, Prisma.ActivityExpenseWhereInput> | null
+  inventoryMovement?: Prisma.XOR<Prisma.InventoryMovementNullableScalarRelationFilter, Prisma.InventoryMovementWhereInput> | null
   uploadedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }, "id">
 
@@ -301,6 +314,7 @@ export type ActivityAttachmentOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   activityId?: Prisma.SortOrder
   expenseId?: Prisma.SortOrderInput | Prisma.SortOrder
+  inventoryMovementId?: Prisma.SortOrderInput | Prisma.SortOrder
   originalFileName?: Prisma.SortOrder
   storageKey?: Prisma.SortOrder
   mimeType?: Prisma.SortOrder
@@ -322,6 +336,7 @@ export type ActivityAttachmentScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"ActivityAttachment"> | string
   activityId?: Prisma.StringWithAggregatesFilter<"ActivityAttachment"> | string
   expenseId?: Prisma.StringNullableWithAggregatesFilter<"ActivityAttachment"> | string | null
+  inventoryMovementId?: Prisma.StringNullableWithAggregatesFilter<"ActivityAttachment"> | string | null
   originalFileName?: Prisma.StringWithAggregatesFilter<"ActivityAttachment"> | string
   storageKey?: Prisma.StringWithAggregatesFilter<"ActivityAttachment"> | string
   mimeType?: Prisma.StringWithAggregatesFilter<"ActivityAttachment"> | string
@@ -341,6 +356,7 @@ export type ActivityAttachmentCreateInput = {
   createdAt?: Date | string
   activity: Prisma.OperationalActivityCreateNestedOneWithoutAttachmentsInput
   expense?: Prisma.ActivityExpenseCreateNestedOneWithoutAttachmentsInput
+  inventoryMovement?: Prisma.InventoryMovementCreateNestedOneWithoutAttachmentsInput
   uploadedBy?: Prisma.UserCreateNestedOneWithoutActivityAttachmentsUploadedInput
 }
 
@@ -348,6 +364,7 @@ export type ActivityAttachmentUncheckedCreateInput = {
   id?: string
   activityId: string
   expenseId?: string | null
+  inventoryMovementId?: string | null
   originalFileName: string
   storageKey: string
   mimeType: string
@@ -367,6 +384,7 @@ export type ActivityAttachmentUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activity?: Prisma.OperationalActivityUpdateOneRequiredWithoutAttachmentsNestedInput
   expense?: Prisma.ActivityExpenseUpdateOneWithoutAttachmentsNestedInput
+  inventoryMovement?: Prisma.InventoryMovementUpdateOneWithoutAttachmentsNestedInput
   uploadedBy?: Prisma.UserUpdateOneWithoutActivityAttachmentsUploadedNestedInput
 }
 
@@ -374,6 +392,7 @@ export type ActivityAttachmentUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   activityId?: Prisma.StringFieldUpdateOperationsInput | string
   expenseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inventoryMovementId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   originalFileName?: Prisma.StringFieldUpdateOperationsInput | string
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -387,6 +406,7 @@ export type ActivityAttachmentCreateManyInput = {
   id?: string
   activityId: string
   expenseId?: string | null
+  inventoryMovementId?: string | null
   originalFileName: string
   storageKey: string
   mimeType: string
@@ -410,6 +430,7 @@ export type ActivityAttachmentUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   activityId?: Prisma.StringFieldUpdateOperationsInput | string
   expenseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inventoryMovementId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   originalFileName?: Prisma.StringFieldUpdateOperationsInput | string
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -439,6 +460,7 @@ export type ActivityAttachmentCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   activityId?: Prisma.SortOrder
   expenseId?: Prisma.SortOrder
+  inventoryMovementId?: Prisma.SortOrder
   originalFileName?: Prisma.SortOrder
   storageKey?: Prisma.SortOrder
   mimeType?: Prisma.SortOrder
@@ -456,6 +478,7 @@ export type ActivityAttachmentMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   activityId?: Prisma.SortOrder
   expenseId?: Prisma.SortOrder
+  inventoryMovementId?: Prisma.SortOrder
   originalFileName?: Prisma.SortOrder
   storageKey?: Prisma.SortOrder
   mimeType?: Prisma.SortOrder
@@ -469,6 +492,7 @@ export type ActivityAttachmentMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   activityId?: Prisma.SortOrder
   expenseId?: Prisma.SortOrder
+  inventoryMovementId?: Prisma.SortOrder
   originalFileName?: Prisma.SortOrder
   storageKey?: Prisma.SortOrder
   mimeType?: Prisma.SortOrder
@@ -620,6 +644,48 @@ export type EnumAttachmentStorageProviderFieldUpdateOperationsInput = {
   set?: $Enums.AttachmentStorageProvider
 }
 
+export type ActivityAttachmentCreateNestedManyWithoutInventoryMovementInput = {
+  create?: Prisma.XOR<Prisma.ActivityAttachmentCreateWithoutInventoryMovementInput, Prisma.ActivityAttachmentUncheckedCreateWithoutInventoryMovementInput> | Prisma.ActivityAttachmentCreateWithoutInventoryMovementInput[] | Prisma.ActivityAttachmentUncheckedCreateWithoutInventoryMovementInput[]
+  connectOrCreate?: Prisma.ActivityAttachmentCreateOrConnectWithoutInventoryMovementInput | Prisma.ActivityAttachmentCreateOrConnectWithoutInventoryMovementInput[]
+  createMany?: Prisma.ActivityAttachmentCreateManyInventoryMovementInputEnvelope
+  connect?: Prisma.ActivityAttachmentWhereUniqueInput | Prisma.ActivityAttachmentWhereUniqueInput[]
+}
+
+export type ActivityAttachmentUncheckedCreateNestedManyWithoutInventoryMovementInput = {
+  create?: Prisma.XOR<Prisma.ActivityAttachmentCreateWithoutInventoryMovementInput, Prisma.ActivityAttachmentUncheckedCreateWithoutInventoryMovementInput> | Prisma.ActivityAttachmentCreateWithoutInventoryMovementInput[] | Prisma.ActivityAttachmentUncheckedCreateWithoutInventoryMovementInput[]
+  connectOrCreate?: Prisma.ActivityAttachmentCreateOrConnectWithoutInventoryMovementInput | Prisma.ActivityAttachmentCreateOrConnectWithoutInventoryMovementInput[]
+  createMany?: Prisma.ActivityAttachmentCreateManyInventoryMovementInputEnvelope
+  connect?: Prisma.ActivityAttachmentWhereUniqueInput | Prisma.ActivityAttachmentWhereUniqueInput[]
+}
+
+export type ActivityAttachmentUpdateManyWithoutInventoryMovementNestedInput = {
+  create?: Prisma.XOR<Prisma.ActivityAttachmentCreateWithoutInventoryMovementInput, Prisma.ActivityAttachmentUncheckedCreateWithoutInventoryMovementInput> | Prisma.ActivityAttachmentCreateWithoutInventoryMovementInput[] | Prisma.ActivityAttachmentUncheckedCreateWithoutInventoryMovementInput[]
+  connectOrCreate?: Prisma.ActivityAttachmentCreateOrConnectWithoutInventoryMovementInput | Prisma.ActivityAttachmentCreateOrConnectWithoutInventoryMovementInput[]
+  upsert?: Prisma.ActivityAttachmentUpsertWithWhereUniqueWithoutInventoryMovementInput | Prisma.ActivityAttachmentUpsertWithWhereUniqueWithoutInventoryMovementInput[]
+  createMany?: Prisma.ActivityAttachmentCreateManyInventoryMovementInputEnvelope
+  set?: Prisma.ActivityAttachmentWhereUniqueInput | Prisma.ActivityAttachmentWhereUniqueInput[]
+  disconnect?: Prisma.ActivityAttachmentWhereUniqueInput | Prisma.ActivityAttachmentWhereUniqueInput[]
+  delete?: Prisma.ActivityAttachmentWhereUniqueInput | Prisma.ActivityAttachmentWhereUniqueInput[]
+  connect?: Prisma.ActivityAttachmentWhereUniqueInput | Prisma.ActivityAttachmentWhereUniqueInput[]
+  update?: Prisma.ActivityAttachmentUpdateWithWhereUniqueWithoutInventoryMovementInput | Prisma.ActivityAttachmentUpdateWithWhereUniqueWithoutInventoryMovementInput[]
+  updateMany?: Prisma.ActivityAttachmentUpdateManyWithWhereWithoutInventoryMovementInput | Prisma.ActivityAttachmentUpdateManyWithWhereWithoutInventoryMovementInput[]
+  deleteMany?: Prisma.ActivityAttachmentScalarWhereInput | Prisma.ActivityAttachmentScalarWhereInput[]
+}
+
+export type ActivityAttachmentUncheckedUpdateManyWithoutInventoryMovementNestedInput = {
+  create?: Prisma.XOR<Prisma.ActivityAttachmentCreateWithoutInventoryMovementInput, Prisma.ActivityAttachmentUncheckedCreateWithoutInventoryMovementInput> | Prisma.ActivityAttachmentCreateWithoutInventoryMovementInput[] | Prisma.ActivityAttachmentUncheckedCreateWithoutInventoryMovementInput[]
+  connectOrCreate?: Prisma.ActivityAttachmentCreateOrConnectWithoutInventoryMovementInput | Prisma.ActivityAttachmentCreateOrConnectWithoutInventoryMovementInput[]
+  upsert?: Prisma.ActivityAttachmentUpsertWithWhereUniqueWithoutInventoryMovementInput | Prisma.ActivityAttachmentUpsertWithWhereUniqueWithoutInventoryMovementInput[]
+  createMany?: Prisma.ActivityAttachmentCreateManyInventoryMovementInputEnvelope
+  set?: Prisma.ActivityAttachmentWhereUniqueInput | Prisma.ActivityAttachmentWhereUniqueInput[]
+  disconnect?: Prisma.ActivityAttachmentWhereUniqueInput | Prisma.ActivityAttachmentWhereUniqueInput[]
+  delete?: Prisma.ActivityAttachmentWhereUniqueInput | Prisma.ActivityAttachmentWhereUniqueInput[]
+  connect?: Prisma.ActivityAttachmentWhereUniqueInput | Prisma.ActivityAttachmentWhereUniqueInput[]
+  update?: Prisma.ActivityAttachmentUpdateWithWhereUniqueWithoutInventoryMovementInput | Prisma.ActivityAttachmentUpdateWithWhereUniqueWithoutInventoryMovementInput[]
+  updateMany?: Prisma.ActivityAttachmentUpdateManyWithWhereWithoutInventoryMovementInput | Prisma.ActivityAttachmentUpdateManyWithWhereWithoutInventoryMovementInput[]
+  deleteMany?: Prisma.ActivityAttachmentScalarWhereInput | Prisma.ActivityAttachmentScalarWhereInput[]
+}
+
 export type ActivityAttachmentCreateWithoutUploadedByInput = {
   id?: string
   originalFileName: string
@@ -630,12 +696,14 @@ export type ActivityAttachmentCreateWithoutUploadedByInput = {
   createdAt?: Date | string
   activity: Prisma.OperationalActivityCreateNestedOneWithoutAttachmentsInput
   expense?: Prisma.ActivityExpenseCreateNestedOneWithoutAttachmentsInput
+  inventoryMovement?: Prisma.InventoryMovementCreateNestedOneWithoutAttachmentsInput
 }
 
 export type ActivityAttachmentUncheckedCreateWithoutUploadedByInput = {
   id?: string
   activityId: string
   expenseId?: string | null
+  inventoryMovementId?: string | null
   originalFileName: string
   storageKey: string
   mimeType: string
@@ -677,6 +745,7 @@ export type ActivityAttachmentScalarWhereInput = {
   id?: Prisma.StringFilter<"ActivityAttachment"> | string
   activityId?: Prisma.StringFilter<"ActivityAttachment"> | string
   expenseId?: Prisma.StringNullableFilter<"ActivityAttachment"> | string | null
+  inventoryMovementId?: Prisma.StringNullableFilter<"ActivityAttachment"> | string | null
   originalFileName?: Prisma.StringFilter<"ActivityAttachment"> | string
   storageKey?: Prisma.StringFilter<"ActivityAttachment"> | string
   mimeType?: Prisma.StringFilter<"ActivityAttachment"> | string
@@ -695,12 +764,14 @@ export type ActivityAttachmentCreateWithoutActivityInput = {
   storageProvider?: $Enums.AttachmentStorageProvider
   createdAt?: Date | string
   expense?: Prisma.ActivityExpenseCreateNestedOneWithoutAttachmentsInput
+  inventoryMovement?: Prisma.InventoryMovementCreateNestedOneWithoutAttachmentsInput
   uploadedBy?: Prisma.UserCreateNestedOneWithoutActivityAttachmentsUploadedInput
 }
 
 export type ActivityAttachmentUncheckedCreateWithoutActivityInput = {
   id?: string
   expenseId?: string | null
+  inventoryMovementId?: string | null
   originalFileName: string
   storageKey: string
   mimeType: string
@@ -745,12 +816,14 @@ export type ActivityAttachmentCreateWithoutExpenseInput = {
   storageProvider?: $Enums.AttachmentStorageProvider
   createdAt?: Date | string
   activity: Prisma.OperationalActivityCreateNestedOneWithoutAttachmentsInput
+  inventoryMovement?: Prisma.InventoryMovementCreateNestedOneWithoutAttachmentsInput
   uploadedBy?: Prisma.UserCreateNestedOneWithoutActivityAttachmentsUploadedInput
 }
 
 export type ActivityAttachmentUncheckedCreateWithoutExpenseInput = {
   id?: string
   activityId: string
+  inventoryMovementId?: string | null
   originalFileName: string
   storageKey: string
   mimeType: string
@@ -786,10 +859,63 @@ export type ActivityAttachmentUpdateManyWithWhereWithoutExpenseInput = {
   data: Prisma.XOR<Prisma.ActivityAttachmentUpdateManyMutationInput, Prisma.ActivityAttachmentUncheckedUpdateManyWithoutExpenseInput>
 }
 
+export type ActivityAttachmentCreateWithoutInventoryMovementInput = {
+  id?: string
+  originalFileName: string
+  storageKey: string
+  mimeType: string
+  sizeBytes: bigint | number
+  storageProvider?: $Enums.AttachmentStorageProvider
+  createdAt?: Date | string
+  activity: Prisma.OperationalActivityCreateNestedOneWithoutAttachmentsInput
+  expense?: Prisma.ActivityExpenseCreateNestedOneWithoutAttachmentsInput
+  uploadedBy?: Prisma.UserCreateNestedOneWithoutActivityAttachmentsUploadedInput
+}
+
+export type ActivityAttachmentUncheckedCreateWithoutInventoryMovementInput = {
+  id?: string
+  activityId: string
+  expenseId?: string | null
+  originalFileName: string
+  storageKey: string
+  mimeType: string
+  sizeBytes: bigint | number
+  storageProvider?: $Enums.AttachmentStorageProvider
+  uploadedById?: string | null
+  createdAt?: Date | string
+}
+
+export type ActivityAttachmentCreateOrConnectWithoutInventoryMovementInput = {
+  where: Prisma.ActivityAttachmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.ActivityAttachmentCreateWithoutInventoryMovementInput, Prisma.ActivityAttachmentUncheckedCreateWithoutInventoryMovementInput>
+}
+
+export type ActivityAttachmentCreateManyInventoryMovementInputEnvelope = {
+  data: Prisma.ActivityAttachmentCreateManyInventoryMovementInput | Prisma.ActivityAttachmentCreateManyInventoryMovementInput[]
+  skipDuplicates?: boolean
+}
+
+export type ActivityAttachmentUpsertWithWhereUniqueWithoutInventoryMovementInput = {
+  where: Prisma.ActivityAttachmentWhereUniqueInput
+  update: Prisma.XOR<Prisma.ActivityAttachmentUpdateWithoutInventoryMovementInput, Prisma.ActivityAttachmentUncheckedUpdateWithoutInventoryMovementInput>
+  create: Prisma.XOR<Prisma.ActivityAttachmentCreateWithoutInventoryMovementInput, Prisma.ActivityAttachmentUncheckedCreateWithoutInventoryMovementInput>
+}
+
+export type ActivityAttachmentUpdateWithWhereUniqueWithoutInventoryMovementInput = {
+  where: Prisma.ActivityAttachmentWhereUniqueInput
+  data: Prisma.XOR<Prisma.ActivityAttachmentUpdateWithoutInventoryMovementInput, Prisma.ActivityAttachmentUncheckedUpdateWithoutInventoryMovementInput>
+}
+
+export type ActivityAttachmentUpdateManyWithWhereWithoutInventoryMovementInput = {
+  where: Prisma.ActivityAttachmentScalarWhereInput
+  data: Prisma.XOR<Prisma.ActivityAttachmentUpdateManyMutationInput, Prisma.ActivityAttachmentUncheckedUpdateManyWithoutInventoryMovementInput>
+}
+
 export type ActivityAttachmentCreateManyUploadedByInput = {
   id?: string
   activityId: string
   expenseId?: string | null
+  inventoryMovementId?: string | null
   originalFileName: string
   storageKey: string
   mimeType: string
@@ -808,12 +934,14 @@ export type ActivityAttachmentUpdateWithoutUploadedByInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activity?: Prisma.OperationalActivityUpdateOneRequiredWithoutAttachmentsNestedInput
   expense?: Prisma.ActivityExpenseUpdateOneWithoutAttachmentsNestedInput
+  inventoryMovement?: Prisma.InventoryMovementUpdateOneWithoutAttachmentsNestedInput
 }
 
 export type ActivityAttachmentUncheckedUpdateWithoutUploadedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   activityId?: Prisma.StringFieldUpdateOperationsInput | string
   expenseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inventoryMovementId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   originalFileName?: Prisma.StringFieldUpdateOperationsInput | string
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -826,6 +954,7 @@ export type ActivityAttachmentUncheckedUpdateManyWithoutUploadedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   activityId?: Prisma.StringFieldUpdateOperationsInput | string
   expenseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inventoryMovementId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   originalFileName?: Prisma.StringFieldUpdateOperationsInput | string
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -837,6 +966,7 @@ export type ActivityAttachmentUncheckedUpdateManyWithoutUploadedByInput = {
 export type ActivityAttachmentCreateManyActivityInput = {
   id?: string
   expenseId?: string | null
+  inventoryMovementId?: string | null
   originalFileName: string
   storageKey: string
   mimeType: string
@@ -855,12 +985,14 @@ export type ActivityAttachmentUpdateWithoutActivityInput = {
   storageProvider?: Prisma.EnumAttachmentStorageProviderFieldUpdateOperationsInput | $Enums.AttachmentStorageProvider
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expense?: Prisma.ActivityExpenseUpdateOneWithoutAttachmentsNestedInput
+  inventoryMovement?: Prisma.InventoryMovementUpdateOneWithoutAttachmentsNestedInput
   uploadedBy?: Prisma.UserUpdateOneWithoutActivityAttachmentsUploadedNestedInput
 }
 
 export type ActivityAttachmentUncheckedUpdateWithoutActivityInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   expenseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inventoryMovementId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   originalFileName?: Prisma.StringFieldUpdateOperationsInput | string
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -873,6 +1005,7 @@ export type ActivityAttachmentUncheckedUpdateWithoutActivityInput = {
 export type ActivityAttachmentUncheckedUpdateManyWithoutActivityInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   expenseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inventoryMovementId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   originalFileName?: Prisma.StringFieldUpdateOperationsInput | string
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -885,6 +1018,7 @@ export type ActivityAttachmentUncheckedUpdateManyWithoutActivityInput = {
 export type ActivityAttachmentCreateManyExpenseInput = {
   id?: string
   activityId: string
+  inventoryMovementId?: string | null
   originalFileName: string
   storageKey: string
   mimeType: string
@@ -903,12 +1037,14 @@ export type ActivityAttachmentUpdateWithoutExpenseInput = {
   storageProvider?: Prisma.EnumAttachmentStorageProviderFieldUpdateOperationsInput | $Enums.AttachmentStorageProvider
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activity?: Prisma.OperationalActivityUpdateOneRequiredWithoutAttachmentsNestedInput
+  inventoryMovement?: Prisma.InventoryMovementUpdateOneWithoutAttachmentsNestedInput
   uploadedBy?: Prisma.UserUpdateOneWithoutActivityAttachmentsUploadedNestedInput
 }
 
 export type ActivityAttachmentUncheckedUpdateWithoutExpenseInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   activityId?: Prisma.StringFieldUpdateOperationsInput | string
+  inventoryMovementId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   originalFileName?: Prisma.StringFieldUpdateOperationsInput | string
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -921,6 +1057,59 @@ export type ActivityAttachmentUncheckedUpdateWithoutExpenseInput = {
 export type ActivityAttachmentUncheckedUpdateManyWithoutExpenseInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   activityId?: Prisma.StringFieldUpdateOperationsInput | string
+  inventoryMovementId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalFileName?: Prisma.StringFieldUpdateOperationsInput | string
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  sizeBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  storageProvider?: Prisma.EnumAttachmentStorageProviderFieldUpdateOperationsInput | $Enums.AttachmentStorageProvider
+  uploadedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ActivityAttachmentCreateManyInventoryMovementInput = {
+  id?: string
+  activityId: string
+  expenseId?: string | null
+  originalFileName: string
+  storageKey: string
+  mimeType: string
+  sizeBytes: bigint | number
+  storageProvider?: $Enums.AttachmentStorageProvider
+  uploadedById?: string | null
+  createdAt?: Date | string
+}
+
+export type ActivityAttachmentUpdateWithoutInventoryMovementInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  originalFileName?: Prisma.StringFieldUpdateOperationsInput | string
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  sizeBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  storageProvider?: Prisma.EnumAttachmentStorageProviderFieldUpdateOperationsInput | $Enums.AttachmentStorageProvider
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activity?: Prisma.OperationalActivityUpdateOneRequiredWithoutAttachmentsNestedInput
+  expense?: Prisma.ActivityExpenseUpdateOneWithoutAttachmentsNestedInput
+  uploadedBy?: Prisma.UserUpdateOneWithoutActivityAttachmentsUploadedNestedInput
+}
+
+export type ActivityAttachmentUncheckedUpdateWithoutInventoryMovementInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  activityId?: Prisma.StringFieldUpdateOperationsInput | string
+  expenseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalFileName?: Prisma.StringFieldUpdateOperationsInput | string
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  sizeBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  storageProvider?: Prisma.EnumAttachmentStorageProviderFieldUpdateOperationsInput | $Enums.AttachmentStorageProvider
+  uploadedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ActivityAttachmentUncheckedUpdateManyWithoutInventoryMovementInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  activityId?: Prisma.StringFieldUpdateOperationsInput | string
+  expenseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   originalFileName?: Prisma.StringFieldUpdateOperationsInput | string
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -936,6 +1125,7 @@ export type ActivityAttachmentSelect<ExtArgs extends runtime.Types.Extensions.In
   id?: boolean
   activityId?: boolean
   expenseId?: boolean
+  inventoryMovementId?: boolean
   originalFileName?: boolean
   storageKey?: boolean
   mimeType?: boolean
@@ -945,6 +1135,7 @@ export type ActivityAttachmentSelect<ExtArgs extends runtime.Types.Extensions.In
   createdAt?: boolean
   activity?: boolean | Prisma.OperationalActivityDefaultArgs<ExtArgs>
   expense?: boolean | Prisma.ActivityAttachment$expenseArgs<ExtArgs>
+  inventoryMovement?: boolean | Prisma.ActivityAttachment$inventoryMovementArgs<ExtArgs>
   uploadedBy?: boolean | Prisma.ActivityAttachment$uploadedByArgs<ExtArgs>
 }, ExtArgs["result"]["activityAttachment"]>
 
@@ -954,6 +1145,7 @@ export type ActivityAttachmentSelectScalar = {
   id?: boolean
   activityId?: boolean
   expenseId?: boolean
+  inventoryMovementId?: boolean
   originalFileName?: boolean
   storageKey?: boolean
   mimeType?: boolean
@@ -963,10 +1155,11 @@ export type ActivityAttachmentSelectScalar = {
   createdAt?: boolean
 }
 
-export type ActivityAttachmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "activityId" | "expenseId" | "originalFileName" | "storageKey" | "mimeType" | "sizeBytes" | "storageProvider" | "uploadedById" | "createdAt", ExtArgs["result"]["activityAttachment"]>
+export type ActivityAttachmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "activityId" | "expenseId" | "inventoryMovementId" | "originalFileName" | "storageKey" | "mimeType" | "sizeBytes" | "storageProvider" | "uploadedById" | "createdAt", ExtArgs["result"]["activityAttachment"]>
 export type ActivityAttachmentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   activity?: boolean | Prisma.OperationalActivityDefaultArgs<ExtArgs>
   expense?: boolean | Prisma.ActivityAttachment$expenseArgs<ExtArgs>
+  inventoryMovement?: boolean | Prisma.ActivityAttachment$inventoryMovementArgs<ExtArgs>
   uploadedBy?: boolean | Prisma.ActivityAttachment$uploadedByArgs<ExtArgs>
 }
 
@@ -975,12 +1168,14 @@ export type $ActivityAttachmentPayload<ExtArgs extends runtime.Types.Extensions.
   objects: {
     activity: Prisma.$OperationalActivityPayload<ExtArgs>
     expense: Prisma.$ActivityExpensePayload<ExtArgs> | null
+    inventoryMovement: Prisma.$InventoryMovementPayload<ExtArgs> | null
     uploadedBy: Prisma.$UserPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     activityId: string
     expenseId: string | null
+    inventoryMovementId: string | null
     originalFileName: string
     storageKey: string
     mimeType: string
@@ -1330,6 +1525,7 @@ export interface Prisma__ActivityAttachmentClient<T, Null = never, ExtArgs exten
   readonly [Symbol.toStringTag]: "PrismaPromise"
   activity<T extends Prisma.OperationalActivityDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OperationalActivityDefaultArgs<ExtArgs>>): Prisma.Prisma__OperationalActivityClient<runtime.Types.Result.GetResult<Prisma.$OperationalActivityPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   expense<T extends Prisma.ActivityAttachment$expenseArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ActivityAttachment$expenseArgs<ExtArgs>>): Prisma.Prisma__ActivityExpenseClient<runtime.Types.Result.GetResult<Prisma.$ActivityExpensePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  inventoryMovement<T extends Prisma.ActivityAttachment$inventoryMovementArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ActivityAttachment$inventoryMovementArgs<ExtArgs>>): Prisma.Prisma__InventoryMovementClient<runtime.Types.Result.GetResult<Prisma.$InventoryMovementPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   uploadedBy<T extends Prisma.ActivityAttachment$uploadedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ActivityAttachment$uploadedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1363,6 +1559,7 @@ export interface ActivityAttachmentFieldRefs {
   readonly id: Prisma.FieldRef<"ActivityAttachment", 'String'>
   readonly activityId: Prisma.FieldRef<"ActivityAttachment", 'String'>
   readonly expenseId: Prisma.FieldRef<"ActivityAttachment", 'String'>
+  readonly inventoryMovementId: Prisma.FieldRef<"ActivityAttachment", 'String'>
   readonly originalFileName: Prisma.FieldRef<"ActivityAttachment", 'String'>
   readonly storageKey: Prisma.FieldRef<"ActivityAttachment", 'String'>
   readonly mimeType: Prisma.FieldRef<"ActivityAttachment", 'String'>
@@ -1734,6 +1931,25 @@ export type ActivityAttachment$expenseArgs<ExtArgs extends runtime.Types.Extensi
    */
   include?: Prisma.ActivityExpenseInclude<ExtArgs> | null
   where?: Prisma.ActivityExpenseWhereInput
+}
+
+/**
+ * ActivityAttachment.inventoryMovement
+ */
+export type ActivityAttachment$inventoryMovementArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InventoryMovement
+   */
+  select?: Prisma.InventoryMovementSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InventoryMovement
+   */
+  omit?: Prisma.InventoryMovementOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InventoryMovementInclude<ExtArgs> | null
+  where?: Prisma.InventoryMovementWhereInput
 }
 
 /**

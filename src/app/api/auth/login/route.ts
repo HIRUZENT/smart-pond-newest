@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         {
           success: false,
-          message: "Email atau password tidak valid.",
+          message: "Email atau password salah.",
         },
         { status: 401 }
       );
@@ -69,7 +69,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         {
           success: false,
-          message: "Email atau password tidak valid.",
+          message: "Email atau password salah.",
         },
         { status: 401 }
       );

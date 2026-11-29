@@ -2,41 +2,155 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { authorizeApi } from "@/lib/auth/authorization";
 import { apiError, isPrismaUniqueError } from "@/lib/api-response";
+import { getInventoryStatus } from "@/lib/inventory";
+
+const PAGE_SIZE_DEFAULT = 6;
+const PAGE_SIZE_MAX = 50;
+const VALID_STATUS_FILTERS = [
+  "ALL",
+  "AMAN",
+  "STOK_RENDAH",
+  "HABIS",
+] as const;
+
+function hasAtMostThreeDecimals(value: number) {
+  const scaled = value * 1000;
+  return Math.abs(scaled - Math.round(scaled)) < 1e-7;
+}
 
 export async function GET(request: NextRequest) {
   const auth = await authorizeApi(["ADMIN", "PENGELOLA"]);
   if (!auth.ok) return auth.response;
-  const search = request.nextUrl.searchParams.get("search")?.trim() ?? "";
-  const status = request.nextUrl.searchParams.get("status");
-  const data = await prisma.inventoryItem.findMany({
-    where: { ...(search ? { name: { contains: search } } : {}), ...(status === "active" ? { isActive: true } : {}) },
+
+  const params = request.nextUrl.searchParams;
+  const search = params.get("search")?.trim().toLocaleLowerCase("id-ID") ?? "";
+  const rawStatus = params.get("status") ?? "ALL";
+  if (!VALID_STATUS_FILTERS.includes(rawStatus as (typeof VALID_STATUS_FILTERS)[number])) {
+    return apiError("Filter status persediaan tidak valid.");
+  }
+
+  const requestedPage = Math.max(1, Number.parseInt(params.get("page") ?? "1", 10) || 1);
+  const requestedLimit = Number.parseInt(params.get("limit") ?? String(PAGE_SIZE_DEFAULT), 10) || PAGE_SIZE_DEFAULT;
+  const limit = Math.min(PAGE_SIZE_MAX, Math.max(1, requestedLimit));
+
+  const items = await prisma.inventoryItem.findMany({
+    where: { isActive: true },
     include: { _count: { select: { movements: true } } },
     orderBy: { name: "asc" },
   });
-  return NextResponse.json({ success: true, data });
+
+  const normalized = items.map((item) => {
+    const currentStock = Number(item.currentStock);
+    const minimumStock = Number(item.minimumStock);
+    return {
+      id: item.id,
+      name: item.name,
+      unit: item.unit,
+      currentStock,
+      minimumStock,
+      status: getInventoryStatus(currentStock, minimumStock),
+      movementCount: item._count.movements,
+    };
+  });
+
+  const counts = {
+    ALL: normalized.length,
+    AMAN: normalized.filter((item) => item.status === "AMAN").length,
+    STOK_RENDAH: normalized.filter((item) => item.status === "STOK_RENDAH").length,
+    HABIS: normalized.filter((item) => item.status === "HABIS").length,
+  };
+
+  const filtered = normalized.filter((item) => {
+    const matchesSearch = !search || item.name.toLocaleLowerCase("id-ID").includes(search);
+    const matchesStatus = rawStatus === "ALL" || item.status === rawStatus;
+    return matchesSearch && matchesStatus;
+  });
+
+  const total = filtered.length;
+  const totalPages = Math.max(1, Math.ceil(total / limit));
+  const page = Math.min(requestedPage, totalPages);
+  const data = filtered.slice((page - 1) * limit, page * limit);
+
+  return NextResponse.json({
+    success: true,
+    data,
+    counts,
+    meta: { page, limit, total, totalPages },
+  });
 }
 
 export async function POST(request: NextRequest) {
   const auth = await authorizeApi(["ADMIN", "PENGELOLA"]);
   if (!auth.ok) return auth.response;
-  const body = await request.json().catch(() => null);
-  const name = String(body?.name ?? "").trim();
-  const unit = String(body?.unit ?? "").trim();
-  const minimumStock = Number(body?.minimumStock ?? 0);
-  if (!name || !unit || name.length > 120 || unit.length > 30 || !Number.isFinite(minimumStock) || minimumStock < 0) {
-    return apiError("Nama, satuan, dan batas minimum stok harus valid.");
+
+  const body: unknown = await request.json().catch(() => null);
+  if (typeof body !== "object" || body === null || Array.isArray(body)) {
+    return apiError("Data barang tidak valid.");
   }
+
+  const payload = body as Record<string, unknown>;
+  const name = typeof payload.name === "string" ? payload.name.trim() : "";
+  const unit = typeof payload.unit === "string" ? payload.unit.trim() : "";
+  const minimumStock = Number(payload.minimumStock);
+
+  if (
+    !name ||
+    name.length > 120 ||
+    !unit ||
+    unit.length > 30 ||
+    !Number.isFinite(minimumStock) ||
+    minimumStock < 0 ||
+    !hasAtMostThreeDecimals(minimumStock)
+  ) {
+    return apiError("Nama barang, satuan, dan batas minimum harus diisi dengan benar. Batas minimum tidak boleh negatif dan maksimal 3 angka desimal.");
+  }
+
   try {
-    const data = await prisma.inventoryItem.create({
-      data: { name, unit, minimumStock, currentStock: 0, createdById: auth.context.user.id },
+    const data = await prisma.$transaction(async (tx) => {
+      const item = await tx.inventoryItem.create({
+        data: {
+          name,
+          unit,
+          minimumStock,
+          currentStock: 0,
+          createdById: auth.context.user.id,
+        },
+      });
+      await tx.auditLog.create({
+        data: {
+          actorId: auth.context.user.id,
+          action: "CREATE_INVENTORY_ITEM",
+          entityType: "INVENTORY_ITEM",
+          entityId: item.id,
+          afterData: {
+            name: item.name,
+            unit: item.unit,
+            minimumStock: Number(item.minimumStock),
+            currentStock: 0,
+          },
+        },
+      });
+      return item;
     });
-    await prisma.auditLog.create({
-      data: { actorId: auth.context.user.id, action: "CREATE_INVENTORY_ITEM", entityType: "INVENTORY_ITEM", entityId: data.id },
-    });
-    return NextResponse.json({ success: true, data }, { status: 201 });
+
+    return NextResponse.json(
+      {
+        success: true,
+        data: {
+          ...data,
+          currentStock: Number(data.currentStock),
+          minimumStock: Number(data.minimumStock),
+          status: getInventoryStatus(Number(data.currentStock), Number(data.minimumStock)),
+          movementCount: 0,
+        },
+      },
+      { status: 201 },
+    );
   } catch (error) {
-    if (isPrismaUniqueError(error)) return apiError("Nama barang sudah digunakan.", 409);
+    if (isPrismaUniqueError(error)) {
+      return apiError("Nama barang sudah digunakan. Gunakan nama barang lain.", 409);
+    }
     console.error("CREATE_INVENTORY_ITEM", error);
-    return apiError("Gagal membuat barang.", 500);
+    return apiError("Gagal menyimpan barang persediaan.", 500);
   }
 }

@@ -299,6 +299,7 @@ export type DeviceWhereInput = {
   reminderRules?: Prisma.ReminderRuleListRelationFilter
   conditions?: Prisma.ReminderConditionListRelationFilter
   feederExecutions?: Prisma.FeederExecutionListRelationFilter
+  operationalActivities?: Prisma.OperationalActivityListRelationFilter
 }
 
 export type DeviceOrderByWithRelationInput = {
@@ -324,6 +325,7 @@ export type DeviceOrderByWithRelationInput = {
   reminderRules?: Prisma.ReminderRuleOrderByRelationAggregateInput
   conditions?: Prisma.ReminderConditionOrderByRelationAggregateInput
   feederExecutions?: Prisma.FeederExecutionOrderByRelationAggregateInput
+  operationalActivities?: Prisma.OperationalActivityOrderByRelationAggregateInput
   _relevance?: Prisma.DeviceOrderByRelevanceInput
 }
 
@@ -353,6 +355,7 @@ export type DeviceWhereUniqueInput = Prisma.AtLeast<{
   reminderRules?: Prisma.ReminderRuleListRelationFilter
   conditions?: Prisma.ReminderConditionListRelationFilter
   feederExecutions?: Prisma.FeederExecutionListRelationFilter
+  operationalActivities?: Prisma.OperationalActivityListRelationFilter
 }, "id" | "deviceCode" | "tokenId">
 
 export type DeviceOrderByWithAggregationInput = {
@@ -420,6 +423,7 @@ export type DeviceCreateInput = {
   reminderRules?: Prisma.ReminderRuleCreateNestedManyWithoutFeederDeviceInput
   conditions?: Prisma.ReminderConditionCreateNestedManyWithoutDeviceInput
   feederExecutions?: Prisma.FeederExecutionCreateNestedManyWithoutDeviceInput
+  operationalActivities?: Prisma.OperationalActivityCreateNestedManyWithoutResponsibleDeviceInput
 }
 
 export type DeviceUncheckedCreateInput = {
@@ -443,6 +447,7 @@ export type DeviceUncheckedCreateInput = {
   reminderRules?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutFeederDeviceInput
   conditions?: Prisma.ReminderConditionUncheckedCreateNestedManyWithoutDeviceInput
   feederExecutions?: Prisma.FeederExecutionUncheckedCreateNestedManyWithoutDeviceInput
+  operationalActivities?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutResponsibleDeviceInput
 }
 
 export type DeviceUpdateInput = {
@@ -466,6 +471,7 @@ export type DeviceUpdateInput = {
   reminderRules?: Prisma.ReminderRuleUpdateManyWithoutFeederDeviceNestedInput
   conditions?: Prisma.ReminderConditionUpdateManyWithoutDeviceNestedInput
   feederExecutions?: Prisma.FeederExecutionUpdateManyWithoutDeviceNestedInput
+  operationalActivities?: Prisma.OperationalActivityUpdateManyWithoutResponsibleDeviceNestedInput
 }
 
 export type DeviceUncheckedUpdateInput = {
@@ -489,6 +495,7 @@ export type DeviceUncheckedUpdateInput = {
   reminderRules?: Prisma.ReminderRuleUncheckedUpdateManyWithoutFeederDeviceNestedInput
   conditions?: Prisma.ReminderConditionUncheckedUpdateManyWithoutDeviceNestedInput
   feederExecutions?: Prisma.FeederExecutionUncheckedUpdateManyWithoutDeviceNestedInput
+  operationalActivities?: Prisma.OperationalActivityUncheckedUpdateManyWithoutResponsibleDeviceNestedInput
 }
 
 export type DeviceCreateManyInput = {
@@ -787,6 +794,22 @@ export type DeviceUpdateOneWithoutConditionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.DeviceUpdateToOneWithWhereWithoutConditionsInput, Prisma.DeviceUpdateWithoutConditionsInput>, Prisma.DeviceUncheckedUpdateWithoutConditionsInput>
 }
 
+export type DeviceCreateNestedOneWithoutOperationalActivitiesInput = {
+  create?: Prisma.XOR<Prisma.DeviceCreateWithoutOperationalActivitiesInput, Prisma.DeviceUncheckedCreateWithoutOperationalActivitiesInput>
+  connectOrCreate?: Prisma.DeviceCreateOrConnectWithoutOperationalActivitiesInput
+  connect?: Prisma.DeviceWhereUniqueInput
+}
+
+export type DeviceUpdateOneWithoutOperationalActivitiesNestedInput = {
+  create?: Prisma.XOR<Prisma.DeviceCreateWithoutOperationalActivitiesInput, Prisma.DeviceUncheckedCreateWithoutOperationalActivitiesInput>
+  connectOrCreate?: Prisma.DeviceCreateOrConnectWithoutOperationalActivitiesInput
+  upsert?: Prisma.DeviceUpsertWithoutOperationalActivitiesInput
+  disconnect?: Prisma.DeviceWhereInput | boolean
+  delete?: Prisma.DeviceWhereInput | boolean
+  connect?: Prisma.DeviceWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DeviceUpdateToOneWithWhereWithoutOperationalActivitiesInput, Prisma.DeviceUpdateWithoutOperationalActivitiesInput>, Prisma.DeviceUncheckedUpdateWithoutOperationalActivitiesInput>
+}
+
 export type DeviceCreateNestedOneWithoutFeederExecutionsInput = {
   create?: Prisma.XOR<Prisma.DeviceCreateWithoutFeederExecutionsInput, Prisma.DeviceUncheckedCreateWithoutFeederExecutionsInput>
   connectOrCreate?: Prisma.DeviceCreateOrConnectWithoutFeederExecutionsInput
@@ -821,6 +844,7 @@ export type DeviceCreateWithoutCreatedByInput = {
   reminderRules?: Prisma.ReminderRuleCreateNestedManyWithoutFeederDeviceInput
   conditions?: Prisma.ReminderConditionCreateNestedManyWithoutDeviceInput
   feederExecutions?: Prisma.FeederExecutionCreateNestedManyWithoutDeviceInput
+  operationalActivities?: Prisma.OperationalActivityCreateNestedManyWithoutResponsibleDeviceInput
 }
 
 export type DeviceUncheckedCreateWithoutCreatedByInput = {
@@ -843,6 +867,7 @@ export type DeviceUncheckedCreateWithoutCreatedByInput = {
   reminderRules?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutFeederDeviceInput
   conditions?: Prisma.ReminderConditionUncheckedCreateNestedManyWithoutDeviceInput
   feederExecutions?: Prisma.FeederExecutionUncheckedCreateNestedManyWithoutDeviceInput
+  operationalActivities?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutResponsibleDeviceInput
 }
 
 export type DeviceCreateOrConnectWithoutCreatedByInput = {
@@ -912,6 +937,7 @@ export type DeviceCreateWithoutPondInput = {
   reminderRules?: Prisma.ReminderRuleCreateNestedManyWithoutFeederDeviceInput
   conditions?: Prisma.ReminderConditionCreateNestedManyWithoutDeviceInput
   feederExecutions?: Prisma.FeederExecutionCreateNestedManyWithoutDeviceInput
+  operationalActivities?: Prisma.OperationalActivityCreateNestedManyWithoutResponsibleDeviceInput
 }
 
 export type DeviceUncheckedCreateWithoutPondInput = {
@@ -934,6 +960,7 @@ export type DeviceUncheckedCreateWithoutPondInput = {
   reminderRules?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutFeederDeviceInput
   conditions?: Prisma.ReminderConditionUncheckedCreateNestedManyWithoutDeviceInput
   feederExecutions?: Prisma.FeederExecutionUncheckedCreateNestedManyWithoutDeviceInput
+  operationalActivities?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutResponsibleDeviceInput
 }
 
 export type DeviceCreateOrConnectWithoutPondInput = {
@@ -982,6 +1009,7 @@ export type DeviceCreateWithoutReadingsInput = {
   reminderRules?: Prisma.ReminderRuleCreateNestedManyWithoutFeederDeviceInput
   conditions?: Prisma.ReminderConditionCreateNestedManyWithoutDeviceInput
   feederExecutions?: Prisma.FeederExecutionCreateNestedManyWithoutDeviceInput
+  operationalActivities?: Prisma.OperationalActivityCreateNestedManyWithoutResponsibleDeviceInput
 }
 
 export type DeviceUncheckedCreateWithoutReadingsInput = {
@@ -1004,6 +1032,7 @@ export type DeviceUncheckedCreateWithoutReadingsInput = {
   reminderRules?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutFeederDeviceInput
   conditions?: Prisma.ReminderConditionUncheckedCreateNestedManyWithoutDeviceInput
   feederExecutions?: Prisma.FeederExecutionUncheckedCreateNestedManyWithoutDeviceInput
+  operationalActivities?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutResponsibleDeviceInput
 }
 
 export type DeviceCreateOrConnectWithoutReadingsInput = {
@@ -1042,6 +1071,7 @@ export type DeviceUpdateWithoutReadingsInput = {
   reminderRules?: Prisma.ReminderRuleUpdateManyWithoutFeederDeviceNestedInput
   conditions?: Prisma.ReminderConditionUpdateManyWithoutDeviceNestedInput
   feederExecutions?: Prisma.FeederExecutionUpdateManyWithoutDeviceNestedInput
+  operationalActivities?: Prisma.OperationalActivityUpdateManyWithoutResponsibleDeviceNestedInput
 }
 
 export type DeviceUncheckedUpdateWithoutReadingsInput = {
@@ -1064,6 +1094,7 @@ export type DeviceUncheckedUpdateWithoutReadingsInput = {
   reminderRules?: Prisma.ReminderRuleUncheckedUpdateManyWithoutFeederDeviceNestedInput
   conditions?: Prisma.ReminderConditionUncheckedUpdateManyWithoutDeviceNestedInput
   feederExecutions?: Prisma.FeederExecutionUncheckedUpdateManyWithoutDeviceNestedInput
+  operationalActivities?: Prisma.OperationalActivityUncheckedUpdateManyWithoutResponsibleDeviceNestedInput
 }
 
 export type DeviceCreateWithoutMetricReadingsInput = {
@@ -1086,6 +1117,7 @@ export type DeviceCreateWithoutMetricReadingsInput = {
   reminderRules?: Prisma.ReminderRuleCreateNestedManyWithoutFeederDeviceInput
   conditions?: Prisma.ReminderConditionCreateNestedManyWithoutDeviceInput
   feederExecutions?: Prisma.FeederExecutionCreateNestedManyWithoutDeviceInput
+  operationalActivities?: Prisma.OperationalActivityCreateNestedManyWithoutResponsibleDeviceInput
 }
 
 export type DeviceUncheckedCreateWithoutMetricReadingsInput = {
@@ -1108,6 +1140,7 @@ export type DeviceUncheckedCreateWithoutMetricReadingsInput = {
   reminderRules?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutFeederDeviceInput
   conditions?: Prisma.ReminderConditionUncheckedCreateNestedManyWithoutDeviceInput
   feederExecutions?: Prisma.FeederExecutionUncheckedCreateNestedManyWithoutDeviceInput
+  operationalActivities?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutResponsibleDeviceInput
 }
 
 export type DeviceCreateOrConnectWithoutMetricReadingsInput = {
@@ -1146,6 +1179,7 @@ export type DeviceUpdateWithoutMetricReadingsInput = {
   reminderRules?: Prisma.ReminderRuleUpdateManyWithoutFeederDeviceNestedInput
   conditions?: Prisma.ReminderConditionUpdateManyWithoutDeviceNestedInput
   feederExecutions?: Prisma.FeederExecutionUpdateManyWithoutDeviceNestedInput
+  operationalActivities?: Prisma.OperationalActivityUpdateManyWithoutResponsibleDeviceNestedInput
 }
 
 export type DeviceUncheckedUpdateWithoutMetricReadingsInput = {
@@ -1168,6 +1202,7 @@ export type DeviceUncheckedUpdateWithoutMetricReadingsInput = {
   reminderRules?: Prisma.ReminderRuleUncheckedUpdateManyWithoutFeederDeviceNestedInput
   conditions?: Prisma.ReminderConditionUncheckedUpdateManyWithoutDeviceNestedInput
   feederExecutions?: Prisma.FeederExecutionUncheckedUpdateManyWithoutDeviceNestedInput
+  operationalActivities?: Prisma.OperationalActivityUncheckedUpdateManyWithoutResponsibleDeviceNestedInput
 }
 
 export type DeviceCreateWithoutReminderRulesInput = {
@@ -1190,6 +1225,7 @@ export type DeviceCreateWithoutReminderRulesInput = {
   metricReadings?: Prisma.DeviceMetricReadingCreateNestedManyWithoutDeviceInput
   conditions?: Prisma.ReminderConditionCreateNestedManyWithoutDeviceInput
   feederExecutions?: Prisma.FeederExecutionCreateNestedManyWithoutDeviceInput
+  operationalActivities?: Prisma.OperationalActivityCreateNestedManyWithoutResponsibleDeviceInput
 }
 
 export type DeviceUncheckedCreateWithoutReminderRulesInput = {
@@ -1212,6 +1248,7 @@ export type DeviceUncheckedCreateWithoutReminderRulesInput = {
   metricReadings?: Prisma.DeviceMetricReadingUncheckedCreateNestedManyWithoutDeviceInput
   conditions?: Prisma.ReminderConditionUncheckedCreateNestedManyWithoutDeviceInput
   feederExecutions?: Prisma.FeederExecutionUncheckedCreateNestedManyWithoutDeviceInput
+  operationalActivities?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutResponsibleDeviceInput
 }
 
 export type DeviceCreateOrConnectWithoutReminderRulesInput = {
@@ -1250,6 +1287,7 @@ export type DeviceUpdateWithoutReminderRulesInput = {
   metricReadings?: Prisma.DeviceMetricReadingUpdateManyWithoutDeviceNestedInput
   conditions?: Prisma.ReminderConditionUpdateManyWithoutDeviceNestedInput
   feederExecutions?: Prisma.FeederExecutionUpdateManyWithoutDeviceNestedInput
+  operationalActivities?: Prisma.OperationalActivityUpdateManyWithoutResponsibleDeviceNestedInput
 }
 
 export type DeviceUncheckedUpdateWithoutReminderRulesInput = {
@@ -1272,6 +1310,7 @@ export type DeviceUncheckedUpdateWithoutReminderRulesInput = {
   metricReadings?: Prisma.DeviceMetricReadingUncheckedUpdateManyWithoutDeviceNestedInput
   conditions?: Prisma.ReminderConditionUncheckedUpdateManyWithoutDeviceNestedInput
   feederExecutions?: Prisma.FeederExecutionUncheckedUpdateManyWithoutDeviceNestedInput
+  operationalActivities?: Prisma.OperationalActivityUncheckedUpdateManyWithoutResponsibleDeviceNestedInput
 }
 
 export type DeviceCreateWithoutConditionsInput = {
@@ -1294,6 +1333,7 @@ export type DeviceCreateWithoutConditionsInput = {
   metricReadings?: Prisma.DeviceMetricReadingCreateNestedManyWithoutDeviceInput
   reminderRules?: Prisma.ReminderRuleCreateNestedManyWithoutFeederDeviceInput
   feederExecutions?: Prisma.FeederExecutionCreateNestedManyWithoutDeviceInput
+  operationalActivities?: Prisma.OperationalActivityCreateNestedManyWithoutResponsibleDeviceInput
 }
 
 export type DeviceUncheckedCreateWithoutConditionsInput = {
@@ -1316,6 +1356,7 @@ export type DeviceUncheckedCreateWithoutConditionsInput = {
   metricReadings?: Prisma.DeviceMetricReadingUncheckedCreateNestedManyWithoutDeviceInput
   reminderRules?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutFeederDeviceInput
   feederExecutions?: Prisma.FeederExecutionUncheckedCreateNestedManyWithoutDeviceInput
+  operationalActivities?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutResponsibleDeviceInput
 }
 
 export type DeviceCreateOrConnectWithoutConditionsInput = {
@@ -1354,6 +1395,7 @@ export type DeviceUpdateWithoutConditionsInput = {
   metricReadings?: Prisma.DeviceMetricReadingUpdateManyWithoutDeviceNestedInput
   reminderRules?: Prisma.ReminderRuleUpdateManyWithoutFeederDeviceNestedInput
   feederExecutions?: Prisma.FeederExecutionUpdateManyWithoutDeviceNestedInput
+  operationalActivities?: Prisma.OperationalActivityUpdateManyWithoutResponsibleDeviceNestedInput
 }
 
 export type DeviceUncheckedUpdateWithoutConditionsInput = {
@@ -1375,6 +1417,115 @@ export type DeviceUncheckedUpdateWithoutConditionsInput = {
   readings?: Prisma.WaterQualityReadingUncheckedUpdateManyWithoutDeviceNestedInput
   metricReadings?: Prisma.DeviceMetricReadingUncheckedUpdateManyWithoutDeviceNestedInput
   reminderRules?: Prisma.ReminderRuleUncheckedUpdateManyWithoutFeederDeviceNestedInput
+  feederExecutions?: Prisma.FeederExecutionUncheckedUpdateManyWithoutDeviceNestedInput
+  operationalActivities?: Prisma.OperationalActivityUncheckedUpdateManyWithoutResponsibleDeviceNestedInput
+}
+
+export type DeviceCreateWithoutOperationalActivitiesInput = {
+  id?: string
+  name: string
+  deviceCode: string
+  type: $Enums.DeviceType
+  topic?: string | null
+  endpoint?: string | null
+  tokenId?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isActive?: boolean
+  lastSeenAt?: Date | string | null
+  feederDoseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  pond: Prisma.PondCreateNestedOneWithoutDevicesInput
+  createdBy?: Prisma.UserCreateNestedOneWithoutDevicesCreatedInput
+  readings?: Prisma.WaterQualityReadingCreateNestedManyWithoutDeviceInput
+  metricReadings?: Prisma.DeviceMetricReadingCreateNestedManyWithoutDeviceInput
+  reminderRules?: Prisma.ReminderRuleCreateNestedManyWithoutFeederDeviceInput
+  conditions?: Prisma.ReminderConditionCreateNestedManyWithoutDeviceInput
+  feederExecutions?: Prisma.FeederExecutionCreateNestedManyWithoutDeviceInput
+}
+
+export type DeviceUncheckedCreateWithoutOperationalActivitiesInput = {
+  id?: string
+  pondId: string
+  name: string
+  deviceCode: string
+  type: $Enums.DeviceType
+  topic?: string | null
+  endpoint?: string | null
+  tokenId?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isActive?: boolean
+  lastSeenAt?: Date | string | null
+  feederDoseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  createdById?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  readings?: Prisma.WaterQualityReadingUncheckedCreateNestedManyWithoutDeviceInput
+  metricReadings?: Prisma.DeviceMetricReadingUncheckedCreateNestedManyWithoutDeviceInput
+  reminderRules?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutFeederDeviceInput
+  conditions?: Prisma.ReminderConditionUncheckedCreateNestedManyWithoutDeviceInput
+  feederExecutions?: Prisma.FeederExecutionUncheckedCreateNestedManyWithoutDeviceInput
+}
+
+export type DeviceCreateOrConnectWithoutOperationalActivitiesInput = {
+  where: Prisma.DeviceWhereUniqueInput
+  create: Prisma.XOR<Prisma.DeviceCreateWithoutOperationalActivitiesInput, Prisma.DeviceUncheckedCreateWithoutOperationalActivitiesInput>
+}
+
+export type DeviceUpsertWithoutOperationalActivitiesInput = {
+  update: Prisma.XOR<Prisma.DeviceUpdateWithoutOperationalActivitiesInput, Prisma.DeviceUncheckedUpdateWithoutOperationalActivitiesInput>
+  create: Prisma.XOR<Prisma.DeviceCreateWithoutOperationalActivitiesInput, Prisma.DeviceUncheckedCreateWithoutOperationalActivitiesInput>
+  where?: Prisma.DeviceWhereInput
+}
+
+export type DeviceUpdateToOneWithWhereWithoutOperationalActivitiesInput = {
+  where?: Prisma.DeviceWhereInput
+  data: Prisma.XOR<Prisma.DeviceUpdateWithoutOperationalActivitiesInput, Prisma.DeviceUncheckedUpdateWithoutOperationalActivitiesInput>
+}
+
+export type DeviceUpdateWithoutOperationalActivitiesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  deviceCode?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumDeviceTypeFieldUpdateOperationsInput | $Enums.DeviceType
+  topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  endpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tokenId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  feederDoseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pond?: Prisma.PondUpdateOneRequiredWithoutDevicesNestedInput
+  createdBy?: Prisma.UserUpdateOneWithoutDevicesCreatedNestedInput
+  readings?: Prisma.WaterQualityReadingUpdateManyWithoutDeviceNestedInput
+  metricReadings?: Prisma.DeviceMetricReadingUpdateManyWithoutDeviceNestedInput
+  reminderRules?: Prisma.ReminderRuleUpdateManyWithoutFeederDeviceNestedInput
+  conditions?: Prisma.ReminderConditionUpdateManyWithoutDeviceNestedInput
+  feederExecutions?: Prisma.FeederExecutionUpdateManyWithoutDeviceNestedInput
+}
+
+export type DeviceUncheckedUpdateWithoutOperationalActivitiesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  pondId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  deviceCode?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumDeviceTypeFieldUpdateOperationsInput | $Enums.DeviceType
+  topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  endpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tokenId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  feederDoseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  readings?: Prisma.WaterQualityReadingUncheckedUpdateManyWithoutDeviceNestedInput
+  metricReadings?: Prisma.DeviceMetricReadingUncheckedUpdateManyWithoutDeviceNestedInput
+  reminderRules?: Prisma.ReminderRuleUncheckedUpdateManyWithoutFeederDeviceNestedInput
+  conditions?: Prisma.ReminderConditionUncheckedUpdateManyWithoutDeviceNestedInput
   feederExecutions?: Prisma.FeederExecutionUncheckedUpdateManyWithoutDeviceNestedInput
 }
 
@@ -1398,6 +1549,7 @@ export type DeviceCreateWithoutFeederExecutionsInput = {
   metricReadings?: Prisma.DeviceMetricReadingCreateNestedManyWithoutDeviceInput
   reminderRules?: Prisma.ReminderRuleCreateNestedManyWithoutFeederDeviceInput
   conditions?: Prisma.ReminderConditionCreateNestedManyWithoutDeviceInput
+  operationalActivities?: Prisma.OperationalActivityCreateNestedManyWithoutResponsibleDeviceInput
 }
 
 export type DeviceUncheckedCreateWithoutFeederExecutionsInput = {
@@ -1420,6 +1572,7 @@ export type DeviceUncheckedCreateWithoutFeederExecutionsInput = {
   metricReadings?: Prisma.DeviceMetricReadingUncheckedCreateNestedManyWithoutDeviceInput
   reminderRules?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutFeederDeviceInput
   conditions?: Prisma.ReminderConditionUncheckedCreateNestedManyWithoutDeviceInput
+  operationalActivities?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutResponsibleDeviceInput
 }
 
 export type DeviceCreateOrConnectWithoutFeederExecutionsInput = {
@@ -1458,6 +1611,7 @@ export type DeviceUpdateWithoutFeederExecutionsInput = {
   metricReadings?: Prisma.DeviceMetricReadingUpdateManyWithoutDeviceNestedInput
   reminderRules?: Prisma.ReminderRuleUpdateManyWithoutFeederDeviceNestedInput
   conditions?: Prisma.ReminderConditionUpdateManyWithoutDeviceNestedInput
+  operationalActivities?: Prisma.OperationalActivityUpdateManyWithoutResponsibleDeviceNestedInput
 }
 
 export type DeviceUncheckedUpdateWithoutFeederExecutionsInput = {
@@ -1480,6 +1634,7 @@ export type DeviceUncheckedUpdateWithoutFeederExecutionsInput = {
   metricReadings?: Prisma.DeviceMetricReadingUncheckedUpdateManyWithoutDeviceNestedInput
   reminderRules?: Prisma.ReminderRuleUncheckedUpdateManyWithoutFeederDeviceNestedInput
   conditions?: Prisma.ReminderConditionUncheckedUpdateManyWithoutDeviceNestedInput
+  operationalActivities?: Prisma.OperationalActivityUncheckedUpdateManyWithoutResponsibleDeviceNestedInput
 }
 
 export type DeviceCreateManyCreatedByInput = {
@@ -1519,6 +1674,7 @@ export type DeviceUpdateWithoutCreatedByInput = {
   reminderRules?: Prisma.ReminderRuleUpdateManyWithoutFeederDeviceNestedInput
   conditions?: Prisma.ReminderConditionUpdateManyWithoutDeviceNestedInput
   feederExecutions?: Prisma.FeederExecutionUpdateManyWithoutDeviceNestedInput
+  operationalActivities?: Prisma.OperationalActivityUpdateManyWithoutResponsibleDeviceNestedInput
 }
 
 export type DeviceUncheckedUpdateWithoutCreatedByInput = {
@@ -1541,6 +1697,7 @@ export type DeviceUncheckedUpdateWithoutCreatedByInput = {
   reminderRules?: Prisma.ReminderRuleUncheckedUpdateManyWithoutFeederDeviceNestedInput
   conditions?: Prisma.ReminderConditionUncheckedUpdateManyWithoutDeviceNestedInput
   feederExecutions?: Prisma.FeederExecutionUncheckedUpdateManyWithoutDeviceNestedInput
+  operationalActivities?: Prisma.OperationalActivityUncheckedUpdateManyWithoutResponsibleDeviceNestedInput
 }
 
 export type DeviceUncheckedUpdateManyWithoutCreatedByInput = {
@@ -1597,6 +1754,7 @@ export type DeviceUpdateWithoutPondInput = {
   reminderRules?: Prisma.ReminderRuleUpdateManyWithoutFeederDeviceNestedInput
   conditions?: Prisma.ReminderConditionUpdateManyWithoutDeviceNestedInput
   feederExecutions?: Prisma.FeederExecutionUpdateManyWithoutDeviceNestedInput
+  operationalActivities?: Prisma.OperationalActivityUpdateManyWithoutResponsibleDeviceNestedInput
 }
 
 export type DeviceUncheckedUpdateWithoutPondInput = {
@@ -1619,6 +1777,7 @@ export type DeviceUncheckedUpdateWithoutPondInput = {
   reminderRules?: Prisma.ReminderRuleUncheckedUpdateManyWithoutFeederDeviceNestedInput
   conditions?: Prisma.ReminderConditionUncheckedUpdateManyWithoutDeviceNestedInput
   feederExecutions?: Prisma.FeederExecutionUncheckedUpdateManyWithoutDeviceNestedInput
+  operationalActivities?: Prisma.OperationalActivityUncheckedUpdateManyWithoutResponsibleDeviceNestedInput
 }
 
 export type DeviceUncheckedUpdateManyWithoutPondInput = {
@@ -1649,6 +1808,7 @@ export type DeviceCountOutputType = {
   reminderRules: number
   conditions: number
   feederExecutions: number
+  operationalActivities: number
 }
 
 export type DeviceCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1657,6 +1817,7 @@ export type DeviceCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions
   reminderRules?: boolean | DeviceCountOutputTypeCountReminderRulesArgs
   conditions?: boolean | DeviceCountOutputTypeCountConditionsArgs
   feederExecutions?: boolean | DeviceCountOutputTypeCountFeederExecutionsArgs
+  operationalActivities?: boolean | DeviceCountOutputTypeCountOperationalActivitiesArgs
 }
 
 /**
@@ -1704,6 +1865,13 @@ export type DeviceCountOutputTypeCountFeederExecutionsArgs<ExtArgs extends runti
   where?: Prisma.FeederExecutionWhereInput
 }
 
+/**
+ * DeviceCountOutputType without action
+ */
+export type DeviceCountOutputTypeCountOperationalActivitiesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.OperationalActivityWhereInput
+}
+
 
 export type DeviceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1728,6 +1896,7 @@ export type DeviceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   reminderRules?: boolean | Prisma.Device$reminderRulesArgs<ExtArgs>
   conditions?: boolean | Prisma.Device$conditionsArgs<ExtArgs>
   feederExecutions?: boolean | Prisma.Device$feederExecutionsArgs<ExtArgs>
+  operationalActivities?: boolean | Prisma.Device$operationalActivitiesArgs<ExtArgs>
   _count?: boolean | Prisma.DeviceCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["device"]>
 
@@ -1760,6 +1929,7 @@ export type DeviceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   reminderRules?: boolean | Prisma.Device$reminderRulesArgs<ExtArgs>
   conditions?: boolean | Prisma.Device$conditionsArgs<ExtArgs>
   feederExecutions?: boolean | Prisma.Device$feederExecutionsArgs<ExtArgs>
+  operationalActivities?: boolean | Prisma.Device$operationalActivitiesArgs<ExtArgs>
   _count?: boolean | Prisma.DeviceCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -1773,6 +1943,7 @@ export type $DevicePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     reminderRules: Prisma.$ReminderRulePayload<ExtArgs>[]
     conditions: Prisma.$ReminderConditionPayload<ExtArgs>[]
     feederExecutions: Prisma.$FeederExecutionPayload<ExtArgs>[]
+    operationalActivities: Prisma.$OperationalActivityPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2137,6 +2308,7 @@ export interface Prisma__DeviceClient<T, Null = never, ExtArgs extends runtime.T
   reminderRules<T extends Prisma.Device$reminderRulesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Device$reminderRulesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReminderRulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   conditions<T extends Prisma.Device$conditionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Device$conditionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReminderConditionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   feederExecutions<T extends Prisma.Device$feederExecutionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Device$feederExecutionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FeederExecutionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  operationalActivities<T extends Prisma.Device$operationalActivitiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Device$operationalActivitiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OperationalActivityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2665,6 +2837,30 @@ export type Device$feederExecutionsArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.FeederExecutionScalarFieldEnum | Prisma.FeederExecutionScalarFieldEnum[]
+}
+
+/**
+ * Device.operationalActivities
+ */
+export type Device$operationalActivitiesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the OperationalActivity
+   */
+  select?: Prisma.OperationalActivitySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the OperationalActivity
+   */
+  omit?: Prisma.OperationalActivityOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OperationalActivityInclude<ExtArgs> | null
+  where?: Prisma.OperationalActivityWhereInput
+  orderBy?: Prisma.OperationalActivityOrderByWithRelationInput | Prisma.OperationalActivityOrderByWithRelationInput[]
+  cursor?: Prisma.OperationalActivityWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.OperationalActivityScalarFieldEnum | Prisma.OperationalActivityScalarFieldEnum[]
 }
 
 /**

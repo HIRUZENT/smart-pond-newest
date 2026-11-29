@@ -110,17 +110,27 @@ export async function PATCH(
       );
     }
 
+    if (data.role === "ADMIN" && existing.role !== "ADMIN") {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Role Admin hanya ditetapkan melalui proses administrasi awal.",
+        },
+        { status: 400 }
+      );
+    }
+
     // Admin tidak boleh menonaktifkan atau menurunkan
     // role akun miliknya sendiri melalui endpoint ini.
 
     if (
       id === auth.context.user.id &&
-      (data.isActive === false || data.role === "PENGELOLA")
+      (data.isActive === false || (data.role !== undefined && data.role !== "ADMIN"))
     ) {
       return NextResponse.json(
         {
           success: false,
-          message: "Anda tidak dapat menonaktifkan atau menurunkan role akun sendiri",
+          message: "Anda tidak dapat menonaktifkan atau mengubah role akun sendiri",
         },
         { status: 400 }
       );
@@ -129,7 +139,7 @@ export async function PATCH(
     const demotingLastAdmin =
       existing.role === "ADMIN" &&
       existing.isActive &&
-      (data.role === "PENGELOLA" || data.isActive === false);
+      ((data.role !== undefined && data.role !== "ADMIN") || data.isActive === false);
 
     const passwordHash = data.newPassword
       ? await hashPassword(data.newPassword)

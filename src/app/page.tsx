@@ -13,5 +13,5 @@ export default async function HomePage() {
     redirect("/change-password");
   }
 
-  redirect("/dashboard");
+  redirect("/monitoring");
 }

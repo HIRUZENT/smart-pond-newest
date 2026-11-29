@@ -11,7 +11,7 @@ export default async function UsersPage() {
   }
 
   if (context.user.role !== "ADMIN") {
-    redirect("/dashboard");
+    redirect("/monitoring");
   }
 
   return <UsersClient />;

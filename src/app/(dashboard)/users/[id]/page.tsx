@@ -13,7 +13,7 @@ export default async function UserDetailPage({
   if (!context) redirect("/login");
 
   if (context.user.role !== "ADMIN") {
-    redirect("/dashboard");
+    redirect("/monitoring");
   }
 
   const { id } = await params;

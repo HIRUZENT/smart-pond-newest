@@ -417,7 +417,8 @@ export const ModelName = {
   ActivityStatusHistory: 'ActivityStatusHistory',
   InventoryMovement: 'InventoryMovement',
   FeederExecution: 'FeederExecution',
-  AuditLog: 'AuditLog'
+  AuditLog: 'AuditLog',
+  PushSubscription: 'PushSubscription'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -433,7 +434,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "userSession" | "passwordResetToken" | "pond" | "device" | "waterQualityReading" | "deviceMetricReading" | "inventoryItem" | "reminderRule" | "reminderConditionGroup" | "reminderCondition" | "reminderRuleInventoryAction" | "reminderEvent" | "reminderRecipient" | "operationalActivity" | "activityExpense" | "activityAttachment" | "activityStatusHistory" | "inventoryMovement" | "feederExecution" | "auditLog"
+    modelProps: "user" | "userSession" | "passwordResetToken" | "pond" | "device" | "waterQualityReading" | "deviceMetricReading" | "inventoryItem" | "reminderRule" | "reminderConditionGroup" | "reminderCondition" | "reminderRuleInventoryAction" | "reminderEvent" | "reminderRecipient" | "operationalActivity" | "activityExpense" | "activityAttachment" | "activityStatusHistory" | "inventoryMovement" | "feederExecution" | "auditLog" | "pushSubscription"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1823,6 +1824,72 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    PushSubscription: {
+      payload: Prisma.$PushSubscriptionPayload<ExtArgs>
+      fields: Prisma.PushSubscriptionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PushSubscriptionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushSubscriptionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PushSubscriptionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushSubscriptionPayload>
+        }
+        findFirst: {
+          args: Prisma.PushSubscriptionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushSubscriptionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PushSubscriptionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushSubscriptionPayload>
+        }
+        findMany: {
+          args: Prisma.PushSubscriptionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushSubscriptionPayload>[]
+        }
+        create: {
+          args: Prisma.PushSubscriptionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushSubscriptionPayload>
+        }
+        createMany: {
+          args: Prisma.PushSubscriptionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.PushSubscriptionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushSubscriptionPayload>
+        }
+        update: {
+          args: Prisma.PushSubscriptionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushSubscriptionPayload>
+        }
+        deleteMany: {
+          args: Prisma.PushSubscriptionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PushSubscriptionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.PushSubscriptionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushSubscriptionPayload>
+        }
+        aggregate: {
+          args: Prisma.PushSubscriptionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePushSubscription>
+        }
+        groupBy: {
+          args: Prisma.PushSubscriptionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PushSubscriptionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PushSubscriptionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PushSubscriptionCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2131,6 +2198,7 @@ export const OperationalActivityScalarFieldEnum = {
   assignedToId: 'assignedToId',
   performedById: 'performedById',
   performedAt: 'performedAt',
+  responsibleDeviceId: 'responsibleDeviceId',
   actionTaken: 'actionTaken',
   result: 'result',
   errorMessage: 'errorMessage',
@@ -2162,6 +2230,7 @@ export const ActivityAttachmentScalarFieldEnum = {
   id: 'id',
   activityId: 'activityId',
   expenseId: 'expenseId',
+  inventoryMovementId: 'inventoryMovementId',
   originalFileName: 'originalFileName',
   storageKey: 'storageKey',
   mimeType: 'mimeType',
@@ -2255,6 +2324,21 @@ export const AuditLogScalarFieldEnum = {
 } as const
 
 export type AuditLogScalarFieldEnum = (typeof AuditLogScalarFieldEnum)[keyof typeof AuditLogScalarFieldEnum]
+
+
+export const PushSubscriptionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  endpoint: 'endpoint',
+  endpointHash: 'endpointHash',
+  p256dh: 'p256dh',
+  auth: 'auth',
+  userAgent: 'userAgent',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PushSubscriptionScalarFieldEnum = (typeof PushSubscriptionScalarFieldEnum)[keyof typeof PushSubscriptionScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -2478,6 +2562,7 @@ export const OperationalActivityOrderByRelevanceFieldEnum = {
   description: 'description',
   assignedToId: 'assignedToId',
   performedById: 'performedById',
+  responsibleDeviceId: 'responsibleDeviceId',
   actionTaken: 'actionTaken',
   result: 'result',
   errorMessage: 'errorMessage',
@@ -2500,6 +2585,7 @@ export const ActivityAttachmentOrderByRelevanceFieldEnum = {
   id: 'id',
   activityId: 'activityId',
   expenseId: 'expenseId',
+  inventoryMovementId: 'inventoryMovementId',
   originalFileName: 'originalFileName',
   storageKey: 'storageKey',
   mimeType: 'mimeType',
@@ -2566,6 +2652,19 @@ export const AuditLogOrderByRelevanceFieldEnum = {
 } as const
 
 export type AuditLogOrderByRelevanceFieldEnum = (typeof AuditLogOrderByRelevanceFieldEnum)[keyof typeof AuditLogOrderByRelevanceFieldEnum]
+
+
+export const PushSubscriptionOrderByRelevanceFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  endpoint: 'endpoint',
+  endpointHash: 'endpointHash',
+  p256dh: 'p256dh',
+  auth: 'auth',
+  userAgent: 'userAgent'
+} as const
+
+export type PushSubscriptionOrderByRelevanceFieldEnum = (typeof PushSubscriptionOrderByRelevanceFieldEnum)[keyof typeof PushSubscriptionOrderByRelevanceFieldEnum]
 
 
 
@@ -2920,6 +3019,7 @@ export type GlobalOmitConfig = {
   inventoryMovement?: Prisma.InventoryMovementOmit
   feederExecution?: Prisma.FeederExecutionOmit
   auditLog?: Prisma.AuditLogOmit
+  pushSubscription?: Prisma.PushSubscriptionOmit
 }
 
 /* Types for Logging */

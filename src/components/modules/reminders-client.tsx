@@ -9,6 +9,8 @@ import {
   type FormEvent,
 } from "react";
 
+import Link from "next/link";
+
 import {
   Plus,
   Search,
@@ -439,6 +441,40 @@ function getTriggerStyle(rule: ReminderRule) {
   return "border-orange-300 bg-orange-50 text-orange-900";
 }
 
+type SortKey = "name" | "pond" | "trigger" | "activity" | "status";
+
+type SortHeaderProps = {
+  label: string;
+  sortKey: SortKey;
+  activeSortKey: SortKey;
+  onSort: (key: SortKey) => void;
+  className?: string;
+};
+
+function SortHeader({
+  label,
+  sortKey,
+  activeSortKey,
+  onSort,
+  className = "",
+}: SortHeaderProps) {
+  return (
+    <th className={`px-3 py-4 ${className}`}>
+      <button
+        type="button"
+        onClick={() => onSort(sortKey)}
+        className="inline-flex items-center gap-2 whitespace-nowrap text-left text-[11px] font-semibold uppercase tracking-wide text-slate-600 hover:text-blue-600"
+      >
+        <ArrowUpDown
+          size={17}
+          className={activeSortKey === sortKey ? "text-blue-600" : "text-slate-500"}
+        />
+        {label}
+      </button>
+    </th>
+  );
+}
+
 // ======================================================
 // COMPONENT
 // ======================================================
@@ -473,7 +509,7 @@ export default function RemindersClient({
   const [page, setPage] = useState(1);
 
   const [sort, setSort] = useState<{
-    key: "name" | "pond" | "trigger" | "activity" | "status";
+    key: SortKey;
     direction: "asc" | "desc";
   }>({
     key: "name",
@@ -493,26 +529,34 @@ export default function RemindersClient({
   // LOAD RULES
   // ====================================================
 
+  // Fungsi pengambilan data tidak mengubah state React.
+  const fetchRules = useCallback(async (): Promise<ReminderRule[]> => {
+    const response = await fetch("/api/reminders", {
+      method: "GET",
+      cache: "no-store",
+    });
+
+    const json = (await response.json()) as {
+      success: boolean;
+      message?: string;
+      data?: ReminderRule[];
+    };
+
+    if (!response.ok || !json.success) {
+      throw new Error(
+        json.message || "Gagal mengambil data pengingat."
+      );
+    }
+
+    return json.data ?? [];
+  }, []);
+
+  // Dipakai kembali setelah tambah, ubah, atau hapus aturan.
   const load = useCallback(async () => {
-    setLoading(true);
-    setError("");
-
     try {
-      const response = await fetch("/api/reminders", {
-        method: "GET",
-        cache: "no-store",
-      });
-
-      const json = await response.json();
-
-      if (!response.ok || !json.success) {
-        throw new Error(
-          json.message || "Gagal mengambil data pengingat."
-        );
-      }
-
-      setRows(json.data ?? []);
-
+      const data = await fetchRules();
+      setError("");
+      setRows(data);
     } catch (err) {
       setError(
         err instanceof Error
@@ -522,11 +566,35 @@ export default function RemindersClient({
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [fetchRules]);
 
+  // Ambil data awal secara asynchronous dan abaikan hasil jika komponen
+  // sudah dilepas sebelum request selesai.
   useEffect(() => {
-    void load();
-  }, [load]);
+    let active = true;
+
+    fetchRules()
+      .then((data) => {
+        if (!active) return;
+        setError("");
+        setRows(data);
+      })
+      .catch((err: unknown) => {
+        if (!active) return;
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Gagal mengambil data pengingat."
+        );
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [fetchRules]);
 
   // ====================================================
   // FILTER + SEARCH + SORT
@@ -637,24 +705,20 @@ export default function RemindersClient({
     Math.ceil(filteredRows.length / PAGE_SIZE)
   );
 
-  useEffect(() => {
-    setPage((current) =>
-      Math.min(current, totalPages)
-    );
-  }, [totalPages]);
+  const currentPage = Math.min(page, totalPages);
 
   const pageRows = filteredRows.slice(
-    (page - 1) * PAGE_SIZE,
-    page * PAGE_SIZE
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE
   );
 
   const firstRow =
     filteredRows.length === 0
       ? 0
-      : (page - 1) * PAGE_SIZE + 1;
+      : (currentPage - 1) * PAGE_SIZE + 1;
 
   const lastRow = Math.min(
-    page * PAGE_SIZE,
+    currentPage * PAGE_SIZE,
     filteredRows.length
   );
 
@@ -890,20 +954,22 @@ export default function RemindersClient({
         `/api/reminders/${rule.id}`,
         {
           method: "PATCH",
+
           headers: {
             "Content-Type": "application/json",
           },
+
           body: JSON.stringify({
             isActive: !rule.isActive,
           }),
         }
       );
 
-      const json = await response.json();
+      const result = await response.json();
 
-      if (!response.ok || !json.success) {
+      if (!response.ok || !result.success) {
         throw new Error(
-          json.message || "Gagal mengubah status."
+          result.message || "Gagal mengubah status pengingat."
         );
       }
 
@@ -954,16 +1020,16 @@ export default function RemindersClient({
         }
       );
 
-      const json = await response.json();
+      const result = await response.json();
 
-      if (!response.ok || !json.success) {
+      if (!response.ok || !result.success) {
         throw new Error(
-          json.message || "Gagal menghapus pengingat."
+          result.message || "Gagal menghapus pengingat."
         );
       }
 
       setNotice(
-        json.archived
+        result.archived
           ? "Pengingat memiliki histori dan berhasil dinonaktifkan."
           : "Pengingat berhasil dihapus."
       );
@@ -979,46 +1045,6 @@ export default function RemindersClient({
     } finally {
       setPendingId(null);
     }
-  }
-
-  // ====================================================
-  // SORTABLE HEADER
-  // ====================================================
-
-  function SortHeader({
-    label,
-    sortKey,
-    className = "",
-  }: {
-    label: string;
-    sortKey: typeof sort.key;
-    className?: string;
-  }) {
-    return (
-      <th className={`px-3 py-4 ${className}`}>
-        <button
-          type="button"
-          onClick={() => changeSort(sortKey)}
-          className="
-            inline-flex items-center gap-2
-            whitespace-nowrap text-left
-            text-[11px] font-semibold
-            uppercase tracking-wide
-            text-slate-600 hover:text-blue-600
-          "
-        >
-          <ArrowUpDown
-            size={17}
-            className={
-              sort.key === sortKey
-                ? "text-blue-600"
-                : "text-slate-500"
-            }
-          />
-          {label}
-        </button>
-      </th>
-    );
   }
 
   // ====================================================
@@ -1049,21 +1075,20 @@ export default function RemindersClient({
           Daftar Aturan & Ambang Batas Seluruh Kolam Tambak
         </h2>
 
-        <button
-          type="button"
-          onClick={openCreate}
+        <Link
+          href="/reminders/new"
           className="
-            inline-flex h-9 shrink-0
-            items-center gap-2
-            rounded-lg bg-blue-600
-            px-4 text-[13px]
-            font-medium text-white
-            transition hover:bg-blue-700
-          "
+    inline-flex h-9 shrink-0
+    items-center gap-2
+    rounded-lg bg-[#0866FF]
+    px-4 text-[13px]
+    font-medium text-white
+    transition hover:bg-blue-700
+  "
         >
           <Plus size={17} />
           Tambah Pengingat
-        </button>
+        </Link>
 
       </section>
 
@@ -1220,171 +1245,219 @@ export default function RemindersClient({
       {/* TABLE */}
       {/* ============================================== */}
 
-      <section className="
-        overflow-hidden rounded-xl
-        border border-blue-100
-        bg-white shadow-[0_1px_3px_rgba(15,23,42,0.05)]
-      ">
+      <section
+        className="
+    w-full min-w-0 max-w-none
+    overflow-hidden rounded-xl
+    border border-[#e7eef9]
+    bg-white
+    shadow-[0_1px_3px_rgba(15,23,42,0.05)]
+  "
+      >
+        <div className="w-full min-w-0 overflow-x-auto">
+          <table
+            className="
+        w-full min-w-[930px]
+        table-fixed border-collapse
+        text-left
+      "
+          >
+            {/* ============================================ */}
+            {/* COLUMN WIDTH */}
+            {/* ============================================ */}
 
-        <div className="overflow-x-auto">
+            <colgroup>
+              <col className="w-[21%]" />
+              <col className="w-[16%]" />
+              <col className="w-[23%]" />
+              <col className="w-[18%]" />
+              <col className="w-[11%]" />
+              <col className="w-[11%]" />
+            </colgroup>
 
-          <table className="
-            w-full min-w-[930px]
-            border-collapse text-left
-          ">
-
+            {/* ============================================ */}
             {/* TABLE HEADER */}
-            <thead className="bg-[#eaf2ff]">
+            {/* ============================================ */}
 
+            <thead className="bg-[#eaf1fc]">
               <tr className="h-[58px]">
-
                 <SortHeader
                   label="Nama Pengingat"
                   sortKey="name"
-                  className="w-[205px]"
+                  activeSortKey={sort.key}
+                  onSort={changeSort}
+                  className=""
                 />
 
                 <SortHeader
                   label="Kolam"
                   sortKey="pond"
-                  className="w-[150px] border-l border-blue-100"
+                  activeSortKey={sort.key}
+                  onSort={changeSort}
+                  className="border-l border-blue-100"
                 />
 
                 <SortHeader
                   label="Kondisi Trigger"
                   sortKey="trigger"
-                  className="w-[190px] border-l border-blue-100"
+                  activeSortKey={sort.key}
+                  onSort={changeSort}
+                  className="border-l border-blue-100"
                 />
 
                 <SortHeader
                   label="Aktivitas"
                   sortKey="activity"
-                  className="w-[150px] border-l border-blue-100"
+                  activeSortKey={sort.key}
+                  onSort={changeSort}
+                  className="border-l border-blue-100"
                 />
 
                 <SortHeader
                   label="Status"
                   sortKey="status"
-                  className="w-[130px] border-l border-blue-100"
+                  activeSortKey={sort.key}
+                  onSort={changeSort}
+                  className="border-l border-blue-100"
                 />
 
-                <th className="
-                  border-l border-blue-100
-                  px-4 py-4
-                ">
-                  <span className="
-                    inline-flex items-center gap-2
-                    text-[11px] font-semibold
-                    uppercase tracking-wide
-                    text-slate-600
-                  ">
+                <th
+                  className="
+              border-l border-blue-100
+              px-4 py-4
+            "
+                >
+                  <span
+                    className="
+                inline-flex items-center gap-2
+                text-[11px] font-semibold
+                uppercase tracking-wide
+                text-slate-600
+              "
+                  >
                     <ArrowUpDown size={17} />
                     Aksi
                   </span>
                 </th>
-
               </tr>
-
             </thead>
 
+            {/* ============================================ */}
             {/* TABLE BODY */}
+            {/* ============================================ */}
+
             <tbody className="divide-y divide-blue-100">
-
               {loading ? (
-
                 <tr>
                   <td
                     colSpan={6}
                     className="
-                      h-48 text-center
-                      text-sm text-slate-500
-                    "
+                h-48 text-center
+                text-sm text-slate-500
+              "
                   >
                     <RefreshCw
                       size={20}
                       className="
-                        mx-auto mb-2 animate-spin
-                        text-blue-500
-                      "
+                  mx-auto mb-2 animate-spin
+                  text-blue-500
+                "
                     />
+
                     Memuat data pengingat...
                   </td>
                 </tr>
-
               ) : pageRows.length === 0 ? (
-
                 <tr>
                   <td
                     colSpan={6}
-                    className="
-                      h-56 px-5 text-center
-                    "
+                    className="h-56 px-5 text-center"
                   >
                     <CalendarClock
                       size={32}
                       className="
-                        mx-auto mb-3
-                        text-slate-300
-                      "
+                  mx-auto mb-3
+                  text-slate-300
+                "
                     />
 
-                    <p className="
-                      text-sm font-semibold
-                      text-slate-700
-                    ">
+                    <p
+                      className="
+                  text-sm font-semibold
+                  text-slate-700
+                "
+                    >
                       Tidak ada data pengingat
                     </p>
 
-                    <p className="
-                      mt-1 text-xs text-slate-500
-                    ">
+                    <p
+                      className="
+                  mt-1 text-xs
+                  text-slate-500
+                "
+                    >
                       Tambahkan aturan baru atau ubah filter pencarian.
                     </p>
                   </td>
                 </tr>
-
               ) : (
-
                 pageRows.map((rule) => (
-
                   <tr
                     key={rule.id}
-                    className="
-                      min-h-[90px]
-                      transition-colors
-                      hover:bg-slate-50/70
-                    "
+                    className={`
+                h-[92px]
+                transition-colors
+                hover:bg-slate-50
+                ${rule.isActive
+                        ? "bg-white"
+                        : "bg-[#f8f8f8]"
+                      }
+              `}
                   >
-
+                    {/* ====================================== */}
                     {/* NAMA PENGINGAT */}
-                    <td className="
-                      border-r border-slate-200
-                      px-5 py-4
-                      text-[13px] font-semibold
-                      text-slate-800
-                    ">
-                      <div className="max-w-[155px] break-words">
+                    {/* ====================================== */}
+
+                    <td
+                      className="
+                  border-r border-slate-200
+                  px-5 py-4
+                  align-middle
+                  text-[13px] font-semibold
+                  text-slate-800
+                "
+                    >
+                      <div className="w-full min-w-0 break-words">
                         {rule.name}
                       </div>
                     </td>
 
+                    {/* ====================================== */}
                     {/* KOLAM */}
-                    <td className="
-                      border-r border-slate-200
-                      px-3 py-4
-                      text-[13px] text-slate-800
-                    ">
+                    {/* ====================================== */}
+
+                    <td
+                      className="
+                  border-r border-slate-200
+                  px-4 py-4
+                  align-middle
+                  text-[13px] text-slate-800
+                "
+                    >
                       {rule.pond ? (
-                        <div>
-                          <p className="font-medium">
+                        <div className="w-full min-w-0">
+                          <p className="break-words font-medium">
                             {rule.pond.name}
                           </p>
 
                           {rule.pond.description && (
-                            <p className="
-                              mt-0.5 max-w-[125px]
-                              break-words text-slate-600
-                            ">
+                            <p
+                              className="
+                          mt-0.5 w-full
+                          break-words
+                          text-slate-600
+                        "
+                            >
                               {rule.pond.description}
                             </p>
                           )}
@@ -1396,47 +1469,77 @@ export default function RemindersClient({
                       )}
                     </td>
 
-                    {/* TRIGGER */}
-                    <td className="
-                      border-r border-slate-200
-                      px-3 py-4 text-center
-                    ">
-                      <span className={`
-                        inline-block max-w-full
-                        rounded-md border
-                        px-2.5 py-1.5
-                        text-[11px] leading-relaxed
-                        ${getTriggerStyle(rule)}
-                      `}>
+                    {/* ====================================== */}
+                    {/* KONDISI TRIGGER */}
+                    {/* ====================================== */}
+
+                    <td
+                      className="
+                  border-r border-slate-200
+                  px-4 py-4
+                  text-center align-middle
+                "
+                    >
+                      <span
+                        className={`
+                    inline-block max-w-full
+                    break-words
+                    rounded-md border
+                    px-2.5 py-1.5
+                    text-[11px] leading-relaxed
+                    ${getTriggerStyle(rule)}
+                  `}
+                      >
                         {getTriggerSummary(rule)}
                       </span>
                     </td>
 
+                    {/* ====================================== */}
                     {/* AKTIVITAS */}
-                    <td className="
-                      border-r border-slate-200
-                      px-3 py-4
-                      text-[13px] text-slate-800
-                    ">
-                      <div className="max-w-[145px] break-words">
+                    {/* ====================================== */}
+
+                    <td
+                      className="
+                  border-r border-slate-200
+                  px-4 py-4
+                  align-middle
+                  text-[13px] text-slate-800
+                "
+                    >
+                      <div
+                        className="
+                    w-full min-w-0
+                    break-words
+                    leading-relaxed
+                  "
+                      >
                         {getActivitySummary(rule)}
                       </div>
 
                       {rule.assignedTo && (
-                        <p className="
-                          mt-1 text-[10px]
-                          text-slate-400
-                        ">
+                        <p
+                          className="
+                      mt-1 break-words
+                      text-[10px]
+                      text-slate-400
+                    "
+                        >
                           {rule.assignedTo.name}
                         </p>
                       )}
                     </td>
 
+                    {/* ====================================== */}
                     {/* STATUS */}
-                    <td className="
-                      border-r border-slate-200
-                      px-3 py-4 text-center
-                    ">
+                    {/* ====================================== */}
+
+                    <td
+                      className="
+                  border-r border-slate-200
+                  px-3 py-4
+                  text-center align-middle
+                "
+                    >
                       <button
                         type="button"
                         role="switch"
@@ -1449,99 +1552,113 @@ export default function RemindersClient({
                         disabled={pendingId === rule.id}
                         onClick={() => void toggleStatus(rule)}
                         className={`
-                          relative inline-flex
-                          h-[17px] w-[34px]
-                          items-center rounded-full
-                          transition-colors
-                          disabled:opacity-50
-                          ${
-                            rule.isActive
-                              ? "bg-green-500"
-                              : "bg-slate-300"
+                    relative inline-flex
+                    h-[17px] w-[34px]
+                    items-center rounded-full
+                    transition-colors
+                    disabled:cursor-not-allowed
+                    disabled:opacity-50
+                    ${rule.isActive
+                            ? "bg-[#40D85A]"
+                            : "bg-[#A3A3A3]"
                           }
-                        `}
+                  `}
                       >
-                        <span className={`
-                          absolute h-[13px] w-[13px]
-                          rounded-full bg-white
-                          shadow-sm transition-transform
-                          ${
-                            rule.isActive
+                        <span
+                          className={`
+                      absolute left-0
+                      h-[13px] w-[13px]
+                      rounded-full bg-white
+                      shadow-sm
+                      transition-transform
+                      ${rule.isActive
                               ? "translate-x-[19px]"
                               : "translate-x-[2px]"
-                          }
-                        `} />
+                            }
+                    `}
+                        />
                       </button>
                     </td>
 
-                    {/* ACTION */}
-                    <td className="
-                      px-4 py-4 text-center
-                    ">
-                      <div className="
-                        flex items-center
-                        justify-center gap-2
-                      ">
+                    {/* ====================================== */}
+                    {/* AKSI */}
+                    {/* ====================================== */}
+
+                    <td
+                      className="
+                  px-4 py-4
+                  text-center align-middle
+                "
+                    >
+                      <div
+                        className="
+                    flex w-full items-center
+                    justify-center gap-2
+                  "
+                      >
+                        {/* LIHAT DETAIL */}
 
                         <button
                           type="button"
                           onClick={() => setSelectedRule(rule)}
                           title="Lihat detail"
+                          aria-label={`Lihat detail ${rule.name}`}
                           className="
-                            rounded-md p-1.5
-                            text-slate-600
-                            hover:bg-blue-50
-                            hover:text-blue-600
-                          "
+                      rounded-md p-1.5
+                      text-slate-600
+                      transition-colors
+                      hover:bg-blue-50
+                      hover:text-blue-600
+                    "
                         >
                           <Eye size={17} />
                         </button>
+
+                        {/* HAPUS PENGINGAT */}
 
                         <button
                           type="button"
                           disabled={pendingId === rule.id}
                           onClick={() => void deleteRule(rule)}
                           title="Hapus pengingat"
+                          aria-label={`Hapus ${rule.name}`}
                           className="
-                            rounded-md p-1.5
-                            text-slate-600
-                            hover:bg-red-50
-                            hover:text-red-600
-                            disabled:opacity-40
-                          "
+                      rounded-md p-1.5
+                      text-slate-600
+                      transition-colors
+                      hover:bg-red-50
+                      hover:text-red-600
+                      disabled:cursor-not-allowed
+                      disabled:opacity-40
+                    "
                         >
                           <Trash2 size={16} />
                         </button>
-
                       </div>
                     </td>
-
                   </tr>
-
                 ))
-
               )}
-
             </tbody>
-
           </table>
-
         </div>
 
         {/* ============================================ */}
         {/* PAGINATION */}
         {/* ============================================ */}
 
-        <div className="
-          flex flex-wrap items-center
-          justify-between gap-3
-          border-t border-blue-100
-          px-5 py-4
-        ">
+        <div
+          className="
+      flex w-full flex-wrap
+      items-center justify-between
+      gap-3
+      border-t border-blue-100
+      bg-white px-5 py-4
+    "
+        >
+          {/* INFORMASI JUMLAH DATA */}
 
-          <p className="
-            text-[11px] text-slate-500
-          ">
+          <p className="text-[11px] text-slate-500">
             Menampilkan{" "}
             <strong className="text-slate-700">
               {firstRow}
@@ -1557,29 +1674,31 @@ export default function RemindersClient({
             {" "}data jadwal & pengingat
           </p>
 
-          <div className="
-            flex items-center gap-1.5
-          ">
+          {/* NAVIGASI HALAMAN */}
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            {/* SEBELUMNYA */}
 
             <button
               type="button"
-              disabled={page <= 1}
-              onClick={() =>
-                setPage((current) => current - 1)
-              }
+              disabled={currentPage <= 1}
+              onClick={() => setPage(currentPage - 1)}
               className="
-                inline-flex h-8 items-center
-                gap-1 rounded-lg border
-                border-slate-200 px-3
-                text-[11px] text-slate-600
-                hover:bg-slate-50
-                disabled:cursor-not-allowed
-                disabled:opacity-40
-              "
+          inline-flex h-8 items-center
+          gap-1 rounded-lg border
+          border-slate-200 px-3
+          text-[11px] text-slate-600
+          transition-colors
+          hover:bg-slate-50
+          disabled:cursor-not-allowed
+          disabled:opacity-40
+        "
             >
               <ChevronLeft size={14} />
               Sebelumnya
             </button>
+
+            {/* NOMOR HALAMAN */}
 
             {Array.from(
               { length: totalPages },
@@ -1589,7 +1708,7 @@ export default function RemindersClient({
                 return (
                   number === 1 ||
                   number === totalPages ||
-                  Math.abs(number - page) <= 1
+                  Math.abs(number - currentPage) <= 1
                 );
               })
               .map((number) => (
@@ -1597,43 +1716,47 @@ export default function RemindersClient({
                   type="button"
                   key={number}
                   onClick={() => setPage(number)}
+                  aria-current={
+                    currentPage === number
+                      ? "page"
+                      : undefined
+                  }
                   className={`
-                    h-8 min-w-8 rounded-lg
-                    border px-2 text-[12px]
-                    ${
-                      page === number
-                        ? "border-blue-600 bg-blue-600 font-semibold text-white"
-                        : "border-slate-200 text-slate-700 hover:bg-slate-50"
+              h-8 min-w-8 rounded-lg
+              border px-2 text-[12px]
+              transition-colors
+              ${currentPage === number
+                      ? "border-blue-600 bg-blue-600 font-semibold text-white"
+                      : "border-slate-200 text-slate-700 hover:bg-slate-50"
                     }
-                  `}
+            `}
                 >
                   {number}
                 </button>
               ))}
 
+            {/* SELANJUTNYA */}
+
             <button
               type="button"
-              disabled={page >= totalPages}
-              onClick={() =>
-                setPage((current) => current + 1)
-              }
+              disabled={currentPage >= totalPages}
+              onClick={() => setPage(currentPage + 1)}
               className="
-                inline-flex h-8 items-center
-                gap-1 rounded-lg border
-                border-slate-200 px-3
-                text-[11px] text-slate-700
-                hover:bg-slate-50
-                disabled:cursor-not-allowed
-                disabled:opacity-40
-              "
+          inline-flex h-8 items-center
+          gap-1 rounded-lg border
+          border-slate-200 px-3
+          text-[11px] text-slate-700
+          transition-colors
+          hover:bg-slate-50
+          disabled:cursor-not-allowed
+          disabled:opacity-40
+        "
             >
               Selanjutnya
               <ChevronRight size={14} />
             </button>
-
           </div>
         </div>
-
       </section>
 
       {/* ============================================== */}
@@ -2072,7 +2195,7 @@ export default function RemindersClient({
                   text-sm font-bold text-slate-800
                 ">
                   {form.triggerType === "WATER_QUALITY" ||
-                  form.triggerType === "MAINTENANCE_SCHEDULE"
+                    form.triggerType === "MAINTENANCE_SCHEDULE"
                     ? "3. Tindakan dan Penugasan"
                     : "3. Tindakan dan Penugasan"}
                 </h4>
@@ -2380,10 +2503,9 @@ export default function RemindersClient({
                   </p>
                   <p className={`
                     mt-1 text-sm font-semibold
-                    ${
-                      selectedRule.isActive
-                        ? "text-green-600"
-                        : "text-slate-400"
+                    ${selectedRule.isActive
+                      ? "text-green-600"
+                      : "text-slate-400"
                     }
                   `}>
                     {selectedRule.isActive ? "Aktif" : "Nonaktif"}

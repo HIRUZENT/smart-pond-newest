@@ -322,6 +322,7 @@ export type InventoryMovementWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"InventoryMovement"> | Date | string
   item?: Prisma.XOR<Prisma.InventoryItemScalarRelationFilter, Prisma.InventoryItemWhereInput>
   activity?: Prisma.XOR<Prisma.OperationalActivityNullableScalarRelationFilter, Prisma.OperationalActivityWhereInput> | null
+  attachments?: Prisma.ActivityAttachmentListRelationFilter
   feederExecution?: Prisma.XOR<Prisma.FeederExecutionNullableScalarRelationFilter, Prisma.FeederExecutionWhereInput> | null
   createdBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   reversalOf?: Prisma.XOR<Prisma.InventoryMovementNullableScalarRelationFilter, Prisma.InventoryMovementWhereInput> | null
@@ -348,6 +349,7 @@ export type InventoryMovementOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   item?: Prisma.InventoryItemOrderByWithRelationInput
   activity?: Prisma.OperationalActivityOrderByWithRelationInput
+  attachments?: Prisma.ActivityAttachmentOrderByRelationAggregateInput
   feederExecution?: Prisma.FeederExecutionOrderByWithRelationInput
   createdBy?: Prisma.UserOrderByWithRelationInput
   reversalOf?: Prisma.InventoryMovementOrderByWithRelationInput
@@ -378,6 +380,7 @@ export type InventoryMovementWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"InventoryMovement"> | Date | string
   item?: Prisma.XOR<Prisma.InventoryItemScalarRelationFilter, Prisma.InventoryItemWhereInput>
   activity?: Prisma.XOR<Prisma.OperationalActivityNullableScalarRelationFilter, Prisma.OperationalActivityWhereInput> | null
+  attachments?: Prisma.ActivityAttachmentListRelationFilter
   feederExecution?: Prisma.XOR<Prisma.FeederExecutionNullableScalarRelationFilter, Prisma.FeederExecutionWhereInput> | null
   createdBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   reversalOf?: Prisma.XOR<Prisma.InventoryMovementNullableScalarRelationFilter, Prisma.InventoryMovementWhereInput> | null
@@ -447,6 +450,7 @@ export type InventoryMovementCreateInput = {
   createdAt?: Date | string
   item: Prisma.InventoryItemCreateNestedOneWithoutMovementsInput
   activity?: Prisma.OperationalActivityCreateNestedOneWithoutInventoryMovementsInput
+  attachments?: Prisma.ActivityAttachmentCreateNestedManyWithoutInventoryMovementInput
   feederExecution?: Prisma.FeederExecutionCreateNestedOneWithoutInventoryMovementInput
   createdBy?: Prisma.UserCreateNestedOneWithoutInventoryMovementsCreatedInput
   reversalOf?: Prisma.InventoryMovementCreateNestedOneWithoutReversedByInput
@@ -471,6 +475,7 @@ export type InventoryMovementUncheckedCreateInput = {
   occurredAt: Date | string
   createdById?: string | null
   createdAt?: Date | string
+  attachments?: Prisma.ActivityAttachmentUncheckedCreateNestedManyWithoutInventoryMovementInput
   reversedBy?: Prisma.InventoryMovementUncheckedCreateNestedOneWithoutReversalOfInput
 }
 
@@ -489,6 +494,7 @@ export type InventoryMovementUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   item?: Prisma.InventoryItemUpdateOneRequiredWithoutMovementsNestedInput
   activity?: Prisma.OperationalActivityUpdateOneWithoutInventoryMovementsNestedInput
+  attachments?: Prisma.ActivityAttachmentUpdateManyWithoutInventoryMovementNestedInput
   feederExecution?: Prisma.FeederExecutionUpdateOneWithoutInventoryMovementNestedInput
   createdBy?: Prisma.UserUpdateOneWithoutInventoryMovementsCreatedNestedInput
   reversalOf?: Prisma.InventoryMovementUpdateOneWithoutReversedByNestedInput
@@ -513,6 +519,7 @@ export type InventoryMovementUncheckedUpdateInput = {
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  attachments?: Prisma.ActivityAttachmentUncheckedUpdateManyWithoutInventoryMovementNestedInput
   reversedBy?: Prisma.InventoryMovementUncheckedUpdateOneWithoutReversalOfNestedInput
 }
 
@@ -790,6 +797,22 @@ export type InventoryMovementUncheckedUpdateManyWithoutActivityNestedInput = {
   deleteMany?: Prisma.InventoryMovementScalarWhereInput | Prisma.InventoryMovementScalarWhereInput[]
 }
 
+export type InventoryMovementCreateNestedOneWithoutAttachmentsInput = {
+  create?: Prisma.XOR<Prisma.InventoryMovementCreateWithoutAttachmentsInput, Prisma.InventoryMovementUncheckedCreateWithoutAttachmentsInput>
+  connectOrCreate?: Prisma.InventoryMovementCreateOrConnectWithoutAttachmentsInput
+  connect?: Prisma.InventoryMovementWhereUniqueInput
+}
+
+export type InventoryMovementUpdateOneWithoutAttachmentsNestedInput = {
+  create?: Prisma.XOR<Prisma.InventoryMovementCreateWithoutAttachmentsInput, Prisma.InventoryMovementUncheckedCreateWithoutAttachmentsInput>
+  connectOrCreate?: Prisma.InventoryMovementCreateOrConnectWithoutAttachmentsInput
+  upsert?: Prisma.InventoryMovementUpsertWithoutAttachmentsInput
+  disconnect?: Prisma.InventoryMovementWhereInput | boolean
+  delete?: Prisma.InventoryMovementWhereInput | boolean
+  connect?: Prisma.InventoryMovementWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.InventoryMovementUpdateToOneWithWhereWithoutAttachmentsInput, Prisma.InventoryMovementUpdateWithoutAttachmentsInput>, Prisma.InventoryMovementUncheckedUpdateWithoutAttachmentsInput>
+}
+
 export type InventoryMovementCreateNestedOneWithoutReversedByInput = {
   create?: Prisma.XOR<Prisma.InventoryMovementCreateWithoutReversedByInput, Prisma.InventoryMovementUncheckedCreateWithoutReversedByInput>
   connectOrCreate?: Prisma.InventoryMovementCreateOrConnectWithoutReversedByInput
@@ -889,6 +912,7 @@ export type InventoryMovementCreateWithoutCreatedByInput = {
   createdAt?: Date | string
   item: Prisma.InventoryItemCreateNestedOneWithoutMovementsInput
   activity?: Prisma.OperationalActivityCreateNestedOneWithoutInventoryMovementsInput
+  attachments?: Prisma.ActivityAttachmentCreateNestedManyWithoutInventoryMovementInput
   feederExecution?: Prisma.FeederExecutionCreateNestedOneWithoutInventoryMovementInput
   reversalOf?: Prisma.InventoryMovementCreateNestedOneWithoutReversedByInput
   reversedBy?: Prisma.InventoryMovementCreateNestedOneWithoutReversalOfInput
@@ -911,6 +935,7 @@ export type InventoryMovementUncheckedCreateWithoutCreatedByInput = {
   correctionReason?: string | null
   occurredAt: Date | string
   createdAt?: Date | string
+  attachments?: Prisma.ActivityAttachmentUncheckedCreateNestedManyWithoutInventoryMovementInput
   reversedBy?: Prisma.InventoryMovementUncheckedCreateNestedOneWithoutReversalOfInput
 }
 
@@ -977,6 +1002,7 @@ export type InventoryMovementCreateWithoutItemInput = {
   occurredAt: Date | string
   createdAt?: Date | string
   activity?: Prisma.OperationalActivityCreateNestedOneWithoutInventoryMovementsInput
+  attachments?: Prisma.ActivityAttachmentCreateNestedManyWithoutInventoryMovementInput
   feederExecution?: Prisma.FeederExecutionCreateNestedOneWithoutInventoryMovementInput
   createdBy?: Prisma.UserCreateNestedOneWithoutInventoryMovementsCreatedInput
   reversalOf?: Prisma.InventoryMovementCreateNestedOneWithoutReversedByInput
@@ -1000,6 +1026,7 @@ export type InventoryMovementUncheckedCreateWithoutItemInput = {
   occurredAt: Date | string
   createdById?: string | null
   createdAt?: Date | string
+  attachments?: Prisma.ActivityAttachmentUncheckedCreateNestedManyWithoutInventoryMovementInput
   reversedBy?: Prisma.InventoryMovementUncheckedCreateNestedOneWithoutReversalOfInput
 }
 
@@ -1043,6 +1070,7 @@ export type InventoryMovementCreateWithoutActivityInput = {
   occurredAt: Date | string
   createdAt?: Date | string
   item: Prisma.InventoryItemCreateNestedOneWithoutMovementsInput
+  attachments?: Prisma.ActivityAttachmentCreateNestedManyWithoutInventoryMovementInput
   feederExecution?: Prisma.FeederExecutionCreateNestedOneWithoutInventoryMovementInput
   createdBy?: Prisma.UserCreateNestedOneWithoutInventoryMovementsCreatedInput
   reversalOf?: Prisma.InventoryMovementCreateNestedOneWithoutReversedByInput
@@ -1066,6 +1094,7 @@ export type InventoryMovementUncheckedCreateWithoutActivityInput = {
   occurredAt: Date | string
   createdById?: string | null
   createdAt?: Date | string
+  attachments?: Prisma.ActivityAttachmentUncheckedCreateNestedManyWithoutInventoryMovementInput
   reversedBy?: Prisma.InventoryMovementUncheckedCreateNestedOneWithoutReversalOfInput
 }
 
@@ -1095,6 +1124,106 @@ export type InventoryMovementUpdateManyWithWhereWithoutActivityInput = {
   data: Prisma.XOR<Prisma.InventoryMovementUpdateManyMutationInput, Prisma.InventoryMovementUncheckedUpdateManyWithoutActivityInput>
 }
 
+export type InventoryMovementCreateWithoutAttachmentsInput = {
+  id?: string
+  direction: $Enums.InventoryDirection
+  source?: $Enums.InventoryMovementSource
+  quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  unitSnapshot: string
+  balanceBefore?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  balanceAfter?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  note?: string | null
+  idempotencyKey?: string | null
+  correctionReason?: string | null
+  occurredAt: Date | string
+  createdAt?: Date | string
+  item: Prisma.InventoryItemCreateNestedOneWithoutMovementsInput
+  activity?: Prisma.OperationalActivityCreateNestedOneWithoutInventoryMovementsInput
+  feederExecution?: Prisma.FeederExecutionCreateNestedOneWithoutInventoryMovementInput
+  createdBy?: Prisma.UserCreateNestedOneWithoutInventoryMovementsCreatedInput
+  reversalOf?: Prisma.InventoryMovementCreateNestedOneWithoutReversedByInput
+  reversedBy?: Prisma.InventoryMovementCreateNestedOneWithoutReversalOfInput
+}
+
+export type InventoryMovementUncheckedCreateWithoutAttachmentsInput = {
+  id?: string
+  itemId: string
+  activityId?: string | null
+  feederExecutionId?: string | null
+  direction: $Enums.InventoryDirection
+  source?: $Enums.InventoryMovementSource
+  quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  unitSnapshot: string
+  balanceBefore?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  balanceAfter?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  note?: string | null
+  idempotencyKey?: string | null
+  reversalOfId?: string | null
+  correctionReason?: string | null
+  occurredAt: Date | string
+  createdById?: string | null
+  createdAt?: Date | string
+  reversedBy?: Prisma.InventoryMovementUncheckedCreateNestedOneWithoutReversalOfInput
+}
+
+export type InventoryMovementCreateOrConnectWithoutAttachmentsInput = {
+  where: Prisma.InventoryMovementWhereUniqueInput
+  create: Prisma.XOR<Prisma.InventoryMovementCreateWithoutAttachmentsInput, Prisma.InventoryMovementUncheckedCreateWithoutAttachmentsInput>
+}
+
+export type InventoryMovementUpsertWithoutAttachmentsInput = {
+  update: Prisma.XOR<Prisma.InventoryMovementUpdateWithoutAttachmentsInput, Prisma.InventoryMovementUncheckedUpdateWithoutAttachmentsInput>
+  create: Prisma.XOR<Prisma.InventoryMovementCreateWithoutAttachmentsInput, Prisma.InventoryMovementUncheckedCreateWithoutAttachmentsInput>
+  where?: Prisma.InventoryMovementWhereInput
+}
+
+export type InventoryMovementUpdateToOneWithWhereWithoutAttachmentsInput = {
+  where?: Prisma.InventoryMovementWhereInput
+  data: Prisma.XOR<Prisma.InventoryMovementUpdateWithoutAttachmentsInput, Prisma.InventoryMovementUncheckedUpdateWithoutAttachmentsInput>
+}
+
+export type InventoryMovementUpdateWithoutAttachmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  direction?: Prisma.EnumInventoryDirectionFieldUpdateOperationsInput | $Enums.InventoryDirection
+  source?: Prisma.EnumInventoryMovementSourceFieldUpdateOperationsInput | $Enums.InventoryMovementSource
+  quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  unitSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  balanceBefore?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  balanceAfter?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  correctionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  item?: Prisma.InventoryItemUpdateOneRequiredWithoutMovementsNestedInput
+  activity?: Prisma.OperationalActivityUpdateOneWithoutInventoryMovementsNestedInput
+  feederExecution?: Prisma.FeederExecutionUpdateOneWithoutInventoryMovementNestedInput
+  createdBy?: Prisma.UserUpdateOneWithoutInventoryMovementsCreatedNestedInput
+  reversalOf?: Prisma.InventoryMovementUpdateOneWithoutReversedByNestedInput
+  reversedBy?: Prisma.InventoryMovementUpdateOneWithoutReversalOfNestedInput
+}
+
+export type InventoryMovementUncheckedUpdateWithoutAttachmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  itemId?: Prisma.StringFieldUpdateOperationsInput | string
+  activityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  feederExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  direction?: Prisma.EnumInventoryDirectionFieldUpdateOperationsInput | $Enums.InventoryDirection
+  source?: Prisma.EnumInventoryMovementSourceFieldUpdateOperationsInput | $Enums.InventoryMovementSource
+  quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  unitSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  balanceBefore?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  balanceAfter?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reversalOfId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  correctionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reversedBy?: Prisma.InventoryMovementUncheckedUpdateOneWithoutReversalOfNestedInput
+}
+
 export type InventoryMovementCreateWithoutReversedByInput = {
   id?: string
   direction: $Enums.InventoryDirection
@@ -1110,6 +1239,7 @@ export type InventoryMovementCreateWithoutReversedByInput = {
   createdAt?: Date | string
   item: Prisma.InventoryItemCreateNestedOneWithoutMovementsInput
   activity?: Prisma.OperationalActivityCreateNestedOneWithoutInventoryMovementsInput
+  attachments?: Prisma.ActivityAttachmentCreateNestedManyWithoutInventoryMovementInput
   feederExecution?: Prisma.FeederExecutionCreateNestedOneWithoutInventoryMovementInput
   createdBy?: Prisma.UserCreateNestedOneWithoutInventoryMovementsCreatedInput
   reversalOf?: Prisma.InventoryMovementCreateNestedOneWithoutReversedByInput
@@ -1133,6 +1263,7 @@ export type InventoryMovementUncheckedCreateWithoutReversedByInput = {
   occurredAt: Date | string
   createdById?: string | null
   createdAt?: Date | string
+  attachments?: Prisma.ActivityAttachmentUncheckedCreateNestedManyWithoutInventoryMovementInput
 }
 
 export type InventoryMovementCreateOrConnectWithoutReversedByInput = {
@@ -1155,6 +1286,7 @@ export type InventoryMovementCreateWithoutReversalOfInput = {
   createdAt?: Date | string
   item: Prisma.InventoryItemCreateNestedOneWithoutMovementsInput
   activity?: Prisma.OperationalActivityCreateNestedOneWithoutInventoryMovementsInput
+  attachments?: Prisma.ActivityAttachmentCreateNestedManyWithoutInventoryMovementInput
   feederExecution?: Prisma.FeederExecutionCreateNestedOneWithoutInventoryMovementInput
   createdBy?: Prisma.UserCreateNestedOneWithoutInventoryMovementsCreatedInput
   reversedBy?: Prisma.InventoryMovementCreateNestedOneWithoutReversalOfInput
@@ -1177,6 +1309,7 @@ export type InventoryMovementUncheckedCreateWithoutReversalOfInput = {
   occurredAt: Date | string
   createdById?: string | null
   createdAt?: Date | string
+  attachments?: Prisma.ActivityAttachmentUncheckedCreateNestedManyWithoutInventoryMovementInput
   reversedBy?: Prisma.InventoryMovementUncheckedCreateNestedOneWithoutReversalOfInput
 }
 
@@ -1211,6 +1344,7 @@ export type InventoryMovementUpdateWithoutReversedByInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   item?: Prisma.InventoryItemUpdateOneRequiredWithoutMovementsNestedInput
   activity?: Prisma.OperationalActivityUpdateOneWithoutInventoryMovementsNestedInput
+  attachments?: Prisma.ActivityAttachmentUpdateManyWithoutInventoryMovementNestedInput
   feederExecution?: Prisma.FeederExecutionUpdateOneWithoutInventoryMovementNestedInput
   createdBy?: Prisma.UserUpdateOneWithoutInventoryMovementsCreatedNestedInput
   reversalOf?: Prisma.InventoryMovementUpdateOneWithoutReversedByNestedInput
@@ -1234,6 +1368,7 @@ export type InventoryMovementUncheckedUpdateWithoutReversedByInput = {
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  attachments?: Prisma.ActivityAttachmentUncheckedUpdateManyWithoutInventoryMovementNestedInput
 }
 
 export type InventoryMovementUpsertWithoutReversalOfInput = {
@@ -1262,6 +1397,7 @@ export type InventoryMovementUpdateWithoutReversalOfInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   item?: Prisma.InventoryItemUpdateOneRequiredWithoutMovementsNestedInput
   activity?: Prisma.OperationalActivityUpdateOneWithoutInventoryMovementsNestedInput
+  attachments?: Prisma.ActivityAttachmentUpdateManyWithoutInventoryMovementNestedInput
   feederExecution?: Prisma.FeederExecutionUpdateOneWithoutInventoryMovementNestedInput
   createdBy?: Prisma.UserUpdateOneWithoutInventoryMovementsCreatedNestedInput
   reversedBy?: Prisma.InventoryMovementUpdateOneWithoutReversalOfNestedInput
@@ -1284,6 +1420,7 @@ export type InventoryMovementUncheckedUpdateWithoutReversalOfInput = {
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  attachments?: Prisma.ActivityAttachmentUncheckedUpdateManyWithoutInventoryMovementNestedInput
   reversedBy?: Prisma.InventoryMovementUncheckedUpdateOneWithoutReversalOfNestedInput
 }
 
@@ -1302,6 +1439,7 @@ export type InventoryMovementCreateWithoutFeederExecutionInput = {
   createdAt?: Date | string
   item: Prisma.InventoryItemCreateNestedOneWithoutMovementsInput
   activity?: Prisma.OperationalActivityCreateNestedOneWithoutInventoryMovementsInput
+  attachments?: Prisma.ActivityAttachmentCreateNestedManyWithoutInventoryMovementInput
   createdBy?: Prisma.UserCreateNestedOneWithoutInventoryMovementsCreatedInput
   reversalOf?: Prisma.InventoryMovementCreateNestedOneWithoutReversedByInput
   reversedBy?: Prisma.InventoryMovementCreateNestedOneWithoutReversalOfInput
@@ -1324,6 +1462,7 @@ export type InventoryMovementUncheckedCreateWithoutFeederExecutionInput = {
   occurredAt: Date | string
   createdById?: string | null
   createdAt?: Date | string
+  attachments?: Prisma.ActivityAttachmentUncheckedCreateNestedManyWithoutInventoryMovementInput
   reversedBy?: Prisma.InventoryMovementUncheckedCreateNestedOneWithoutReversalOfInput
 }
 
@@ -1358,6 +1497,7 @@ export type InventoryMovementUpdateWithoutFeederExecutionInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   item?: Prisma.InventoryItemUpdateOneRequiredWithoutMovementsNestedInput
   activity?: Prisma.OperationalActivityUpdateOneWithoutInventoryMovementsNestedInput
+  attachments?: Prisma.ActivityAttachmentUpdateManyWithoutInventoryMovementNestedInput
   createdBy?: Prisma.UserUpdateOneWithoutInventoryMovementsCreatedNestedInput
   reversalOf?: Prisma.InventoryMovementUpdateOneWithoutReversedByNestedInput
   reversedBy?: Prisma.InventoryMovementUpdateOneWithoutReversalOfNestedInput
@@ -1380,6 +1520,7 @@ export type InventoryMovementUncheckedUpdateWithoutFeederExecutionInput = {
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  attachments?: Prisma.ActivityAttachmentUncheckedUpdateManyWithoutInventoryMovementNestedInput
   reversedBy?: Prisma.InventoryMovementUncheckedUpdateOneWithoutReversalOfNestedInput
 }
 
@@ -1417,6 +1558,7 @@ export type InventoryMovementUpdateWithoutCreatedByInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   item?: Prisma.InventoryItemUpdateOneRequiredWithoutMovementsNestedInput
   activity?: Prisma.OperationalActivityUpdateOneWithoutInventoryMovementsNestedInput
+  attachments?: Prisma.ActivityAttachmentUpdateManyWithoutInventoryMovementNestedInput
   feederExecution?: Prisma.FeederExecutionUpdateOneWithoutInventoryMovementNestedInput
   reversalOf?: Prisma.InventoryMovementUpdateOneWithoutReversedByNestedInput
   reversedBy?: Prisma.InventoryMovementUpdateOneWithoutReversalOfNestedInput
@@ -1439,6 +1581,7 @@ export type InventoryMovementUncheckedUpdateWithoutCreatedByInput = {
   correctionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  attachments?: Prisma.ActivityAttachmentUncheckedUpdateManyWithoutInventoryMovementNestedInput
   reversedBy?: Prisma.InventoryMovementUncheckedUpdateOneWithoutReversalOfNestedInput
 }
 
@@ -1494,6 +1637,7 @@ export type InventoryMovementUpdateWithoutItemInput = {
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activity?: Prisma.OperationalActivityUpdateOneWithoutInventoryMovementsNestedInput
+  attachments?: Prisma.ActivityAttachmentUpdateManyWithoutInventoryMovementNestedInput
   feederExecution?: Prisma.FeederExecutionUpdateOneWithoutInventoryMovementNestedInput
   createdBy?: Prisma.UserUpdateOneWithoutInventoryMovementsCreatedNestedInput
   reversalOf?: Prisma.InventoryMovementUpdateOneWithoutReversedByNestedInput
@@ -1517,6 +1661,7 @@ export type InventoryMovementUncheckedUpdateWithoutItemInput = {
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  attachments?: Prisma.ActivityAttachmentUncheckedUpdateManyWithoutInventoryMovementNestedInput
   reversedBy?: Prisma.InventoryMovementUncheckedUpdateOneWithoutReversalOfNestedInput
 }
 
@@ -1572,6 +1717,7 @@ export type InventoryMovementUpdateWithoutActivityInput = {
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   item?: Prisma.InventoryItemUpdateOneRequiredWithoutMovementsNestedInput
+  attachments?: Prisma.ActivityAttachmentUpdateManyWithoutInventoryMovementNestedInput
   feederExecution?: Prisma.FeederExecutionUpdateOneWithoutInventoryMovementNestedInput
   createdBy?: Prisma.UserUpdateOneWithoutInventoryMovementsCreatedNestedInput
   reversalOf?: Prisma.InventoryMovementUpdateOneWithoutReversedByNestedInput
@@ -1595,6 +1741,7 @@ export type InventoryMovementUncheckedUpdateWithoutActivityInput = {
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  attachments?: Prisma.ActivityAttachmentUncheckedUpdateManyWithoutInventoryMovementNestedInput
   reversedBy?: Prisma.InventoryMovementUncheckedUpdateOneWithoutReversalOfNestedInput
 }
 
@@ -1618,6 +1765,35 @@ export type InventoryMovementUncheckedUpdateManyWithoutActivityInput = {
 }
 
 
+/**
+ * Count Type InventoryMovementCountOutputType
+ */
+
+export type InventoryMovementCountOutputType = {
+  attachments: number
+}
+
+export type InventoryMovementCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  attachments?: boolean | InventoryMovementCountOutputTypeCountAttachmentsArgs
+}
+
+/**
+ * InventoryMovementCountOutputType without action
+ */
+export type InventoryMovementCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InventoryMovementCountOutputType
+   */
+  select?: Prisma.InventoryMovementCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * InventoryMovementCountOutputType without action
+ */
+export type InventoryMovementCountOutputTypeCountAttachmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ActivityAttachmentWhereInput
+}
+
 
 export type InventoryMovementSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1639,10 +1815,12 @@ export type InventoryMovementSelect<ExtArgs extends runtime.Types.Extensions.Int
   createdAt?: boolean
   item?: boolean | Prisma.InventoryItemDefaultArgs<ExtArgs>
   activity?: boolean | Prisma.InventoryMovement$activityArgs<ExtArgs>
+  attachments?: boolean | Prisma.InventoryMovement$attachmentsArgs<ExtArgs>
   feederExecution?: boolean | Prisma.InventoryMovement$feederExecutionArgs<ExtArgs>
   createdBy?: boolean | Prisma.InventoryMovement$createdByArgs<ExtArgs>
   reversalOf?: boolean | Prisma.InventoryMovement$reversalOfArgs<ExtArgs>
   reversedBy?: boolean | Prisma.InventoryMovement$reversedByArgs<ExtArgs>
+  _count?: boolean | Prisma.InventoryMovementCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["inventoryMovement"]>
 
 
@@ -1671,10 +1849,12 @@ export type InventoryMovementOmit<ExtArgs extends runtime.Types.Extensions.Inter
 export type InventoryMovementInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   item?: boolean | Prisma.InventoryItemDefaultArgs<ExtArgs>
   activity?: boolean | Prisma.InventoryMovement$activityArgs<ExtArgs>
+  attachments?: boolean | Prisma.InventoryMovement$attachmentsArgs<ExtArgs>
   feederExecution?: boolean | Prisma.InventoryMovement$feederExecutionArgs<ExtArgs>
   createdBy?: boolean | Prisma.InventoryMovement$createdByArgs<ExtArgs>
   reversalOf?: boolean | Prisma.InventoryMovement$reversalOfArgs<ExtArgs>
   reversedBy?: boolean | Prisma.InventoryMovement$reversedByArgs<ExtArgs>
+  _count?: boolean | Prisma.InventoryMovementCountOutputTypeDefaultArgs<ExtArgs>
 }
 
 export type $InventoryMovementPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1682,6 +1862,7 @@ export type $InventoryMovementPayload<ExtArgs extends runtime.Types.Extensions.I
   objects: {
     item: Prisma.$InventoryItemPayload<ExtArgs>
     activity: Prisma.$OperationalActivityPayload<ExtArgs> | null
+    attachments: Prisma.$ActivityAttachmentPayload<ExtArgs>[]
     feederExecution: Prisma.$FeederExecutionPayload<ExtArgs> | null
     createdBy: Prisma.$UserPayload<ExtArgs> | null
     reversalOf: Prisma.$InventoryMovementPayload<ExtArgs> | null
@@ -2047,6 +2228,7 @@ export interface Prisma__InventoryMovementClient<T, Null = never, ExtArgs extend
   readonly [Symbol.toStringTag]: "PrismaPromise"
   item<T extends Prisma.InventoryItemDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryItemDefaultArgs<ExtArgs>>): Prisma.Prisma__InventoryItemClient<runtime.Types.Result.GetResult<Prisma.$InventoryItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   activity<T extends Prisma.InventoryMovement$activityArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryMovement$activityArgs<ExtArgs>>): Prisma.Prisma__OperationalActivityClient<runtime.Types.Result.GetResult<Prisma.$OperationalActivityPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  attachments<T extends Prisma.InventoryMovement$attachmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryMovement$attachmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ActivityAttachmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   feederExecution<T extends Prisma.InventoryMovement$feederExecutionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryMovement$feederExecutionArgs<ExtArgs>>): Prisma.Prisma__FeederExecutionClient<runtime.Types.Result.GetResult<Prisma.$FeederExecutionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   createdBy<T extends Prisma.InventoryMovement$createdByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryMovement$createdByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   reversalOf<T extends Prisma.InventoryMovement$reversalOfArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryMovement$reversalOfArgs<ExtArgs>>): Prisma.Prisma__InventoryMovementClient<runtime.Types.Result.GetResult<Prisma.$InventoryMovementPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
@@ -2461,6 +2643,30 @@ export type InventoryMovement$activityArgs<ExtArgs extends runtime.Types.Extensi
    */
   include?: Prisma.OperationalActivityInclude<ExtArgs> | null
   where?: Prisma.OperationalActivityWhereInput
+}
+
+/**
+ * InventoryMovement.attachments
+ */
+export type InventoryMovement$attachmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ActivityAttachment
+   */
+  select?: Prisma.ActivityAttachmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ActivityAttachment
+   */
+  omit?: Prisma.ActivityAttachmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ActivityAttachmentInclude<ExtArgs> | null
+  where?: Prisma.ActivityAttachmentWhereInput
+  orderBy?: Prisma.ActivityAttachmentOrderByWithRelationInput | Prisma.ActivityAttachmentOrderByWithRelationInput[]
+  cursor?: Prisma.ActivityAttachmentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ActivityAttachmentScalarFieldEnum | Prisma.ActivityAttachmentScalarFieldEnum[]
 }
 
 /**

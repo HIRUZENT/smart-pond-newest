@@ -1,10 +1,8 @@
+
 /*
-  Migration perbaikan:
-  - tokenHash diperkecil menjadi VARCHAR(64)
-  - index userId + expiresAt diganti menjadi userId + revokedAt
-  - foreign key user_sessions dipastikan tetap terpasang
-  - feeder_executions_pondId_fkey TIDAK dibuat ulang karena sudah dibuat
-    pada migration init.
+  Warnings:
+
+  - Alter column tokenHash from VarChar(191) to VarChar(64).
 */
 
 -- DropForeignKey
@@ -26,5 +24,7 @@ ON `user_sessions`(`userId`, `revokedAt`);
 -- AddForeignKey
 ALTER TABLE `user_sessions`
 ADD CONSTRAINT `user_sessions_userId_fkey`
-FOREIGN KEY (`userId`) REFERENCES `users`(`id`)
-ON DELETE CASCADE ON UPDATE CASCADE;
+FOREIGN KEY (`userId`)
+REFERENCES `users`(`id`)
+ON DELETE CASCADE
+ON UPDATE CASCADE;

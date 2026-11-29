@@ -1,4 +1,3 @@
-
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { authorizeApi } from "@/lib/auth/authorization";
@@ -11,668 +10,366 @@ const TRIGGER_TYPES = [
   "INVENTORY_LOW",
 ] as const;
 
-const ACTION_MODES = [
-  "MANUAL",
-  "AUTOMATIC",
-  "BOTH",
+const ACTION_MODES = ["MANUAL", "AUTOMATIC", "BOTH"] as const;
+const PARAMETERS = ["PH", "TEMPERATURE", "TDS"] as const;
+const LOGIC_OPERATORS = ["AND", "OR"] as const;
+const CONDITION_OPERATORS = [
+  "LT", "LTE", "GT", "GTE", "EQ", "NEQ", "BETWEEN", "OUTSIDE_RANGE",
 ] as const;
+const CONDITION_SOURCES = ["WATER_QUALITY", "DEVICE_TELEMETRY"] as const;
 
-const PARAMETERS = [
-  "PH",
-  "TEMPERATURE",
-  "TDS",
-] as const;
-
-type ReminderConditionInput = {
-  source?: string;
-  parameter?: string;
-  deviceId?: string;
-  metricKey?: string;
-  operator: string;
-  value: number | string;
-  upperValue?: number | string | null;
-  unit?: string;
-};
-
-type ReminderConditionGroupInput = {
-  label?: string | null;
-  logicOperator?: string;
-  conditions: ReminderConditionInput[];
-};
-
-function optionalNumber(value: unknown): number | null {
-  if (value === undefined || value === null || value === "") {
-    return null;
+function isFiniteNumber(value: unknown): boolean {
+  if (
+    typeof value !== "number" &&
+    typeof value !== "string"
+  ) {
+    return false;
   }
 
-  const number = Number(value);
+  if (
+    typeof value === "string" &&
+    value.trim() === ""
+  ) {
+    return false;
+  }
 
-  return Number.isFinite(number) ? number : NaN;
+  return Number.isFinite(Number(value));
 }
-
-// ======================================================
-// GET: DAFTAR ATURAN PENGINGAT
-// ======================================================
 
 export async function GET() {
   const auth = await authorizeApi(["ADMIN", "PENGELOLA"]);
-
   if (!auth.ok) return auth.response;
 
-  try {
-    const data = await prisma.reminderRule.findMany({
-      include: {
-        pond: {
-          select: {
-            id: true,
-            name: true,
-            description: true,
-          },
-        },
-
-        triggerItem: {
-          select: {
-            id: true,
-            name: true,
-            unit: true,
-            currentStock: true,
-            minimumStock: true,
-          },
-        },
-
-        feederDevice: {
-          select: {
-            id: true,
-            name: true,
-            deviceCode: true,
-            isActive: true,
-          },
-        },
-
-        feedItem: {
-          select: {
-            id: true,
-            name: true,
-            unit: true,
-            currentStock: true,
-          },
-        },
-
-        assignedTo: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-          },
-        },
-
-        conditionGroups: {
-          include: {
-            conditions: true,
-          },
-          orderBy: {
-            groupOrder: "asc",
-          },
-        },
-
-        inventoryActions: {
-          include: {
-            item: {
-              select: {
-                id: true,
-                name: true,
-                unit: true,
-              },
-            },
-          },
-        },
-
-        _count: {
-          select: {
-            events: true,
-          },
+  const data = await prisma.reminderRule.findMany({
+    include: {
+      pond: {
+        select: {
+          id: true,
+          name: true,
+          description: true,
         },
       },
+      triggerItem: {
+        select: { id: true, name: true, currentStock: true, minimumStock: true, unit: true },
+      },
+      feederDevice: {
+        select: { id: true, name: true, deviceCode: true, isActive: true },
+      },
+      feedItem: {
+        select: { id: true, name: true, unit: true, currentStock: true },
+      },
+      assignedTo: { select: { id: true, name: true, email: true } },
+      conditionGroups: {
+        include: { conditions: true },
+        orderBy: { groupOrder: "asc" },
+      },
+      inventoryActions: {
+        include: {
+          item: { select: { id: true, name: true, unit: true } },
+        },
+        orderBy: { createdAt: "asc" },
+      },
+      _count: { select: { events: true } },
+    },
+    orderBy: { createdAt: "desc" },
+  });
 
-      orderBy: [
-        { createdAt: "desc" },
-        { name: "asc" },
-      ],
-    });
-
-    return NextResponse.json({
-      success: true,
-      data,
-    });
-
-  } catch (error) {
-    console.error("GET_REMINDERS_ERROR:", error);
-
-    return apiError(
-      "Gagal mengambil daftar pengingat.",
-      500
-    );
-  }
+  return NextResponse.json({ success: true, data });
 }
-
-// ======================================================
-// POST: TAMBAH ATURAN PENGINGAT
-// ======================================================
 
 export async function POST(request: NextRequest) {
   const auth = await authorizeApi(["ADMIN", "PENGELOLA"]);
-
   if (!auth.ok) return auth.response;
 
-  try {
-    const body = await request.json().catch(() => null);
-
-    if (!body || typeof body !== "object") {
-      return apiError("Payload pengingat tidak valid.");
-    }
-
-    const name = String(body.name ?? "").trim();
-
-    const maintenanceTask =
-      String(body.maintenanceTask ?? "").trim();
-
-    const triggerType = String(body.triggerType ?? "");
-
-    const actionMode = String(
-      body.actionMode ?? "MANUAL"
-    );
-
-    if (!name) {
-      return apiError("Nama pengingat wajib diisi.");
-    }
-
-    if (!maintenanceTask) {
-      return apiError("Aktivitas atau tindakan wajib diisi.");
-    }
-
-    if (
-      !TRIGGER_TYPES.includes(
-        triggerType as typeof TRIGGER_TYPES[number]
-      )
-    ) {
-      return apiError("Jenis pemicu tidak valid.");
-    }
-
-    if (
-      !ACTION_MODES.includes(
-        actionMode as typeof ACTION_MODES[number]
-      )
-    ) {
-      return apiError("Mode tindakan tidak valid.");
-    }
-
-    const pondId = body.pondId
-      ? String(body.pondId)
-      : null;
-
-    const assignedToId = body.assignedToId
-      ? String(body.assignedToId)
-      : null;
-
-    const triggerItemId = body.triggerItemId
-      ? String(body.triggerItemId)
-      : null;
-
-    const feederDeviceId = body.feederDeviceId
-      ? String(body.feederDeviceId)
-      : null;
-
-    const feedItemId = body.feedItemId
-      ? String(body.feedItemId)
-      : null;
-
-    // ----------------------------------------------
-    // VALIDASI KOLOM
-    // ----------------------------------------------
-
-    if (
-      triggerType === "WATER_QUALITY" ||
-      triggerType === "MAINTENANCE_SCHEDULE"
-    ) {
-      if (!pondId) {
-        return apiError("Kolam wajib dipilih.");
-      }
-
-      const pond = await prisma.pond.findFirst({
-        where: {
-          id: pondId,
-          isActive: true,
-        },
-        select: { id: true },
-      });
-
-      if (!pond) {
-        return apiError(
-          "Kolam tidak ditemukan atau tidak aktif.",
-          404
-        );
-      }
-    }
-
-    // ----------------------------------------------
-    // VALIDASI PETUGAS
-    // ----------------------------------------------
-
-    if (assignedToId) {
-      const user = await prisma.user.findFirst({
-        where: {
-          id: assignedToId,
-          isActive: true,
-        },
-        select: { id: true },
-      });
-
-      if (!user) {
-        return apiError(
-          "Petugas tidak ditemukan atau tidak aktif.",
-          404
-        );
-      }
-    }
-
-    // ----------------------------------------------
-    // VALIDASI WATER QUALITY
-    // ----------------------------------------------
-
-    let minimumValue = optionalNumber(body.minimumValue);
-    let maximumValue = optionalNumber(body.maximumValue);
-
-    if (triggerType === "WATER_QUALITY") {
-      if (
-        !PARAMETERS.includes(
-          body.parameter as typeof PARAMETERS[number]
-        )
-      ) {
-        return apiError("Parameter kualitas air tidak valid.");
-      }
-
-      if (
-        minimumValue === null &&
-        maximumValue === null
-      ) {
-        return apiError(
-          "Minimal satu nilai ambang batas wajib diisi."
-        );
-      }
-
-      if (
-        Number.isNaN(minimumValue) ||
-        Number.isNaN(maximumValue)
-      ) {
-        return apiError("Nilai ambang batas harus berupa angka.");
-      }
-
-      if (
-        minimumValue !== null &&
-        maximumValue !== null &&
-        minimumValue >= maximumValue
-      ) {
-        return apiError(
-          "Batas minimum harus lebih kecil daripada batas maksimum."
-        );
-      }
-    } else {
-      minimumValue = null;
-      maximumValue = null;
-    }
-
-    // ----------------------------------------------
-    // VALIDASI JADWAL
-    // ----------------------------------------------
-
-    let scheduledAt: Date | null = null;
-
-    if (body.scheduledAt) {
-      scheduledAt = new Date(String(body.scheduledAt));
-
-      if (Number.isNaN(scheduledAt.getTime())) {
-        return apiError("Tanggal jadwal tidak valid.");
-      }
-    }
-
-    if (triggerType === "MAINTENANCE_SCHEDULE") {
-      if (!scheduledAt) {
-        return apiError("Tanggal dan waktu jadwal wajib diisi.");
-      }
-    }
-
-    const repeatIntervalMinutes =
-      body.repeatIntervalMinutes === null ||
-        body.repeatIntervalMinutes === undefined ||
-        body.repeatIntervalMinutes === ""
-        ? null
-        : Number(body.repeatIntervalMinutes);
-
-    if (
-      repeatIntervalMinutes !== null &&
-      (
-        !Number.isInteger(repeatIntervalMinutes) ||
-        repeatIntervalMinutes <= 0
-      )
-    ) {
-      return apiError("Interval pengulangan tidak valid.");
-    }
-
-    // ----------------------------------------------
-    // VALIDASI STOK
-    // ----------------------------------------------
-
-    if (triggerType === "INVENTORY_LOW") {
-      if (!triggerItemId) {
-        return apiError("Barang pemicu stok wajib dipilih.");
-      }
-
-      const item = await prisma.inventoryItem.findFirst({
-        where: {
-          id: triggerItemId,
-          isActive: true,
-        },
-        select: { id: true },
-      });
-
-      if (!item) {
-        return apiError(
-          "Barang tidak ditemukan atau tidak aktif.",
-          404
-        );
-      }
-    }
-
-    // ----------------------------------------------
-    // VALIDASI FEEDER
-    // ----------------------------------------------
-
-    let throwCount: number | null = null;
-
-    if (actionMode !== "MANUAL") {
-      if (
-        !feederDeviceId ||
-        !feedItemId
-      ) {
-        return apiError(
-          "Perangkat feeder dan barang pakan wajib dipilih."
-        );
-      }
-
-      throwCount = Number(body.throwCount);
-
-      if (
-        !Number.isInteger(throwCount) ||
-        throwCount <= 0
-      ) {
-        return apiError("Jumlah lemparan feeder tidak valid.");
-      }
-
-      const [feeder, feedItem] = await Promise.all([
-        prisma.device.findFirst({
-          where: {
-            id: feederDeviceId,
-            type: "FEEDER",
-            isActive: true,
-            ...(pondId ? { pondId } : {}),
-          },
-          select: { id: true },
-        }),
-
-        prisma.inventoryItem.findFirst({
-          where: {
-            id: feedItemId,
-            isActive: true,
-          },
-          select: { id: true },
-        }),
-      ]);
-
-      if (!feeder || !feedItem) {
-        return apiError(
-          "Perangkat feeder atau barang pakan tidak valid."
-        );
-      }
-    }
-
-    // ----------------------------------------------
-    // DEVICE METRIC CONDITIONS
-    // ----------------------------------------------
-
-    let nestedGroups: Record<string, unknown>[] = [];
-
-    if (triggerType === "DEVICE_METRIC") {
-      const groups: ReminderConditionGroupInput[] =
-        Array.isArray(body.conditionGroups)
-          ? body.conditionGroups as ReminderConditionGroupInput[]
-          : [];
-
-      if (groups.length === 0) {
-        return apiError(
-          "Kondisi telemetri perangkat wajib dikonfigurasi."
-        );
-      }
-
-      const validOperators = [
-        "LT",
-        "LTE",
-        "GT",
-        "GTE",
-        "EQ",
-        "NEQ",
-        "BETWEEN",
-        "OUTSIDE_RANGE",
-      ];
-
-      for (const group of groups) {
-        if (
-          !Array.isArray(group.conditions) ||
-          group.conditions.length === 0
-        ) {
-          return apiError(
-            "Setiap grup harus memiliki minimal satu kondisi."
-          );
-        }
-
-        for (const condition of group.conditions) {
-          if (
-            !validOperators.includes(condition.operator) ||
-            !Number.isFinite(Number(condition.value))
-          ) {
-            return apiError(
-              "Konfigurasi kondisi telemetri tidak valid."
-            );
-          }
-
-          if (
-            condition.source === "DEVICE_TELEMETRY" &&
-            (!condition.deviceId || !condition.metricKey)
-          ) {
-            return apiError(
-              "Perangkat dan metric key wajib diisi."
-            );
-          }
-
-          if (
-            condition.source === "WATER_QUALITY" &&
-            !PARAMETERS.includes(
-              condition.parameter as typeof PARAMETERS[number]
-            )
-          ) {
-            return apiError(
-              "Parameter kondisi tidak valid."
-            );
-          }
-        }
-      }
-
-      nestedGroups = groups.map(
-        (group: ReminderConditionGroupInput, index: number) => ({
-          label: group.label
-            ? String(group.label)
-            : null,
-
-          groupOrder: index + 1,
-
-          logicOperator:
-            group.logicOperator === "OR" ? "OR" : "AND",
-
-          conditions: {
-            create: group.conditions.map(
-              (condition: Record<string, unknown>) => ({
-                source:
-                  condition.source === "DEVICE_TELEMETRY"
-                    ? "DEVICE_TELEMETRY"
-                    : "WATER_QUALITY",
-
-                parameter:
-                  condition.parameter || null,
-
-                deviceId:
-                  condition.deviceId
-                    ? String(condition.deviceId)
-                    : null,
-
-                metricKey:
-                  String(condition.metricKey ?? ""),
-
-                operator: condition.operator,
-
-                value: Number(condition.value),
-
-                upperValue:
-                  condition.upperValue === null ||
-                    condition.upperValue === undefined ||
-                    condition.upperValue === ""
-                    ? null
-                    : Number(condition.upperValue),
-
-                unit: condition.unit
-                  ? String(condition.unit)
-                  : null,
-              })
-            ),
-          },
-        })
+  const body = await request.json().catch(() => null);
+  if (!body || typeof body !== "object") {
+    return apiError("Data pengingat tidak valid.");
+  }
+
+  const name = String(body.name ?? "").trim();
+  const triggerType = body.triggerType;
+  const actionMode = body.actionMode ?? "MANUAL";
+
+  if (
+    !name ||
+    !TRIGGER_TYPES.includes(triggerType) ||
+    !ACTION_MODES.includes(actionMode)
+  ) {
+    return apiError("Nama, jenis pemicu, dan mode tindakan wajib valid.");
+  }
+
+  const pondId = body.pondId ? String(body.pondId) : null;
+  const assignedToId = body.assignedToId ? String(body.assignedToId) : null;
+
+  if (pondId) {
+    const pond = await prisma.pond.findFirst({
+      where: { id: pondId, isActive: true },
+      select: { id: true },
+    });
+    if (!pond) return apiError("Kolam tidak ditemukan atau sudah nonaktif.");
+  }
+
+  if (assignedToId) {
+    const assignee = await prisma.user.findFirst({
+      where: { id: assignedToId, isActive: true },
+      select: { id: true },
+    });
+    if (!assignee) return apiError("Pelaksana tugas tidak ditemukan atau sudah nonaktif.");
+  }
+
+
+  if (triggerType === "WATER_QUALITY") {
+    if (!pondId || !PARAMETERS.includes(body.parameter)) {
+      return apiError(
+        "Kolam dan parameter kualitas air wajib dipilih."
       );
     }
 
-    // ----------------------------------------------
-    // CREATE
-    // ----------------------------------------------
+    const hasMinimum =
+      body.minimumValue != null &&
+      body.minimumValue !== "";
 
-    const data = await prisma.reminderRule.create({
-      data: {
-        name,
+    const hasMaximum =
+      body.maximumValue != null &&
+      body.maximumValue !== "";
 
-        triggerType:
-          triggerType as typeof TRIGGER_TYPES[number],
+    if (!hasMinimum && !hasMaximum) {
+      return apiError(
+        "Minimal satu batas kualitas air harus diisi."
+      );
+    }
 
-        pondId,
+    if (
+      (hasMinimum && !isFiniteNumber(body.minimumValue)) ||
+      (hasMaximum && !isFiniteNumber(body.maximumValue))
+    ) {
+      return apiError(
+        "Batas kualitas air harus berupa angka yang valid."
+      );
+    }
 
-        parameter:
-          triggerType === "WATER_QUALITY"
-            ? body.parameter
-            : null,
-
-        minimumValue,
-        maximumValue,
-
-        triggerItemId:
-          triggerType === "INVENTORY_LOW"
-            ? triggerItemId
-            : null,
-
-        maintenanceTask,
-
-        scheduledAt:
-          triggerType === "MAINTENANCE_SCHEDULE"
-            ? scheduledAt
-            : null,
-
-        scheduleTimezone:
-          triggerType === "MAINTENANCE_SCHEDULE"
-            ? String(body.scheduleTimezone ?? "Asia/Jakarta")
-            : null,
-
-        repeatIntervalMinutes:
-          triggerType === "MAINTENANCE_SCHEDULE"
-            ? repeatIntervalMinutes
-            : null,
-
-        nextRunAt:
-          triggerType === "MAINTENANCE_SCHEDULE"
-            ? scheduledAt
-            : null,
-
-        actionMode:
-          actionMode as typeof ACTION_MODES[number],
-
-        instruction: body.instruction
-          ? String(body.instruction)
-          : null,
-
-        assignedToId,
-
-        feederDeviceId:
-          actionMode !== "MANUAL"
-            ? feederDeviceId
-            : null,
-
-        feedItemId:
-          actionMode !== "MANUAL"
-            ? feedItemId
-            : null,
-
-        throwCount:
-          actionMode !== "MANUAL"
-            ? throwCount
-            : null,
-
-        conditionGroups:
-          nestedGroups.length > 0
-            ? {
-              create: nestedGroups as never,
-            }
-            : undefined,
-
-        isActive: true,
-
-        plannedIterationCount: 1,
-
-        createdById: auth.context.user.id,
-      },
-
-      include: {
-        pond: true,
-        assignedTo: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-          },
-        },
-        _count: {
-          select: { events: true },
-        },
-      },
-    });
-
-    return NextResponse.json(
-      {
-        success: true,
-        message: "Pengingat berhasil dibuat.",
-        data,
-      },
-      { status: 201 }
-    );
-
-  } catch (error) {
-    console.error("CREATE_REMINDER_ERROR:", error);
-
-    return apiError(
-      "Terjadi kesalahan saat menyimpan pengingat.",
-      500
-    );
+    if (
+      hasMinimum &&
+      hasMaximum &&
+      Number(body.minimumValue) > Number(body.maximumValue)
+    ) {
+      return apiError(
+        "Batas minimum tidak boleh lebih besar dari batas maksimum."
+      );
+    }
   }
+
+
+  if (triggerType === "MAINTENANCE_SCHEDULE") {
+    if (!body.maintenanceTask || !body.scheduledAt) {
+      return apiError("Nama kegiatan dan jadwal wajib diisi.");
+    }
+    if (Number.isNaN(new Date(body.scheduledAt).getTime())) {
+      return apiError("Tanggal jadwal tidak valid.");
+    }
+  }
+
+  if (triggerType === "INVENTORY_LOW") {
+    if (!body.triggerItemId) return apiError("Barang pemicu stok minimum wajib dipilih.");
+    const triggerItem = await prisma.inventoryItem.findFirst({
+      where: { id: String(body.triggerItemId), isActive: true },
+      select: { id: true },
+    });
+    if (!triggerItem) return apiError("Barang pemicu tidak ditemukan atau sudah nonaktif.");
+  }
+
+  const conditionGroups = Array.isArray(body.conditionGroups) ? body.conditionGroups : [];
+  const inventoryActions = Array.isArray(body.inventoryActions) ? body.inventoryActions : [];
+
+  if (triggerType === "DEVICE_METRIC") {
+    if (!pondId) return apiError("Kolam sasaran wajib dipilih.");
+    if (!assignedToId) return apiError("Pelaksana tugas wajib dipilih.");
+    if (!String(body.instruction ?? "").trim()) {
+      return apiError("Catatan / instruksi prosedur standar wajib diisi.");
+    }
+    if (conditionGroups.length === 0) {
+      return apiError("Minimal satu grup kondisi parameter harus dibuat.");
+    }
+    if (body.logicBetweenGroups && !LOGIC_OPERATORS.includes(body.logicBetweenGroups)) {
+      return apiError("Logika antargrup harus DAN atau ATAU.");
+    }
+
+    const deviceIds = new Set<string>();
+
+    for (const [groupIndex, group] of conditionGroups.entries()) {
+      if (!LOGIC_OPERATORS.includes(group.logicOperator ?? "AND")) {
+        return apiError(`Logika pada Grup ${groupIndex + 1} tidak valid.`);
+      }
+      if (!Array.isArray(group.conditions) || group.conditions.length === 0) {
+        return apiError(`Grup ${groupIndex + 1} minimal memiliki satu indikator.`);
+      }
+
+      for (const [conditionIndex, condition] of group.conditions.entries()) {
+        const prefix = `Indikator ${conditionIndex + 1} pada Grup ${groupIndex + 1}`;
+        if (!CONDITION_SOURCES.includes(condition.source)) {
+          return apiError(`${prefix}: sumber indikator tidak valid.`);
+        }
+        if (!CONDITION_OPERATORS.includes(condition.operator)) {
+          return apiError(`${prefix}: operator tidak valid.`);
+        }
+        if (!isFiniteNumber(condition.value)) {
+          return apiError(`${prefix}: nilai ambang harus berupa angka.`);
+        }
+        if (
+          ["BETWEEN", "OUTSIDE_RANGE"].includes(condition.operator) &&
+          !isFiniteNumber(condition.upperValue)
+        ) {
+          return apiError(`${prefix}: batas nilai kedua wajib diisi.`);
+        }
+
+        if (condition.source === "WATER_QUALITY") {
+          if (!PARAMETERS.includes(condition.parameter)) {
+            return apiError(`${prefix}: parameter kualitas air tidak valid.`);
+          }
+        } else {
+          if (!condition.deviceId || !String(condition.metricKey ?? "").trim()) {
+            return apiError(`${prefix}: perangkat dan metric key wajib diisi.`);
+          }
+          deviceIds.add(String(condition.deviceId));
+        }
+      }
+    }
+
+    if (deviceIds.size > 0) {
+      const matchingDevices = await prisma.device.findMany({
+        where: {
+          id: { in: [...deviceIds] },
+          isActive: true,
+          pondId,
+        },
+        select: { id: true },
+      });
+      if (matchingDevices.length !== deviceIds.size) {
+        return apiError("Salah satu perangkat tidak aktif atau bukan milik kolam yang dipilih.");
+      }
+    }
+  }
+
+  const normalizedInventoryActions: {
+    itemId: string;
+    direction: "IN" | "OUT";
+    quantity: number;
+    unitSnapshot: string;
+  }[] = [];
+
+  for (const [index, action] of inventoryActions.entries()) {
+    if (!["IN", "OUT"].includes(action.direction)) {
+      return apiError(`Jenis alokasi barang ke-${index + 1} tidak valid.`);
+    }
+    if (!action.itemId || !isFiniteNumber(action.quantity) || Number(action.quantity) <= 0) {
+      return apiError(`Barang dan jumlah pada alokasi ke-${index + 1} harus valid.`);
+    }
+
+    const item = await prisma.inventoryItem.findFirst({
+      where: { id: String(action.itemId), isActive: true },
+      select: { id: true, unit: true },
+    });
+    if (!item) return apiError(`Barang pada alokasi ke-${index + 1} tidak ditemukan atau nonaktif.`);
+
+    normalizedInventoryActions.push({
+      itemId: item.id,
+      direction: action.direction,
+      quantity: Number(action.quantity),
+      unitSnapshot: item.unit,
+    });
+  }
+
+  const plannedIterationCount = Number(body.plannedIterationCount ?? 1);
+  if (!Number.isInteger(plannedIterationCount) || plannedIterationCount < 1) {
+    return apiError("Jumlah iterasi pelaksanaan minimal 1.");
+  }
+
+  if (actionMode !== "MANUAL") {
+    if (!body.feederDeviceId || !body.feedItemId || !body.throwCount) {
+      return apiError("Perangkat feeder, pakan, dan jumlah lemparan wajib diisi untuk tindakan otomatis.");
+    }
+  }
+
+  const scheduledAt = body.scheduledAt ? new Date(body.scheduledAt) : null;
+  if (scheduledAt && Number.isNaN(scheduledAt.getTime())) {
+    return apiError("Tanggal jadwal tidak valid.");
+  }
+
+  const data = await prisma.reminderRule.create({
+    data: {
+      name,
+      triggerType,
+      actionMode,
+      pondId,
+      parameter: body.parameter || null,
+      minimumValue:
+        body.minimumValue == null || body.minimumValue === ""
+          ? null
+          : Number(body.minimumValue),
+      maximumValue:
+        body.maximumValue == null || body.maximumValue === ""
+          ? null
+          : Number(body.maximumValue),
+      triggerItemId: body.triggerItemId || null,
+      maintenanceTask: body.maintenanceTask || null,
+      scheduledAt,
+      nextRunAt: scheduledAt,
+      scheduleTimezone: body.scheduleTimezone || "Asia/Jakarta",
+      repeatIntervalMinutes: body.repeatIntervalMinutes
+        ? Number(body.repeatIntervalMinutes)
+        : null,
+      instruction: body.instruction || null,
+      assignedToId,
+      plannedIterationCount,
+      feederDeviceId: body.feederDeviceId || null,
+      feedItemId: body.feedItemId || null,
+      throwCount: body.throwCount ? Number(body.throwCount) : null,
+      logicBetweenGroups: body.logicBetweenGroups || "AND",
+      createdById: auth.context.user.id,
+
+      ...(triggerType === "DEVICE_METRIC"
+        ? {
+          conditionGroups: {
+            create: conditionGroups.map((group: any, groupIndex: number) => ({
+              label: group.label || `Grup ${groupIndex + 1}`,
+              groupOrder: Number(group.groupOrder ?? groupIndex + 1),
+              logicOperator: group.logicOperator || "AND",
+              conditions: {
+                create: group.conditions.map((condition: any) => ({
+                  source: condition.source,
+                  parameter: condition.source === "WATER_QUALITY" ? condition.parameter : null,
+                  deviceId: condition.source === "DEVICE_TELEMETRY" ? condition.deviceId : null,
+                  metricKey:
+                    condition.source === "WATER_QUALITY"
+                      ? condition.parameter
+                      : String(condition.metricKey).trim(),
+                  operator: condition.operator,
+                  value: Number(condition.value),
+                  upperValue:
+                    condition.upperValue == null || condition.upperValue === ""
+                      ? null
+                      : Number(condition.upperValue),
+                  unit: condition.unit || null,
+                })),
+              },
+            })),
+          },
+        }
+        : {}),
+
+      ...(normalizedInventoryActions.length > 0
+        ? {
+          inventoryActions: {
+            create: normalizedInventoryActions,
+          },
+        }
+        : {}),
+    },
+    include: {
+      conditionGroups: { include: { conditions: true } },
+      inventoryActions: { include: { item: true } },
+    },
+  });
+
+  return NextResponse.json({ success: true, data }, { status: 201 });
 }

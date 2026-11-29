@@ -1,24 +1,18 @@
-
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-
-import {
-  Search,
-  Plus,
-  Users,
-  ChevronLeft,
-  ChevronRight,
-  Eye,
-} from "lucide-react";
+import { ArrowRight, Plus, Search, Users } from "lucide-react";
+import UserCreatedToast from "./user-created-toast";
+type UserRole = "ADMIN" | "PENGELOLA";
+type RoleFilter = "" | UserRole;
 
 type UserRecord = {
   id: string;
   name: string;
   email: string;
   phone: string | null;
-  role: "ADMIN" | "PENGELOLA";
+  role: UserRole;
   isActive: boolean;
   mustChangePassword: boolean;
   lastLoginAt: string | null;
@@ -32,317 +26,301 @@ type Pagination = {
   totalPages: number;
 };
 
-function formatDate(value: string | null) {
-  if (!value) return "Belum pernah login";
+type Summary = {
+  all: number;
+  admin: number;
+  pengelola: number;
+};
 
-  return new Intl.DateTimeFormat("id-ID", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(value));
+const EMPTY_SUMMARY: Summary = { all: 0, admin: 0, pengelola: 0 };
+const PAGE_SIZE = 6;
+
+function initials(name: string) {
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part.charAt(0))
+    .join("")
+    .toUpperCase();
+}
+
+function roleLabel(role: UserRole) {
+  if (role === "ADMIN") return "Admin";
+  return "Pengelola Tambak";
 }
 
 export default function UsersClient() {
   const [users, setUsers] = useState<UserRecord[]>([]);
   const [search, setSearch] = useState("");
-  const [role, setRole] = useState("");
-  const [active, setActive] = useState("");
-
+  const [role, setRole] = useState<RoleFilter>("");
   const [page, setPage] = useState(1);
   const [pagination, setPagination] = useState<Pagination>({
     page: 1,
-    limit: 10,
+    limit: PAGE_SIZE,
     total: 0,
     totalPages: 0,
   });
-
+  const [summary, setSummary] = useState<Summary>(EMPTY_SUMMARY);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    let cancelled = false;
+    const controller = new AbortController();
+    const params = new URLSearchParams({
+      page: String(page),
+      limit: String(PAGE_SIZE),
+    });
+    if (search.trim()) params.set("search", search.trim());
+    if (role) params.set("role", role);
 
-    async function loadUsers() {
-      setLoading(true);
-      setError("");
-
-      try {
-        const params = new URLSearchParams({
-          page: String(page),
-          limit: "10",
-        });
-
-        if (search.trim()) {
-          params.set("search", search.trim());
-        }
-
-        if (role) {
-          params.set("role", role);
-        }
-
-        if (active) {
-          params.set("active", active);
-        }
-
-        const response = await fetch(
-          `/api/users?${params.toString()}`,
-          { cache: "no-store" }
-        );
-
+    fetch(`/api/users?${params.toString()}`, {
+      cache: "no-store",
+      signal: controller.signal,
+    })
+      .then(async (response) => {
         const result = await response.json();
-
-        if (!response.ok) {
-          throw new Error(result.message || "Gagal mengambil data");
+        if (!response.ok || !result.success) {
+          throw new Error(result.message || "Gagal mengambil data pengguna.");
         }
+        return result;
+      })
+      .then((result) => {
+        setUsers(Array.isArray(result.data) ? result.data : []);
+        setPagination(result.pagination);
+        setSummary(result.summary ?? EMPTY_SUMMARY);
+        setError("");
+      })
+      .catch((err: unknown) => {
+        if (err instanceof Error && err.name === "AbortError") return;
+        setError(err instanceof Error ? err.message : "Terjadi kesalahan.");
+        setUsers([]);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
 
-        if (!cancelled) {
-          setUsers(result.data);
-          setPagination(result.pagination);
-        }
-      } catch (err) {
-        if (!cancelled) {
-          setError(
-            err instanceof Error
-              ? err.message
-              : "Terjadi kesalahan."
-          );
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
-      }
-    }
+    return () => controller.abort();
+  }, [page, role, search]);
 
-    loadUsers();
+  const pageNumbers = useMemo(() => {
+    const totalPages = pagination.totalPages;
+    if (totalPages <= 0) return [];
+    const visibleCount = Math.min(5, totalPages);
+    const start = Math.max(1, Math.min(page - 2, totalPages - visibleCount + 1));
+    return Array.from({ length: visibleCount }, (_, index) => start + index);
+  }, [page, pagination.totalPages]);
 
-    return () => {
-      cancelled = true;
-    };
-  }, [search, role, active, page]);
+  const rangeStart = pagination.total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
+  const rangeEnd = Math.min(page * PAGE_SIZE, pagination.total);
+
+  const tabs: { value: RoleFilter; label: string; count: number }[] = [
+    { value: "", label: "Semua Akun", count: summary.all },
+    { value: "ADMIN", label: "Admin", count: summary.admin },
+    { value: "PENGELOLA", label: "Pengelola", count: summary.pengelola },
+  ];
+
+  function changeSearch(value: string) {
+    setSearch(value);
+    setPage(1);
+    setLoading(true);
+  }
+
+  function changeRole(value: RoleFilter) {
+    setRole(value);
+    setPage(1);
+    setLoading(true);
+  }
 
   return (
-    <div className="space-y-6">
+    <>
+      <UserCreatedToast />
 
-      {/* HEADER */}
+      <div className="space-y-4">
+        <section className="flex min-h-[110px] flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white px-6 py-5 shadow-sm">
+          <div>
+            <h1 className="text-[23px] font-bold tracking-tight text-slate-900">
+              Daftar Akun Pengguna
+            </h1>
+          </div>
+          <Link
+            href="/users/new"
+            className="inline-flex h-12 items-center gap-3 rounded-lg bg-blue-600 px-5 text-sm font-semibold text-white transition hover:bg-blue-700"
+          >
+            <Plus size={18} />
+            Buat Akun
+          </Link>
+        </section>
 
-      <div className="flex flex-wrap items-center justify-between gap-4">
-
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">
-            Daftar Akun Pengguna
-          </h1>
-
-          <p className="mt-2 text-sm text-slate-500">
-            Kelola akun dan hak akses pengguna SMART-POND.
-          </p>
-        </div>
-
-        <Link
-          href="/users/new"
-          className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-700"
-        >
-          <Plus size={18} />
-          Buat Akun
-        </Link>
-
-      </div>
-
-      {/* FILTER */}
-
-      <div className="rounded-xl border border-slate-200 bg-white p-4">
-
-        <div className="grid gap-3 md:grid-cols-[1fr_200px_200px]">
-
-          <div className="relative">
+        <section className="flex flex-wrap items-center gap-6 rounded-xl border border-[#cbd5e8] bg-white px-4 py-4 shadow-sm">
+          <label className="relative block w-full max-w-[175px]">
+            <span className="sr-only">Cari akun pengguna</span>
             <Search
-              size={18}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+              size={15}
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
             />
-
             <input
               value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-              placeholder="Cari nama atau email..."
-              className="w-full rounded-lg border border-slate-200 py-3 pl-10 pr-4 text-sm outline-none focus:border-blue-500"
+              onChange={(event) => changeSearch(event.target.value)}
+              placeholder="Cari akun..."
+              className="h-[36px] w-full rounded-lg border border-[#cbd5e8] bg-[#f8f8f8] pl-9 pr-3 text-xs outline-none transition focus:border-blue-500 focus:bg-white"
             />
+          </label>
+
+          <div className="flex flex-wrap items-center gap-1 rounded-lg border border-[#cbd5e8] bg-[#f7f7f7] p-1">
+            {tabs.map((tab) => {
+              const selected = role === tab.value;
+              return (
+                <button
+                  key={tab.value || "all"}
+                  type="button"
+                  onClick={() => changeRole(tab.value)}
+                  aria-pressed={selected}
+                  className={`rounded-md px-3 py-2 text-xs transition ${selected
+                      ? "bg-white font-semibold text-slate-900 shadow-sm"
+                      : "text-slate-500 hover:bg-white/70 hover:text-slate-800"
+                    }`}
+                >
+                  {tab.label}
+                  <span className="ml-2 text-[10px]">{tab.count}</span>
+                </button>
+              );
+            })}
           </div>
+        </section>
 
-          <select
-            value={role}
-            onChange={(e) => {
-              setRole(e.target.value);
-              setPage(1);
-            }}
-            className="rounded-lg border border-slate-200 px-3 py-3 text-sm outline-none focus:border-blue-500"
-          >
-            <option value="">Semua Role</option>
-            <option value="ADMIN">Admin</option>
-            <option value="PENGELOLA">Pengelola</option>
-          </select>
-
-          <select
-            value={active}
-            onChange={(e) => {
-              setActive(e.target.value);
-              setPage(1);
-            }}
-            className="rounded-lg border border-slate-200 px-3 py-3 text-sm outline-none focus:border-blue-500"
-          >
-            <option value="">Semua Status</option>
-            <option value="true">Aktif</option>
-            <option value="false">Nonaktif</option>
-          </select>
-
-        </div>
-      </div>
-
-      {/* TABLE */}
-
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-
-        <div className="flex items-center justify-between border-b border-slate-100 p-5">
-          <div>
-            <h2 className="font-bold text-slate-900">
-              Pengguna Terdaftar
-            </h2>
-
-            <p className="mt-1 text-xs text-slate-500">
-              Total {pagination.total} akun
-            </p>
-          </div>
-
-          <Users className="text-slate-400" size={22} />
-        </div>
-
-        {loading ? (
-          <div className="p-12 text-center text-sm text-slate-500">
-            Memuat data pengguna...
-          </div>
-        ) : error ? (
-          <div className="p-8 text-center text-sm text-red-600">
-            {error}
-          </div>
-        ) : users.length === 0 ? (
-          <div className="p-12 text-center">
-            <Users className="mx-auto mb-3 text-slate-300" size={35} />
-
-            <p className="font-semibold text-slate-700">
-              Belum ada akun pengguna
-            </p>
-
-            <p className="mt-2 text-sm text-slate-500">
-              Coba ubah filter atau buat akun baru.
-            </p>
-          </div>
-        ) : (
+        <section className="overflow-hidden rounded-xl border border-[#dbe5f5] bg-white shadow-sm">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[800px] text-left">
-
-              <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+            <table className="w-full min-w-[760px] table-fixed border-collapse text-left">
+              <colgroup>
+                <col className="w-[29%]" />
+                <col className="w-[36%]" />
+                <col className="w-[21%]" />
+                <col className="w-[14%]" />
+              </colgroup>
+              <thead className="bg-[#edf4ff] text-xs font-semibold text-slate-600">
                 <tr>
-                  <th className="px-5 py-4">Nama Lengkap</th>
-                  <th className="px-5 py-4">Email</th>
-                  <th className="px-5 py-4">Role</th>
-                  <th className="px-5 py-4">Status</th>
-                  <th className="px-5 py-4">Login Terakhir</th>
-                  <th className="px-5 py-4">Aksi</th>
+                  <th className="border-r border-[#dbe5f5] px-5 py-5">Nama Lengkap</th>
+                  <th className="border-r border-[#dbe5f5] px-5 py-5">Email</th>
+                  <th className="border-r border-[#dbe5f5] px-5 py-5 text-center">Peran</th>
+                  <th className="px-5 py-5 text-center">Aksi</th>
                 </tr>
               </thead>
-
-              <tbody className="divide-y divide-slate-100">
-
-                {users.map((user) => (
-                  <tr key={user.id} className="hover:bg-slate-50">
-
-                    <td className="px-5 py-4">
-                      <div className="font-semibold text-slate-800">
-                        {user.name}
-                      </div>
+              <tbody className="divide-y divide-[#e3ebf8]">
+                {loading ? (
+                  <tr>
+                    <td colSpan={4} className="h-64 text-center text-sm text-slate-500">
+                      Memuat data akun pengguna...
                     </td>
-
-                    <td className="px-5 py-4 text-sm text-slate-600">
-                      {user.email}
-                    </td>
-
-                    <td className="px-5 py-4">
-                      <span className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                        user.role === "ADMIN"
-                          ? "bg-blue-50 text-blue-700"
-                          : "bg-purple-50 text-purple-700"
-                      }`}>
-                        {user.role === "ADMIN" ? "Admin" : "Pengelola"}
-                      </span>
-                    </td>
-
-                    <td className="px-5 py-4">
-                      <span className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                        user.isActive
-                          ? "bg-green-50 text-green-700"
-                          : "bg-red-50 text-red-700"
-                      }`}>
-                        {user.isActive ? "Aktif" : "Nonaktif"}
-                      </span>
-                    </td>
-
-                    <td className="px-5 py-4 text-xs text-slate-500">
-                      {formatDate(user.lastLoginAt)}
-                    </td>
-
-                    <td className="px-5 py-4">
-                      <Link
-                        href={`/users/${user.id}`}
-                        className="inline-flex items-center gap-2 text-sm font-semibold text-blue-600 hover:text-blue-800"
-                      >
-                        <Eye size={16} />
-                        Lihat Detail
-                      </Link>
-                    </td>
-
                   </tr>
-                ))}
-
+                ) : error ? (
+                  <tr>
+                    <td colSpan={4} className="h-48 px-6 text-center text-sm text-red-600">
+                      {error}
+                    </td>
+                  </tr>
+                ) : users.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="h-64 px-6 text-center">
+                      <Users className="mx-auto mb-3 text-slate-300" size={34} />
+                      <p className="text-sm font-semibold text-slate-700">Akun tidak ditemukan</p>
+                      <p className="mt-1 text-xs text-slate-500">
+                        Ubah kata kunci pencarian atau pilih kategori akun lainnya.
+                      </p>
+                    </td>
+                  </tr>
+                ) : (
+                  users.map((user) => (
+                    <tr key={user.id} className="h-[92px] transition hover:bg-[#fbfdff]">
+                      <td className="border-r border-[#e3ebf8] px-5 py-4">
+                        <div className="flex items-center gap-3">
+                          <div className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full bg-[#edf4ff] text-sm font-semibold text-blue-600">
+                            {initials(user.name)}
+                          </div>
+                          <span className="text-sm font-semibold text-slate-900">{user.name}</span>
+                        </div>
+                      </td>
+                      <td className="border-r border-[#e3ebf8] px-5 py-4 text-sm text-slate-800">
+                        <span className="break-all">{user.email}</span>
+                      </td>
+                      <td className="border-r border-[#e3ebf8] px-4 py-4 text-center">
+                        <div className="flex flex-col items-center gap-1.5">
+                          <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-[#c8ddff] px-3 py-1 text-xs font-medium text-blue-700">
+                            <span className="h-2.5 w-2.5 rounded-full border border-blue-600" />
+                            <span className="truncate">{roleLabel(user.role)}</span>
+                          </span>
+                          <span className={`text-[10px] font-medium ${user.isActive ? "text-emerald-700" : "text-slate-400"}`}>
+                            {user.isActive ? "Aktif" : "Nonaktif"}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="px-4 py-4 text-center">
+                        <Link
+                          href={`/users/${user.id}`}
+                          className="inline-flex items-center gap-2 whitespace-nowrap text-sm font-semibold text-blue-600 transition hover:text-blue-800"
+                        >
+                          Lihat Detail
+                          <ArrowRight size={19} />
+                        </Link>
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
-        )}
 
-        {/* PAGINATION */}
-
-        {!loading && pagination.totalPages > 0 && (
-          <div className="flex items-center justify-between border-t border-slate-100 px-5 py-4">
-
+          <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[#e3ebf8] px-6 py-4">
             <p className="text-xs text-slate-500">
-              Halaman {pagination.page} dari {pagination.totalPages}
+              Menampilkan <strong className="font-semibold text-slate-700">{rangeStart}</strong> sampai{" "}
+              <strong className="font-semibold text-slate-700">{rangeEnd}</strong> dari{" "}
+              <strong className="font-semibold text-slate-700">{pagination.total}</strong> akun pengguna
             </p>
 
-            <div className="flex gap-2">
-
+            <div className="flex items-center gap-1.5">
               <button
-                disabled={page <= 1}
-                onClick={() => setPage((p) => p - 1)}
-                className="rounded-lg border border-slate-200 p-2 text-slate-600 disabled:opacity-30"
-                aria-label="Halaman sebelumnya"
+                type="button"
+                disabled={page <= 1 || loading}
+                onClick={() => {
+                  setPage((current) => Math.max(1, current - 1));
+                  setLoading(true);
+                }}
+                className="h-9 rounded-lg border border-slate-200 px-3 text-xs text-slate-500 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
               >
-                <ChevronLeft size={18} />
+                Sebelumnya
               </button>
-
+              {pageNumbers.map((number) => (
+                <button
+                  key={number}
+                  type="button"
+                  aria-current={page === number ? "page" : undefined}
+                  onClick={() => {
+                    setPage(number);
+                    setLoading(true);
+                  }}
+                  className={`h-9 min-w-9 rounded-lg border px-3 text-xs transition ${page === number
+                      ? "border-blue-600 bg-blue-600 font-semibold text-white"
+                      : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                    }`}
+                >
+                  {number}
+                </button>
+              ))}
               <button
-                disabled={page >= pagination.totalPages}
-                onClick={() => setPage((p) => p + 1)}
-                className="rounded-lg border border-slate-200 p-2 text-slate-600 disabled:opacity-30"
-                aria-label="Halaman berikutnya"
+                type="button"
+                disabled={page >= pagination.totalPages || loading}
+                onClick={() => {
+                  setPage((current) => Math.min(pagination.totalPages, current + 1));
+                  setLoading(true);
+                }}
+                className="h-9 rounded-lg border border-slate-200 px-3 text-xs text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
               >
-                <ChevronRight size={18} />
+                Selanjutnya
               </button>
-
             </div>
-          </div>
-        )}
-
+          </footer>
+        </section>
       </div>
-    </div>
+    </>
   );
 }

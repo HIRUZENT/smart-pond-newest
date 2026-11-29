@@ -242,6 +242,7 @@ export type UserWhereInput = {
   createdUsers?: Prisma.UserListRelationFilter
   sessions?: Prisma.UserSessionListRelationFilter
   passwordResetTokens?: Prisma.PasswordResetTokenListRelationFilter
+  pushSubscriptions?: Prisma.PushSubscriptionListRelationFilter
   pondsCreated?: Prisma.PondListRelationFilter
   devicesCreated?: Prisma.DeviceListRelationFilter
   reminderRulesCreated?: Prisma.ReminderRuleListRelationFilter
@@ -274,6 +275,7 @@ export type UserOrderByWithRelationInput = {
   createdUsers?: Prisma.UserOrderByRelationAggregateInput
   sessions?: Prisma.UserSessionOrderByRelationAggregateInput
   passwordResetTokens?: Prisma.PasswordResetTokenOrderByRelationAggregateInput
+  pushSubscriptions?: Prisma.PushSubscriptionOrderByRelationAggregateInput
   pondsCreated?: Prisma.PondOrderByRelationAggregateInput
   devicesCreated?: Prisma.DeviceOrderByRelationAggregateInput
   reminderRulesCreated?: Prisma.ReminderRuleOrderByRelationAggregateInput
@@ -310,6 +312,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   createdUsers?: Prisma.UserListRelationFilter
   sessions?: Prisma.UserSessionListRelationFilter
   passwordResetTokens?: Prisma.PasswordResetTokenListRelationFilter
+  pushSubscriptions?: Prisma.PushSubscriptionListRelationFilter
   pondsCreated?: Prisma.PondListRelationFilter
   devicesCreated?: Prisma.DeviceListRelationFilter
   reminderRulesCreated?: Prisma.ReminderRuleListRelationFilter
@@ -377,6 +380,7 @@ export type UserCreateInput = {
   createdUsers?: Prisma.UserCreateNestedManyWithoutCreatedByInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   pondsCreated?: Prisma.PondCreateNestedManyWithoutCreatedByInput
   devicesCreated?: Prisma.DeviceCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleCreateNestedManyWithoutCreatedByInput
@@ -408,6 +412,7 @@ export type UserUncheckedCreateInput = {
   createdUsers?: Prisma.UserUncheckedCreateNestedManyWithoutCreatedByInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   pondsCreated?: Prisma.PondUncheckedCreateNestedManyWithoutCreatedByInput
   devicesCreated?: Prisma.DeviceUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutCreatedByInput
@@ -439,6 +444,7 @@ export type UserUpdateInput = {
   createdUsers?: Prisma.UserUpdateManyWithoutCreatedByNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   pondsCreated?: Prisma.PondUpdateManyWithoutCreatedByNestedInput
   devicesCreated?: Prisma.DeviceUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUpdateManyWithoutCreatedByNestedInput
@@ -470,6 +476,7 @@ export type UserUncheckedUpdateInput = {
   createdUsers?: Prisma.UserUncheckedUpdateManyWithoutCreatedByNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   pondsCreated?: Prisma.PondUncheckedUpdateManyWithoutCreatedByNestedInput
   devicesCreated?: Prisma.DeviceUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -914,6 +921,20 @@ export type UserUpdateOneWithoutAuditLogsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAuditLogsInput, Prisma.UserUpdateWithoutAuditLogsInput>, Prisma.UserUncheckedUpdateWithoutAuditLogsInput>
 }
 
+export type UserCreateNestedOneWithoutPushSubscriptionsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPushSubscriptionsInput, Prisma.UserUncheckedCreateWithoutPushSubscriptionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPushSubscriptionsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutPushSubscriptionsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPushSubscriptionsInput, Prisma.UserUncheckedCreateWithoutPushSubscriptionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPushSubscriptionsInput
+  upsert?: Prisma.UserUpsertWithoutPushSubscriptionsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPushSubscriptionsInput, Prisma.UserUpdateWithoutPushSubscriptionsInput>, Prisma.UserUncheckedUpdateWithoutPushSubscriptionsInput>
+}
+
 export type UserCreateWithoutCreatedUsersInput = {
   id?: string
   name: string
@@ -929,6 +950,7 @@ export type UserCreateWithoutCreatedUsersInput = {
   createdBy?: Prisma.UserCreateNestedOneWithoutCreatedUsersInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   pondsCreated?: Prisma.PondCreateNestedManyWithoutCreatedByInput
   devicesCreated?: Prisma.DeviceCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleCreateNestedManyWithoutCreatedByInput
@@ -959,6 +981,7 @@ export type UserUncheckedCreateWithoutCreatedUsersInput = {
   updatedAt?: Date | string
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   pondsCreated?: Prisma.PondUncheckedCreateNestedManyWithoutCreatedByInput
   devicesCreated?: Prisma.DeviceUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutCreatedByInput
@@ -994,6 +1017,7 @@ export type UserCreateWithoutCreatedByInput = {
   createdUsers?: Prisma.UserCreateNestedManyWithoutCreatedByInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   pondsCreated?: Prisma.PondCreateNestedManyWithoutCreatedByInput
   devicesCreated?: Prisma.DeviceCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleCreateNestedManyWithoutCreatedByInput
@@ -1024,6 +1048,7 @@ export type UserUncheckedCreateWithoutCreatedByInput = {
   createdUsers?: Prisma.UserUncheckedCreateNestedManyWithoutCreatedByInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   pondsCreated?: Prisma.PondUncheckedCreateNestedManyWithoutCreatedByInput
   devicesCreated?: Prisma.DeviceUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutCreatedByInput
@@ -1075,6 +1100,7 @@ export type UserUpdateWithoutCreatedUsersInput = {
   createdBy?: Prisma.UserUpdateOneWithoutCreatedUsersNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   pondsCreated?: Prisma.PondUpdateManyWithoutCreatedByNestedInput
   devicesCreated?: Prisma.DeviceUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUpdateManyWithoutCreatedByNestedInput
@@ -1105,6 +1131,7 @@ export type UserUncheckedUpdateWithoutCreatedUsersInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   pondsCreated?: Prisma.PondUncheckedUpdateManyWithoutCreatedByNestedInput
   devicesCreated?: Prisma.DeviceUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -1169,6 +1196,7 @@ export type UserCreateWithoutSessionsInput = {
   createdBy?: Prisma.UserCreateNestedOneWithoutCreatedUsersInput
   createdUsers?: Prisma.UserCreateNestedManyWithoutCreatedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   pondsCreated?: Prisma.PondCreateNestedManyWithoutCreatedByInput
   devicesCreated?: Prisma.DeviceCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleCreateNestedManyWithoutCreatedByInput
@@ -1199,6 +1227,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   updatedAt?: Date | string
   createdUsers?: Prisma.UserUncheckedCreateNestedManyWithoutCreatedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   pondsCreated?: Prisma.PondUncheckedCreateNestedManyWithoutCreatedByInput
   devicesCreated?: Prisma.DeviceUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutCreatedByInput
@@ -1245,6 +1274,7 @@ export type UserUpdateWithoutSessionsInput = {
   createdBy?: Prisma.UserUpdateOneWithoutCreatedUsersNestedInput
   createdUsers?: Prisma.UserUpdateManyWithoutCreatedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   pondsCreated?: Prisma.PondUpdateManyWithoutCreatedByNestedInput
   devicesCreated?: Prisma.DeviceUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUpdateManyWithoutCreatedByNestedInput
@@ -1275,6 +1305,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdUsers?: Prisma.UserUncheckedUpdateManyWithoutCreatedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   pondsCreated?: Prisma.PondUncheckedUpdateManyWithoutCreatedByNestedInput
   devicesCreated?: Prisma.DeviceUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -1305,6 +1336,7 @@ export type UserCreateWithoutPasswordResetTokensInput = {
   createdBy?: Prisma.UserCreateNestedOneWithoutCreatedUsersInput
   createdUsers?: Prisma.UserCreateNestedManyWithoutCreatedByInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   pondsCreated?: Prisma.PondCreateNestedManyWithoutCreatedByInput
   devicesCreated?: Prisma.DeviceCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleCreateNestedManyWithoutCreatedByInput
@@ -1335,6 +1367,7 @@ export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
   updatedAt?: Date | string
   createdUsers?: Prisma.UserUncheckedCreateNestedManyWithoutCreatedByInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   pondsCreated?: Prisma.PondUncheckedCreateNestedManyWithoutCreatedByInput
   devicesCreated?: Prisma.DeviceUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutCreatedByInput
@@ -1381,6 +1414,7 @@ export type UserUpdateWithoutPasswordResetTokensInput = {
   createdBy?: Prisma.UserUpdateOneWithoutCreatedUsersNestedInput
   createdUsers?: Prisma.UserUpdateManyWithoutCreatedByNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   pondsCreated?: Prisma.PondUpdateManyWithoutCreatedByNestedInput
   devicesCreated?: Prisma.DeviceUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUpdateManyWithoutCreatedByNestedInput
@@ -1411,6 +1445,7 @@ export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdUsers?: Prisma.UserUncheckedUpdateManyWithoutCreatedByNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   pondsCreated?: Prisma.PondUncheckedUpdateManyWithoutCreatedByNestedInput
   devicesCreated?: Prisma.DeviceUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -1442,6 +1477,7 @@ export type UserCreateWithoutPondsCreatedInput = {
   createdUsers?: Prisma.UserCreateNestedManyWithoutCreatedByInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   devicesCreated?: Prisma.DeviceCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleCreateNestedManyWithoutCreatedByInput
   reminderRulesAssigned?: Prisma.ReminderRuleCreateNestedManyWithoutAssignedToInput
@@ -1472,6 +1508,7 @@ export type UserUncheckedCreateWithoutPondsCreatedInput = {
   createdUsers?: Prisma.UserUncheckedCreateNestedManyWithoutCreatedByInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   devicesCreated?: Prisma.DeviceUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesAssigned?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutAssignedToInput
@@ -1518,6 +1555,7 @@ export type UserUpdateWithoutPondsCreatedInput = {
   createdUsers?: Prisma.UserUpdateManyWithoutCreatedByNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   devicesCreated?: Prisma.DeviceUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUpdateManyWithoutCreatedByNestedInput
   reminderRulesAssigned?: Prisma.ReminderRuleUpdateManyWithoutAssignedToNestedInput
@@ -1548,6 +1586,7 @@ export type UserUncheckedUpdateWithoutPondsCreatedInput = {
   createdUsers?: Prisma.UserUncheckedUpdateManyWithoutCreatedByNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   devicesCreated?: Prisma.DeviceUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesAssigned?: Prisma.ReminderRuleUncheckedUpdateManyWithoutAssignedToNestedInput
@@ -1578,6 +1617,7 @@ export type UserCreateWithoutDevicesCreatedInput = {
   createdUsers?: Prisma.UserCreateNestedManyWithoutCreatedByInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   pondsCreated?: Prisma.PondCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleCreateNestedManyWithoutCreatedByInput
   reminderRulesAssigned?: Prisma.ReminderRuleCreateNestedManyWithoutAssignedToInput
@@ -1608,6 +1648,7 @@ export type UserUncheckedCreateWithoutDevicesCreatedInput = {
   createdUsers?: Prisma.UserUncheckedCreateNestedManyWithoutCreatedByInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   pondsCreated?: Prisma.PondUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesAssigned?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutAssignedToInput
@@ -1654,6 +1695,7 @@ export type UserUpdateWithoutDevicesCreatedInput = {
   createdUsers?: Prisma.UserUpdateManyWithoutCreatedByNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   pondsCreated?: Prisma.PondUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUpdateManyWithoutCreatedByNestedInput
   reminderRulesAssigned?: Prisma.ReminderRuleUpdateManyWithoutAssignedToNestedInput
@@ -1684,6 +1726,7 @@ export type UserUncheckedUpdateWithoutDevicesCreatedInput = {
   createdUsers?: Prisma.UserUncheckedUpdateManyWithoutCreatedByNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   pondsCreated?: Prisma.PondUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesAssigned?: Prisma.ReminderRuleUncheckedUpdateManyWithoutAssignedToNestedInput
@@ -1714,6 +1757,7 @@ export type UserCreateWithoutInventoryItemsCreatedInput = {
   createdUsers?: Prisma.UserCreateNestedManyWithoutCreatedByInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   pondsCreated?: Prisma.PondCreateNestedManyWithoutCreatedByInput
   devicesCreated?: Prisma.DeviceCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleCreateNestedManyWithoutCreatedByInput
@@ -1744,6 +1788,7 @@ export type UserUncheckedCreateWithoutInventoryItemsCreatedInput = {
   createdUsers?: Prisma.UserUncheckedCreateNestedManyWithoutCreatedByInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   pondsCreated?: Prisma.PondUncheckedCreateNestedManyWithoutCreatedByInput
   devicesCreated?: Prisma.DeviceUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutCreatedByInput
@@ -1790,6 +1835,7 @@ export type UserUpdateWithoutInventoryItemsCreatedInput = {
   createdUsers?: Prisma.UserUpdateManyWithoutCreatedByNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   pondsCreated?: Prisma.PondUpdateManyWithoutCreatedByNestedInput
   devicesCreated?: Prisma.DeviceUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUpdateManyWithoutCreatedByNestedInput
@@ -1820,6 +1866,7 @@ export type UserUncheckedUpdateWithoutInventoryItemsCreatedInput = {
   createdUsers?: Prisma.UserUncheckedUpdateManyWithoutCreatedByNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   pondsCreated?: Prisma.PondUncheckedUpdateManyWithoutCreatedByNestedInput
   devicesCreated?: Prisma.DeviceUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -1850,6 +1897,7 @@ export type UserCreateWithoutReminderRulesAssignedInput = {
   createdUsers?: Prisma.UserCreateNestedManyWithoutCreatedByInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   pondsCreated?: Prisma.PondCreateNestedManyWithoutCreatedByInput
   devicesCreated?: Prisma.DeviceCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleCreateNestedManyWithoutCreatedByInput
@@ -1880,6 +1928,7 @@ export type UserUncheckedCreateWithoutReminderRulesAssignedInput = {
   createdUsers?: Prisma.UserUncheckedCreateNestedManyWithoutCreatedByInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   pondsCreated?: Prisma.PondUncheckedCreateNestedManyWithoutCreatedByInput
   devicesCreated?: Prisma.DeviceUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutCreatedByInput
@@ -1915,6 +1964,7 @@ export type UserCreateWithoutReminderRulesCreatedInput = {
   createdUsers?: Prisma.UserCreateNestedManyWithoutCreatedByInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   pondsCreated?: Prisma.PondCreateNestedManyWithoutCreatedByInput
   devicesCreated?: Prisma.DeviceCreateNestedManyWithoutCreatedByInput
   reminderRulesAssigned?: Prisma.ReminderRuleCreateNestedManyWithoutAssignedToInput
@@ -1945,6 +1995,7 @@ export type UserUncheckedCreateWithoutReminderRulesCreatedInput = {
   createdUsers?: Prisma.UserUncheckedCreateNestedManyWithoutCreatedByInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   pondsCreated?: Prisma.PondUncheckedCreateNestedManyWithoutCreatedByInput
   devicesCreated?: Prisma.DeviceUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesAssigned?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutAssignedToInput
@@ -1991,6 +2042,7 @@ export type UserUpdateWithoutReminderRulesAssignedInput = {
   createdUsers?: Prisma.UserUpdateManyWithoutCreatedByNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   pondsCreated?: Prisma.PondUpdateManyWithoutCreatedByNestedInput
   devicesCreated?: Prisma.DeviceUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUpdateManyWithoutCreatedByNestedInput
@@ -2021,6 +2073,7 @@ export type UserUncheckedUpdateWithoutReminderRulesAssignedInput = {
   createdUsers?: Prisma.UserUncheckedUpdateManyWithoutCreatedByNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   pondsCreated?: Prisma.PondUncheckedUpdateManyWithoutCreatedByNestedInput
   devicesCreated?: Prisma.DeviceUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -2062,6 +2115,7 @@ export type UserUpdateWithoutReminderRulesCreatedInput = {
   createdUsers?: Prisma.UserUpdateManyWithoutCreatedByNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   pondsCreated?: Prisma.PondUpdateManyWithoutCreatedByNestedInput
   devicesCreated?: Prisma.DeviceUpdateManyWithoutCreatedByNestedInput
   reminderRulesAssigned?: Prisma.ReminderRuleUpdateManyWithoutAssignedToNestedInput
@@ -2092,6 +2146,7 @@ export type UserUncheckedUpdateWithoutReminderRulesCreatedInput = {
   createdUsers?: Prisma.UserUncheckedUpdateManyWithoutCreatedByNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   pondsCreated?: Prisma.PondUncheckedUpdateManyWithoutCreatedByNestedInput
   devicesCreated?: Prisma.DeviceUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesAssigned?: Prisma.ReminderRuleUncheckedUpdateManyWithoutAssignedToNestedInput
@@ -2122,6 +2177,7 @@ export type UserCreateWithoutReminderRecipientsInput = {
   createdUsers?: Prisma.UserCreateNestedManyWithoutCreatedByInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   pondsCreated?: Prisma.PondCreateNestedManyWithoutCreatedByInput
   devicesCreated?: Prisma.DeviceCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleCreateNestedManyWithoutCreatedByInput
@@ -2152,6 +2208,7 @@ export type UserUncheckedCreateWithoutReminderRecipientsInput = {
   createdUsers?: Prisma.UserUncheckedCreateNestedManyWithoutCreatedByInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   pondsCreated?: Prisma.PondUncheckedCreateNestedManyWithoutCreatedByInput
   devicesCreated?: Prisma.DeviceUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutCreatedByInput
@@ -2198,6 +2255,7 @@ export type UserUpdateWithoutReminderRecipientsInput = {
   createdUsers?: Prisma.UserUpdateManyWithoutCreatedByNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   pondsCreated?: Prisma.PondUpdateManyWithoutCreatedByNestedInput
   devicesCreated?: Prisma.DeviceUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUpdateManyWithoutCreatedByNestedInput
@@ -2228,6 +2286,7 @@ export type UserUncheckedUpdateWithoutReminderRecipientsInput = {
   createdUsers?: Prisma.UserUncheckedUpdateManyWithoutCreatedByNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   pondsCreated?: Prisma.PondUncheckedUpdateManyWithoutCreatedByNestedInput
   devicesCreated?: Prisma.DeviceUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -2258,6 +2317,7 @@ export type UserCreateWithoutActivitiesCreatedInput = {
   createdUsers?: Prisma.UserCreateNestedManyWithoutCreatedByInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   pondsCreated?: Prisma.PondCreateNestedManyWithoutCreatedByInput
   devicesCreated?: Prisma.DeviceCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleCreateNestedManyWithoutCreatedByInput
@@ -2288,6 +2348,7 @@ export type UserUncheckedCreateWithoutActivitiesCreatedInput = {
   createdUsers?: Prisma.UserUncheckedCreateNestedManyWithoutCreatedByInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   pondsCreated?: Prisma.PondUncheckedCreateNestedManyWithoutCreatedByInput
   devicesCreated?: Prisma.DeviceUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutCreatedByInput
@@ -2323,6 +2384,7 @@ export type UserCreateWithoutActivitiesAssignedInput = {
   createdUsers?: Prisma.UserCreateNestedManyWithoutCreatedByInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   pondsCreated?: Prisma.PondCreateNestedManyWithoutCreatedByInput
   devicesCreated?: Prisma.DeviceCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleCreateNestedManyWithoutCreatedByInput
@@ -2353,6 +2415,7 @@ export type UserUncheckedCreateWithoutActivitiesAssignedInput = {
   createdUsers?: Prisma.UserUncheckedCreateNestedManyWithoutCreatedByInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   pondsCreated?: Prisma.PondUncheckedCreateNestedManyWithoutCreatedByInput
   devicesCreated?: Prisma.DeviceUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutCreatedByInput
@@ -2388,6 +2451,7 @@ export type UserCreateWithoutActivitiesPerformedInput = {
   createdUsers?: Prisma.UserCreateNestedManyWithoutCreatedByInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   pondsCreated?: Prisma.PondCreateNestedManyWithoutCreatedByInput
   devicesCreated?: Prisma.DeviceCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleCreateNestedManyWithoutCreatedByInput
@@ -2418,6 +2482,7 @@ export type UserUncheckedCreateWithoutActivitiesPerformedInput = {
   createdUsers?: Prisma.UserUncheckedCreateNestedManyWithoutCreatedByInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   pondsCreated?: Prisma.PondUncheckedCreateNestedManyWithoutCreatedByInput
   devicesCreated?: Prisma.DeviceUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutCreatedByInput
@@ -2464,6 +2529,7 @@ export type UserUpdateWithoutActivitiesCreatedInput = {
   createdUsers?: Prisma.UserUpdateManyWithoutCreatedByNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   pondsCreated?: Prisma.PondUpdateManyWithoutCreatedByNestedInput
   devicesCreated?: Prisma.DeviceUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUpdateManyWithoutCreatedByNestedInput
@@ -2494,6 +2560,7 @@ export type UserUncheckedUpdateWithoutActivitiesCreatedInput = {
   createdUsers?: Prisma.UserUncheckedUpdateManyWithoutCreatedByNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   pondsCreated?: Prisma.PondUncheckedUpdateManyWithoutCreatedByNestedInput
   devicesCreated?: Prisma.DeviceUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -2535,6 +2602,7 @@ export type UserUpdateWithoutActivitiesAssignedInput = {
   createdUsers?: Prisma.UserUpdateManyWithoutCreatedByNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   pondsCreated?: Prisma.PondUpdateManyWithoutCreatedByNestedInput
   devicesCreated?: Prisma.DeviceUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUpdateManyWithoutCreatedByNestedInput
@@ -2565,6 +2633,7 @@ export type UserUncheckedUpdateWithoutActivitiesAssignedInput = {
   createdUsers?: Prisma.UserUncheckedUpdateManyWithoutCreatedByNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   pondsCreated?: Prisma.PondUncheckedUpdateManyWithoutCreatedByNestedInput
   devicesCreated?: Prisma.DeviceUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -2606,6 +2675,7 @@ export type UserUpdateWithoutActivitiesPerformedInput = {
   createdUsers?: Prisma.UserUpdateManyWithoutCreatedByNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   pondsCreated?: Prisma.PondUpdateManyWithoutCreatedByNestedInput
   devicesCreated?: Prisma.DeviceUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUpdateManyWithoutCreatedByNestedInput
@@ -2636,6 +2706,7 @@ export type UserUncheckedUpdateWithoutActivitiesPerformedInput = {
   createdUsers?: Prisma.UserUncheckedUpdateManyWithoutCreatedByNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   pondsCreated?: Prisma.PondUncheckedUpdateManyWithoutCreatedByNestedInput
   devicesCreated?: Prisma.DeviceUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -2666,6 +2737,7 @@ export type UserCreateWithoutActivityAttachmentsUploadedInput = {
   createdUsers?: Prisma.UserCreateNestedManyWithoutCreatedByInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   pondsCreated?: Prisma.PondCreateNestedManyWithoutCreatedByInput
   devicesCreated?: Prisma.DeviceCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleCreateNestedManyWithoutCreatedByInput
@@ -2696,6 +2768,7 @@ export type UserUncheckedCreateWithoutActivityAttachmentsUploadedInput = {
   createdUsers?: Prisma.UserUncheckedCreateNestedManyWithoutCreatedByInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   pondsCreated?: Prisma.PondUncheckedCreateNestedManyWithoutCreatedByInput
   devicesCreated?: Prisma.DeviceUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutCreatedByInput
@@ -2742,6 +2815,7 @@ export type UserUpdateWithoutActivityAttachmentsUploadedInput = {
   createdUsers?: Prisma.UserUpdateManyWithoutCreatedByNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   pondsCreated?: Prisma.PondUpdateManyWithoutCreatedByNestedInput
   devicesCreated?: Prisma.DeviceUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUpdateManyWithoutCreatedByNestedInput
@@ -2772,6 +2846,7 @@ export type UserUncheckedUpdateWithoutActivityAttachmentsUploadedInput = {
   createdUsers?: Prisma.UserUncheckedUpdateManyWithoutCreatedByNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   pondsCreated?: Prisma.PondUncheckedUpdateManyWithoutCreatedByNestedInput
   devicesCreated?: Prisma.DeviceUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -2802,6 +2877,7 @@ export type UserCreateWithoutActivityStatusChangesInput = {
   createdUsers?: Prisma.UserCreateNestedManyWithoutCreatedByInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   pondsCreated?: Prisma.PondCreateNestedManyWithoutCreatedByInput
   devicesCreated?: Prisma.DeviceCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleCreateNestedManyWithoutCreatedByInput
@@ -2832,6 +2908,7 @@ export type UserUncheckedCreateWithoutActivityStatusChangesInput = {
   createdUsers?: Prisma.UserUncheckedCreateNestedManyWithoutCreatedByInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   pondsCreated?: Prisma.PondUncheckedCreateNestedManyWithoutCreatedByInput
   devicesCreated?: Prisma.DeviceUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutCreatedByInput
@@ -2878,6 +2955,7 @@ export type UserUpdateWithoutActivityStatusChangesInput = {
   createdUsers?: Prisma.UserUpdateManyWithoutCreatedByNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   pondsCreated?: Prisma.PondUpdateManyWithoutCreatedByNestedInput
   devicesCreated?: Prisma.DeviceUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUpdateManyWithoutCreatedByNestedInput
@@ -2908,6 +2986,7 @@ export type UserUncheckedUpdateWithoutActivityStatusChangesInput = {
   createdUsers?: Prisma.UserUncheckedUpdateManyWithoutCreatedByNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   pondsCreated?: Prisma.PondUncheckedUpdateManyWithoutCreatedByNestedInput
   devicesCreated?: Prisma.DeviceUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -2938,6 +3017,7 @@ export type UserCreateWithoutInventoryMovementsCreatedInput = {
   createdUsers?: Prisma.UserCreateNestedManyWithoutCreatedByInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   pondsCreated?: Prisma.PondCreateNestedManyWithoutCreatedByInput
   devicesCreated?: Prisma.DeviceCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleCreateNestedManyWithoutCreatedByInput
@@ -2968,6 +3048,7 @@ export type UserUncheckedCreateWithoutInventoryMovementsCreatedInput = {
   createdUsers?: Prisma.UserUncheckedCreateNestedManyWithoutCreatedByInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   pondsCreated?: Prisma.PondUncheckedCreateNestedManyWithoutCreatedByInput
   devicesCreated?: Prisma.DeviceUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutCreatedByInput
@@ -3014,6 +3095,7 @@ export type UserUpdateWithoutInventoryMovementsCreatedInput = {
   createdUsers?: Prisma.UserUpdateManyWithoutCreatedByNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   pondsCreated?: Prisma.PondUpdateManyWithoutCreatedByNestedInput
   devicesCreated?: Prisma.DeviceUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUpdateManyWithoutCreatedByNestedInput
@@ -3044,6 +3126,7 @@ export type UserUncheckedUpdateWithoutInventoryMovementsCreatedInput = {
   createdUsers?: Prisma.UserUncheckedUpdateManyWithoutCreatedByNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   pondsCreated?: Prisma.PondUncheckedUpdateManyWithoutCreatedByNestedInput
   devicesCreated?: Prisma.DeviceUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -3074,6 +3157,7 @@ export type UserCreateWithoutAuditLogsInput = {
   createdUsers?: Prisma.UserCreateNestedManyWithoutCreatedByInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   pondsCreated?: Prisma.PondCreateNestedManyWithoutCreatedByInput
   devicesCreated?: Prisma.DeviceCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleCreateNestedManyWithoutCreatedByInput
@@ -3104,6 +3188,7 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   createdUsers?: Prisma.UserUncheckedCreateNestedManyWithoutCreatedByInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   pondsCreated?: Prisma.PondUncheckedCreateNestedManyWithoutCreatedByInput
   devicesCreated?: Prisma.DeviceUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutCreatedByInput
@@ -3150,6 +3235,7 @@ export type UserUpdateWithoutAuditLogsInput = {
   createdUsers?: Prisma.UserUpdateManyWithoutCreatedByNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   pondsCreated?: Prisma.PondUpdateManyWithoutCreatedByNestedInput
   devicesCreated?: Prisma.DeviceUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUpdateManyWithoutCreatedByNestedInput
@@ -3180,6 +3266,7 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   createdUsers?: Prisma.UserUncheckedUpdateManyWithoutCreatedByNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   pondsCreated?: Prisma.PondUncheckedUpdateManyWithoutCreatedByNestedInput
   devicesCreated?: Prisma.DeviceUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -3192,6 +3279,146 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   reminderRecipients?: Prisma.ReminderRecipientUncheckedUpdateManyWithoutUserNestedInput
   inventoryItemsCreated?: Prisma.InventoryItemUncheckedUpdateManyWithoutCreatedByNestedInput
   inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserCreateWithoutPushSubscriptionsInput = {
+  id?: string
+  name: string
+  email: string
+  phone?: string | null
+  passwordHash: string
+  role?: $Enums.UserRole
+  isActive?: boolean
+  mustChangePassword?: boolean
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdBy?: Prisma.UserCreateNestedOneWithoutCreatedUsersInput
+  createdUsers?: Prisma.UserCreateNestedManyWithoutCreatedByInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  pondsCreated?: Prisma.PondCreateNestedManyWithoutCreatedByInput
+  devicesCreated?: Prisma.DeviceCreateNestedManyWithoutCreatedByInput
+  reminderRulesCreated?: Prisma.ReminderRuleCreateNestedManyWithoutCreatedByInput
+  reminderRulesAssigned?: Prisma.ReminderRuleCreateNestedManyWithoutAssignedToInput
+  activitiesCreated?: Prisma.OperationalActivityCreateNestedManyWithoutCreatedByInput
+  activitiesAssigned?: Prisma.OperationalActivityCreateNestedManyWithoutAssignedToInput
+  activitiesPerformed?: Prisma.OperationalActivityCreateNestedManyWithoutPerformedByInput
+  activityStatusChanges?: Prisma.ActivityStatusHistoryCreateNestedManyWithoutChangedByInput
+  activityAttachmentsUploaded?: Prisma.ActivityAttachmentCreateNestedManyWithoutUploadedByInput
+  reminderRecipients?: Prisma.ReminderRecipientCreateNestedManyWithoutUserInput
+  inventoryItemsCreated?: Prisma.InventoryItemCreateNestedManyWithoutCreatedByInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementCreateNestedManyWithoutCreatedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+}
+
+export type UserUncheckedCreateWithoutPushSubscriptionsInput = {
+  id?: string
+  name: string
+  email: string
+  phone?: string | null
+  passwordHash: string
+  role?: $Enums.UserRole
+  isActive?: boolean
+  mustChangePassword?: boolean
+  lastLoginAt?: Date | string | null
+  createdById?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdUsers?: Prisma.UserUncheckedCreateNestedManyWithoutCreatedByInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  pondsCreated?: Prisma.PondUncheckedCreateNestedManyWithoutCreatedByInput
+  devicesCreated?: Prisma.DeviceUncheckedCreateNestedManyWithoutCreatedByInput
+  reminderRulesCreated?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutCreatedByInput
+  reminderRulesAssigned?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutAssignedToInput
+  activitiesCreated?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutCreatedByInput
+  activitiesAssigned?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutAssignedToInput
+  activitiesPerformed?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutPerformedByInput
+  activityStatusChanges?: Prisma.ActivityStatusHistoryUncheckedCreateNestedManyWithoutChangedByInput
+  activityAttachmentsUploaded?: Prisma.ActivityAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  reminderRecipients?: Prisma.ReminderRecipientUncheckedCreateNestedManyWithoutUserInput
+  inventoryItemsCreated?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutCreatedByInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutCreatedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+}
+
+export type UserCreateOrConnectWithoutPushSubscriptionsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutPushSubscriptionsInput, Prisma.UserUncheckedCreateWithoutPushSubscriptionsInput>
+}
+
+export type UserUpsertWithoutPushSubscriptionsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutPushSubscriptionsInput, Prisma.UserUncheckedUpdateWithoutPushSubscriptionsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutPushSubscriptionsInput, Prisma.UserUncheckedCreateWithoutPushSubscriptionsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutPushSubscriptionsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutPushSubscriptionsInput, Prisma.UserUncheckedUpdateWithoutPushSubscriptionsInput>
+}
+
+export type UserUpdateWithoutPushSubscriptionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdBy?: Prisma.UserUpdateOneWithoutCreatedUsersNestedInput
+  createdUsers?: Prisma.UserUpdateManyWithoutCreatedByNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  pondsCreated?: Prisma.PondUpdateManyWithoutCreatedByNestedInput
+  devicesCreated?: Prisma.DeviceUpdateManyWithoutCreatedByNestedInput
+  reminderRulesCreated?: Prisma.ReminderRuleUpdateManyWithoutCreatedByNestedInput
+  reminderRulesAssigned?: Prisma.ReminderRuleUpdateManyWithoutAssignedToNestedInput
+  activitiesCreated?: Prisma.OperationalActivityUpdateManyWithoutCreatedByNestedInput
+  activitiesAssigned?: Prisma.OperationalActivityUpdateManyWithoutAssignedToNestedInput
+  activitiesPerformed?: Prisma.OperationalActivityUpdateManyWithoutPerformedByNestedInput
+  activityStatusChanges?: Prisma.ActivityStatusHistoryUpdateManyWithoutChangedByNestedInput
+  activityAttachmentsUploaded?: Prisma.ActivityAttachmentUpdateManyWithoutUploadedByNestedInput
+  reminderRecipients?: Prisma.ReminderRecipientUpdateManyWithoutUserNestedInput
+  inventoryItemsCreated?: Prisma.InventoryItemUpdateManyWithoutCreatedByNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUpdateManyWithoutCreatedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+}
+
+export type UserUncheckedUpdateWithoutPushSubscriptionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdUsers?: Prisma.UserUncheckedUpdateManyWithoutCreatedByNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  pondsCreated?: Prisma.PondUncheckedUpdateManyWithoutCreatedByNestedInput
+  devicesCreated?: Prisma.DeviceUncheckedUpdateManyWithoutCreatedByNestedInput
+  reminderRulesCreated?: Prisma.ReminderRuleUncheckedUpdateManyWithoutCreatedByNestedInput
+  reminderRulesAssigned?: Prisma.ReminderRuleUncheckedUpdateManyWithoutAssignedToNestedInput
+  activitiesCreated?: Prisma.OperationalActivityUncheckedUpdateManyWithoutCreatedByNestedInput
+  activitiesAssigned?: Prisma.OperationalActivityUncheckedUpdateManyWithoutAssignedToNestedInput
+  activitiesPerformed?: Prisma.OperationalActivityUncheckedUpdateManyWithoutPerformedByNestedInput
+  activityStatusChanges?: Prisma.ActivityStatusHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+  activityAttachmentsUploaded?: Prisma.ActivityAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  reminderRecipients?: Prisma.ReminderRecipientUncheckedUpdateManyWithoutUserNestedInput
+  inventoryItemsCreated?: Prisma.InventoryItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedUpdateManyWithoutCreatedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
 }
 
 export type UserCreateManyCreatedByInput = {
@@ -3223,6 +3450,7 @@ export type UserUpdateWithoutCreatedByInput = {
   createdUsers?: Prisma.UserUpdateManyWithoutCreatedByNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   pondsCreated?: Prisma.PondUpdateManyWithoutCreatedByNestedInput
   devicesCreated?: Prisma.DeviceUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUpdateManyWithoutCreatedByNestedInput
@@ -3253,6 +3481,7 @@ export type UserUncheckedUpdateWithoutCreatedByInput = {
   createdUsers?: Prisma.UserUncheckedUpdateManyWithoutCreatedByNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   pondsCreated?: Prisma.PondUncheckedUpdateManyWithoutCreatedByNestedInput
   devicesCreated?: Prisma.DeviceUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -3291,6 +3520,7 @@ export type UserCountOutputType = {
   createdUsers: number
   sessions: number
   passwordResetTokens: number
+  pushSubscriptions: number
   pondsCreated: number
   devicesCreated: number
   reminderRulesCreated: number
@@ -3310,6 +3540,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   createdUsers?: boolean | UserCountOutputTypeCountCreatedUsersArgs
   sessions?: boolean | UserCountOutputTypeCountSessionsArgs
   passwordResetTokens?: boolean | UserCountOutputTypeCountPasswordResetTokensArgs
+  pushSubscriptions?: boolean | UserCountOutputTypeCountPushSubscriptionsArgs
   pondsCreated?: boolean | UserCountOutputTypeCountPondsCreatedArgs
   devicesCreated?: boolean | UserCountOutputTypeCountDevicesCreatedArgs
   reminderRulesCreated?: boolean | UserCountOutputTypeCountReminderRulesCreatedArgs
@@ -3354,6 +3585,13 @@ export type UserCountOutputTypeCountSessionsArgs<ExtArgs extends runtime.Types.E
  */
 export type UserCountOutputTypeCountPasswordResetTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.PasswordResetTokenWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountPushSubscriptionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PushSubscriptionWhereInput
 }
 
 /**
@@ -3465,6 +3703,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   createdUsers?: boolean | Prisma.User$createdUsersArgs<ExtArgs>
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
   passwordResetTokens?: boolean | Prisma.User$passwordResetTokensArgs<ExtArgs>
+  pushSubscriptions?: boolean | Prisma.User$pushSubscriptionsArgs<ExtArgs>
   pondsCreated?: boolean | Prisma.User$pondsCreatedArgs<ExtArgs>
   devicesCreated?: boolean | Prisma.User$devicesCreatedArgs<ExtArgs>
   reminderRulesCreated?: boolean | Prisma.User$reminderRulesCreatedArgs<ExtArgs>
@@ -3504,6 +3743,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   createdUsers?: boolean | Prisma.User$createdUsersArgs<ExtArgs>
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
   passwordResetTokens?: boolean | Prisma.User$passwordResetTokensArgs<ExtArgs>
+  pushSubscriptions?: boolean | Prisma.User$pushSubscriptionsArgs<ExtArgs>
   pondsCreated?: boolean | Prisma.User$pondsCreatedArgs<ExtArgs>
   devicesCreated?: boolean | Prisma.User$devicesCreatedArgs<ExtArgs>
   reminderRulesCreated?: boolean | Prisma.User$reminderRulesCreatedArgs<ExtArgs>
@@ -3527,6 +3767,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     createdUsers: Prisma.$UserPayload<ExtArgs>[]
     sessions: Prisma.$UserSessionPayload<ExtArgs>[]
     passwordResetTokens: Prisma.$PasswordResetTokenPayload<ExtArgs>[]
+    pushSubscriptions: Prisma.$PushSubscriptionPayload<ExtArgs>[]
     pondsCreated: Prisma.$PondPayload<ExtArgs>[]
     devicesCreated: Prisma.$DevicePayload<ExtArgs>[]
     reminderRulesCreated: Prisma.$ReminderRulePayload<ExtArgs>[]
@@ -3898,6 +4139,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   createdUsers<T extends Prisma.User$createdUsersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdUsersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   sessions<T extends Prisma.User$sessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   passwordResetTokens<T extends Prisma.User$passwordResetTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$passwordResetTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PasswordResetTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  pushSubscriptions<T extends Prisma.User$pushSubscriptionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$pushSubscriptionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PushSubscriptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   pondsCreated<T extends Prisma.User$pondsCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$pondsCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PondPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   devicesCreated<T extends Prisma.User$devicesCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$devicesCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DevicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reminderRulesCreated<T extends Prisma.User$reminderRulesCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reminderRulesCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReminderRulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -4388,6 +4630,30 @@ export type User$passwordResetTokensArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   distinct?: Prisma.PasswordResetTokenScalarFieldEnum | Prisma.PasswordResetTokenScalarFieldEnum[]
+}
+
+/**
+ * User.pushSubscriptions
+ */
+export type User$pushSubscriptionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PushSubscription
+   */
+  select?: Prisma.PushSubscriptionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PushSubscription
+   */
+  omit?: Prisma.PushSubscriptionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PushSubscriptionInclude<ExtArgs> | null
+  where?: Prisma.PushSubscriptionWhereInput
+  orderBy?: Prisma.PushSubscriptionOrderByWithRelationInput | Prisma.PushSubscriptionOrderByWithRelationInput[]
+  cursor?: Prisma.PushSubscriptionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PushSubscriptionScalarFieldEnum | Prisma.PushSubscriptionScalarFieldEnum[]
 }
 
 /**

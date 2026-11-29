@@ -71,7 +71,8 @@ export const ModelName = {
   ActivityStatusHistory: 'ActivityStatusHistory',
   InventoryMovement: 'InventoryMovement',
   FeederExecution: 'FeederExecution',
-  AuditLog: 'AuditLog'
+  AuditLog: 'AuditLog',
+  PushSubscription: 'PushSubscription'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -359,6 +360,7 @@ export const OperationalActivityScalarFieldEnum = {
   assignedToId: 'assignedToId',
   performedById: 'performedById',
   performedAt: 'performedAt',
+  responsibleDeviceId: 'responsibleDeviceId',
   actionTaken: 'actionTaken',
   result: 'result',
   errorMessage: 'errorMessage',
@@ -390,6 +392,7 @@ export const ActivityAttachmentScalarFieldEnum = {
   id: 'id',
   activityId: 'activityId',
   expenseId: 'expenseId',
+  inventoryMovementId: 'inventoryMovementId',
   originalFileName: 'originalFileName',
   storageKey: 'storageKey',
   mimeType: 'mimeType',
@@ -483,6 +486,21 @@ export const AuditLogScalarFieldEnum = {
 } as const
 
 export type AuditLogScalarFieldEnum = (typeof AuditLogScalarFieldEnum)[keyof typeof AuditLogScalarFieldEnum]
+
+
+export const PushSubscriptionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  endpoint: 'endpoint',
+  endpointHash: 'endpointHash',
+  p256dh: 'p256dh',
+  auth: 'auth',
+  userAgent: 'userAgent',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PushSubscriptionScalarFieldEnum = (typeof PushSubscriptionScalarFieldEnum)[keyof typeof PushSubscriptionScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -706,6 +724,7 @@ export const OperationalActivityOrderByRelevanceFieldEnum = {
   description: 'description',
   assignedToId: 'assignedToId',
   performedById: 'performedById',
+  responsibleDeviceId: 'responsibleDeviceId',
   actionTaken: 'actionTaken',
   result: 'result',
   errorMessage: 'errorMessage',
@@ -728,6 +747,7 @@ export const ActivityAttachmentOrderByRelevanceFieldEnum = {
   id: 'id',
   activityId: 'activityId',
   expenseId: 'expenseId',
+  inventoryMovementId: 'inventoryMovementId',
   originalFileName: 'originalFileName',
   storageKey: 'storageKey',
   mimeType: 'mimeType',
@@ -794,4 +814,17 @@ export const AuditLogOrderByRelevanceFieldEnum = {
 } as const
 
 export type AuditLogOrderByRelevanceFieldEnum = (typeof AuditLogOrderByRelevanceFieldEnum)[keyof typeof AuditLogOrderByRelevanceFieldEnum]
+
+
+export const PushSubscriptionOrderByRelevanceFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  endpoint: 'endpoint',
+  endpointHash: 'endpointHash',
+  p256dh: 'p256dh',
+  auth: 'auth',
+  userAgent: 'userAgent'
+} as const
+
+export type PushSubscriptionOrderByRelevanceFieldEnum = (typeof PushSubscriptionOrderByRelevanceFieldEnum)[keyof typeof PushSubscriptionOrderByRelevanceFieldEnum]
 

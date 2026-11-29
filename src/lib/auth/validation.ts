@@ -3,7 +3,7 @@ import { z } from "zod";
 
 export const passwordSchema = z
   .string()
-  .min(10, "Password minimal 10 karakter")
+  .min(12, "Password minimal 12 karakter")
   .max(72, "Password maksimal 72 karakter")
   .refine((value) => /[a-z]/.test(value), {
     message: "Password harus memiliki huruf kecil",
@@ -13,6 +13,9 @@ export const passwordSchema = z
   })
   .refine((value) => /[0-9]/.test(value), {
     message: "Password harus memiliki angka",
+  })
+  .refine((value) => /[^A-Za-z0-9]/.test(value), {
+    message: "Password harus memiliki minimal satu simbol",
   })
   .refine((value) => Buffer.byteLength(value, "utf8") <= 72, {
     message: "Password terlalu panjang untuk bcrypt",
@@ -39,11 +42,12 @@ export const createUserSchema = z.object({
     .max(191)
     .transform((value) => value.toLowerCase()),
 
-  phone: z.string().trim().max(30).nullable().optional(),
+  phone: z.string().trim().min(8, "Nomor telepon minimal 8 karakter").max(30),
 
   password: passwordSchema,
 
-  role: z.enum(["ADMIN", "PENGELOLA"]),
+  // Akun ADMIN dibuat melalui proses seed; admin hanya mendaftarkan peran operasional.
+  role: z.enum(["PENGELOLA"]),
 
   isActive: z.boolean().default(true),
 });
@@ -60,7 +64,7 @@ export const updateUserSchema = z
       .transform((value) => value.toLowerCase())
       .optional(),
 
-    phone: z.string().trim().max(30).nullable().optional(),
+    phone: z.string().trim().min(8, "Nomor telepon minimal 8 karakter").max(30).nullable().optional(),
 
     role: z.enum(["ADMIN", "PENGELOLA"]).optional(),
 

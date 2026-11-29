@@ -48,6 +48,7 @@ export type OperationalActivityMinAggregateOutputType = {
   assignedToId: string | null
   performedById: string | null
   performedAt: Date | null
+  responsibleDeviceId: string | null
   actionTaken: string | null
   result: string | null
   errorMessage: string | null
@@ -72,6 +73,7 @@ export type OperationalActivityMaxAggregateOutputType = {
   assignedToId: string | null
   performedById: string | null
   performedAt: Date | null
+  responsibleDeviceId: string | null
   actionTaken: string | null
   result: string | null
   errorMessage: string | null
@@ -96,6 +98,7 @@ export type OperationalActivityCountAggregateOutputType = {
   assignedToId: number
   performedById: number
   performedAt: number
+  responsibleDeviceId: number
   actionTaken: number
   result: number
   errorMessage: number
@@ -130,6 +133,7 @@ export type OperationalActivityMinAggregateInputType = {
   assignedToId?: true
   performedById?: true
   performedAt?: true
+  responsibleDeviceId?: true
   actionTaken?: true
   result?: true
   errorMessage?: true
@@ -154,6 +158,7 @@ export type OperationalActivityMaxAggregateInputType = {
   assignedToId?: true
   performedById?: true
   performedAt?: true
+  responsibleDeviceId?: true
   actionTaken?: true
   result?: true
   errorMessage?: true
@@ -178,6 +183,7 @@ export type OperationalActivityCountAggregateInputType = {
   assignedToId?: true
   performedById?: true
   performedAt?: true
+  responsibleDeviceId?: true
   actionTaken?: true
   result?: true
   errorMessage?: true
@@ -289,6 +295,7 @@ export type OperationalActivityGroupByOutputType = {
   assignedToId: string | null
   performedById: string | null
   performedAt: Date | null
+  responsibleDeviceId: string | null
   actionTaken: string | null
   result: string | null
   errorMessage: string | null
@@ -336,6 +343,7 @@ export type OperationalActivityWhereInput = {
   assignedToId?: Prisma.StringNullableFilter<"OperationalActivity"> | string | null
   performedById?: Prisma.StringNullableFilter<"OperationalActivity"> | string | null
   performedAt?: Prisma.DateTimeNullableFilter<"OperationalActivity"> | Date | string | null
+  responsibleDeviceId?: Prisma.StringNullableFilter<"OperationalActivity"> | string | null
   actionTaken?: Prisma.StringNullableFilter<"OperationalActivity"> | string | null
   result?: Prisma.StringNullableFilter<"OperationalActivity"> | string | null
   errorMessage?: Prisma.StringNullableFilter<"OperationalActivity"> | string | null
@@ -349,6 +357,7 @@ export type OperationalActivityWhereInput = {
   createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   assignedTo?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   performedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  responsibleDevice?: Prisma.XOR<Prisma.DeviceNullableScalarRelationFilter, Prisma.DeviceWhereInput> | null
   expenses?: Prisma.ActivityExpenseListRelationFilter
   inventoryMovements?: Prisma.InventoryMovementListRelationFilter
   statusHistory?: Prisma.ActivityStatusHistoryListRelationFilter
@@ -370,6 +379,7 @@ export type OperationalActivityOrderByWithRelationInput = {
   assignedToId?: Prisma.SortOrderInput | Prisma.SortOrder
   performedById?: Prisma.SortOrderInput | Prisma.SortOrder
   performedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  responsibleDeviceId?: Prisma.SortOrderInput | Prisma.SortOrder
   actionTaken?: Prisma.SortOrderInput | Prisma.SortOrder
   result?: Prisma.SortOrderInput | Prisma.SortOrder
   errorMessage?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -383,6 +393,7 @@ export type OperationalActivityOrderByWithRelationInput = {
   createdBy?: Prisma.UserOrderByWithRelationInput
   assignedTo?: Prisma.UserOrderByWithRelationInput
   performedBy?: Prisma.UserOrderByWithRelationInput
+  responsibleDevice?: Prisma.DeviceOrderByWithRelationInput
   expenses?: Prisma.ActivityExpenseOrderByRelationAggregateInput
   inventoryMovements?: Prisma.InventoryMovementOrderByRelationAggregateInput
   statusHistory?: Prisma.ActivityStatusHistoryOrderByRelationAggregateInput
@@ -408,6 +419,7 @@ export type OperationalActivityWhereUniqueInput = Prisma.AtLeast<{
   assignedToId?: Prisma.StringNullableFilter<"OperationalActivity"> | string | null
   performedById?: Prisma.StringNullableFilter<"OperationalActivity"> | string | null
   performedAt?: Prisma.DateTimeNullableFilter<"OperationalActivity"> | Date | string | null
+  responsibleDeviceId?: Prisma.StringNullableFilter<"OperationalActivity"> | string | null
   actionTaken?: Prisma.StringNullableFilter<"OperationalActivity"> | string | null
   result?: Prisma.StringNullableFilter<"OperationalActivity"> | string | null
   errorMessage?: Prisma.StringNullableFilter<"OperationalActivity"> | string | null
@@ -421,6 +433,7 @@ export type OperationalActivityWhereUniqueInput = Prisma.AtLeast<{
   createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   assignedTo?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   performedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  responsibleDevice?: Prisma.XOR<Prisma.DeviceNullableScalarRelationFilter, Prisma.DeviceWhereInput> | null
   expenses?: Prisma.ActivityExpenseListRelationFilter
   inventoryMovements?: Prisma.InventoryMovementListRelationFilter
   statusHistory?: Prisma.ActivityStatusHistoryListRelationFilter
@@ -442,6 +455,7 @@ export type OperationalActivityOrderByWithAggregationInput = {
   assignedToId?: Prisma.SortOrderInput | Prisma.SortOrder
   performedById?: Prisma.SortOrderInput | Prisma.SortOrder
   performedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  responsibleDeviceId?: Prisma.SortOrderInput | Prisma.SortOrder
   actionTaken?: Prisma.SortOrderInput | Prisma.SortOrder
   result?: Prisma.SortOrderInput | Prisma.SortOrder
   errorMessage?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -474,6 +488,7 @@ export type OperationalActivityScalarWhereWithAggregatesInput = {
   assignedToId?: Prisma.StringNullableWithAggregatesFilter<"OperationalActivity"> | string | null
   performedById?: Prisma.StringNullableWithAggregatesFilter<"OperationalActivity"> | string | null
   performedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"OperationalActivity"> | Date | string | null
+  responsibleDeviceId?: Prisma.StringNullableWithAggregatesFilter<"OperationalActivity"> | string | null
   actionTaken?: Prisma.StringNullableWithAggregatesFilter<"OperationalActivity"> | string | null
   result?: Prisma.StringNullableWithAggregatesFilter<"OperationalActivity"> | string | null
   errorMessage?: Prisma.StringNullableWithAggregatesFilter<"OperationalActivity"> | string | null
@@ -506,6 +521,7 @@ export type OperationalActivityCreateInput = {
   createdBy: Prisma.UserCreateNestedOneWithoutActivitiesCreatedInput
   assignedTo?: Prisma.UserCreateNestedOneWithoutActivitiesAssignedInput
   performedBy?: Prisma.UserCreateNestedOneWithoutActivitiesPerformedInput
+  responsibleDevice?: Prisma.DeviceCreateNestedOneWithoutOperationalActivitiesInput
   expenses?: Prisma.ActivityExpenseCreateNestedManyWithoutActivityInput
   inventoryMovements?: Prisma.InventoryMovementCreateNestedManyWithoutActivityInput
   statusHistory?: Prisma.ActivityStatusHistoryCreateNestedManyWithoutActivityInput
@@ -527,6 +543,7 @@ export type OperationalActivityUncheckedCreateInput = {
   assignedToId?: string | null
   performedById?: string | null
   performedAt?: Date | string | null
+  responsibleDeviceId?: string | null
   actionTaken?: string | null
   result?: string | null
   errorMessage?: string | null
@@ -564,6 +581,7 @@ export type OperationalActivityUpdateInput = {
   createdBy?: Prisma.UserUpdateOneRequiredWithoutActivitiesCreatedNestedInput
   assignedTo?: Prisma.UserUpdateOneWithoutActivitiesAssignedNestedInput
   performedBy?: Prisma.UserUpdateOneWithoutActivitiesPerformedNestedInput
+  responsibleDevice?: Prisma.DeviceUpdateOneWithoutOperationalActivitiesNestedInput
   expenses?: Prisma.ActivityExpenseUpdateManyWithoutActivityNestedInput
   inventoryMovements?: Prisma.InventoryMovementUpdateManyWithoutActivityNestedInput
   statusHistory?: Prisma.ActivityStatusHistoryUpdateManyWithoutActivityNestedInput
@@ -585,6 +603,7 @@ export type OperationalActivityUncheckedUpdateInput = {
   assignedToId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   performedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   performedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  responsibleDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   actionTaken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -614,6 +633,7 @@ export type OperationalActivityCreateManyInput = {
   assignedToId?: string | null
   performedById?: string | null
   performedAt?: Date | string | null
+  responsibleDeviceId?: string | null
   actionTaken?: string | null
   result?: string | null
   errorMessage?: string | null
@@ -657,6 +677,7 @@ export type OperationalActivityUncheckedUpdateManyInput = {
   assignedToId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   performedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   performedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  responsibleDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   actionTaken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -697,6 +718,7 @@ export type OperationalActivityCountOrderByAggregateInput = {
   assignedToId?: Prisma.SortOrder
   performedById?: Prisma.SortOrder
   performedAt?: Prisma.SortOrder
+  responsibleDeviceId?: Prisma.SortOrder
   actionTaken?: Prisma.SortOrder
   result?: Prisma.SortOrder
   errorMessage?: Prisma.SortOrder
@@ -725,6 +747,7 @@ export type OperationalActivityMaxOrderByAggregateInput = {
   assignedToId?: Prisma.SortOrder
   performedById?: Prisma.SortOrder
   performedAt?: Prisma.SortOrder
+  responsibleDeviceId?: Prisma.SortOrder
   actionTaken?: Prisma.SortOrder
   result?: Prisma.SortOrder
   errorMessage?: Prisma.SortOrder
@@ -749,6 +772,7 @@ export type OperationalActivityMinOrderByAggregateInput = {
   assignedToId?: Prisma.SortOrder
   performedById?: Prisma.SortOrder
   performedAt?: Prisma.SortOrder
+  responsibleDeviceId?: Prisma.SortOrder
   actionTaken?: Prisma.SortOrder
   result?: Prisma.SortOrder
   errorMessage?: Prisma.SortOrder
@@ -941,6 +965,48 @@ export type OperationalActivityUncheckedUpdateManyWithoutPondNestedInput = {
   deleteMany?: Prisma.OperationalActivityScalarWhereInput | Prisma.OperationalActivityScalarWhereInput[]
 }
 
+export type OperationalActivityCreateNestedManyWithoutResponsibleDeviceInput = {
+  create?: Prisma.XOR<Prisma.OperationalActivityCreateWithoutResponsibleDeviceInput, Prisma.OperationalActivityUncheckedCreateWithoutResponsibleDeviceInput> | Prisma.OperationalActivityCreateWithoutResponsibleDeviceInput[] | Prisma.OperationalActivityUncheckedCreateWithoutResponsibleDeviceInput[]
+  connectOrCreate?: Prisma.OperationalActivityCreateOrConnectWithoutResponsibleDeviceInput | Prisma.OperationalActivityCreateOrConnectWithoutResponsibleDeviceInput[]
+  createMany?: Prisma.OperationalActivityCreateManyResponsibleDeviceInputEnvelope
+  connect?: Prisma.OperationalActivityWhereUniqueInput | Prisma.OperationalActivityWhereUniqueInput[]
+}
+
+export type OperationalActivityUncheckedCreateNestedManyWithoutResponsibleDeviceInput = {
+  create?: Prisma.XOR<Prisma.OperationalActivityCreateWithoutResponsibleDeviceInput, Prisma.OperationalActivityUncheckedCreateWithoutResponsibleDeviceInput> | Prisma.OperationalActivityCreateWithoutResponsibleDeviceInput[] | Prisma.OperationalActivityUncheckedCreateWithoutResponsibleDeviceInput[]
+  connectOrCreate?: Prisma.OperationalActivityCreateOrConnectWithoutResponsibleDeviceInput | Prisma.OperationalActivityCreateOrConnectWithoutResponsibleDeviceInput[]
+  createMany?: Prisma.OperationalActivityCreateManyResponsibleDeviceInputEnvelope
+  connect?: Prisma.OperationalActivityWhereUniqueInput | Prisma.OperationalActivityWhereUniqueInput[]
+}
+
+export type OperationalActivityUpdateManyWithoutResponsibleDeviceNestedInput = {
+  create?: Prisma.XOR<Prisma.OperationalActivityCreateWithoutResponsibleDeviceInput, Prisma.OperationalActivityUncheckedCreateWithoutResponsibleDeviceInput> | Prisma.OperationalActivityCreateWithoutResponsibleDeviceInput[] | Prisma.OperationalActivityUncheckedCreateWithoutResponsibleDeviceInput[]
+  connectOrCreate?: Prisma.OperationalActivityCreateOrConnectWithoutResponsibleDeviceInput | Prisma.OperationalActivityCreateOrConnectWithoutResponsibleDeviceInput[]
+  upsert?: Prisma.OperationalActivityUpsertWithWhereUniqueWithoutResponsibleDeviceInput | Prisma.OperationalActivityUpsertWithWhereUniqueWithoutResponsibleDeviceInput[]
+  createMany?: Prisma.OperationalActivityCreateManyResponsibleDeviceInputEnvelope
+  set?: Prisma.OperationalActivityWhereUniqueInput | Prisma.OperationalActivityWhereUniqueInput[]
+  disconnect?: Prisma.OperationalActivityWhereUniqueInput | Prisma.OperationalActivityWhereUniqueInput[]
+  delete?: Prisma.OperationalActivityWhereUniqueInput | Prisma.OperationalActivityWhereUniqueInput[]
+  connect?: Prisma.OperationalActivityWhereUniqueInput | Prisma.OperationalActivityWhereUniqueInput[]
+  update?: Prisma.OperationalActivityUpdateWithWhereUniqueWithoutResponsibleDeviceInput | Prisma.OperationalActivityUpdateWithWhereUniqueWithoutResponsibleDeviceInput[]
+  updateMany?: Prisma.OperationalActivityUpdateManyWithWhereWithoutResponsibleDeviceInput | Prisma.OperationalActivityUpdateManyWithWhereWithoutResponsibleDeviceInput[]
+  deleteMany?: Prisma.OperationalActivityScalarWhereInput | Prisma.OperationalActivityScalarWhereInput[]
+}
+
+export type OperationalActivityUncheckedUpdateManyWithoutResponsibleDeviceNestedInput = {
+  create?: Prisma.XOR<Prisma.OperationalActivityCreateWithoutResponsibleDeviceInput, Prisma.OperationalActivityUncheckedCreateWithoutResponsibleDeviceInput> | Prisma.OperationalActivityCreateWithoutResponsibleDeviceInput[] | Prisma.OperationalActivityUncheckedCreateWithoutResponsibleDeviceInput[]
+  connectOrCreate?: Prisma.OperationalActivityCreateOrConnectWithoutResponsibleDeviceInput | Prisma.OperationalActivityCreateOrConnectWithoutResponsibleDeviceInput[]
+  upsert?: Prisma.OperationalActivityUpsertWithWhereUniqueWithoutResponsibleDeviceInput | Prisma.OperationalActivityUpsertWithWhereUniqueWithoutResponsibleDeviceInput[]
+  createMany?: Prisma.OperationalActivityCreateManyResponsibleDeviceInputEnvelope
+  set?: Prisma.OperationalActivityWhereUniqueInput | Prisma.OperationalActivityWhereUniqueInput[]
+  disconnect?: Prisma.OperationalActivityWhereUniqueInput | Prisma.OperationalActivityWhereUniqueInput[]
+  delete?: Prisma.OperationalActivityWhereUniqueInput | Prisma.OperationalActivityWhereUniqueInput[]
+  connect?: Prisma.OperationalActivityWhereUniqueInput | Prisma.OperationalActivityWhereUniqueInput[]
+  update?: Prisma.OperationalActivityUpdateWithWhereUniqueWithoutResponsibleDeviceInput | Prisma.OperationalActivityUpdateWithWhereUniqueWithoutResponsibleDeviceInput[]
+  updateMany?: Prisma.OperationalActivityUpdateManyWithWhereWithoutResponsibleDeviceInput | Prisma.OperationalActivityUpdateManyWithWhereWithoutResponsibleDeviceInput[]
+  deleteMany?: Prisma.OperationalActivityScalarWhereInput | Prisma.OperationalActivityScalarWhereInput[]
+}
+
 export type OperationalActivityCreateNestedManyWithoutReminderEventInput = {
   create?: Prisma.XOR<Prisma.OperationalActivityCreateWithoutReminderEventInput, Prisma.OperationalActivityUncheckedCreateWithoutReminderEventInput> | Prisma.OperationalActivityCreateWithoutReminderEventInput[] | Prisma.OperationalActivityUncheckedCreateWithoutReminderEventInput[]
   connectOrCreate?: Prisma.OperationalActivityCreateOrConnectWithoutReminderEventInput | Prisma.OperationalActivityCreateOrConnectWithoutReminderEventInput[]
@@ -1090,6 +1156,7 @@ export type OperationalActivityCreateWithoutCreatedByInput = {
   reminderEvent?: Prisma.ReminderEventCreateNestedOneWithoutActivitiesInput
   assignedTo?: Prisma.UserCreateNestedOneWithoutActivitiesAssignedInput
   performedBy?: Prisma.UserCreateNestedOneWithoutActivitiesPerformedInput
+  responsibleDevice?: Prisma.DeviceCreateNestedOneWithoutOperationalActivitiesInput
   expenses?: Prisma.ActivityExpenseCreateNestedManyWithoutActivityInput
   inventoryMovements?: Prisma.InventoryMovementCreateNestedManyWithoutActivityInput
   statusHistory?: Prisma.ActivityStatusHistoryCreateNestedManyWithoutActivityInput
@@ -1111,6 +1178,7 @@ export type OperationalActivityUncheckedCreateWithoutCreatedByInput = {
   assignedToId?: string | null
   performedById?: string | null
   performedAt?: Date | string | null
+  responsibleDeviceId?: string | null
   actionTaken?: string | null
   result?: string | null
   errorMessage?: string | null
@@ -1156,6 +1224,7 @@ export type OperationalActivityCreateWithoutAssignedToInput = {
   reminderEvent?: Prisma.ReminderEventCreateNestedOneWithoutActivitiesInput
   createdBy: Prisma.UserCreateNestedOneWithoutActivitiesCreatedInput
   performedBy?: Prisma.UserCreateNestedOneWithoutActivitiesPerformedInput
+  responsibleDevice?: Prisma.DeviceCreateNestedOneWithoutOperationalActivitiesInput
   expenses?: Prisma.ActivityExpenseCreateNestedManyWithoutActivityInput
   inventoryMovements?: Prisma.InventoryMovementCreateNestedManyWithoutActivityInput
   statusHistory?: Prisma.ActivityStatusHistoryCreateNestedManyWithoutActivityInput
@@ -1176,6 +1245,7 @@ export type OperationalActivityUncheckedCreateWithoutAssignedToInput = {
   description?: string | null
   performedById?: string | null
   performedAt?: Date | string | null
+  responsibleDeviceId?: string | null
   actionTaken?: string | null
   result?: string | null
   errorMessage?: string | null
@@ -1222,6 +1292,7 @@ export type OperationalActivityCreateWithoutPerformedByInput = {
   reminderEvent?: Prisma.ReminderEventCreateNestedOneWithoutActivitiesInput
   createdBy: Prisma.UserCreateNestedOneWithoutActivitiesCreatedInput
   assignedTo?: Prisma.UserCreateNestedOneWithoutActivitiesAssignedInput
+  responsibleDevice?: Prisma.DeviceCreateNestedOneWithoutOperationalActivitiesInput
   expenses?: Prisma.ActivityExpenseCreateNestedManyWithoutActivityInput
   inventoryMovements?: Prisma.InventoryMovementCreateNestedManyWithoutActivityInput
   statusHistory?: Prisma.ActivityStatusHistoryCreateNestedManyWithoutActivityInput
@@ -1242,6 +1313,7 @@ export type OperationalActivityUncheckedCreateWithoutPerformedByInput = {
   description?: string | null
   assignedToId?: string | null
   performedAt?: Date | string | null
+  responsibleDeviceId?: string | null
   actionTaken?: string | null
   result?: string | null
   errorMessage?: string | null
@@ -1300,6 +1372,7 @@ export type OperationalActivityScalarWhereInput = {
   assignedToId?: Prisma.StringNullableFilter<"OperationalActivity"> | string | null
   performedById?: Prisma.StringNullableFilter<"OperationalActivity"> | string | null
   performedAt?: Prisma.DateTimeNullableFilter<"OperationalActivity"> | Date | string | null
+  responsibleDeviceId?: Prisma.StringNullableFilter<"OperationalActivity"> | string | null
   actionTaken?: Prisma.StringNullableFilter<"OperationalActivity"> | string | null
   result?: Prisma.StringNullableFilter<"OperationalActivity"> | string | null
   errorMessage?: Prisma.StringNullableFilter<"OperationalActivity"> | string | null
@@ -1363,6 +1436,7 @@ export type OperationalActivityCreateWithoutPondInput = {
   createdBy: Prisma.UserCreateNestedOneWithoutActivitiesCreatedInput
   assignedTo?: Prisma.UserCreateNestedOneWithoutActivitiesAssignedInput
   performedBy?: Prisma.UserCreateNestedOneWithoutActivitiesPerformedInput
+  responsibleDevice?: Prisma.DeviceCreateNestedOneWithoutOperationalActivitiesInput
   expenses?: Prisma.ActivityExpenseCreateNestedManyWithoutActivityInput
   inventoryMovements?: Prisma.InventoryMovementCreateNestedManyWithoutActivityInput
   statusHistory?: Prisma.ActivityStatusHistoryCreateNestedManyWithoutActivityInput
@@ -1383,6 +1457,7 @@ export type OperationalActivityUncheckedCreateWithoutPondInput = {
   assignedToId?: string | null
   performedById?: string | null
   performedAt?: Date | string | null
+  responsibleDeviceId?: string | null
   actionTaken?: string | null
   result?: string | null
   errorMessage?: string | null
@@ -1424,6 +1499,90 @@ export type OperationalActivityUpdateManyWithWhereWithoutPondInput = {
   data: Prisma.XOR<Prisma.OperationalActivityUpdateManyMutationInput, Prisma.OperationalActivityUncheckedUpdateManyWithoutPondInput>
 }
 
+export type OperationalActivityCreateWithoutResponsibleDeviceInput = {
+  id?: string
+  title: string
+  activityType: $Enums.ActivityType
+  source?: $Enums.ActivitySource
+  status?: $Enums.ActivityStatus
+  activityAt?: Date | string
+  instruction?: string | null
+  description?: string | null
+  performedAt?: Date | string | null
+  actionTaken?: string | null
+  result?: string | null
+  errorMessage?: string | null
+  iterationNumber?: number | null
+  completedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  pond: Prisma.PondCreateNestedOneWithoutActivitiesInput
+  reminderEvent?: Prisma.ReminderEventCreateNestedOneWithoutActivitiesInput
+  createdBy: Prisma.UserCreateNestedOneWithoutActivitiesCreatedInput
+  assignedTo?: Prisma.UserCreateNestedOneWithoutActivitiesAssignedInput
+  performedBy?: Prisma.UserCreateNestedOneWithoutActivitiesPerformedInput
+  expenses?: Prisma.ActivityExpenseCreateNestedManyWithoutActivityInput
+  inventoryMovements?: Prisma.InventoryMovementCreateNestedManyWithoutActivityInput
+  statusHistory?: Prisma.ActivityStatusHistoryCreateNestedManyWithoutActivityInput
+  attachments?: Prisma.ActivityAttachmentCreateNestedManyWithoutActivityInput
+  feederExecution?: Prisma.FeederExecutionCreateNestedOneWithoutActivityInput
+}
+
+export type OperationalActivityUncheckedCreateWithoutResponsibleDeviceInput = {
+  id?: string
+  pondId: string
+  reminderEventId?: string | null
+  title: string
+  activityType: $Enums.ActivityType
+  source?: $Enums.ActivitySource
+  status?: $Enums.ActivityStatus
+  activityAt?: Date | string
+  instruction?: string | null
+  description?: string | null
+  assignedToId?: string | null
+  performedById?: string | null
+  performedAt?: Date | string | null
+  actionTaken?: string | null
+  result?: string | null
+  errorMessage?: string | null
+  iterationNumber?: number | null
+  createdById: string
+  completedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  expenses?: Prisma.ActivityExpenseUncheckedCreateNestedManyWithoutActivityInput
+  inventoryMovements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutActivityInput
+  statusHistory?: Prisma.ActivityStatusHistoryUncheckedCreateNestedManyWithoutActivityInput
+  attachments?: Prisma.ActivityAttachmentUncheckedCreateNestedManyWithoutActivityInput
+  feederExecution?: Prisma.FeederExecutionUncheckedCreateNestedOneWithoutActivityInput
+}
+
+export type OperationalActivityCreateOrConnectWithoutResponsibleDeviceInput = {
+  where: Prisma.OperationalActivityWhereUniqueInput
+  create: Prisma.XOR<Prisma.OperationalActivityCreateWithoutResponsibleDeviceInput, Prisma.OperationalActivityUncheckedCreateWithoutResponsibleDeviceInput>
+}
+
+export type OperationalActivityCreateManyResponsibleDeviceInputEnvelope = {
+  data: Prisma.OperationalActivityCreateManyResponsibleDeviceInput | Prisma.OperationalActivityCreateManyResponsibleDeviceInput[]
+  skipDuplicates?: boolean
+}
+
+export type OperationalActivityUpsertWithWhereUniqueWithoutResponsibleDeviceInput = {
+  where: Prisma.OperationalActivityWhereUniqueInput
+  update: Prisma.XOR<Prisma.OperationalActivityUpdateWithoutResponsibleDeviceInput, Prisma.OperationalActivityUncheckedUpdateWithoutResponsibleDeviceInput>
+  create: Prisma.XOR<Prisma.OperationalActivityCreateWithoutResponsibleDeviceInput, Prisma.OperationalActivityUncheckedCreateWithoutResponsibleDeviceInput>
+}
+
+export type OperationalActivityUpdateWithWhereUniqueWithoutResponsibleDeviceInput = {
+  where: Prisma.OperationalActivityWhereUniqueInput
+  data: Prisma.XOR<Prisma.OperationalActivityUpdateWithoutResponsibleDeviceInput, Prisma.OperationalActivityUncheckedUpdateWithoutResponsibleDeviceInput>
+}
+
+export type OperationalActivityUpdateManyWithWhereWithoutResponsibleDeviceInput = {
+  where: Prisma.OperationalActivityScalarWhereInput
+  data: Prisma.XOR<Prisma.OperationalActivityUpdateManyMutationInput, Prisma.OperationalActivityUncheckedUpdateManyWithoutResponsibleDeviceInput>
+}
+
 export type OperationalActivityCreateWithoutReminderEventInput = {
   id?: string
   title: string
@@ -1445,6 +1604,7 @@ export type OperationalActivityCreateWithoutReminderEventInput = {
   createdBy: Prisma.UserCreateNestedOneWithoutActivitiesCreatedInput
   assignedTo?: Prisma.UserCreateNestedOneWithoutActivitiesAssignedInput
   performedBy?: Prisma.UserCreateNestedOneWithoutActivitiesPerformedInput
+  responsibleDevice?: Prisma.DeviceCreateNestedOneWithoutOperationalActivitiesInput
   expenses?: Prisma.ActivityExpenseCreateNestedManyWithoutActivityInput
   inventoryMovements?: Prisma.InventoryMovementCreateNestedManyWithoutActivityInput
   statusHistory?: Prisma.ActivityStatusHistoryCreateNestedManyWithoutActivityInput
@@ -1465,6 +1625,7 @@ export type OperationalActivityUncheckedCreateWithoutReminderEventInput = {
   assignedToId?: string | null
   performedById?: string | null
   performedAt?: Date | string | null
+  responsibleDeviceId?: string | null
   actionTaken?: string | null
   result?: string | null
   errorMessage?: string | null
@@ -1528,6 +1689,7 @@ export type OperationalActivityCreateWithoutExpensesInput = {
   createdBy: Prisma.UserCreateNestedOneWithoutActivitiesCreatedInput
   assignedTo?: Prisma.UserCreateNestedOneWithoutActivitiesAssignedInput
   performedBy?: Prisma.UserCreateNestedOneWithoutActivitiesPerformedInput
+  responsibleDevice?: Prisma.DeviceCreateNestedOneWithoutOperationalActivitiesInput
   inventoryMovements?: Prisma.InventoryMovementCreateNestedManyWithoutActivityInput
   statusHistory?: Prisma.ActivityStatusHistoryCreateNestedManyWithoutActivityInput
   attachments?: Prisma.ActivityAttachmentCreateNestedManyWithoutActivityInput
@@ -1548,6 +1710,7 @@ export type OperationalActivityUncheckedCreateWithoutExpensesInput = {
   assignedToId?: string | null
   performedById?: string | null
   performedAt?: Date | string | null
+  responsibleDeviceId?: string | null
   actionTaken?: string | null
   result?: string | null
   errorMessage?: string | null
@@ -1600,6 +1763,7 @@ export type OperationalActivityUpdateWithoutExpensesInput = {
   createdBy?: Prisma.UserUpdateOneRequiredWithoutActivitiesCreatedNestedInput
   assignedTo?: Prisma.UserUpdateOneWithoutActivitiesAssignedNestedInput
   performedBy?: Prisma.UserUpdateOneWithoutActivitiesPerformedNestedInput
+  responsibleDevice?: Prisma.DeviceUpdateOneWithoutOperationalActivitiesNestedInput
   inventoryMovements?: Prisma.InventoryMovementUpdateManyWithoutActivityNestedInput
   statusHistory?: Prisma.ActivityStatusHistoryUpdateManyWithoutActivityNestedInput
   attachments?: Prisma.ActivityAttachmentUpdateManyWithoutActivityNestedInput
@@ -1620,6 +1784,7 @@ export type OperationalActivityUncheckedUpdateWithoutExpensesInput = {
   assignedToId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   performedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   performedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  responsibleDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   actionTaken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1656,6 +1821,7 @@ export type OperationalActivityCreateWithoutAttachmentsInput = {
   createdBy: Prisma.UserCreateNestedOneWithoutActivitiesCreatedInput
   assignedTo?: Prisma.UserCreateNestedOneWithoutActivitiesAssignedInput
   performedBy?: Prisma.UserCreateNestedOneWithoutActivitiesPerformedInput
+  responsibleDevice?: Prisma.DeviceCreateNestedOneWithoutOperationalActivitiesInput
   expenses?: Prisma.ActivityExpenseCreateNestedManyWithoutActivityInput
   inventoryMovements?: Prisma.InventoryMovementCreateNestedManyWithoutActivityInput
   statusHistory?: Prisma.ActivityStatusHistoryCreateNestedManyWithoutActivityInput
@@ -1676,6 +1842,7 @@ export type OperationalActivityUncheckedCreateWithoutAttachmentsInput = {
   assignedToId?: string | null
   performedById?: string | null
   performedAt?: Date | string | null
+  responsibleDeviceId?: string | null
   actionTaken?: string | null
   result?: string | null
   errorMessage?: string | null
@@ -1728,6 +1895,7 @@ export type OperationalActivityUpdateWithoutAttachmentsInput = {
   createdBy?: Prisma.UserUpdateOneRequiredWithoutActivitiesCreatedNestedInput
   assignedTo?: Prisma.UserUpdateOneWithoutActivitiesAssignedNestedInput
   performedBy?: Prisma.UserUpdateOneWithoutActivitiesPerformedNestedInput
+  responsibleDevice?: Prisma.DeviceUpdateOneWithoutOperationalActivitiesNestedInput
   expenses?: Prisma.ActivityExpenseUpdateManyWithoutActivityNestedInput
   inventoryMovements?: Prisma.InventoryMovementUpdateManyWithoutActivityNestedInput
   statusHistory?: Prisma.ActivityStatusHistoryUpdateManyWithoutActivityNestedInput
@@ -1748,6 +1916,7 @@ export type OperationalActivityUncheckedUpdateWithoutAttachmentsInput = {
   assignedToId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   performedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   performedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  responsibleDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   actionTaken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1784,6 +1953,7 @@ export type OperationalActivityCreateWithoutStatusHistoryInput = {
   createdBy: Prisma.UserCreateNestedOneWithoutActivitiesCreatedInput
   assignedTo?: Prisma.UserCreateNestedOneWithoutActivitiesAssignedInput
   performedBy?: Prisma.UserCreateNestedOneWithoutActivitiesPerformedInput
+  responsibleDevice?: Prisma.DeviceCreateNestedOneWithoutOperationalActivitiesInput
   expenses?: Prisma.ActivityExpenseCreateNestedManyWithoutActivityInput
   inventoryMovements?: Prisma.InventoryMovementCreateNestedManyWithoutActivityInput
   attachments?: Prisma.ActivityAttachmentCreateNestedManyWithoutActivityInput
@@ -1804,6 +1974,7 @@ export type OperationalActivityUncheckedCreateWithoutStatusHistoryInput = {
   assignedToId?: string | null
   performedById?: string | null
   performedAt?: Date | string | null
+  responsibleDeviceId?: string | null
   actionTaken?: string | null
   result?: string | null
   errorMessage?: string | null
@@ -1856,6 +2027,7 @@ export type OperationalActivityUpdateWithoutStatusHistoryInput = {
   createdBy?: Prisma.UserUpdateOneRequiredWithoutActivitiesCreatedNestedInput
   assignedTo?: Prisma.UserUpdateOneWithoutActivitiesAssignedNestedInput
   performedBy?: Prisma.UserUpdateOneWithoutActivitiesPerformedNestedInput
+  responsibleDevice?: Prisma.DeviceUpdateOneWithoutOperationalActivitiesNestedInput
   expenses?: Prisma.ActivityExpenseUpdateManyWithoutActivityNestedInput
   inventoryMovements?: Prisma.InventoryMovementUpdateManyWithoutActivityNestedInput
   attachments?: Prisma.ActivityAttachmentUpdateManyWithoutActivityNestedInput
@@ -1876,6 +2048,7 @@ export type OperationalActivityUncheckedUpdateWithoutStatusHistoryInput = {
   assignedToId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   performedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   performedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  responsibleDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   actionTaken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1912,6 +2085,7 @@ export type OperationalActivityCreateWithoutInventoryMovementsInput = {
   createdBy: Prisma.UserCreateNestedOneWithoutActivitiesCreatedInput
   assignedTo?: Prisma.UserCreateNestedOneWithoutActivitiesAssignedInput
   performedBy?: Prisma.UserCreateNestedOneWithoutActivitiesPerformedInput
+  responsibleDevice?: Prisma.DeviceCreateNestedOneWithoutOperationalActivitiesInput
   expenses?: Prisma.ActivityExpenseCreateNestedManyWithoutActivityInput
   statusHistory?: Prisma.ActivityStatusHistoryCreateNestedManyWithoutActivityInput
   attachments?: Prisma.ActivityAttachmentCreateNestedManyWithoutActivityInput
@@ -1932,6 +2106,7 @@ export type OperationalActivityUncheckedCreateWithoutInventoryMovementsInput = {
   assignedToId?: string | null
   performedById?: string | null
   performedAt?: Date | string | null
+  responsibleDeviceId?: string | null
   actionTaken?: string | null
   result?: string | null
   errorMessage?: string | null
@@ -1984,6 +2159,7 @@ export type OperationalActivityUpdateWithoutInventoryMovementsInput = {
   createdBy?: Prisma.UserUpdateOneRequiredWithoutActivitiesCreatedNestedInput
   assignedTo?: Prisma.UserUpdateOneWithoutActivitiesAssignedNestedInput
   performedBy?: Prisma.UserUpdateOneWithoutActivitiesPerformedNestedInput
+  responsibleDevice?: Prisma.DeviceUpdateOneWithoutOperationalActivitiesNestedInput
   expenses?: Prisma.ActivityExpenseUpdateManyWithoutActivityNestedInput
   statusHistory?: Prisma.ActivityStatusHistoryUpdateManyWithoutActivityNestedInput
   attachments?: Prisma.ActivityAttachmentUpdateManyWithoutActivityNestedInput
@@ -2004,6 +2180,7 @@ export type OperationalActivityUncheckedUpdateWithoutInventoryMovementsInput = {
   assignedToId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   performedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   performedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  responsibleDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   actionTaken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2040,6 +2217,7 @@ export type OperationalActivityCreateWithoutFeederExecutionInput = {
   createdBy: Prisma.UserCreateNestedOneWithoutActivitiesCreatedInput
   assignedTo?: Prisma.UserCreateNestedOneWithoutActivitiesAssignedInput
   performedBy?: Prisma.UserCreateNestedOneWithoutActivitiesPerformedInput
+  responsibleDevice?: Prisma.DeviceCreateNestedOneWithoutOperationalActivitiesInput
   expenses?: Prisma.ActivityExpenseCreateNestedManyWithoutActivityInput
   inventoryMovements?: Prisma.InventoryMovementCreateNestedManyWithoutActivityInput
   statusHistory?: Prisma.ActivityStatusHistoryCreateNestedManyWithoutActivityInput
@@ -2060,6 +2238,7 @@ export type OperationalActivityUncheckedCreateWithoutFeederExecutionInput = {
   assignedToId?: string | null
   performedById?: string | null
   performedAt?: Date | string | null
+  responsibleDeviceId?: string | null
   actionTaken?: string | null
   result?: string | null
   errorMessage?: string | null
@@ -2112,6 +2291,7 @@ export type OperationalActivityUpdateWithoutFeederExecutionInput = {
   createdBy?: Prisma.UserUpdateOneRequiredWithoutActivitiesCreatedNestedInput
   assignedTo?: Prisma.UserUpdateOneWithoutActivitiesAssignedNestedInput
   performedBy?: Prisma.UserUpdateOneWithoutActivitiesPerformedNestedInput
+  responsibleDevice?: Prisma.DeviceUpdateOneWithoutOperationalActivitiesNestedInput
   expenses?: Prisma.ActivityExpenseUpdateManyWithoutActivityNestedInput
   inventoryMovements?: Prisma.InventoryMovementUpdateManyWithoutActivityNestedInput
   statusHistory?: Prisma.ActivityStatusHistoryUpdateManyWithoutActivityNestedInput
@@ -2132,6 +2312,7 @@ export type OperationalActivityUncheckedUpdateWithoutFeederExecutionInput = {
   assignedToId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   performedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   performedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  responsibleDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   actionTaken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2160,6 +2341,7 @@ export type OperationalActivityCreateManyCreatedByInput = {
   assignedToId?: string | null
   performedById?: string | null
   performedAt?: Date | string | null
+  responsibleDeviceId?: string | null
   actionTaken?: string | null
   result?: string | null
   errorMessage?: string | null
@@ -2182,6 +2364,7 @@ export type OperationalActivityCreateManyAssignedToInput = {
   description?: string | null
   performedById?: string | null
   performedAt?: Date | string | null
+  responsibleDeviceId?: string | null
   actionTaken?: string | null
   result?: string | null
   errorMessage?: string | null
@@ -2205,6 +2388,7 @@ export type OperationalActivityCreateManyPerformedByInput = {
   description?: string | null
   assignedToId?: string | null
   performedAt?: Date | string | null
+  responsibleDeviceId?: string | null
   actionTaken?: string | null
   result?: string | null
   errorMessage?: string | null
@@ -2236,6 +2420,7 @@ export type OperationalActivityUpdateWithoutCreatedByInput = {
   reminderEvent?: Prisma.ReminderEventUpdateOneWithoutActivitiesNestedInput
   assignedTo?: Prisma.UserUpdateOneWithoutActivitiesAssignedNestedInput
   performedBy?: Prisma.UserUpdateOneWithoutActivitiesPerformedNestedInput
+  responsibleDevice?: Prisma.DeviceUpdateOneWithoutOperationalActivitiesNestedInput
   expenses?: Prisma.ActivityExpenseUpdateManyWithoutActivityNestedInput
   inventoryMovements?: Prisma.InventoryMovementUpdateManyWithoutActivityNestedInput
   statusHistory?: Prisma.ActivityStatusHistoryUpdateManyWithoutActivityNestedInput
@@ -2257,6 +2442,7 @@ export type OperationalActivityUncheckedUpdateWithoutCreatedByInput = {
   assignedToId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   performedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   performedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  responsibleDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   actionTaken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2285,6 +2471,7 @@ export type OperationalActivityUncheckedUpdateManyWithoutCreatedByInput = {
   assignedToId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   performedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   performedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  responsibleDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   actionTaken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2315,6 +2502,7 @@ export type OperationalActivityUpdateWithoutAssignedToInput = {
   reminderEvent?: Prisma.ReminderEventUpdateOneWithoutActivitiesNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutActivitiesCreatedNestedInput
   performedBy?: Prisma.UserUpdateOneWithoutActivitiesPerformedNestedInput
+  responsibleDevice?: Prisma.DeviceUpdateOneWithoutOperationalActivitiesNestedInput
   expenses?: Prisma.ActivityExpenseUpdateManyWithoutActivityNestedInput
   inventoryMovements?: Prisma.InventoryMovementUpdateManyWithoutActivityNestedInput
   statusHistory?: Prisma.ActivityStatusHistoryUpdateManyWithoutActivityNestedInput
@@ -2335,6 +2523,7 @@ export type OperationalActivityUncheckedUpdateWithoutAssignedToInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   performedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   performedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  responsibleDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   actionTaken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2363,6 +2552,7 @@ export type OperationalActivityUncheckedUpdateManyWithoutAssignedToInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   performedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   performedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  responsibleDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   actionTaken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2394,6 +2584,7 @@ export type OperationalActivityUpdateWithoutPerformedByInput = {
   reminderEvent?: Prisma.ReminderEventUpdateOneWithoutActivitiesNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutActivitiesCreatedNestedInput
   assignedTo?: Prisma.UserUpdateOneWithoutActivitiesAssignedNestedInput
+  responsibleDevice?: Prisma.DeviceUpdateOneWithoutOperationalActivitiesNestedInput
   expenses?: Prisma.ActivityExpenseUpdateManyWithoutActivityNestedInput
   inventoryMovements?: Prisma.InventoryMovementUpdateManyWithoutActivityNestedInput
   statusHistory?: Prisma.ActivityStatusHistoryUpdateManyWithoutActivityNestedInput
@@ -2414,6 +2605,7 @@ export type OperationalActivityUncheckedUpdateWithoutPerformedByInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedToId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   performedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  responsibleDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   actionTaken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2442,6 +2634,7 @@ export type OperationalActivityUncheckedUpdateManyWithoutPerformedByInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedToId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   performedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  responsibleDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   actionTaken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2465,6 +2658,7 @@ export type OperationalActivityCreateManyPondInput = {
   assignedToId?: string | null
   performedById?: string | null
   performedAt?: Date | string | null
+  responsibleDeviceId?: string | null
   actionTaken?: string | null
   result?: string | null
   errorMessage?: string | null
@@ -2496,6 +2690,7 @@ export type OperationalActivityUpdateWithoutPondInput = {
   createdBy?: Prisma.UserUpdateOneRequiredWithoutActivitiesCreatedNestedInput
   assignedTo?: Prisma.UserUpdateOneWithoutActivitiesAssignedNestedInput
   performedBy?: Prisma.UserUpdateOneWithoutActivitiesPerformedNestedInput
+  responsibleDevice?: Prisma.DeviceUpdateOneWithoutOperationalActivitiesNestedInput
   expenses?: Prisma.ActivityExpenseUpdateManyWithoutActivityNestedInput
   inventoryMovements?: Prisma.InventoryMovementUpdateManyWithoutActivityNestedInput
   statusHistory?: Prisma.ActivityStatusHistoryUpdateManyWithoutActivityNestedInput
@@ -2505,6 +2700,113 @@ export type OperationalActivityUpdateWithoutPondInput = {
 
 export type OperationalActivityUncheckedUpdateWithoutPondInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  reminderEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  activityType?: Prisma.EnumActivityTypeFieldUpdateOperationsInput | $Enums.ActivityType
+  source?: Prisma.EnumActivitySourceFieldUpdateOperationsInput | $Enums.ActivitySource
+  status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus
+  activityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  instruction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedToId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  performedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  performedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  responsibleDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actionTaken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  iterationNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expenses?: Prisma.ActivityExpenseUncheckedUpdateManyWithoutActivityNestedInput
+  inventoryMovements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutActivityNestedInput
+  statusHistory?: Prisma.ActivityStatusHistoryUncheckedUpdateManyWithoutActivityNestedInput
+  attachments?: Prisma.ActivityAttachmentUncheckedUpdateManyWithoutActivityNestedInput
+  feederExecution?: Prisma.FeederExecutionUncheckedUpdateOneWithoutActivityNestedInput
+}
+
+export type OperationalActivityUncheckedUpdateManyWithoutPondInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  reminderEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  activityType?: Prisma.EnumActivityTypeFieldUpdateOperationsInput | $Enums.ActivityType
+  source?: Prisma.EnumActivitySourceFieldUpdateOperationsInput | $Enums.ActivitySource
+  status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus
+  activityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  instruction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedToId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  performedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  performedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  responsibleDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actionTaken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  iterationNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type OperationalActivityCreateManyResponsibleDeviceInput = {
+  id?: string
+  pondId: string
+  reminderEventId?: string | null
+  title: string
+  activityType: $Enums.ActivityType
+  source?: $Enums.ActivitySource
+  status?: $Enums.ActivityStatus
+  activityAt?: Date | string
+  instruction?: string | null
+  description?: string | null
+  assignedToId?: string | null
+  performedById?: string | null
+  performedAt?: Date | string | null
+  actionTaken?: string | null
+  result?: string | null
+  errorMessage?: string | null
+  iterationNumber?: number | null
+  createdById: string
+  completedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type OperationalActivityUpdateWithoutResponsibleDeviceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  activityType?: Prisma.EnumActivityTypeFieldUpdateOperationsInput | $Enums.ActivityType
+  source?: Prisma.EnumActivitySourceFieldUpdateOperationsInput | $Enums.ActivitySource
+  status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus
+  activityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  instruction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  performedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  actionTaken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  iterationNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pond?: Prisma.PondUpdateOneRequiredWithoutActivitiesNestedInput
+  reminderEvent?: Prisma.ReminderEventUpdateOneWithoutActivitiesNestedInput
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutActivitiesCreatedNestedInput
+  assignedTo?: Prisma.UserUpdateOneWithoutActivitiesAssignedNestedInput
+  performedBy?: Prisma.UserUpdateOneWithoutActivitiesPerformedNestedInput
+  expenses?: Prisma.ActivityExpenseUpdateManyWithoutActivityNestedInput
+  inventoryMovements?: Prisma.InventoryMovementUpdateManyWithoutActivityNestedInput
+  statusHistory?: Prisma.ActivityStatusHistoryUpdateManyWithoutActivityNestedInput
+  attachments?: Prisma.ActivityAttachmentUpdateManyWithoutActivityNestedInput
+  feederExecution?: Prisma.FeederExecutionUpdateOneWithoutActivityNestedInput
+}
+
+export type OperationalActivityUncheckedUpdateWithoutResponsibleDeviceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  pondId?: Prisma.StringFieldUpdateOperationsInput | string
   reminderEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   activityType?: Prisma.EnumActivityTypeFieldUpdateOperationsInput | $Enums.ActivityType
@@ -2531,8 +2833,9 @@ export type OperationalActivityUncheckedUpdateWithoutPondInput = {
   feederExecution?: Prisma.FeederExecutionUncheckedUpdateOneWithoutActivityNestedInput
 }
 
-export type OperationalActivityUncheckedUpdateManyWithoutPondInput = {
+export type OperationalActivityUncheckedUpdateManyWithoutResponsibleDeviceInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  pondId?: Prisma.StringFieldUpdateOperationsInput | string
   reminderEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   activityType?: Prisma.EnumActivityTypeFieldUpdateOperationsInput | $Enums.ActivityType
@@ -2567,6 +2870,7 @@ export type OperationalActivityCreateManyReminderEventInput = {
   assignedToId?: string | null
   performedById?: string | null
   performedAt?: Date | string | null
+  responsibleDeviceId?: string | null
   actionTaken?: string | null
   result?: string | null
   errorMessage?: string | null
@@ -2598,6 +2902,7 @@ export type OperationalActivityUpdateWithoutReminderEventInput = {
   createdBy?: Prisma.UserUpdateOneRequiredWithoutActivitiesCreatedNestedInput
   assignedTo?: Prisma.UserUpdateOneWithoutActivitiesAssignedNestedInput
   performedBy?: Prisma.UserUpdateOneWithoutActivitiesPerformedNestedInput
+  responsibleDevice?: Prisma.DeviceUpdateOneWithoutOperationalActivitiesNestedInput
   expenses?: Prisma.ActivityExpenseUpdateManyWithoutActivityNestedInput
   inventoryMovements?: Prisma.InventoryMovementUpdateManyWithoutActivityNestedInput
   statusHistory?: Prisma.ActivityStatusHistoryUpdateManyWithoutActivityNestedInput
@@ -2618,6 +2923,7 @@ export type OperationalActivityUncheckedUpdateWithoutReminderEventInput = {
   assignedToId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   performedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   performedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  responsibleDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   actionTaken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2646,6 +2952,7 @@ export type OperationalActivityUncheckedUpdateManyWithoutReminderEventInput = {
   assignedToId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   performedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   performedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  responsibleDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   actionTaken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2728,6 +3035,7 @@ export type OperationalActivitySelect<ExtArgs extends runtime.Types.Extensions.I
   assignedToId?: boolean
   performedById?: boolean
   performedAt?: boolean
+  responsibleDeviceId?: boolean
   actionTaken?: boolean
   result?: boolean
   errorMessage?: boolean
@@ -2741,6 +3049,7 @@ export type OperationalActivitySelect<ExtArgs extends runtime.Types.Extensions.I
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   assignedTo?: boolean | Prisma.OperationalActivity$assignedToArgs<ExtArgs>
   performedBy?: boolean | Prisma.OperationalActivity$performedByArgs<ExtArgs>
+  responsibleDevice?: boolean | Prisma.OperationalActivity$responsibleDeviceArgs<ExtArgs>
   expenses?: boolean | Prisma.OperationalActivity$expensesArgs<ExtArgs>
   inventoryMovements?: boolean | Prisma.OperationalActivity$inventoryMovementsArgs<ExtArgs>
   statusHistory?: boolean | Prisma.OperationalActivity$statusHistoryArgs<ExtArgs>
@@ -2765,6 +3074,7 @@ export type OperationalActivitySelectScalar = {
   assignedToId?: boolean
   performedById?: boolean
   performedAt?: boolean
+  responsibleDeviceId?: boolean
   actionTaken?: boolean
   result?: boolean
   errorMessage?: boolean
@@ -2775,13 +3085,14 @@ export type OperationalActivitySelectScalar = {
   updatedAt?: boolean
 }
 
-export type OperationalActivityOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "pondId" | "reminderEventId" | "title" | "activityType" | "source" | "status" | "activityAt" | "instruction" | "description" | "assignedToId" | "performedById" | "performedAt" | "actionTaken" | "result" | "errorMessage" | "iterationNumber" | "createdById" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["operationalActivity"]>
+export type OperationalActivityOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "pondId" | "reminderEventId" | "title" | "activityType" | "source" | "status" | "activityAt" | "instruction" | "description" | "assignedToId" | "performedById" | "performedAt" | "responsibleDeviceId" | "actionTaken" | "result" | "errorMessage" | "iterationNumber" | "createdById" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["operationalActivity"]>
 export type OperationalActivityInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   pond?: boolean | Prisma.PondDefaultArgs<ExtArgs>
   reminderEvent?: boolean | Prisma.OperationalActivity$reminderEventArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   assignedTo?: boolean | Prisma.OperationalActivity$assignedToArgs<ExtArgs>
   performedBy?: boolean | Prisma.OperationalActivity$performedByArgs<ExtArgs>
+  responsibleDevice?: boolean | Prisma.OperationalActivity$responsibleDeviceArgs<ExtArgs>
   expenses?: boolean | Prisma.OperationalActivity$expensesArgs<ExtArgs>
   inventoryMovements?: boolean | Prisma.OperationalActivity$inventoryMovementsArgs<ExtArgs>
   statusHistory?: boolean | Prisma.OperationalActivity$statusHistoryArgs<ExtArgs>
@@ -2798,6 +3109,7 @@ export type $OperationalActivityPayload<ExtArgs extends runtime.Types.Extensions
     createdBy: Prisma.$UserPayload<ExtArgs>
     assignedTo: Prisma.$UserPayload<ExtArgs> | null
     performedBy: Prisma.$UserPayload<ExtArgs> | null
+    responsibleDevice: Prisma.$DevicePayload<ExtArgs> | null
     expenses: Prisma.$ActivityExpensePayload<ExtArgs>[]
     inventoryMovements: Prisma.$InventoryMovementPayload<ExtArgs>[]
     statusHistory: Prisma.$ActivityStatusHistoryPayload<ExtArgs>[]
@@ -2818,6 +3130,7 @@ export type $OperationalActivityPayload<ExtArgs extends runtime.Types.Extensions
     assignedToId: string | null
     performedById: string | null
     performedAt: Date | null
+    responsibleDeviceId: string | null
     actionTaken: string | null
     result: string | null
     errorMessage: string | null
@@ -3171,6 +3484,7 @@ export interface Prisma__OperationalActivityClient<T, Null = never, ExtArgs exte
   createdBy<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   assignedTo<T extends Prisma.OperationalActivity$assignedToArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OperationalActivity$assignedToArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   performedBy<T extends Prisma.OperationalActivity$performedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OperationalActivity$performedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  responsibleDevice<T extends Prisma.OperationalActivity$responsibleDeviceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OperationalActivity$responsibleDeviceArgs<ExtArgs>>): Prisma.Prisma__DeviceClient<runtime.Types.Result.GetResult<Prisma.$DevicePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   expenses<T extends Prisma.OperationalActivity$expensesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OperationalActivity$expensesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ActivityExpensePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   inventoryMovements<T extends Prisma.OperationalActivity$inventoryMovementsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OperationalActivity$inventoryMovementsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryMovementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   statusHistory<T extends Prisma.OperationalActivity$statusHistoryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OperationalActivity$statusHistoryArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ActivityStatusHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -3218,6 +3532,7 @@ export interface OperationalActivityFieldRefs {
   readonly assignedToId: Prisma.FieldRef<"OperationalActivity", 'String'>
   readonly performedById: Prisma.FieldRef<"OperationalActivity", 'String'>
   readonly performedAt: Prisma.FieldRef<"OperationalActivity", 'DateTime'>
+  readonly responsibleDeviceId: Prisma.FieldRef<"OperationalActivity", 'String'>
   readonly actionTaken: Prisma.FieldRef<"OperationalActivity", 'String'>
   readonly result: Prisma.FieldRef<"OperationalActivity", 'String'>
   readonly errorMessage: Prisma.FieldRef<"OperationalActivity", 'String'>
@@ -3628,6 +3943,25 @@ export type OperationalActivity$performedByArgs<ExtArgs extends runtime.Types.Ex
    */
   include?: Prisma.UserInclude<ExtArgs> | null
   where?: Prisma.UserWhereInput
+}
+
+/**
+ * OperationalActivity.responsibleDevice
+ */
+export type OperationalActivity$responsibleDeviceArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Device
+   */
+  select?: Prisma.DeviceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Device
+   */
+  omit?: Prisma.DeviceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DeviceInclude<ExtArgs> | null
+  where?: Prisma.DeviceWhereInput
 }
 
 /**

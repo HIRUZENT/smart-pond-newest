@@ -5,33 +5,202 @@ import { prisma } from "@/lib/prisma";
 import { authorizeApi } from "@/lib/auth/authorization";
 import { apiError } from "@/lib/api-response";
 
-type Context = {
-  params: Promise<{ id: string }>;
+// ======================================================
+// TYPES & CONSTANTS
+// ======================================================
+
+type Ctx = {
+  params: Promise<{
+    id: string;
+  }>;
 };
 
+const ACTION_MODES = [
+  "MANUAL",
+  "AUTOMATIC",
+  "BOTH",
+] as const;
+
 // ======================================================
-// PATCH: UPDATE STATUS / DATA PENGINGAT
+// HELPER
+// ======================================================
+
+function isFiniteNumber(value: unknown): boolean {
+  if (
+    typeof value !== "number" &&
+    typeof value !== "string"
+  ) {
+    return false;
+  }
+
+  if (
+    typeof value === "string" &&
+    value.trim() === ""
+  ) {
+    return false;
+  }
+
+  return Number.isFinite(Number(value));
+}
+
+function normalizeNumber(value: unknown): number | null {
+  if (value === null || value === undefined || value === "") {
+    return null;
+  }
+
+  return Number(value);
+}
+
+// ======================================================
+// GET — DETAIL JADWAL & PENGINGAT
+// ======================================================
+
+export async function GET(
+  _request: NextRequest,
+  { params }: Ctx
+) {
+  const auth = await authorizeApi([
+    "ADMIN",
+    "PENGELOLA",
+  ]);
+
+  if (!auth.ok) return auth.response;
+
+  const { id } = await params;
+
+  const data = await prisma.reminderRule.findUnique({
+    where: {
+      id,
+    },
+
+    include: {
+      pond: {
+        select: {
+          id: true,
+          name: true,
+          description: true,
+        },
+      },
+
+      assignedTo: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+        },
+      },
+
+      triggerItem: {
+        select: {
+          id: true,
+          name: true,
+          unit: true,
+          currentStock: true,
+          minimumStock: true,
+        },
+      },
+
+      feederDevice: {
+        select: {
+          id: true,
+          name: true,
+          deviceCode: true,
+          isActive: true,
+        },
+      },
+
+      feedItem: {
+        select: {
+          id: true,
+          name: true,
+          unit: true,
+          currentStock: true,
+        },
+      },
+
+      conditionGroups: {
+        include: {
+          conditions: true,
+        },
+
+        orderBy: {
+          groupOrder: "asc",
+        },
+      },
+
+      inventoryActions: {
+        include: {
+          item: {
+            select: {
+              id: true,
+              name: true,
+              unit: true,
+            },
+          },
+        },
+
+        orderBy: {
+          createdAt: "asc",
+        },
+      },
+
+      _count: {
+        select: {
+          events: true,
+        },
+      },
+    },
+  });
+
+  if (!data) {
+    return apiError(
+      "Aturan pengingat tidak ditemukan.",
+      404
+    );
+  }
+
+  return NextResponse.json({
+    success: true,
+    data,
+  });
+}
+
+// ======================================================
+// PATCH — UPDATE JADWAL & PENGINGAT
 // ======================================================
 
 export async function PATCH(
   request: NextRequest,
-  { params }: Context
+  { params }: Ctx
 ) {
-  const auth = await authorizeApi(["ADMIN", "PENGELOLA"]);
+  const auth = await authorizeApi([
+    "ADMIN",
+    "PENGELOLA",
+  ]);
 
   if (!auth.ok) return auth.response;
 
+  const { id } = await params;
+
+  const body = await request.json().catch(() => null);
+
+  if (
+    !body ||
+    typeof body !== "object" ||
+    Array.isArray(body)
+  ) {
+    return apiError("Data perubahan tidak valid.");
+  }
+
   try {
-    const { id } = await params;
-
-    const body = await request.json().catch(() => null);
-
-    if (!body || typeof body !== "object") {
-      return apiError("Data perubahan tidak valid.");
-    }
+    // ==================================================
+    // CHECK EXISTING REMINDER
+    // ==================================================
 
     const existing = await prisma.reminderRule.findUnique({
-      where: { id },
+      where: {
+        id,
+      },
     });
 
     if (!existing) {
@@ -41,132 +210,238 @@ export async function PATCH(
       );
     }
 
-    const data: Record<string, unknown> = {};
+    // ==================================================
+    // VALIDATE NAME
+    // ==================================================
 
-    if (body.name !== undefined) {
-      const name = String(body.name).trim();
-
-      if (!name) {
-        return apiError("Nama pengingat wajib diisi.");
-      }
-
-      data.name = name;
+    if (
+      body.name !== undefined &&
+      (
+        typeof body.name !== "string" ||
+        !body.name.trim()
+      )
+    ) {
+      return apiError(
+        "Nama pengingat tidak boleh kosong."
+      );
     }
 
-    if (typeof body.isActive === "boolean") {
-      data.isActive = body.isActive;
+    // ==================================================
+    // VALIDATE ACTIVE STATUS
+    // ==================================================
+
+    if (
+      body.isActive !== undefined &&
+      typeof body.isActive !== "boolean"
+    ) {
+      return apiError(
+        "Status pengingat tidak valid."
+      );
     }
 
-    if (body.maintenanceTask !== undefined) {
-      data.maintenanceTask =
-        String(body.maintenanceTask).trim() || null;
+    // ==================================================
+    // VALIDATE ACTION MODE
+    // ==================================================
+
+    if (
+      body.actionMode !== undefined &&
+      !ACTION_MODES.includes(body.actionMode)
+    ) {
+      return apiError(
+        "Mode tindakan tidak valid."
+      );
     }
 
-    if (body.instruction !== undefined) {
-      data.instruction =
-        String(body.instruction).trim() || null;
+    const nextActionMode =
+      body.actionMode ?? existing.actionMode;
+
+    if (
+      nextActionMode !== "MANUAL" &&
+      (
+        !existing.feederDeviceId ||
+        !existing.feedItemId ||
+        !existing.throwCount ||
+        existing.throwCount <= 0
+      )
+    ) {
+      return apiError(
+        "Konfigurasi automatic feeder belum lengkap."
+      );
     }
 
-    if (body.assignedToId !== undefined) {
-      const assignedToId = body.assignedToId
-        ? String(body.assignedToId)
-        : null;
+    // ==================================================
+    // VALIDATE INSTRUCTION
+    // ==================================================
 
-      if (assignedToId) {
-        const user = await prisma.user.findFirst({
-          where: {
-            id: assignedToId,
-            isActive: true,
-          },
-          select: { id: true },
-        });
-
-        if (!user) {
-          return apiError(
-            "Petugas tidak ditemukan atau tidak aktif.",
-            404
-          );
-        }
-      }
-
-      data.assignedToId = assignedToId;
+    if (
+      body.instruction !== undefined &&
+      body.instruction !== null &&
+      typeof body.instruction !== "string"
+    ) {
+      return apiError(
+        "Instruksi tindakan tidak valid."
+      );
     }
 
-    if (body.actionMode !== undefined) {
+    // ==================================================
+    // VALIDATE THRESHOLD VALUES
+    // ==================================================
+
+    for (const field of [
+      "minimumValue",
+      "maximumValue",
+    ] as const) {
+      const value = body[field];
+
       if (
-        !["MANUAL", "AUTOMATIC", "BOTH"].includes(
-          body.actionMode
-        )
+        value !== undefined &&
+        value !== null &&
+        value !== "" &&
+        !isFiniteNumber(value)
       ) {
-        return apiError("Mode tindakan tidak valid.");
+        return apiError(
+          "Nilai ambang batas harus berupa angka yang valid."
+        );
       }
-
-      data.actionMode = body.actionMode;
     }
 
-    if (body.minimumValue !== undefined) {
-      const value =
-        body.minimumValue === null ||
-        body.minimumValue === ""
+    const minimumValue =
+      body.minimumValue !== undefined
+        ? normalizeNumber(body.minimumValue)
+        : existing.minimumValue === null
           ? null
-          : Number(body.minimumValue);
+          : Number(existing.minimumValue);
 
-      if (value !== null && !Number.isFinite(value)) {
-        return apiError("Batas minimum tidak valid.");
-      }
-
-      data.minimumValue = value;
-    }
-
-    if (body.maximumValue !== undefined) {
-      const value =
-        body.maximumValue === null ||
-        body.maximumValue === ""
+    const maximumValue =
+      body.maximumValue !== undefined
+        ? normalizeNumber(body.maximumValue)
+        : existing.maximumValue === null
           ? null
-          : Number(body.maximumValue);
+          : Number(existing.maximumValue);
 
-      if (value !== null && !Number.isFinite(value)) {
-        return apiError("Batas maksimum tidak valid.");
+    if (existing.triggerType === "WATER_QUALITY") {
+      if (
+        minimumValue === null &&
+        maximumValue === null
+      ) {
+        return apiError(
+          "Minimal satu ambang batas kualitas air wajib diisi."
+        );
       }
-
-      data.maximumValue = value;
     }
+
+    if (
+      minimumValue !== null &&
+      maximumValue !== null &&
+      minimumValue > maximumValue
+    ) {
+      return apiError(
+        "Batas minimum tidak boleh lebih besar dari batas maksimum."
+      );
+    }
+
+    // ==================================================
+    // VALIDATE SCHEDULE
+    // ==================================================
+
+    let scheduledAt: Date | null | undefined;
 
     if (body.scheduledAt !== undefined) {
-      const date = body.scheduledAt
-        ? new Date(String(body.scheduledAt))
+      if (
+        body.scheduledAt !== null &&
+        body.scheduledAt !== "" &&
+        typeof body.scheduledAt !== "string"
+      ) {
+        return apiError("Format jadwal tidak valid.");
+      }
+
+      scheduledAt = body.scheduledAt
+        ? new Date(body.scheduledAt)
         : null;
 
-      if (date && Number.isNaN(date.getTime())) {
-        return apiError("Tanggal jadwal tidak valid.");
-      }
-
-      data.scheduledAt = date;
-      data.nextRunAt = date;
-    }
-
-    if (body.repeatIntervalMinutes !== undefined) {
-      const interval =
-        body.repeatIntervalMinutes === null ||
-        body.repeatIntervalMinutes === ""
-          ? null
-          : Number(body.repeatIntervalMinutes);
-
       if (
-        interval !== null &&
-        (!Number.isInteger(interval) || interval <= 0)
+        scheduledAt &&
+        Number.isNaN(scheduledAt.getTime())
       ) {
-        return apiError("Interval pengulangan tidak valid.");
+        return apiError(
+          "Tanggal jadwal tidak valid."
+        );
       }
-
-      data.repeatIntervalMinutes = interval;
     }
 
-    const updated = await prisma.reminderRule.update({
-      where: { id },
-      data: data as never,
+    if (
+      existing.triggerType === "MAINTENANCE_SCHEDULE" &&
+      scheduledAt === null
+    ) {
+      return apiError(
+        "Jadwal pemeliharaan tidak boleh dikosongkan."
+      );
+    }
+
+    // ==================================================
+    // UPDATE DATABASE
+    // ==================================================
+
+    const data = await prisma.reminderRule.update({
+      where: {
+        id,
+      },
+
+      data: {
+        ...(body.name !== undefined
+          ? {
+              name: body.name.trim(),
+            }
+          : {}),
+
+        ...(body.isActive !== undefined
+          ? {
+              isActive: body.isActive,
+            }
+          : {}),
+
+        ...(body.instruction !== undefined
+          ? {
+              instruction:
+                body.instruction?.trim() || null,
+            }
+          : {}),
+
+        ...(body.actionMode !== undefined
+          ? {
+              actionMode: body.actionMode,
+            }
+          : {}),
+
+        ...(body.minimumValue !== undefined
+          ? {
+              minimumValue,
+            }
+          : {}),
+
+        ...(body.maximumValue !== undefined
+          ? {
+              maximumValue,
+            }
+          : {}),
+
+        ...(scheduledAt !== undefined
+          ? {
+              scheduledAt,
+              nextRunAt: scheduledAt,
+            }
+          : {}),
+      },
+
       include: {
-        pond: true,
+        pond: {
+          select: {
+            id: true,
+            name: true,
+            description: true,
+          },
+        },
+
         assignedTo: {
           select: {
             id: true,
@@ -174,43 +449,57 @@ export async function PATCH(
             email: true,
           },
         },
-      },
-    });
 
-    return NextResponse.json({
-      success: true,
-      message: "Pengingat berhasil diperbarui.",
-      data: updated,
-    });
+        triggerItem: {
+          select: {
+            id: true,
+            name: true,
+            unit: true,
+            currentStock: true,
+            minimumStock: true,
+          },
+        },
 
-  } catch (error) {
-    console.error("UPDATE_REMINDER_ERROR:", error);
+        feederDevice: {
+          select: {
+            id: true,
+            name: true,
+            deviceCode: true,
+            isActive: true,
+          },
+        },
 
-    return apiError(
-      "Gagal memperbarui pengingat.",
-      500
-    );
-  }
-}
+        feedItem: {
+          select: {
+            id: true,
+            name: true,
+            unit: true,
+            currentStock: true,
+          },
+        },
 
-// ======================================================
-// DELETE: HAPUS / ARSIPKAN PENGINGAT
-// ======================================================
+        conditionGroups: {
+          include: {
+            conditions: true,
+          },
 
-export async function DELETE(
-  _request: NextRequest,
-  { params }: Context
-) {
-  const auth = await authorizeApi(["ADMIN", "PENGELOLA"]);
+          orderBy: {
+            groupOrder: "asc",
+          },
+        },
 
-  if (!auth.ok) return auth.response;
+        inventoryActions: {
+          include: {
+            item: {
+              select: {
+                id: true,
+                name: true,
+                unit: true,
+              },
+            },
+          },
+        },
 
-  try {
-    const { id } = await params;
-
-    const existing = await prisma.reminderRule.findUnique({
-      where: { id },
-      include: {
         _count: {
           select: {
             events: true,
@@ -219,49 +508,159 @@ export async function DELETE(
       },
     });
 
-    if (!existing) {
+    // ==================================================
+    // SUCCESS RESPONSE
+    // ==================================================
+
+    const message =
+      body.isActive !== undefined
+        ? body.isActive
+          ? "Pengingat berhasil diaktifkan."
+          : "Pengingat berhasil dinonaktifkan."
+        : "Jadwal & pengingat berhasil diperbarui.";
+
+    return NextResponse.json({
+      success: true,
+      message,
+      data,
+    });
+  } catch (error) {
+    console.error(
+      "[REMINDER_PATCH_ERROR]",
+      error
+    );
+
+    return apiError(
+      "Gagal memperbarui jadwal & pengingat.",
+      500
+    );
+  }
+}
+
+// ======================================================
+// DELETE — HAPUS JADWAL & PENGINGAT
+// ======================================================
+
+export async function DELETE(
+  _request: NextRequest,
+  { params }: Ctx
+) {
+  const auth = await authorizeApi([
+    "ADMIN",
+    "PENGELOLA",
+  ]);
+
+  if (!auth.ok) return auth.response;
+
+  const { id } = await params;
+
+  try {
+    const result = await prisma.$transaction(
+      async (tx) => {
+        // ==============================================
+        // CHECK EXISTING REMINDER
+        // ==============================================
+
+        const existing = await tx.reminderRule.findUnique({
+          where: {
+            id,
+          },
+
+          select: {
+            id: true,
+            name: true,
+
+            _count: {
+              select: {
+                events: true,
+              },
+            },
+          },
+        });
+
+        if (!existing) {
+          return {
+            status: "NOT_FOUND" as const,
+          };
+        }
+
+        // ==============================================
+        // PROTECT REMINDER HISTORY
+        // ==============================================
+
+        if (existing._count.events > 0) {
+          return {
+            status: "HAS_HISTORY" as const,
+          };
+        }
+
+        // ==============================================
+        // DELETE REMINDER
+        // ==============================================
+
+        await tx.reminderRule.delete({
+          where: {
+            id,
+          },
+        });
+
+        return {
+          status: "DELETED" as const,
+          name: existing.name,
+        };
+      },
+      {
+        isolationLevel: "Serializable",
+      }
+    );
+
+    if (result.status === "NOT_FOUND") {
       return apiError(
         "Aturan pengingat tidak ditemukan.",
         404
       );
     }
 
-    // Riwayat event tidak boleh terhapus.
-    // Karena ReminderEvent menggunakan onDelete: Restrict,
-    // aturan yang memiliki histori diarsipkan secara logis.
-
-    if (existing._count.events > 0) {
-      const archived = await prisma.reminderRule.update({
-        where: { id },
-        data: {
-          isActive: false,
-        },
-      });
-
-      return NextResponse.json({
-        success: true,
-        archived: true,
-        message:
-          "Pengingat memiliki riwayat dan telah dinonaktifkan.",
-        data: archived,
-      });
+    if (result.status === "HAS_HISTORY") {
+      return apiError(
+        "Pengingat memiliki riwayat kejadian. Silakan nonaktifkan pengingat untuk mempertahankan histori.",
+        409
+      );
     }
-
-    await prisma.reminderRule.delete({
-      where: { id },
-    });
 
     return NextResponse.json({
       success: true,
-      archived: false,
-      message: "Pengingat berhasil dihapus.",
+      message: `Pengingat "${result.name}" berhasil dihapus.`,
     });
-
   } catch (error) {
-    console.error("DELETE_REMINDER_ERROR:", error);
+    console.error(
+      "[REMINDER_DELETE_ERROR]",
+      error
+    );
+
+    const code =
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error
+        ? error.code
+        : null;
+
+    if (code === "P2003" || code === "P2014") {
+      return apiError(
+        "Pengingat masih memiliki relasi data dan tidak dapat dihapus. Silakan nonaktifkan pengingat.",
+        409
+      );
+    }
+
+    if (code === "P2034") {
+      return apiError(
+        "Terjadi perubahan data bersamaan. Silakan coba kembali.",
+        409
+      );
+    }
 
     return apiError(
-      "Gagal menghapus pengingat.",
+      "Gagal menghapus jadwal & pengingat.",
       500
     );
   }

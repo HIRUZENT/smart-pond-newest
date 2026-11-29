@@ -1,11 +1,11 @@
-
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { authorizeApi } from "@/lib/auth/authorization";
 import { hashPassword } from "@/lib/auth/password";
 import { createUserSchema } from "@/lib/auth/validation";
 
-
+const USER_ROLES = ["ADMIN", "PENGELOLA"] as const;
+type UserRole = (typeof USER_ROLES)[number];
 
 function isUniqueError(error: unknown) {
   return (
@@ -16,87 +16,69 @@ function isUniqueError(error: unknown) {
   );
 }
 
-// GET /api/users
-// Hanya ADMIN.
-
+// GET /api/users — daftar akun dan jumlah per role (khusus ADMIN).
 export async function GET(request: NextRequest) {
   try {
     const auth = await authorizeApi(["ADMIN"]);
-
     if (!auth.ok) return auth.response;
 
     const params = request.nextUrl.searchParams;
-
     const search = params.get("search")?.trim() ?? "";
-    const role = params.get("role");
+    const roleParam = params.get("role");
     const active = params.get("active");
+    const page = Math.max(1, Number(params.get("page") ?? 1) || 1);
+    const limit = Math.min(100, Math.max(1, Number(params.get("limit") ?? 6) || 6));
 
-    const page = Math.max(1, Number(params.get("page") ?? 1));
-    const limit = Math.min(
-      100,
-      Math.max(1, Number(params.get("limit") ?? 10))
-    );
-
-    if (
-      role &&
-      role !== "ADMIN" &&
-      role !== "PENGELOLA"
-    ) {
+    if (roleParam && !USER_ROLES.includes(roleParam as UserRole)) {
       return NextResponse.json(
         { success: false, message: "Filter role tidak valid" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     if (active && active !== "true" && active !== "false") {
       return NextResponse.json(
         { success: false, message: "Filter status tidak valid" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     const where = {
       ...(search
         ? {
-            OR: [
-              { name: { contains: search } },
-              { email: { contains: search } },
-            ],
-          }
+          OR: [
+            { name: { contains: search } },
+            { email: { contains: search } },
+          ],
+        }
         : {}),
-
-      ...(role
-        ? { role: role as "ADMIN" | "PENGELOLA" }
-        : {}),
-
-      ...(active !== null
-        ? { isActive: active === "true" }
-        : {}),
+      ...(roleParam ? { role: roleParam as UserRole } : {}),
+      ...(active !== null ? { isActive: active === "true" } : {}),
     };
 
-    const [users, total] = await prisma.$transaction([
-      prisma.user.findMany({
-        where,
-        select: {
-          id: true,
-          name: true,
-          email: true,
-          phone: true,
-          role: true,
-          isActive: true,
-          mustChangePassword: true,
-          lastLoginAt: true,
-          createdAt: true,
-        },
-        orderBy: {
-          createdAt: "desc",
-        },
-        skip: (page - 1) * limit,
-        take: limit,
-      }),
-
-      prisma.user.count({ where }),
-    ]);
+    const [users, total, adminCount, pengelolaCount] =
+      await prisma.$transaction([
+        prisma.user.findMany({
+          where,
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            phone: true,
+            role: true,
+            isActive: true,
+            mustChangePassword: true,
+            lastLoginAt: true,
+            createdAt: true,
+          },
+          orderBy: [{ createdAt: "desc" }, { name: "asc" }],
+          skip: (page - 1) * limit,
+          take: limit,
+        }),
+        prisma.user.count({ where }),
+        prisma.user.count({ where: { role: "ADMIN" } }),
+        prisma.user.count({ where: { role: "PENGELOLA" } }),
+      ]);
 
     return NextResponse.json({
       success: true,
@@ -107,27 +89,28 @@ export async function GET(request: NextRequest) {
         total,
         totalPages: Math.ceil(total / limit),
       },
+      summary: {
+        all: adminCount + pengelolaCount,
+        admin: adminCount,
+        pengelola: pengelolaCount,
+      },
     });
   } catch (error) {
     console.error("GET_USERS_ERROR:", error);
-
     return NextResponse.json(
       { success: false, message: "Gagal mengambil daftar pengguna" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
 
-// POST /api/users
-// Membuat akun pengguna baru.
-
+// POST /api/users — akun baru hanya untuk peran operasional.
 export async function POST(request: NextRequest) {
   try {
     const auth = await authorizeApi(["ADMIN"]);
-
     if (!auth.ok) return auth.response;
 
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
     const validation = createUserSchema.safeParse(body);
 
     if (!validation.success) {
@@ -137,7 +120,7 @@ export async function POST(request: NextRequest) {
           message: "Data pengguna tidak valid",
           errors: validation.error.flatten(),
         },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -149,7 +132,7 @@ export async function POST(request: NextRequest) {
         data: {
           name: data.name,
           email: data.email,
-          phone: data.phone || null,
+          phone: data.phone,
           passwordHash,
           role: data.role,
           isActive: data.isActive,
@@ -192,24 +175,19 @@ export async function POST(request: NextRequest) {
         message: "Akun pengguna berhasil dibuat",
         data: user,
       },
-      { status: 201 }
+      { status: 201 },
     );
   } catch (error) {
     console.error("CREATE_USER_ERROR:", error);
-
     if (isUniqueError(error)) {
       return NextResponse.json(
-        {
-          success: false,
-          message: "Email sudah digunakan oleh akun lain",
-        },
-        { status: 409 }
+        { success: false, message: "Email sudah digunakan oleh akun lain" },
+        { status: 409 },
       );
     }
-
     return NextResponse.json(
       { success: false, message: "Gagal membuat akun pengguna" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

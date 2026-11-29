@@ -147,6 +147,7 @@ model User {
   // Authentication
   sessions            UserSession[]
   passwordResetTokens PasswordResetToken[]
+  pushSubscriptions   PushSubscription[]
 
   // FR-7
   pondsCreated   Pond[]   @relation("PondCreatedBy")
@@ -285,7 +286,8 @@ model Device {
   conditions    ReminderCondition[]
 
   // FR-3
-  feederExecutions FeederExecution[]
+  feederExecutions      FeederExecution[]
+  operationalActivities OperationalActivity[] @relation("ActivityResponsibleDevice")
 
   @@index([pondId, isActive])
   @@index([type, isActive])
@@ -695,6 +697,9 @@ model OperationalActivity {
   performedById String?   @db.VarChar(30)
   performedAt   DateTime?
 
+  // Perangkat / alat yang dipilih sebagai pelaksana atau alat operasional.
+  responsibleDeviceId String? @db.VarChar(30)
+
   actionTaken  String? @db.Text
   result       String? @db.Text
   errorMessage String? @db.Text
@@ -719,6 +724,8 @@ model OperationalActivity {
 
   performedBy User? @relation("ActivityPerformedBy", fields: [performedById], references: [id], onDelete: SetNull)
 
+  responsibleDevice Device? @relation("ActivityResponsibleDevice", fields: [responsibleDeviceId], references: [id], onDelete: SetNull)
+
   expenses ActivityExpense[]
 
   inventoryMovements InventoryMovement[]
@@ -736,6 +743,7 @@ model OperationalActivity {
   @@index([createdById, createdAt])
   @@index([assignedToId, status])
   @@index([performedById, performedAt])
+  @@index([responsibleDeviceId])
   @@map("operational_activities")
 }
 
@@ -771,9 +779,10 @@ model ActivityExpense {
 // File fisik disimpan di storage, database hanya menyimpan metadata.
 
 model ActivityAttachment {
-  id         String  @id @default(cuid()) @db.VarChar(30)
-  activityId String  @db.VarChar(30)
-  expenseId  String? @db.VarChar(30)
+  id                  String  @id @default(cuid()) @db.VarChar(30)
+  activityId          String  @db.VarChar(30)
+  expenseId           String? @db.VarChar(30)
+  inventoryMovementId String? @db.VarChar(30)
 
   originalFileName String @db.VarChar(255)
   storageKey       String @db.VarChar(500)
@@ -790,10 +799,13 @@ model ActivityAttachment {
 
   expense ActivityExpense? @relation(fields: [expenseId], references: [id], onDelete: SetNull)
 
+  inventoryMovement InventoryMovement? @relation(fields: [inventoryMovementId], references: [id], onDelete: SetNull)
+
   uploadedBy User? @relation("ActivityAttachmentUploadedBy", fields: [uploadedById], references: [id], onDelete: SetNull)
 
   @@index([activityId])
   @@index([expenseId])
+  @@index([inventoryMovementId])
   @@map("activity_attachments")
 }
 
@@ -867,6 +879,8 @@ model InventoryMovement {
   item InventoryItem @relation(fields: [itemId], references: [id], onDelete: Restrict)
 
   activity OperationalActivity? @relation(fields: [activityId], references: [id], onDelete: SetNull)
+
+  attachments ActivityAttachment[]
 
   feederExecution FeederExecution? @relation(fields: [feederExecutionId], references: [id], onDelete: SetNull)
 
@@ -976,4 +990,22 @@ model AuditLog {
   @@index([entityType, entityId, createdAt])
   @@index([actorId, createdAt])
   @@map("audit_logs")
+}
+
+model PushSubscription {
+  id           String  @id @default(cuid())
+  userId       String
+  endpoint     String  @db.Text
+  endpointHash String  @unique @db.Char(64)
+  p256dh       String  @db.VarChar(255)
+  auth         String  @db.VarChar(255)
+  userAgent    String? @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("push_subscriptions")
 }

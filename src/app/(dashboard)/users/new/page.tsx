@@ -9,7 +9,7 @@ export default async function NewUserPage() {
   if (!context) redirect("/login");
 
   if (context.user.role !== "ADMIN") {
-    redirect("/dashboard");
+    redirect("/monitoring");
   }
 
   return <UserCreateForm />;

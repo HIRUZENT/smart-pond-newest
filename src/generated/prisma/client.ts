@@ -146,3 +146,8 @@ export type FeederExecution = Prisma.FeederExecutionModel
  * 
  */
 export type AuditLog = Prisma.AuditLogModel
+/**
+ * Model PushSubscription
+ * 
+ */
+export type PushSubscription = Prisma.PushSubscriptionModel
