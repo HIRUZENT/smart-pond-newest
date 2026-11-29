@@ -9,13 +9,14 @@ export type WebPushPayload = {
   tag?: string;
 };
 
-type PushError = {
-  statusCode?: number;
-  body?: string;
+type PushSendResult = {
+  success: boolean;
 };
 
+const MAX_PUSH_ATTEMPTS = 2;
+
 // =====================================================
-// KONFIGURASI VAPID
+// 1. KONFIGURASI VAPID
 // =====================================================
 
 function configureWebPush(): boolean {
@@ -66,7 +67,7 @@ function configureWebPush(): boolean {
 }
 
 // =====================================================
-// VALIDASI STATUS ERROR WEB PUSH
+// 2. MENGAMBIL HTTP STATUS DARI ERROR
 // =====================================================
 
 function getPushStatusCode(
@@ -85,18 +86,36 @@ function getPushStatusCode(
 }
 
 // =====================================================
-// MENGHAPUS SUBSCRIPTION KEDALUWARSA
+// 3. MENUNGGU SEBELUM RETRY
+// =====================================================
+
+function delay(
+  milliseconds: number
+): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, milliseconds);
+  });
+}
+
+// =====================================================
+// 4. MENGHAPUS SUBSCRIPTION KEDALUWARSA
 // =====================================================
 
 async function removeExpiredSubscription(
   subscriptionId: string
-) {
+): Promise<void> {
   try {
     await prisma.pushSubscription.deleteMany({
       where: {
         id: subscriptionId,
       },
     });
+
+    console.info(
+      "WEB_PUSH_EXPIRED_SUBSCRIPTION_REMOVED:",
+      subscriptionId
+    );
+
   } catch (error) {
     console.error(
       "REMOVE_EXPIRED_SUBSCRIPTION_ERROR:",
@@ -106,7 +125,170 @@ async function removeExpiredSubscription(
 }
 
 // =====================================================
-// MENGIRIM PUSH NOTIFICATION KE USER
+// 5. MENENTUKAN APAKAH ERROR BISA DI-RETRY
+// =====================================================
+
+function isRetryableError(
+  statusCode: number | undefined
+): boolean {
+  // Error jaringan yang tidak memiliki HTTP status.
+  if (statusCode === undefined) {
+    return true;
+  }
+
+  // Request timeout.
+  if (statusCode === 408) {
+    return true;
+  }
+
+  // Too many requests.
+  if (statusCode === 429) {
+    return true;
+  }
+
+  // Server error.
+  if (statusCode >= 500 && statusCode <= 599) {
+    return true;
+  }
+
+  return false;
+}
+
+// =====================================================
+// 6. MENGIRIM PUSH KE SATU SUBSCRIPTION
+// =====================================================
+
+async function sendPushToSubscription(
+  subscription: {
+    id: string;
+    userId: string;
+    endpoint: string;
+    p256dh: string;
+    auth: string;
+  },
+  payload: WebPushPayload
+): Promise<PushSendResult> {
+
+  for (
+    let attempt = 1;
+    attempt <= MAX_PUSH_ATTEMPTS;
+    attempt++
+  ) {
+    try {
+      await webpush.sendNotification(
+        {
+          endpoint: subscription.endpoint,
+
+          keys: {
+            p256dh: subscription.p256dh,
+            auth: subscription.auth,
+          },
+        },
+
+        JSON.stringify(payload),
+
+        {
+          TTL: 3600,
+          urgency: "high",
+        }
+      );
+
+      console.info(
+        "WEB_PUSH_DELIVERED:",
+        {
+          subscriptionId: subscription.id,
+          userId: subscription.userId,
+          attempt,
+        }
+      );
+
+      return {
+        success: true,
+      };
+
+    } catch (error: unknown) {
+      const statusCode =
+        getPushStatusCode(error);
+
+      // ---------------------------------------
+      // SUBSCRIPTION SUDAH KEDALUWARSA
+      // ---------------------------------------
+
+      if (
+        statusCode === 404 ||
+        statusCode === 410
+      ) {
+        console.warn(
+          "WEB_PUSH_SUBSCRIPTION_EXPIRED:",
+          {
+            subscriptionId: subscription.id,
+            userId: subscription.userId,
+            statusCode,
+          }
+        );
+
+        await removeExpiredSubscription(
+          subscription.id
+        );
+
+        return {
+          success: false,
+        };
+      }
+
+      // ---------------------------------------
+      // RETRY ERROR SEMENTARA
+      // ---------------------------------------
+
+      const canRetry =
+        isRetryableError(statusCode);
+
+      if (
+        canRetry &&
+        attempt < MAX_PUSH_ATTEMPTS
+      ) {
+        console.warn(
+          "WEB_PUSH_RETRY:",
+          {
+            subscriptionId: subscription.id,
+            userId: subscription.userId,
+            statusCode,
+            attempt,
+          }
+        );
+
+        await delay(300 * attempt);
+
+        continue;
+      }
+
+      // ---------------------------------------
+      // KEGAGALAN FINAL
+      // ---------------------------------------
+
+      console.error(
+        "WEB_PUSH_SEND_ERROR:",
+        {
+          subscriptionId: subscription.id,
+          userId: subscription.userId,
+          statusCode,
+          attempt,
+        }
+      );
+
+      return {
+        success: false,
+      };
+    }
+  }
+
+  return {
+    success: false,
+  };
+}
+
+// =====================================================
+// 7. MENGIRIM WEB PUSH KE BANYAK USER
 // =====================================================
 
 export async function sendPushToUsers(
@@ -116,10 +298,17 @@ export async function sendPushToUsers(
   sent: number;
   failed: number;
 }> {
+
+  // ---------------------------------------
+  // NORMALISASI USER ID
+  // ---------------------------------------
+
   const uniqueUserIds = [
     ...new Set(
       userIds.filter(
-        (id) => typeof id === "string" && id.trim().length > 0
+        (id) =>
+          typeof id === "string" &&
+          id.trim().length > 0
       )
     ),
   ];
@@ -131,16 +320,26 @@ export async function sendPushToUsers(
     };
   }
 
-  // Pastikan konfigurasi VAPID tersedia.
+  // ---------------------------------------
+  // VALIDASI VAPID
+  // ---------------------------------------
+
   if (!configureWebPush()) {
+    console.error(
+      "WEB_PUSH_ABORTED: Konfigurasi VAPID tidak tersedia."
+    );
+
     return {
       sent: 0,
-      failed: 0,
+      failed: uniqueUserIds.length,
     };
   }
 
   try {
-    // Ambil subscription milik pengguna yang dituju.
+    // -------------------------------------
+    // AMBIL SUBSCRIPTION PENERIMA
+    // -------------------------------------
+
     const subscriptions =
       await prisma.pushSubscription.findMany({
         where: {
@@ -148,6 +347,7 @@ export async function sendPushToUsers(
             in: uniqueUserIds,
           },
         },
+
         select: {
           id: true,
           userId: true,
@@ -157,79 +357,107 @@ export async function sendPushToUsers(
         },
       });
 
+    // -------------------------------------
+    // HITUNG USER TANPA SUBSCRIPTION
+    // -------------------------------------
+
+    const usersWithSubscriptions = new Set(
+      subscriptions.map(
+        (subscription) => subscription.userId
+      )
+    );
+
+    const usersWithoutSubscription =
+      uniqueUserIds.filter(
+        (userId) =>
+          !usersWithSubscriptions.has(userId)
+      );
+
+    if (usersWithoutSubscription.length > 0) {
+      console.warn(
+        "WEB_PUSH_NO_SUBSCRIPTION:",
+        {
+          userIds: usersWithoutSubscription,
+        }
+      );
+    }
+
+    // -------------------------------------
+    // JIKA TIDAK ADA SUBSCRIPTION
+    // -------------------------------------
+
     if (!subscriptions.length) {
       console.info(
-        "WEB_PUSH: Tidak ada perangkat yang terdaftar untuk penerima."
+        "WEB_PUSH_SUMMARY:",
+        {
+          totalUsers: uniqueUserIds.length,
+          totalSubscriptions: 0,
+          sent: 0,
+          failed: uniqueUserIds.length,
+        }
       );
 
       return {
         sent: 0,
-        failed: 0,
+        failed: uniqueUserIds.length,
       };
     }
 
-    // Kirim notifikasi ke seluruh perangkat penerima.
-    type PushSendResult = {
-      success: boolean;
-    };
+    // -------------------------------------
+    // KIRIM KE SELURUH PERANGKAT
+    // -------------------------------------
 
-    const results: PushSendResult[] = await Promise.all(
-      subscriptions.map(async (item): Promise<PushSendResult> => {
-        try {
-          await webpush.sendNotification(
-            {
-              endpoint: item.endpoint,
-              keys: {
-                p256dh: item.p256dh,
-                auth: item.auth,
-              },
-            },
-            JSON.stringify(payload),
-            {
-              TTL: 3600,
-              urgency: "high",
-            }
-          );
+    const results: PushSendResult[] =
+      await Promise.all(
+        subscriptions.map(
+          async (subscription) =>
+            sendPushToSubscription(
+              subscription,
+              payload
+            )
+        )
+      );
 
-          return {
-            success: true,
-          };
-        } catch (error: unknown) {
-          const statusCode = getPushStatusCode(error);
-
-          console.error("WEB_PUSH_SEND_ERROR:", {
-            subscriptionId: item.id,
-            userId: item.userId,
-            statusCode,
-          });
-
-          if (statusCode === 404 || statusCode === 410) {
-            await removeExpiredSubscription(item.id);
-          }
-
-          return {
-            success: false,
-          };
-        }
-      })
-    );
+    // -------------------------------------
+    // HITUNG HASIL PENGIRIMAN
+    // -------------------------------------
 
     const sent = results.filter(
-      (result: PushSendResult) => result.success
+      (result) => result.success
     ).length;
 
-    const failed = results.length - sent;
+    const failedSubscriptions =
+      results.length - sent;
 
-    console.info("WEB_PUSH_SUMMARY:", {
-      total: results.length,
-      sent,
-      failed,
-    });
+    const failed =
+      failedSubscriptions +
+      usersWithoutSubscription.length;
+
+    // -------------------------------------
+    // LOG RINGKASAN
+    // -------------------------------------
+
+    console.info(
+      "WEB_PUSH_SUMMARY:",
+      {
+        totalUsers: uniqueUserIds.length,
+
+        totalSubscriptions: subscriptions.length,
+
+        usersWithoutSubscription:
+          usersWithoutSubscription.length,
+
+        sent,
+
+        failed,
+      }
+    );
 
     return {
       sent,
       failed,
     };
+
   } catch (error) {
     console.error(
       "WEB_PUSH_DISPATCH_ERROR:",

@@ -1,4 +1,3 @@
-
 import type { Prisma } from "@/generated/prisma/client";
 
 type ReminderAssignment = {
@@ -32,9 +31,7 @@ export async function createReminderRecipients(
 
   const activeUsers = await tx.user.findMany({
     where: {
-      id: {
-        in: candidateIds,
-      },
+      id: { in: candidateIds },
       isActive: true,
     },
     select: {
@@ -47,15 +44,11 @@ export async function createReminderRecipients(
   );
 
   const recipientId =
-    (
-      rule.assignedToId &&
-      activeIds.has(rule.assignedToId)
-    )
+    rule.assignedToId &&
+    activeIds.has(rule.assignedToId)
       ? rule.assignedToId
-      : (
-          rule.createdById &&
+      : rule.createdById &&
           activeIds.has(rule.createdById)
-        )
         ? rule.createdById
         : null;
 
@@ -73,7 +66,8 @@ export async function createReminderRecipients(
     skipDuplicates: true,
   });
 
-  // Hanya penerima baru yang akan menerima Web Push.
+  // Hanya penerima baru yang dikembalikan.
+  // Mencegah pengiriman notifikasi ganda.
   return created.count > 0
     ? [recipientId]
     : [];

@@ -1,6 +1,21 @@
-
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+
+import {
+  evaluateReminderRulesForReading,
+  type ReminderPushJob,
+} from "@/lib/reminder-condition-evaluator";
+
+import {
+  sendPushToUsers,
+} from "@/lib/web-push";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+// =====================================================
+// TYPES
+// =====================================================
 
 type Parameter = "PH" | "TEMPERATURE" | "TDS";
 
@@ -11,6 +26,18 @@ type IncomingReading = {
   measuredAt: Date;
   externalEventId: string | null;
 };
+
+type SavedReadingForEvaluation = {
+  id: string;
+  parameter: Parameter;
+  value: unknown;
+  unit: string;
+  measuredAt: Date;
+};
+
+// =====================================================
+// KONFIGURASI SENSOR
+// =====================================================
 
 const ALLOWED_PARAMETERS: Parameter[] = [
   "PH",
@@ -24,6 +51,10 @@ const DEFAULT_UNITS: Record<Parameter, string> = {
   TDS: "mg/L",
 };
 
+// =====================================================
+// POST: MENERIMA DATA SENSOR IOT
+// =====================================================
+
 export async function POST(request: NextRequest) {
   try {
     // =========================================
@@ -32,7 +63,11 @@ export async function POST(request: NextRequest) {
 
     const body = await request.json().catch(() => null);
 
-    if (!body || typeof body !== "object" || Array.isArray(body)) {
+    if (
+      !body ||
+      typeof body !== "object" ||
+      Array.isArray(body)
+    ) {
       return NextResponse.json(
         {
           success: false,
@@ -58,9 +93,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (!Array.isArray(payload.readings) ||
-        payload.readings.length === 0 ||
-        payload.readings.length > 20) {
+    const rawReadings = payload.readings;
+
+    if (
+      !Array.isArray(rawReadings) ||
+      rawReadings.length === 0 ||
+      rawReadings.length > 20
+    ) {
       return NextResponse.json(
         {
           success: false,
@@ -78,12 +117,14 @@ export async function POST(request: NextRequest) {
       where: {
         deviceCode,
       },
+
       select: {
         id: true,
         deviceCode: true,
         pondId: true,
         type: true,
         isActive: true,
+
         pond: {
           select: {
             isActive: true,
@@ -92,11 +133,16 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    if (!device || !device.isActive || device.type !== "SENSOR") {
+    if (
+      !device ||
+      !device.isActive ||
+      device.type !== "SENSOR"
+    ) {
       return NextResponse.json(
         {
           success: false,
-          message: "Perangkat sensor tidak ditemukan atau tidak aktif.",
+          message:
+            "Perangkat sensor tidak ditemukan atau tidak aktif.",
         },
         { status: 404 }
       );
@@ -118,10 +164,18 @@ export async function POST(request: NextRequest) {
 
     const readings: IncomingReading[] = [];
 
-    for (let index = 0; index < payload.readings.length; index++) {
-      const raw = payload.readings[index];
+    for (
+      let index = 0;
+      index < rawReadings.length;
+      index++
+    ) {
+      const raw = rawReadings[index];
 
-      if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+      if (
+        !raw ||
+        typeof raw !== "object" ||
+        Array.isArray(raw)
+      ) {
         return NextResponse.json(
           {
             success: false,
@@ -163,7 +217,10 @@ export async function POST(request: NextRequest) {
 
       const value = Number(item.value);
 
-      if (!Number.isFinite(value) || Math.abs(value) >= 100000000) {
+      if (
+        !Number.isFinite(value) ||
+        Math.abs(value) >= 100000000
+      ) {
         return NextResponse.json(
           {
             success: false,
@@ -209,7 +266,10 @@ export async function POST(request: NextRequest) {
           ? null
           : String(item.externalEventId).trim();
 
-      if (externalEventId && externalEventId.length > 191) {
+      if (
+        externalEventId &&
+        externalEventId.length > 191
+      ) {
         return NextResponse.json(
           {
             success: false,
@@ -229,63 +289,226 @@ export async function POST(request: NextRequest) {
     }
 
     // =========================================
-    // 4. SIMPAN DATA KE DATABASE
+    // 4. SIMPAN DATA DAN EVALUASI REMINDER
     // =========================================
 
     const receivedAt = new Date();
 
-    const insertedCount = await prisma.$transaction(
+    const transactionResult = await prisma.$transaction(
       async (tx) => {
-        const result = await tx.waterQualityReading.createMany({
-          data: readings.map((reading) => ({
-            pondId: device.pondId,
-            deviceId: device.id,
-            parameter: reading.parameter,
-            value: reading.value,
-            unit: reading.unit,
-            measuredAt: reading.measuredAt,
-            externalEventId: reading.externalEventId,
-          })),
-          skipDuplicates: true,
-        });
+        let insertedCount = 0;
+        let duplicateIgnored = 0;
 
-        // Update waktu terakhir perangkat mengirim data.
+        const pushJobs: ReminderPushJob[] = [];
+
+        // -------------------------------------
+        // HELPER EVALUASI PEMBACAAN BARU
+        // -------------------------------------
+
+        const evaluateSavedReading = async (
+          savedReading: SavedReadingForEvaluation
+        ) => {
+          const jobs =
+            await evaluateReminderRulesForReading(
+              tx,
+              {
+                source: "WATER_QUALITY",
+
+                id: savedReading.id,
+
+                pondId: device.pondId,
+
+                parameter: savedReading.parameter,
+
+                value: Number(savedReading.value),
+
+                unit: savedReading.unit,
+
+                measuredAt: savedReading.measuredAt,
+              }
+            );
+
+          pushJobs.push(...jobs);
+        };
+
+        // -------------------------------------
+        // PROSES SETIAP PEMBACAAN SENSOR
+        // -------------------------------------
+
+        for (const reading of readings) {
+          const data = {
+            pondId: device.pondId,
+
+            deviceId: device.id,
+
+            parameter: reading.parameter,
+
+            value: reading.value,
+
+            unit: reading.unit,
+
+            measuredAt: reading.measuredAt,
+
+            externalEventId: reading.externalEventId,
+          };
+
+          // ===================================
+          // JIKA MEMILIKI EXTERNAL EVENT ID
+          // ===================================
+
+          if (reading.externalEventId) {
+            const created =
+              await tx.waterQualityReading.createMany({
+                data: [data],
+
+                skipDuplicates: true,
+              });
+
+            // Data sudah pernah diterima.
+            if (created.count === 0) {
+              duplicateIgnored++;
+              continue;
+            }
+
+            // Ambil data yang baru disimpan.
+            const savedReading =
+              await tx.waterQualityReading.findUnique({
+                where: {
+                  externalEventId:
+                    reading.externalEventId,
+                },
+              });
+
+            if (!savedReading) {
+              throw new Error(
+                "Pembacaan sensor yang baru disimpan tidak ditemukan."
+              );
+            }
+
+            insertedCount++;
+
+            // Evaluasi aturan hanya untuk data baru.
+            await evaluateSavedReading(savedReading);
+
+            continue;
+          }
+
+          // ===================================
+          // JIKA TIDAK MEMILIKI EXTERNAL ID
+          // ===================================
+
+          const savedReading =
+            await tx.waterQualityReading.create({
+              data,
+            });
+
+          insertedCount++;
+
+          await evaluateSavedReading(savedReading);
+        }
+
+        // ===================================
+        // UPDATE STATUS PERANGKAT
+        // ===================================
+
         await tx.device.update({
           where: {
             id: device.id,
           },
+
           data: {
             lastSeenAt: receivedAt,
           },
         });
 
-        return result.count;
+        return {
+          insertedCount,
+          duplicateIgnored,
+          pushJobs,
+        };
       }
     );
 
     // =========================================
-    // 5. RESPONSE
+    // 5. KIRIM WEB PUSH SETELAH TRANSAKSI
+    // =========================================
+
+    let pushSent = 0;
+    let pushFailed = 0;
+
+    for (const job of transactionResult.pushJobs) {
+      try {
+        const result = await sendPushToUsers(
+          job.userIds,
+          job.payload
+        );
+
+        pushSent += result.sent;
+        pushFailed += result.failed;
+
+        console.log(
+          "IOT_REMINDER_PUSH_RESULT",
+          {
+            userIds: job.userIds,
+            result,
+          }
+        );
+      } catch (error) {
+        pushFailed += job.userIds.length;
+
+        console.error(
+          "IOT_REMINDER_PUSH_ERROR",
+          {
+            userIds: job.userIds,
+            error,
+          }
+        );
+      }
+    }
+
+    // =========================================
+    // 6. RESPONSE
     // =========================================
 
     return NextResponse.json(
       {
         success: true,
+
         message: "Data IoT berhasil diterima.",
+
         data: {
           deviceCode: device.deviceCode,
+
           deviceId: device.id,
+
           pondId: device.pondId,
+
           totalReceived: readings.length,
-          totalSaved: insertedCount,
-          duplicateIgnored: readings.length - insertedCount,
+
+          totalSaved: transactionResult.insertedCount,
+
+          duplicateIgnored:
+            transactionResult.duplicateIgnored,
+
           receivedAt: receivedAt.toISOString(),
+        },
+
+        notifications: {
+          jobs: transactionResult.pushJobs.length,
+
+          sent: pushSent,
+
+          failed: pushFailed,
         },
       },
       { status: 201 }
     );
 
   } catch (error) {
-    console.error("IOT TELEMETRY ERROR:", error);
+    console.error(
+      "IOT TELEMETRY ERROR:",
+      error
+    );
 
     return NextResponse.json(
       {

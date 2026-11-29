@@ -1,298 +1,406 @@
-
 import { NextRequest, NextResponse } from "next/server";
+
 import { prisma } from "@/lib/prisma";
 import { apiError } from "@/lib/api-response";
-import {
-    createReminderRecipients,
-} from "@/lib/reminder-notifications";
 
 import {
-    sendPushToUsers,
-    type WebPushPayload,
+  evaluateReminderRulesForReading,
+  type ReminderPushJob,
+} from "@/lib/reminder-condition-evaluator";
+
+import {
+  sendPushToUsers,
 } from "@/lib/web-push";
-type SensorKey = "ph" | "temperature" | "tds";
-type SensorParameter = "PH" | "TEMPERATURE" | "TDS";
-type SensorUnit = "pH" | "°C" | "mg/L";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+type SensorKey =
+  | "ph"
+  | "temperature"
+  | "tds";
+
+type SensorParameter =
+  | "PH"
+  | "TEMPERATURE"
+  | "TDS";
+
+type SensorUnit =
+  | "pH"
+  | "°C"
+  | "mg/L";
 
 type SensorConfig = {
-    key: SensorKey;
-    parameter: SensorParameter;
-    unit: SensorUnit;
+  key: SensorKey;
+  parameter: SensorParameter;
+  unit: SensorUnit;
 };
 
 type ValidWaterQualityRecord = {
-    key: SensorKey;
-    parameter: SensorParameter;
-    unit: SensorUnit;
-    value: number;
+  key: SensorKey;
+  parameter: SensorParameter;
+  unit: SensorUnit;
+  value: number;
 };
 
-type WaterQualityRecord =
-    | ValidWaterQualityRecord
-    | {
-        invalid: SensorKey;
-    };
-
 const params: readonly SensorConfig[] = [
-    { key: "ph", parameter: "PH", unit: "pH" },
-    { key: "temperature", parameter: "TEMPERATURE", unit: "°C" },
-    { key: "tds", parameter: "TDS", unit: "mg/L" },
+  {
+    key: "ph",
+    parameter: "PH",
+    unit: "pH",
+  },
+  {
+    key: "temperature",
+    parameter: "TEMPERATURE",
+    unit: "°C",
+  },
+  {
+    key: "tds",
+    parameter: "TDS",
+    unit: "mg/L",
+  },
 ];
 
 export async function POST(request: NextRequest) {
-    const expected = process.env.IOT_INGEST_TOKEN;
-    const supplied = request.headers.get("x-iot-token");
+  // ============================================
+  // 1. VALIDASI AUTENTIKASI PERANGKAT
+  // ============================================
 
-    if (!expected || !supplied || supplied !== expected) {
-        return apiError("Perangkat tidak terautentikasi.", 401);
+  const expected = process.env.IOT_INGEST_TOKEN;
+
+  const supplied =
+    request.headers.get("x-iot-token");
+
+  if (
+    !expected ||
+    !supplied ||
+    supplied !== expected
+  ) {
+    return apiError(
+      "Perangkat tidak terautentikasi.",
+      401
+    );
+  }
+
+  // ============================================
+  // 2. VALIDASI PAYLOAD
+  // ============================================
+
+  const body = await request.json().catch(() => null);
+
+  if (
+    !body ||
+    typeof body !== "object" ||
+    Array.isArray(body)
+  ) {
+    return apiError("Payload tidak valid.");
+  }
+
+  const deviceCode = String(
+    body.deviceCode ?? ""
+  ).trim();
+
+  const pondCode = String(
+    body.pondCode ?? ""
+  ).trim();
+
+  const eventId = String(
+    body.eventId ?? ""
+  ).trim();
+
+  const measuredAt = new Date(
+    body.measuredAt
+  );
+
+  if (
+    !deviceCode ||
+    !pondCode ||
+    !eventId ||
+    eventId.length > 150 ||
+    Number.isNaN(measuredAt.getTime())
+  ) {
+    return apiError(
+      "deviceCode, pondCode, eventId, dan measuredAt wajib valid."
+    );
+  }
+
+  // ============================================
+  // 3. CARI PERANGKAT
+  // ============================================
+
+  const device = await prisma.device.findUnique({
+    where: {
+      deviceCode,
+    },
+
+    include: {
+      pond: true,
+    },
+  });
+
+  if (
+    !device ||
+    !device.isActive ||
+    !device.pond.isActive
+  ) {
+    return apiError(
+      "Perangkat atau kolam tidak aktif/tidak ditemukan.",
+      404
+    );
+  }
+
+  if (
+    device.pond.id !== pondCode &&
+    device.pond.name !== pondCode
+  ) {
+    return apiError(
+      "Perangkat tidak terhubung dengan kolam yang dikirim.",
+      409
+    );
+  }
+
+  if (device.type !== "SENSOR") {
+    return apiError(
+      "Perangkat bukan sensor.",
+      400
+    );
+  }
+
+  // ============================================
+  // 4. VALIDASI DATA SENSOR
+  // ============================================
+
+  const readings =
+    body.readings &&
+    typeof body.readings === "object" &&
+    !Array.isArray(body.readings)
+      ? body.readings
+      : {};
+
+  const records: ValidWaterQualityRecord[] = [];
+
+  for (const config of params) {
+    const raw = readings[config.key];
+
+    if (raw === undefined || raw === null) {
+      continue;
     }
-
-    const body = await request.json().catch(() => null);
-
-    if (!body || typeof body !== "object") {
-        return apiError("Payload tidak valid.");
-    }
-
-    const deviceCode = String(body.deviceCode ?? "");
-    const pondCode = String(body.pondCode ?? "");
-    const eventId = String(body.eventId ?? "");
-    const measuredAt = new Date(body.measuredAt);
 
     if (
-        !deviceCode ||
-        !pondCode ||
-        !eventId ||
-        Number.isNaN(measuredAt.getTime())
+      typeof raw !== "number" &&
+      typeof raw !== "string"
     ) {
-        return apiError(
-            "deviceCode, pondCode, eventId, dan measuredAt wajib diisi."
-        );
+      return apiError(
+        `Nilai ${config.key} tidak valid.`
+      );
     }
 
-    const device = await prisma.device.findUnique({
-        where: { deviceCode },
-        include: { pond: true },
+    if (
+      typeof raw === "string" &&
+      raw.trim() === ""
+    ) {
+      return apiError(
+        `Nilai ${config.key} tidak boleh kosong.`
+      );
+    }
+
+    const value = Number(raw);
+
+    if (!Number.isFinite(value)) {
+      return apiError(
+        `Nilai ${config.key} harus berupa angka.`
+      );
+    }
+
+    records.push({
+      key: config.key,
+      parameter: config.parameter,
+      unit: config.unit,
+      value,
     });
+  }
 
-    if (!device || !device.isActive || !device.pond.isActive) {
-        return apiError(
-            "Perangkat atau kolam tidak aktif/tidak ditemukan.",
-            404
-        );
-    }
+  if (!records.length) {
+    return apiError(
+      "Minimal satu parameter pembacaan harus tersedia."
+    );
+  }
 
-    if (
-        device.pond.id !== pondCode &&
-        device.pond.name !== pondCode
-    ) {
-        return apiError(
-            "Perangkat tidak terhubung dengan kolam yang dikirim.",
-            409
-        );
-    }
+  // ============================================
+  // 5. SIMPAN DATA DAN EVALUASI PENGINGAT
+  // ============================================
 
-    if (device.type !== "SENSOR") {
-        return apiError("Perangkat bukan sensor.", 400);
-    }
+  try {
+    const transactionResult = await prisma.$transaction(
+      async (tx) => {
+        const saved: unknown[] = [];
 
-    const readings = body.readings ?? {};
+        const pushJobs: ReminderPushJob[] = [];
 
-    // Konversi pembacaan sensor dengan tipe eksplisit.
-    const records: WaterQualityRecord[] = [];
+        for (const record of records) {
+          const externalEventId =
+            `${eventId}:${record.parameter}`;
 
-    for (const { key, parameter, unit } of params) {
-        const raw = readings[key];
+          // Periksa apakah data sudah pernah diterima.
+          const existing =
+            await tx.waterQualityReading.findUnique({
+              where: {
+                externalEventId,
+              },
 
-        if (raw === undefined || raw === null) {
+              select: {
+                id: true,
+              },
+            });
+
+          // Simpan pembacaan sensor.
+          const reading =
+            await tx.waterQualityReading.upsert({
+              where: {
+                externalEventId,
+              },
+
+              create: {
+                pondId: device.pondId,
+
+                deviceId: device.id,
+
+                parameter: record.parameter,
+
+                value: record.value,
+
+                unit: record.unit,
+
+                measuredAt,
+
+                externalEventId,
+
+                rawPayload: body,
+              },
+
+              update: {},
+            });
+
+          saved.push(reading);
+
+          // ======================================
+          // 6. EVALUASI HANYA DATA BARU
+          // ======================================
+
+          if (existing) {
             continue;
+          }
+
+          const jobs =
+            await evaluateReminderRulesForReading(
+              tx,
+              {
+                source: "WATER_QUALITY",
+
+                id: reading.id,
+
+                pondId: device.pondId,
+
+                parameter: record.parameter,
+
+                value: Number(reading.value),
+
+                unit: reading.unit,
+
+                measuredAt: reading.measuredAt,
+              }
+            );
+
+          pushJobs.push(...jobs);
         }
 
-        const value = Number(raw);
+        // Perbarui status komunikasi perangkat.
+        await tx.device.update({
+          where: {
+            id: device.id,
+          },
 
-        if (!Number.isFinite(value)) {
-            records.push({ invalid: key });
-            continue;
-        }
-
-        records.push({
-            key,
-            parameter,
-            unit,
-            value,
+          data: {
+            lastSeenAt: new Date(),
+          },
         });
-    }
 
-    // Validasi pembacaan sensor.
-    if (records.some((record) => "invalid" in record)) {
-        return apiError("Nilai sensor harus berupa angka.");
-    }
-
-    const validRecords = records.filter(
-        (record): record is ValidWaterQualityRecord =>
-            !("invalid" in record)
+        return {
+          saved,
+          pushJobs,
+        };
+      }
     );
 
-    if (!validRecords.length) {
-        return apiError(
-            "Minimal satu parameter pembacaan harus tersedia."
+    // ==========================================
+    // 7. KIRIM WEB PUSH DI LUAR TRANSAKSI
+    // ==========================================
+
+    let pushSent = 0;
+    let pushFailed = 0;
+
+    for (const job of transactionResult.pushJobs) {
+      try {
+        const result = await sendPushToUsers(
+          job.userIds,
+          job.payload
         );
+
+        pushSent += result.sent;
+        pushFailed += result.failed;
+
+        console.log(
+          "REMINDER_PUSH_RESULT",
+          {
+            userIds: job.userIds,
+            result,
+          }
+        );
+      } catch (error) {
+        pushFailed += job.userIds.length;
+
+        console.error(
+          "REMINDER_PUSH_ERROR",
+          error
+        );
+      }
     }
 
-    try {
-        const transactionResult = await prisma.$transaction(
-            async (tx) => {
-                const result = [];
+    // ==========================================
+    // 8. RESPONSE
+    // ==========================================
 
-                const pushJobs: Array<{
-                    userIds: string[];
-                    payload: WebPushPayload;
-                }> = [];
+    return NextResponse.json(
+      {
+        success: true,
 
-                for (const record of validRecords) {
-                    const reading = await tx.waterQualityReading.upsert({
-                        where: {
-                            externalEventId: `${eventId}:${record.parameter}`,
-                        },
-                        create: {
-                            pondId: device.pondId,
-                            deviceId: device.id,
-                            parameter: record.parameter,
-                            value: record.value,
-                            unit: record.unit,
-                            measuredAt,
-                            externalEventId: `${eventId}:${record.parameter}`,
-                            rawPayload: body,
-                        },
-                        update: {},
-                    });
+        message:
+          "Data sensor berhasil diterima.",
 
-                    result.push(reading);
-                }
+        accepted:
+          transactionResult.saved.length,
 
-                // Update waktu terakhir perangkat mengirim data.
-                await tx.device.update({
-                    where: { id: device.id },
-                    data: { lastSeenAt: new Date() },
-                });
+        notifications: {
+          jobs: transactionResult.pushJobs.length,
+          sent: pushSent,
+          failed: pushFailed,
+        },
 
-                for (const reading of result) {
-                    const readingValue = Number(reading.value);
+        data: transactionResult.saved,
+      },
+      {
+        status: 201,
+      }
+    );
+  } catch (error) {
+    console.error(
+      "IOT_INGEST_ERROR",
+      error
+    );
 
-                    const rules = await tx.reminderRule.findMany({
-                        where: {
-                            isActive: true,
-                            triggerType: "WATER_QUALITY",
-                            pondId: device.pondId,
-                            parameter: reading.parameter,
-                        },
-                    });
-
-                    for (const rule of rules) {
-                        const below =
-                            rule.minimumValue !== null &&
-                            readingValue < Number(rule.minimumValue);
-
-                        const above =
-                            rule.maximumValue !== null &&
-                            readingValue > Number(rule.maximumValue);
-
-                        if (!below && !above) {
-                            continue;
-                        }
-
-                        const eventKey = `${rule.id}:${reading.id}`;
-
-                        const event = await tx.reminderEvent.upsert({
-                            where: { eventKey },
-
-                            create: {
-                                eventKey,
-                                ruleId: rule.id,
-                                triggerType: "WATER_QUALITY",
-                                pondId: device.pondId,
-                                sourceWaterReadingId: reading.id,
-                                parameter: reading.parameter,
-                                observedValue: reading.value,
-                                minimumValueSnapshot: rule.minimumValue,
-                                maximumValueSnapshot: rule.maximumValue,
-                                actionModeSnapshot: rule.actionMode,
-                                instructionSnapshot: rule.instruction,
-                                assignedToNameSnapshot: null,
-                                reason: `${reading.parameter} berada di luar batas aturan "${rule.name}" (nilai ${readingValue} ${reading.unit}).`,
-                                occurredAt: reading.measuredAt,
-                            },
-
-                            update: {},
-                        });
-
-                        // Buat penerima berdasarkan petugas yang ditugaskan.
-                        const newRecipientIds = await createReminderRecipients(
-                            tx,
-                            event.id,
-                            {
-                                assignedToId: rule.assignedToId,
-                                createdById: rule.createdById,
-                            }
-                        );
-
-                        // Jadwalkan pengiriman Web Push setelah transaksi selesai.
-                        if (newRecipientIds.length > 0) {
-                            pushJobs.push({
-                                userIds: newRecipientIds,
-                                payload: {
-                                    title: "SMART-POND - Pengingat Kualitas Air",
-                                    body: event.reason.slice(0, 180),
-                                    url: "/notifications",
-                                    tag: `reminder-${event.id}`,
-                                },
-                            });
-                        }
-                    }
-                }
-                return {
-                    saved: result,
-                    pushJobs,
-                };
-            });
-        const saved = transactionResult.saved;
-
-        // Pengiriman dilakukan di luar transaksi database.
-        // Kegagalan push tidak boleh menggagalkan penyimpanan sensor.
-        for (const job of transactionResult.pushJobs) {
-            try {
-                const result = await sendPushToUsers(
-                    job.userIds,
-                    job.payload
-                );
-
-                console.log("WEB_PUSH_RESULT", result);
-            } catch (error) {
-                console.error("WEB_PUSH_DISPATCH", error);
-            }
-        }
-
-        return NextResponse.json(
-            {
-                success: true,
-                accepted: saved.length,
-                data: saved,
-            },
-            { status: 201 }
-        );
-        return NextResponse.json(
-            {
-                success: true,
-                accepted: saved.length,
-                data: saved,
-            },
-            { status: 201 }
-        );
-    } catch (error) {
-        console.error("IOT_INGEST", error);
-
-        return apiError(
-            "Gagal menyimpan pembacaan sensor.",
-            500
-        );
-    }
+    return apiError(
+      "Gagal menyimpan pembacaan sensor.",
+      500
+    );
+  }
 }
