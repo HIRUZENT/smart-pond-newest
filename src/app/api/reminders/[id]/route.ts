@@ -4,6 +4,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { authorizeApi } from "@/lib/auth/authorization";
 import { apiError } from "@/lib/api-response";
+import { evaluateReminderRuleAgainstLatestReadings } from "@/lib/reminder-condition-evaluator";
+import { sendPushToUsers } from "@/lib/web-push";
 
 // ======================================================
 // TYPES & CONSTANTS
@@ -519,10 +521,49 @@ export async function PATCH(
           : "Pengingat berhasil dinonaktifkan."
         : "Jadwal & pengingat berhasil diperbarui.";
 
+    // Saat aturan DEVICE_METRIC aktif (termasuk saat diaktifkan kembali),
+    // evaluasi langsung pembacaan terakhir yang sudah tersimpan.
+    let evaluationError = false;
+    const pushJobs =
+      data.isActive && data.triggerType === "DEVICE_METRIC"
+        ? await prisma
+            .$transaction((tx) =>
+              evaluateReminderRuleAgainstLatestReadings(tx, data.id)
+            )
+            .catch((error) => {
+              evaluationError = true;
+              console.error("[REMINDER_UPDATE_EVALUATION_ERROR]", error);
+              return [];
+            })
+        : [];
+
+    let pushSent = 0;
+    let pushFailed = 0;
+
+    for (const job of pushJobs) {
+      try {
+        const result = await sendPushToUsers(job.userIds, job.payload);
+        pushSent += result.sent;
+        pushFailed += result.failed;
+      } catch (error) {
+        pushFailed += job.userIds.length;
+        console.error("[REMINDER_UPDATE_PUSH_ERROR]", error);
+      }
+    }
+
     return NextResponse.json({
       success: true,
       message,
       data,
+      evaluation: {
+        attempted: data.isActive && data.triggerType === "DEVICE_METRIC",
+        error: evaluationError,
+      },
+      notifications: {
+        jobs: pushJobs.length,
+        sent: pushSent,
+        failed: pushFailed,
+      },
     });
   } catch (error) {
     console.error(

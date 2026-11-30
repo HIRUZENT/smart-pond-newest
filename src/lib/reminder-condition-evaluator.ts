@@ -211,7 +211,8 @@ function evaluateOperator(
 
 async function evaluateDeviceMetricRules(
   tx: Prisma.TransactionClient,
-  reading: ReminderReadingContext
+  reading: ReminderReadingContext,
+  onlyRuleId?: string
 ): Promise<ReminderPushJob[]> {
   const pushJobs: ReminderPushJob[] = [];
 
@@ -220,6 +221,7 @@ async function evaluateDeviceMetricRules(
       isActive: true,
       triggerType: "DEVICE_METRIC",
       pondId: reading.pondId,
+      ...(onlyRuleId ? { id: onlyRuleId } : {}),
     },
 
     include: {
@@ -256,7 +258,7 @@ async function evaluateDeviceMetricRules(
         )
       );
 
-    if (!triggeredByIncoming) {
+    if (!onlyRuleId && !triggeredByIncoming) {
       continue;
     }
 
@@ -455,6 +457,123 @@ async function evaluateDeviceMetricRules(
   }
 
   return pushJobs;
+}
+
+
+/**
+ * Evaluasi aturan DEVICE_METRIC memakai pembacaan terakhir yang sudah
+ * tersimpan. Ini dipakai setelah aturan dibuat atau diaktifkan kembali,
+ * sehingga evaluasi tidak harus menunggu sensor mengirim data baru.
+ */
+export async function evaluateReminderRuleAgainstLatestReadings(
+  tx: Prisma.TransactionClient,
+  ruleId: string
+): Promise<ReminderPushJob[]> {
+  const rule = await tx.reminderRule.findUnique({
+    where: { id: ruleId },
+    select: {
+      id: true,
+      isActive: true,
+      triggerType: true,
+      pondId: true,
+      conditionGroups: {
+        orderBy: { groupOrder: "asc" },
+        include: {
+          conditions: {
+            orderBy: { createdAt: "asc" },
+          },
+        },
+      },
+    },
+  });
+
+  if (
+    !rule ||
+    !rule.isActive ||
+    rule.triggerType !== "DEVICE_METRIC" ||
+    !rule.pondId
+  ) {
+    return [];
+  }
+
+  // Ambil pembacaan terbaru dari setiap kondisi, lalu gunakan yang paling
+  // baru sebagai pemicu evaluasi. Evaluator utama tetap membaca ulang setiap
+  // kondisi agar logika AND/OR diterapkan pada nilai terbaru masing-masing.
+  const candidates: ReminderReadingContext[] = [];
+
+  for (const group of rule.conditionGroups) {
+    for (const condition of group.conditions) {
+      if (
+        condition.source === "WATER_QUALITY" &&
+        condition.parameter
+      ) {
+        const latest = await tx.waterQualityReading.findFirst({
+          where: {
+            pondId: rule.pondId,
+            parameter: condition.parameter,
+          },
+          orderBy: [
+            { measuredAt: "desc" },
+            { receivedAt: "desc" },
+          ],
+        });
+
+        if (latest) {
+          candidates.push({
+            source: "WATER_QUALITY",
+            id: latest.id,
+            pondId: rule.pondId,
+            parameter: latest.parameter,
+            value: Number(latest.value),
+            unit: latest.unit,
+            measuredAt: latest.measuredAt,
+          });
+        }
+      } else if (
+        condition.source === "DEVICE_TELEMETRY" &&
+        condition.deviceId
+      ) {
+        const latest = await tx.deviceMetricReading.findFirst({
+          where: {
+            pondId: rule.pondId,
+            deviceId: condition.deviceId,
+            metricKey: condition.metricKey,
+          },
+          orderBy: [
+            { measuredAt: "desc" },
+            { receivedAt: "desc" },
+          ],
+        });
+
+        if (latest) {
+          candidates.push({
+            source: "DEVICE_TELEMETRY",
+            id: latest.id,
+            pondId: rule.pondId,
+            deviceId: latest.deviceId,
+            metricKey: latest.metricKey,
+            value: Number(latest.value),
+            unit: latest.unit,
+            measuredAt: latest.measuredAt,
+          });
+        }
+      }
+    }
+  }
+
+  const latestCandidate = candidates.sort(
+    (a, b) => b.measuredAt.getTime() - a.measuredAt.getTime()
+  )[0];
+
+  if (!latestCandidate) {
+    return [];
+  }
+
+  return evaluateDeviceMetricRules(
+    tx,
+    latestCandidate,
+    rule.id
+  );
 }
 
 async function evaluateLegacyWaterQualityRules(

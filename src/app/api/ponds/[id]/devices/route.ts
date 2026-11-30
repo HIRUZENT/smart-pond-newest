@@ -19,7 +19,7 @@ export async function POST(
   request: NextRequest,
   { params }: Ctx
 ) {
-  const auth = await authorizeApi(["ADMIN"]);
+  const auth = await authorizeApi(["ADMIN", "PENGELOLA"]);
 
   if (!auth.ok) {
     return auth.response;

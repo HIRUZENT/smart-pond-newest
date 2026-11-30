@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { authorizeApi } from "@/lib/auth/authorization";
 import { apiError } from "@/lib/api-response";
+import { evaluateReminderRuleAgainstLatestReadings } from "@/lib/reminder-condition-evaluator";
+import { sendPushToUsers } from "@/lib/web-push";
 
 const TRIGGER_TYPES = [
   "WATER_QUALITY",
@@ -17,6 +19,24 @@ const CONDITION_OPERATORS = [
   "LT", "LTE", "GT", "GTE", "EQ", "NEQ", "BETWEEN", "OUTSIDE_RANGE",
 ] as const;
 const CONDITION_SOURCES = ["WATER_QUALITY", "DEVICE_TELEMETRY"] as const;
+
+type ReminderConditionInput = {
+  source: (typeof CONDITION_SOURCES)[number];
+  parameter?: (typeof PARAMETERS)[number] | null;
+  deviceId?: string | null;
+  metricKey?: string | null;
+  operator: (typeof CONDITION_OPERATORS)[number];
+  value: number | string;
+  upperValue?: number | string | null;
+  unit?: string | null;
+};
+
+type ReminderConditionGroupInput = {
+  label?: string | null;
+  groupOrder?: number | string | null;
+  logicOperator?: (typeof LOGIC_OPERATORS)[number];
+  conditions: ReminderConditionInput[];
+};
 
 function isFiniteNumber(value: unknown): boolean {
   if (
@@ -330,19 +350,19 @@ export async function POST(request: NextRequest) {
       ...(triggerType === "DEVICE_METRIC"
         ? {
           conditionGroups: {
-            create: conditionGroups.map((group: any, groupIndex: number) => ({
+            create: conditionGroups.map((group: ReminderConditionGroupInput, groupIndex: number) => ({
               label: group.label || `Grup ${groupIndex + 1}`,
               groupOrder: Number(group.groupOrder ?? groupIndex + 1),
               logicOperator: group.logicOperator || "AND",
               conditions: {
-                create: group.conditions.map((condition: any) => ({
+                create: group.conditions.map((condition: ReminderConditionInput) => ({
                   source: condition.source,
-                  parameter: condition.source === "WATER_QUALITY" ? condition.parameter : null,
-                  deviceId: condition.source === "DEVICE_TELEMETRY" ? condition.deviceId : null,
+                  parameter: condition.source === "WATER_QUALITY" ? condition.parameter ?? null : null,
+                  deviceId: condition.source === "DEVICE_TELEMETRY" ? condition.deviceId ?? null : null,
                   metricKey:
                     condition.source === "WATER_QUALITY"
-                      ? condition.parameter
-                      : String(condition.metricKey).trim(),
+                      ? condition.parameter ?? ""
+                      : String(condition.metricKey ?? "").trim(),
                   operator: condition.operator,
                   value: Number(condition.value),
                   upperValue:
@@ -371,5 +391,50 @@ export async function POST(request: NextRequest) {
     },
   });
 
-  return NextResponse.json({ success: true, data }, { status: 201 });
+  // Evaluasi kondisi DEVICE_METRIC terhadap data terakhir yang sudah tersimpan.
+  // Dengan demikian aturan yang dibuat setelah pembacaan sensor tetap langsung diuji.
+  let evaluationError = false;
+  const pushJobs =
+    triggerType === "DEVICE_METRIC"
+      ? await prisma
+          .$transaction((tx) =>
+            evaluateReminderRuleAgainstLatestReadings(tx, data.id)
+          )
+          .catch((error) => {
+            evaluationError = true;
+            console.error("[REMINDER_INITIAL_EVALUATION_ERROR]", error);
+            return [];
+          })
+      : [];
+
+  let pushSent = 0;
+  let pushFailed = 0;
+
+  for (const job of pushJobs) {
+    try {
+      const result = await sendPushToUsers(job.userIds, job.payload);
+      pushSent += result.sent;
+      pushFailed += result.failed;
+    } catch (error) {
+      pushFailed += job.userIds.length;
+      console.error("[REMINDER_CREATE_PUSH_ERROR]", error);
+    }
+  }
+
+  return NextResponse.json(
+    {
+      success: true,
+      data,
+      evaluation: {
+        attempted: triggerType === "DEVICE_METRIC",
+        error: evaluationError,
+      },
+      notifications: {
+        jobs: pushJobs.length,
+        sent: pushSent,
+        failed: pushFailed,
+      },
+    },
+    { status: 201 }
+  );
 }

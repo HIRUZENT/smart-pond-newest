@@ -69,10 +69,9 @@ const navigation: NavigationItem[] = [
     adminOnly: true,
   },
   {
-    label: "Kelola Kolam",
+    label: "Kelola Kolam & Perangkat",
     href: "/ponds",
     icon: Waves,
-    adminOnly: true,
   },
   {
     label: "Kelola Stok",
@@ -96,22 +95,13 @@ export default function DashboardShell({
   // ============================================
 
   const isAdmin = user.role === "ADMIN";
-  const isPengelola = user.role === "PENGELOLA";
 
   const roleLabel =
     isAdmin ? "Admin" : "Pengelola Tambak";
 
-  // ADMIN:
-  // - Semua menu dapat diakses.
-  //
-  // PENGELOLA:
-  // - Monitoring Kualitas Air
-  // - Jadwal & Pengingat
-  // - Catat Aktivitas Operasional
-  // - Aktivitas & Biaya
-  // - Kelola Stok
-  //
-  // Menu adminOnly tidak ditampilkan kepada Pengelola.
+  // Kedua role dapat mengakses seluruh modul operasional,
+  // termasuk pengelolaan kolam dan perangkat.
+  // Hanya manajemen akun yang khusus untuk ADMIN.
 
   const visibleNavigation = navigation.filter(
     (item) => !item.adminOnly || isAdmin

@@ -4,7 +4,7 @@ import { authorizeApi } from "@/lib/auth/authorization";
 import { apiError, isPrismaUniqueError } from "@/lib/api-response";
 
 export async function GET(request: NextRequest) {
-  const auth = await authorizeApi(["ADMIN"]);
+  const auth = await authorizeApi(["ADMIN", "PENGELOLA"]);
   if (!auth.ok) return auth.response;
   const pondId = request.nextUrl.searchParams.get("pondId");
   const data = await prisma.device.findMany({
@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const auth = await authorizeApi(["ADMIN"]);
+  const auth = await authorizeApi(["ADMIN", "PENGELOLA"]);
   if (!auth.ok) return auth.response;
   const body = await request.json().catch(() => null);
   const pondId = String(body?.pondId ?? "");

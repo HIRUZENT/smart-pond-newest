@@ -1,0 +1,53 @@
+--- a/src/app/api/reminders/route.ts
++++ b/src/app/api/reminders/route.ts
+@@ -17,6 +17,24 @@
+   "LT", "LTE", "GT", "GTE", "EQ", "NEQ", "BETWEEN", "OUTSIDE_RANGE",
+ ] as const;
+ const CONDITION_SOURCES = ["WATER_QUALITY", "DEVICE_TELEMETRY"] as const;
++
++type ReminderConditionInput = {
++  source: (typeof CONDITION_SOURCES)[number];
++  parameter?: (typeof PARAMETERS)[number] | null;
++  deviceId?: string | null;
++  metricKey?: string | null;
++  operator: (typeof CONDITION_OPERATORS)[number];
++  value: number | string;
++  upperValue?: number | string | null;
++  unit?: string | null;
++};
++
++type ReminderConditionGroupInput = {
++  label?: string | null;
++  groupOrder?: number | string | null;
++  logicOperator?: (typeof LOGIC_OPERATORS)[number];
++  conditions: ReminderConditionInput[];
++};
+
+ function isFiniteNumber(value: unknown): boolean {
+   if (
+@@ -330,19 +348,19 @@
+       ...(triggerType === "DEVICE_METRIC"
+         ? {
+           conditionGroups: {
+-            create: conditionGroups.map((group: any, groupIndex: number) => ({
++            create: conditionGroups.map((group: ReminderConditionGroupInput, groupIndex: number) => ({
+               label: group.label || `Grup ${groupIndex + 1}`,
+               groupOrder: Number(group.groupOrder ?? groupIndex + 1),
+               logicOperator: group.logicOperator || "AND",
+               conditions: {
+-                create: group.conditions.map((condition: any) => ({
++                create: group.conditions.map((condition: ReminderConditionInput) => ({
+                   source: condition.source,
+-                  parameter: condition.source === "WATER_QUALITY" ? condition.parameter : null,
+-                  deviceId: condition.source === "DEVICE_TELEMETRY" ? condition.deviceId : null,
++                  parameter: condition.source === "WATER_QUALITY" ? condition.parameter ?? null : null,
++                  deviceId: condition.source === "DEVICE_TELEMETRY" ? condition.deviceId ?? null : null,
+                   metricKey:
+                     condition.source === "WATER_QUALITY"
+-                      ? condition.parameter
+-                      : String(condition.metricKey).trim(),
++                      ? condition.parameter ?? ""
++                      : String(condition.metricKey ?? "").trim(),
+                   operator: condition.operator,
+                   value: Number(condition.value),
+                   upperValue:

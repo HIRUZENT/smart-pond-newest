@@ -24,9 +24,7 @@ export default async function PondDetailPage({
     redirect("/change-password");
   }
 
-  if (context.user.role !== "ADMIN") {
-    redirect("/monitoring");
-  }
+  // FR-7 dapat diakses oleh ADMIN dan PENGELOLA.
 
   const { id } = await params;
 

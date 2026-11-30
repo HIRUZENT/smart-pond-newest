@@ -15,7 +15,7 @@ import {
 // ======================================================
 
 export async function GET(request: NextRequest) {
-  const auth = await authorizeApi(["ADMIN"]);
+  const auth = await authorizeApi(["ADMIN", "PENGELOLA"]);
 
   if (!auth.ok) {
     return auth.response;
@@ -104,7 +104,7 @@ export async function GET(request: NextRequest) {
 // ======================================================
 
 export async function POST(request: NextRequest) {
-  const auth = await authorizeApi(["ADMIN"]);
+  const auth = await authorizeApi(["ADMIN", "PENGELOLA"]);
 
   if (!auth.ok) {
     return auth.response;

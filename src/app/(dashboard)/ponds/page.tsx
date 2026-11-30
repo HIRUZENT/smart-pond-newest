@@ -13,10 +13,7 @@ export default async function PondsPage() {
     redirect("/login");
   }
 
-  // FR-7: Pengelolaan kolam hanya untuk ADMIN.
-  if (auth.user.role !== "ADMIN") {
-    redirect("/monitoring");
-  }
+  // FR-7: Admin dan Pengelola dapat mengelola kolam serta perangkat.
 
   const ponds = await prisma.pond.findMany({
     orderBy: {

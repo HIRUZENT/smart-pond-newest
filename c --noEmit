@@ -1,0 +1,116 @@
+[1mdiff --git a/src/app/api/reminders/route.ts b/src/app/api/reminders/route.ts[m
+[1mindex a359528..9a79044 100644[m
+[1m--- a/src/app/api/reminders/route.ts[m
+[1m+++ b/src/app/api/reminders/route.ts[m
+[36m@@ -2,6 +2,8 @@[m [mimport { NextRequest, NextResponse } from "next/server";[m
+ import { prisma } from "@/lib/prisma";[m
+ import { authorizeApi } from "@/lib/auth/authorization";[m
+ import { apiError } from "@/lib/api-response";[m
+[32m+[m[32mimport { evaluateReminderRuleAgainstLatestReadings } from "@/lib/reminder-condition-evaluator";[m
+[32m+[m[32mimport { sendPushToUsers } from "@/lib/web-push";[m
+ [m
+ const TRIGGER_TYPES = [[m
+   "WATER_QUALITY",[m
+[36m@@ -18,6 +20,24 @@[m [mconst CONDITION_OPERATORS = [[m
+ ] as const;[m
+ const CONDITION_SOURCES = ["WATER_QUALITY", "DEVICE_TELEMETRY"] as const;[m
+ [m
+[32m+[m[32mtype ReminderConditionInput = {[m
+[32m+[m[32m  source: (typeof CONDITION_SOURCES)[number];[m
+[32m+[m[32m  parameter?: (typeof PARAMETERS)[number] | null;[m
+[32m+[m[32m  deviceId?: string | null;[m
+[32m+[m[32m  metricKey?: string | null;[m
+[32m+[m[32m  operator: (typeof CONDITION_OPERATORS)[number];[m
+[32m+[m[32m  value: number | string;[m
+[32m+[m[32m  upperValue?: number | string | null;[m
+[32m+[m[32m  unit?: string | null;[m
+[32m+[m[32m};[m
+[32m+[m
+[32m+[m[32mtype ReminderConditionGroupInput = {[m
+[32m+[m[32m  label?: string | null;[m
+[32m+[m[32m  groupOrder?: number | string | null;[m
+[32m+[m[32m  logicOperator?: (typeof LOGIC_OPERATORS)[number];[m
+[32m+[m[32m  conditions: ReminderConditionInput[];[m
+[32m+[m[32m};[m
+[32m+[m
+ function isFiniteNumber(value: unknown): boolean {[m
+   if ([m
+     typeof value !== "number" &&[m
+[36m@@ -330,19 +350,19 @@[m [mexport async function POST(request: NextRequest) {[m
+       ...(triggerType === "DEVICE_METRIC"[m
+         ? {[m
+           conditionGroups: {[m
+[31m-            create: conditionGroups.map((group: any, groupIndex: number) => ({[m
+[32m+[m[32m            create: conditionGroups.map((group: ReminderConditionGroupInput, groupIndex: number) => ({[m
+               label: group.label || `Grup ${groupIndex + 1}`,[m
+               groupOrder: Number(group.groupOrder ?? groupIndex + 1),[m
+               logicOperator: group.logicOperator || "AND",[m
+               conditions: {[m
+[31m-                create: group.conditions.map((condition: any) => ({[m
+[32m+[m[32m                create: group.conditions.map((condition: ReminderConditionInput) => ({[m
+                   source: condition.source,[m
+[31m-                  parameter: condition.source === "WATER_QUALITY" ? condition.parameter : null,[m
+[31m-                  deviceId: condition.source === "DEVICE_TELEMETRY" ? condition.deviceId : null,[m
+[32m+[m[32m                  parameter: condition.source === "WATER_QUALITY" ? condition.parameter ?? null : null,[m
+[32m+[m[32m                  deviceId: condition.source === "DEVICE_TELEMETRY" ? condition.deviceId ?? null : null,[m
+                   metricKey:[m
+                     condition.source === "WATER_QUALITY"[m
+[31m-                      ? condition.parameter[m
+[31m-                      : String(condition.metricKey).trim(),[m
+[32m+[m[32m                      ? condition.parameter ?? ""[m
+[32m+[m[32m                      : String(condition.metricKey ?? "").trim(),[m
+                   operator: condition.operator,[m
+                   value: Number(condition.value),[m
+                   upperValue:[m
+[36m@@ -371,5 +391,50 @@[m [mexport async function POST(request: NextRequest) {[m
+     },[m
+   });[m
+ [m
+[31m-  return NextResponse.json({ success: true, data }, { status: 201 });[m
+[32m+[m[32m  // Evaluasi kondisi DEVICE_METRIC terhadap data terakhir yang sudah tersimpan.[m
+[32m+[m[32m  // Dengan demikian aturan yang dibuat setelah pembacaan sensor tetap langsung diuji.[m
+[32m+[m[32m  let evaluationError = false;[m
+[32m+[m[32m  const pushJobs =[m
+[32m+[m[32m    triggerType === "DEVICE_METRIC"[m
+[32m+[m[32m      ? await prisma[m
+[32m+[m[32m          .$transaction((tx) =>[m
+[32m+[m[32m            evaluateReminderRuleAgainstLatestReadings(tx, data.id)[m
+[32m+[m[32m          )[m
+[32m+[m[32m          .catch((error) => {[m
+[32m+[m[32m            evaluationError = true;[m
+[32m+[m[32m            console.error("[REMINDER_INITIAL_EVALUATION_ERROR]", error);[m
+[32m+[m[32m            return [];[m
+[32m+[m[32m          })[m
+[32m+[m[32m      : [];[m
+[32m+[m
+[32m+[m[32m  let pushSent = 0;[m
+[32m+[m[32m  let pushFailed = 0;[m
+[32m+[m
+[32m+[m[32m  for (const job of pushJobs) {[m
+[32m+[m[32m    try {[m
+[32m+[m[32m      const result = await sendPushToUsers(job.userIds, job.payload);[m
+[32m+[m[32m      pushSent += result.sent;[m
+[32m+[m[32m      pushFailed += result.failed;[m
+[32m+[m[32m    } catch (error) {[m
+[32m+[m[32m      pushFailed += job.userIds.length;[m
+[32m+[m[32m      console.error("[REMINDER_CREATE_PUSH_ERROR]", error);[m
+[32m+[m[32m    }[m
+[32m+[m[32m  }[m
+[32m+[m
+[32m+[m[32m  return NextResponse.json([m
+[32m+[m[32m    {[m
+[32m+[m[32m      success: true,[m
+[32m+[m[32m      data,[m
+[32m+[m[32m      evaluation: {[m
+[32m+[m[32m        attempted: triggerType === "DEVICE_METRIC",[m
+[32m+[m[32m        error: evaluationError,[m
+[32m+[m[32m      },[m
+[32m+[m[32m      notifications: {[m
+[32m+[m[32m        jobs: pushJobs.length,[m
+[32m+[m[32m        sent: pushSent,[m
+[32m+[m[32m        failed: pushFailed,[m
+[32m+[m[32m      },[m
+[32m+[m[32m    },[m
+[32m+[m[32m    { status: 201 }[m
+[32m+[m[32m  );[m
+ }[m
