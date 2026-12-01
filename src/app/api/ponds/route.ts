@@ -9,6 +9,7 @@ import {
   apiError,
   isPrismaUniqueError,
 } from "@/lib/api-response";
+import { DEFAULT_POND_WATER_THRESHOLDS } from "@/lib/water-quality-thresholds";
 
 // ======================================================
 // GET: DAFTAR KOLAM
@@ -141,6 +142,13 @@ export async function POST(request: NextRequest) {
             name,
             description: description || null,
             createdById: auth.context.user.id,
+            // Initialize pond-specific FR-1 thresholds at creation time.
+            phMinimum: DEFAULT_POND_WATER_THRESHOLDS.PH.minimum,
+            phMaximum: DEFAULT_POND_WATER_THRESHOLDS.PH.maximum,
+            temperatureMinimum: DEFAULT_POND_WATER_THRESHOLDS.TEMPERATURE.minimum,
+            temperatureMaximum: DEFAULT_POND_WATER_THRESHOLDS.TEMPERATURE.maximum,
+            tdsMinimum: DEFAULT_POND_WATER_THRESHOLDS.TDS.minimum,
+            tdsMaximum: DEFAULT_POND_WATER_THRESHOLDS.TDS.maximum,
           },
         });
 

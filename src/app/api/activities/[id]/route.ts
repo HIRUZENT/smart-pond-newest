@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { authorizeApi } from "@/lib/auth/authorization";
 import { apiError } from "@/lib/api-response";
+import { createInventoryLowAlertOnCrossing, type InventoryLowAlertJob } from "@/lib/inventory-low-alerts";
+import { sendPushToUsers } from "@/lib/web-push";
 
 type RouteContext = { params: Promise<{ id: string }> };
 type JsonObject = Record<string, unknown>;
@@ -201,6 +203,13 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
   try {
     const transactionResult = await prisma.$transaction(async (tx) => {
       const movementIdByClientKey: Record<string, string> = {};
+      const inventoryLowAlerts: InventoryLowAlertJob[] = [];
+      const stockChanges = new Map<string, {
+        item: { id: string; name: string; unit: string; minimumStock: number };
+        beforeStock: number;
+        afterStock: number;
+        transitionId: string;
+      }>();
       const pond = await tx.pond.findUnique({
         where: { id: pondId },
         select: { id: true, isActive: true },
@@ -310,7 +319,7 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
 
           const item = await tx.inventoryItem.findUnique({
             where: { id: itemId },
-            select: { id: true, unit: true, isActive: true },
+            select: { id: true, name: true, unit: true, isActive: true, minimumStock: true },
           });
           if (!item || !item.isActive) throw new Error("ITEM_NOT_FOUND");
 
@@ -329,7 +338,7 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
 
           const updatedItem = await tx.inventoryItem.findUniqueOrThrow({
             where: { id: item.id },
-            select: { currentStock: true },
+            select: { currentStock: true, minimumStock: true },
           });
           const balanceAfter = Number(updatedItem.currentStock);
           const balanceBefore = direction === "OUT"
@@ -355,7 +364,28 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
           if (typeof rawMovement.clientKey === "string" && rawMovement.clientKey.trim()) {
             movementIdByClientKey[rawMovement.clientKey] = createdMovement.id;
           }
+          const existingChange = stockChanges.get(item.id);
+          if (existingChange) {
+            existingChange.afterStock = balanceAfter;
+            existingChange.transitionId = createdMovement.id;
+            existingChange.item.minimumStock = Number(updatedItem.minimumStock);
+          } else {
+            stockChanges.set(item.id, {
+              item: { id: item.id, name: item.name, unit: item.unit, minimumStock: Number(updatedItem.minimumStock) },
+              beforeStock: balanceBefore,
+              afterStock: balanceAfter,
+              transitionId: createdMovement.id,
+            });
+          }
         }
+      }
+
+      for (const change of stockChanges.values()) {
+        const lowAlert = await createInventoryLowAlertOnCrossing(tx, {
+          ...change,
+          actorId: auth.context.user.id,
+        });
+        if (lowAlert) inventoryLowAlerts.push(lowAlert);
       }
 
       await tx.auditLog.create({
@@ -371,8 +401,22 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
         where: { id: updated.id },
         include: activityInclude,
       });
-      return { data, movementIdByClientKey };
+      return { data, movementIdByClientKey, inventoryLowAlerts };
     });
+
+    for (const alert of transactionResult.inventoryLowAlerts) {
+      if (!alert.userIds.length) continue;
+      try {
+        await sendPushToUsers(alert.userIds, {
+          title: "SMART-POND - Stok Minimum",
+          body: alert.reason.slice(0, 180),
+          url: `/activities/new?reminderEventId=${encodeURIComponent(alert.eventId)}`,
+          tag: `reminder-${alert.eventId}`,
+        });
+      } catch (pushError) {
+        console.error("INVENTORY_LOW_PUSH_ERROR", pushError);
+      }
+    }
 
     return NextResponse.json({ success: true, ...transactionResult });
   } catch (cause) {

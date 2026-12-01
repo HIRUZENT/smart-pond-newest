@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { authorizeApi } from "@/lib/auth/authorization";
 import { apiError, isPrismaUniqueError } from "@/lib/api-response";
 import { getInventoryStatus } from "@/lib/inventory";
+import { createInventoryLowAlertOnCrossing } from "@/lib/inventory-low-alerts";
+import { sendPushToUsers } from "@/lib/web-push";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -94,6 +96,18 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
         data: { name, unit, minimumStock },
       });
 
+      const currentStock = Number(data.currentStock);
+      const previousMinimum = Number(existing.minimumStock);
+      const lowAlert = minimumStock !== previousMinimum
+        ? await createInventoryLowAlertOnCrossing(tx, {
+            item: { id: data.id, name: data.name, unit: data.unit, minimumStock },
+            beforeStock: currentStock,
+            afterStock: currentStock,
+            previouslyLow: currentStock < previousMinimum,
+            transitionId: `THRESHOLD-${data.updatedAt.getTime()}`,
+            actorId: auth.context.user.id,
+          })
+        : null;
       await tx.auditLog.create({
         data: {
           actorId: auth.context.user.id,
@@ -112,16 +126,29 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
           },
         },
       });
-      return data;
+      return { data, lowAlert };
     });
+
+    if (updated.lowAlert?.userIds.length) {
+      try {
+        await sendPushToUsers(updated.lowAlert.userIds, {
+          title: "SMART-POND - Stok Minimum",
+          body: updated.lowAlert.reason.slice(0, 180),
+          url: `/activities/new?reminderEventId=${encodeURIComponent(updated.lowAlert.eventId)}`,
+          tag: `reminder-${updated.lowAlert.eventId}`,
+        });
+      } catch (pushError) {
+        console.error("INVENTORY_LOW_PUSH_ERROR", pushError);
+      }
+    }
 
     return NextResponse.json({
       success: true,
       data: {
-        ...updated,
-        currentStock: Number(updated.currentStock),
-        minimumStock: Number(updated.minimumStock),
-        status: getInventoryStatus(Number(updated.currentStock), Number(updated.minimumStock)),
+        ...updated.data,
+        currentStock: Number(updated.data.currentStock),
+        minimumStock: Number(updated.data.minimumStock),
+        status: getInventoryStatus(Number(updated.data.currentStock), Number(updated.data.minimumStock)),
         movementCount: existing._count.movements,
       },
     });

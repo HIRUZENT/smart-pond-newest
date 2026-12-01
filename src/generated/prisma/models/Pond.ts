@@ -20,8 +20,28 @@ export type PondModel = runtime.Types.Result.DefaultSelection<Prisma.$PondPayloa
 
 export type AggregatePond = {
   _count: PondCountAggregateOutputType | null
+  _avg: PondAvgAggregateOutputType | null
+  _sum: PondSumAggregateOutputType | null
   _min: PondMinAggregateOutputType | null
   _max: PondMaxAggregateOutputType | null
+}
+
+export type PondAvgAggregateOutputType = {
+  phMinimum: runtime.Decimal | null
+  phMaximum: runtime.Decimal | null
+  temperatureMinimum: runtime.Decimal | null
+  temperatureMaximum: runtime.Decimal | null
+  tdsMinimum: runtime.Decimal | null
+  tdsMaximum: runtime.Decimal | null
+}
+
+export type PondSumAggregateOutputType = {
+  phMinimum: runtime.Decimal | null
+  phMaximum: runtime.Decimal | null
+  temperatureMinimum: runtime.Decimal | null
+  temperatureMaximum: runtime.Decimal | null
+  tdsMinimum: runtime.Decimal | null
+  tdsMaximum: runtime.Decimal | null
 }
 
 export type PondMinAggregateOutputType = {
@@ -29,6 +49,12 @@ export type PondMinAggregateOutputType = {
   name: string | null
   description: string | null
   isActive: boolean | null
+  phMinimum: runtime.Decimal | null
+  phMaximum: runtime.Decimal | null
+  temperatureMinimum: runtime.Decimal | null
+  temperatureMaximum: runtime.Decimal | null
+  tdsMinimum: runtime.Decimal | null
+  tdsMaximum: runtime.Decimal | null
   createdById: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -39,6 +65,12 @@ export type PondMaxAggregateOutputType = {
   name: string | null
   description: string | null
   isActive: boolean | null
+  phMinimum: runtime.Decimal | null
+  phMaximum: runtime.Decimal | null
+  temperatureMinimum: runtime.Decimal | null
+  temperatureMaximum: runtime.Decimal | null
+  tdsMinimum: runtime.Decimal | null
+  tdsMaximum: runtime.Decimal | null
   createdById: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -49,6 +81,12 @@ export type PondCountAggregateOutputType = {
   name: number
   description: number
   isActive: number
+  phMinimum: number
+  phMaximum: number
+  temperatureMinimum: number
+  temperatureMaximum: number
+  tdsMinimum: number
+  tdsMaximum: number
   createdById: number
   createdAt: number
   updatedAt: number
@@ -56,11 +94,35 @@ export type PondCountAggregateOutputType = {
 }
 
 
+export type PondAvgAggregateInputType = {
+  phMinimum?: true
+  phMaximum?: true
+  temperatureMinimum?: true
+  temperatureMaximum?: true
+  tdsMinimum?: true
+  tdsMaximum?: true
+}
+
+export type PondSumAggregateInputType = {
+  phMinimum?: true
+  phMaximum?: true
+  temperatureMinimum?: true
+  temperatureMaximum?: true
+  tdsMinimum?: true
+  tdsMaximum?: true
+}
+
 export type PondMinAggregateInputType = {
   id?: true
   name?: true
   description?: true
   isActive?: true
+  phMinimum?: true
+  phMaximum?: true
+  temperatureMinimum?: true
+  temperatureMaximum?: true
+  tdsMinimum?: true
+  tdsMaximum?: true
   createdById?: true
   createdAt?: true
   updatedAt?: true
@@ -71,6 +133,12 @@ export type PondMaxAggregateInputType = {
   name?: true
   description?: true
   isActive?: true
+  phMinimum?: true
+  phMaximum?: true
+  temperatureMinimum?: true
+  temperatureMaximum?: true
+  tdsMinimum?: true
+  tdsMaximum?: true
   createdById?: true
   createdAt?: true
   updatedAt?: true
@@ -81,6 +149,12 @@ export type PondCountAggregateInputType = {
   name?: true
   description?: true
   isActive?: true
+  phMinimum?: true
+  phMaximum?: true
+  temperatureMinimum?: true
+  temperatureMaximum?: true
+  tdsMinimum?: true
+  tdsMaximum?: true
   createdById?: true
   createdAt?: true
   updatedAt?: true
@@ -125,6 +199,18 @@ export type PondAggregateArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: PondAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: PondSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: PondMinAggregateInputType
@@ -155,6 +241,8 @@ export type PondGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
   take?: number
   skip?: number
   _count?: PondCountAggregateInputType | true
+  _avg?: PondAvgAggregateInputType
+  _sum?: PondSumAggregateInputType
   _min?: PondMinAggregateInputType
   _max?: PondMaxAggregateInputType
 }
@@ -164,10 +252,18 @@ export type PondGroupByOutputType = {
   name: string
   description: string | null
   isActive: boolean
+  phMinimum: runtime.Decimal
+  phMaximum: runtime.Decimal
+  temperatureMinimum: runtime.Decimal
+  temperatureMaximum: runtime.Decimal
+  tdsMinimum: runtime.Decimal
+  tdsMaximum: runtime.Decimal
   createdById: string | null
   createdAt: Date
   updatedAt: Date
   _count: PondCountAggregateOutputType | null
+  _avg: PondAvgAggregateOutputType | null
+  _sum: PondSumAggregateOutputType | null
   _min: PondMinAggregateOutputType | null
   _max: PondMaxAggregateOutputType | null
 }
@@ -195,6 +291,12 @@ export type PondWhereInput = {
   name?: Prisma.StringFilter<"Pond"> | string
   description?: Prisma.StringNullableFilter<"Pond"> | string | null
   isActive?: Prisma.BoolFilter<"Pond"> | boolean
+  phMinimum?: Prisma.DecimalFilter<"Pond"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  phMaximum?: Prisma.DecimalFilter<"Pond"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMinimum?: Prisma.DecimalFilter<"Pond"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMaximum?: Prisma.DecimalFilter<"Pond"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMinimum?: Prisma.DecimalFilter<"Pond"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMaximum?: Prisma.DecimalFilter<"Pond"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdById?: Prisma.StringNullableFilter<"Pond"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Pond"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Pond"> | Date | string
@@ -213,6 +315,12 @@ export type PondOrderByWithRelationInput = {
   name?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  phMinimum?: Prisma.SortOrder
+  phMaximum?: Prisma.SortOrder
+  temperatureMinimum?: Prisma.SortOrder
+  temperatureMaximum?: Prisma.SortOrder
+  tdsMinimum?: Prisma.SortOrder
+  tdsMaximum?: Prisma.SortOrder
   createdById?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -235,6 +343,12 @@ export type PondWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.PondWhereInput | Prisma.PondWhereInput[]
   description?: Prisma.StringNullableFilter<"Pond"> | string | null
   isActive?: Prisma.BoolFilter<"Pond"> | boolean
+  phMinimum?: Prisma.DecimalFilter<"Pond"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  phMaximum?: Prisma.DecimalFilter<"Pond"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMinimum?: Prisma.DecimalFilter<"Pond"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMaximum?: Prisma.DecimalFilter<"Pond"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMinimum?: Prisma.DecimalFilter<"Pond"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMaximum?: Prisma.DecimalFilter<"Pond"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdById?: Prisma.StringNullableFilter<"Pond"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Pond"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Pond"> | Date | string
@@ -253,12 +367,20 @@ export type PondOrderByWithAggregationInput = {
   name?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  phMinimum?: Prisma.SortOrder
+  phMaximum?: Prisma.SortOrder
+  temperatureMinimum?: Prisma.SortOrder
+  temperatureMaximum?: Prisma.SortOrder
+  tdsMinimum?: Prisma.SortOrder
+  tdsMaximum?: Prisma.SortOrder
   createdById?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.PondCountOrderByAggregateInput
+  _avg?: Prisma.PondAvgOrderByAggregateInput
   _max?: Prisma.PondMaxOrderByAggregateInput
   _min?: Prisma.PondMinOrderByAggregateInput
+  _sum?: Prisma.PondSumOrderByAggregateInput
 }
 
 export type PondScalarWhereWithAggregatesInput = {
@@ -269,6 +391,12 @@ export type PondScalarWhereWithAggregatesInput = {
   name?: Prisma.StringWithAggregatesFilter<"Pond"> | string
   description?: Prisma.StringNullableWithAggregatesFilter<"Pond"> | string | null
   isActive?: Prisma.BoolWithAggregatesFilter<"Pond"> | boolean
+  phMinimum?: Prisma.DecimalWithAggregatesFilter<"Pond"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  phMaximum?: Prisma.DecimalWithAggregatesFilter<"Pond"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMinimum?: Prisma.DecimalWithAggregatesFilter<"Pond"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMaximum?: Prisma.DecimalWithAggregatesFilter<"Pond"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMinimum?: Prisma.DecimalWithAggregatesFilter<"Pond"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMaximum?: Prisma.DecimalWithAggregatesFilter<"Pond"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdById?: Prisma.StringNullableWithAggregatesFilter<"Pond"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Pond"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Pond"> | Date | string
@@ -279,6 +407,12 @@ export type PondCreateInput = {
   name: string
   description?: string | null
   isActive?: boolean
+  phMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  phMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
   createdBy?: Prisma.UserCreateNestedOneWithoutPondsCreatedInput
@@ -296,6 +430,12 @@ export type PondUncheckedCreateInput = {
   name: string
   description?: string | null
   isActive?: boolean
+  phMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  phMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -313,6 +453,12 @@ export type PondUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  phMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  phMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.UserUpdateOneWithoutPondsCreatedNestedInput
@@ -330,6 +476,12 @@ export type PondUncheckedUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  phMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  phMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -347,6 +499,12 @@ export type PondCreateManyInput = {
   name: string
   description?: string | null
   isActive?: boolean
+  phMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  phMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -357,6 +515,12 @@ export type PondUpdateManyMutationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  phMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  phMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -366,6 +530,12 @@ export type PondUncheckedUpdateManyInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  phMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  phMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -392,9 +562,24 @@ export type PondCountOrderByAggregateInput = {
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  phMinimum?: Prisma.SortOrder
+  phMaximum?: Prisma.SortOrder
+  temperatureMinimum?: Prisma.SortOrder
+  temperatureMaximum?: Prisma.SortOrder
+  tdsMinimum?: Prisma.SortOrder
+  tdsMaximum?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type PondAvgOrderByAggregateInput = {
+  phMinimum?: Prisma.SortOrder
+  phMaximum?: Prisma.SortOrder
+  temperatureMinimum?: Prisma.SortOrder
+  temperatureMaximum?: Prisma.SortOrder
+  tdsMinimum?: Prisma.SortOrder
+  tdsMaximum?: Prisma.SortOrder
 }
 
 export type PondMaxOrderByAggregateInput = {
@@ -402,6 +587,12 @@ export type PondMaxOrderByAggregateInput = {
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  phMinimum?: Prisma.SortOrder
+  phMaximum?: Prisma.SortOrder
+  temperatureMinimum?: Prisma.SortOrder
+  temperatureMaximum?: Prisma.SortOrder
+  tdsMinimum?: Prisma.SortOrder
+  tdsMaximum?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -412,9 +603,24 @@ export type PondMinOrderByAggregateInput = {
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  phMinimum?: Prisma.SortOrder
+  phMaximum?: Prisma.SortOrder
+  temperatureMinimum?: Prisma.SortOrder
+  temperatureMaximum?: Prisma.SortOrder
+  tdsMinimum?: Prisma.SortOrder
+  tdsMaximum?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type PondSumOrderByAggregateInput = {
+  phMinimum?: Prisma.SortOrder
+  phMaximum?: Prisma.SortOrder
+  temperatureMinimum?: Prisma.SortOrder
+  temperatureMaximum?: Prisma.SortOrder
+  tdsMinimum?: Prisma.SortOrder
+  tdsMaximum?: Prisma.SortOrder
 }
 
 export type PondScalarRelationFilter = {
@@ -467,6 +673,14 @@ export type PondUncheckedUpdateManyWithoutCreatedByNestedInput = {
   update?: Prisma.PondUpdateWithWhereUniqueWithoutCreatedByInput | Prisma.PondUpdateWithWhereUniqueWithoutCreatedByInput[]
   updateMany?: Prisma.PondUpdateManyWithWhereWithoutCreatedByInput | Prisma.PondUpdateManyWithWhereWithoutCreatedByInput[]
   deleteMany?: Prisma.PondScalarWhereInput | Prisma.PondScalarWhereInput[]
+}
+
+export type DecimalFieldUpdateOperationsInput = {
+  set?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  increment?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  decrement?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  multiply?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
 export type PondCreateNestedOneWithoutDevicesInput = {
@@ -576,6 +790,12 @@ export type PondCreateWithoutCreatedByInput = {
   name: string
   description?: string | null
   isActive?: boolean
+  phMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  phMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
   devices?: Prisma.DeviceCreateNestedManyWithoutPondInput
@@ -592,6 +812,12 @@ export type PondUncheckedCreateWithoutCreatedByInput = {
   name: string
   description?: string | null
   isActive?: boolean
+  phMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  phMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
   devices?: Prisma.DeviceUncheckedCreateNestedManyWithoutPondInput
@@ -637,6 +863,12 @@ export type PondScalarWhereInput = {
   name?: Prisma.StringFilter<"Pond"> | string
   description?: Prisma.StringNullableFilter<"Pond"> | string | null
   isActive?: Prisma.BoolFilter<"Pond"> | boolean
+  phMinimum?: Prisma.DecimalFilter<"Pond"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  phMaximum?: Prisma.DecimalFilter<"Pond"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMinimum?: Prisma.DecimalFilter<"Pond"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMaximum?: Prisma.DecimalFilter<"Pond"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMinimum?: Prisma.DecimalFilter<"Pond"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMaximum?: Prisma.DecimalFilter<"Pond"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdById?: Prisma.StringNullableFilter<"Pond"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Pond"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Pond"> | Date | string
@@ -647,6 +879,12 @@ export type PondCreateWithoutDevicesInput = {
   name: string
   description?: string | null
   isActive?: boolean
+  phMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  phMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
   createdBy?: Prisma.UserCreateNestedOneWithoutPondsCreatedInput
@@ -663,6 +901,12 @@ export type PondUncheckedCreateWithoutDevicesInput = {
   name: string
   description?: string | null
   isActive?: boolean
+  phMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  phMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -695,6 +939,12 @@ export type PondUpdateWithoutDevicesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  phMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  phMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.UserUpdateOneWithoutPondsCreatedNestedInput
@@ -711,6 +961,12 @@ export type PondUncheckedUpdateWithoutDevicesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  phMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  phMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -727,6 +983,12 @@ export type PondCreateWithoutWaterReadingsInput = {
   name: string
   description?: string | null
   isActive?: boolean
+  phMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  phMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
   createdBy?: Prisma.UserCreateNestedOneWithoutPondsCreatedInput
@@ -743,6 +1005,12 @@ export type PondUncheckedCreateWithoutWaterReadingsInput = {
   name: string
   description?: string | null
   isActive?: boolean
+  phMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  phMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -775,6 +1043,12 @@ export type PondUpdateWithoutWaterReadingsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  phMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  phMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.UserUpdateOneWithoutPondsCreatedNestedInput
@@ -791,6 +1065,12 @@ export type PondUncheckedUpdateWithoutWaterReadingsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  phMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  phMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -807,6 +1087,12 @@ export type PondCreateWithoutDeviceMetricReadingsInput = {
   name: string
   description?: string | null
   isActive?: boolean
+  phMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  phMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
   createdBy?: Prisma.UserCreateNestedOneWithoutPondsCreatedInput
@@ -823,6 +1109,12 @@ export type PondUncheckedCreateWithoutDeviceMetricReadingsInput = {
   name: string
   description?: string | null
   isActive?: boolean
+  phMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  phMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -855,6 +1147,12 @@ export type PondUpdateWithoutDeviceMetricReadingsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  phMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  phMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.UserUpdateOneWithoutPondsCreatedNestedInput
@@ -871,6 +1169,12 @@ export type PondUncheckedUpdateWithoutDeviceMetricReadingsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  phMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  phMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -887,6 +1191,12 @@ export type PondCreateWithoutReminderRulesInput = {
   name: string
   description?: string | null
   isActive?: boolean
+  phMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  phMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
   createdBy?: Prisma.UserCreateNestedOneWithoutPondsCreatedInput
@@ -903,6 +1213,12 @@ export type PondUncheckedCreateWithoutReminderRulesInput = {
   name: string
   description?: string | null
   isActive?: boolean
+  phMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  phMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -935,6 +1251,12 @@ export type PondUpdateWithoutReminderRulesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  phMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  phMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.UserUpdateOneWithoutPondsCreatedNestedInput
@@ -951,6 +1273,12 @@ export type PondUncheckedUpdateWithoutReminderRulesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  phMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  phMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -967,6 +1295,12 @@ export type PondCreateWithoutReminderEventsInput = {
   name: string
   description?: string | null
   isActive?: boolean
+  phMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  phMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
   createdBy?: Prisma.UserCreateNestedOneWithoutPondsCreatedInput
@@ -983,6 +1317,12 @@ export type PondUncheckedCreateWithoutReminderEventsInput = {
   name: string
   description?: string | null
   isActive?: boolean
+  phMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  phMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1015,6 +1355,12 @@ export type PondUpdateWithoutReminderEventsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  phMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  phMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.UserUpdateOneWithoutPondsCreatedNestedInput
@@ -1031,6 +1377,12 @@ export type PondUncheckedUpdateWithoutReminderEventsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  phMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  phMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1047,6 +1399,12 @@ export type PondCreateWithoutActivitiesInput = {
   name: string
   description?: string | null
   isActive?: boolean
+  phMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  phMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
   createdBy?: Prisma.UserCreateNestedOneWithoutPondsCreatedInput
@@ -1063,6 +1421,12 @@ export type PondUncheckedCreateWithoutActivitiesInput = {
   name: string
   description?: string | null
   isActive?: boolean
+  phMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  phMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1095,6 +1459,12 @@ export type PondUpdateWithoutActivitiesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  phMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  phMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.UserUpdateOneWithoutPondsCreatedNestedInput
@@ -1111,6 +1481,12 @@ export type PondUncheckedUpdateWithoutActivitiesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  phMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  phMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1127,6 +1503,12 @@ export type PondCreateWithoutFeederExecutionsInput = {
   name: string
   description?: string | null
   isActive?: boolean
+  phMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  phMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
   createdBy?: Prisma.UserCreateNestedOneWithoutPondsCreatedInput
@@ -1143,6 +1525,12 @@ export type PondUncheckedCreateWithoutFeederExecutionsInput = {
   name: string
   description?: string | null
   isActive?: boolean
+  phMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  phMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1175,6 +1563,12 @@ export type PondUpdateWithoutFeederExecutionsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  phMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  phMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.UserUpdateOneWithoutPondsCreatedNestedInput
@@ -1191,6 +1585,12 @@ export type PondUncheckedUpdateWithoutFeederExecutionsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  phMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  phMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1207,6 +1607,12 @@ export type PondCreateManyCreatedByInput = {
   name: string
   description?: string | null
   isActive?: boolean
+  phMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  phMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMinimum?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMaximum?: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1216,6 +1622,12 @@ export type PondUpdateWithoutCreatedByInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  phMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  phMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   devices?: Prisma.DeviceUpdateManyWithoutPondNestedInput
@@ -1232,6 +1644,12 @@ export type PondUncheckedUpdateWithoutCreatedByInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  phMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  phMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   devices?: Prisma.DeviceUncheckedUpdateManyWithoutPondNestedInput
@@ -1248,6 +1666,12 @@ export type PondUncheckedUpdateManyWithoutCreatedByInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  phMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  phMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  temperatureMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMinimum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tdsMaximum?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1342,6 +1766,12 @@ export type PondSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   name?: boolean
   description?: boolean
   isActive?: boolean
+  phMinimum?: boolean
+  phMaximum?: boolean
+  temperatureMinimum?: boolean
+  temperatureMaximum?: boolean
+  tdsMinimum?: boolean
+  tdsMaximum?: boolean
   createdById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1363,12 +1793,18 @@ export type PondSelectScalar = {
   name?: boolean
   description?: boolean
   isActive?: boolean
+  phMinimum?: boolean
+  phMaximum?: boolean
+  temperatureMinimum?: boolean
+  temperatureMaximum?: boolean
+  tdsMinimum?: boolean
+  tdsMaximum?: boolean
   createdById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type PondOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "isActive" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["pond"]>
+export type PondOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "isActive" | "phMinimum" | "phMaximum" | "temperatureMinimum" | "temperatureMaximum" | "tdsMinimum" | "tdsMaximum" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["pond"]>
 export type PondInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   createdBy?: boolean | Prisma.Pond$createdByArgs<ExtArgs>
   devices?: boolean | Prisma.Pond$devicesArgs<ExtArgs>
@@ -1398,6 +1834,12 @@ export type $PondPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     name: string
     description: string | null
     isActive: boolean
+    phMinimum: runtime.Decimal
+    phMaximum: runtime.Decimal
+    temperatureMinimum: runtime.Decimal
+    temperatureMaximum: runtime.Decimal
+    tdsMinimum: runtime.Decimal
+    tdsMaximum: runtime.Decimal
     createdById: string | null
     createdAt: Date
     updatedAt: Date
@@ -1782,6 +2224,12 @@ export interface PondFieldRefs {
   readonly name: Prisma.FieldRef<"Pond", 'String'>
   readonly description: Prisma.FieldRef<"Pond", 'String'>
   readonly isActive: Prisma.FieldRef<"Pond", 'Boolean'>
+  readonly phMinimum: Prisma.FieldRef<"Pond", 'Decimal'>
+  readonly phMaximum: Prisma.FieldRef<"Pond", 'Decimal'>
+  readonly temperatureMinimum: Prisma.FieldRef<"Pond", 'Decimal'>
+  readonly temperatureMaximum: Prisma.FieldRef<"Pond", 'Decimal'>
+  readonly tdsMinimum: Prisma.FieldRef<"Pond", 'Decimal'>
+  readonly tdsMaximum: Prisma.FieldRef<"Pond", 'Decimal'>
   readonly createdById: Prisma.FieldRef<"Pond", 'String'>
   readonly createdAt: Prisma.FieldRef<"Pond", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Pond", 'DateTime'>

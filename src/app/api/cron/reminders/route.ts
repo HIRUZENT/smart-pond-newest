@@ -131,17 +131,10 @@ export async function GET(
         take: 100,
 
         include: {
-          assignedTo: {
-            select: {
-              name: true,
-            },
-          },
-
-          pond: {
-            select: {
-              name: true,
-            },
-          },
+          assignedTo: { select: { id: true, name: true } },
+          pond: { select: { id: true, name: true } },
+          feederDevice: { select: { id: true, name: true, deviceCode: true, feederDoseGramsPerThrow: true, type: true, isActive: true } },
+          feedItem: { select: { id: true, name: true, unit: true, currentStock: true } },
         },
       });
 
@@ -157,6 +150,14 @@ export async function GET(
 
     for (const rule of dueRules) {
       if (!rule.nextRunAt) {
+        skipped++;
+        continue;
+      }
+
+      // Auto-Feeder schedules are saved by IF-3 but not dispatched in this
+      // application-integration phase. Firebase transport, device auth, and
+      // execution callbacks will be implemented in the IoT phase.
+      if (rule.actionMode === "AUTOMATIC") {
         skipped++;
         continue;
       }
@@ -263,6 +264,15 @@ export async function GET(
                   assignedToNameSnapshot:
                     rule.assignedTo?.name ?? null,
 
+                  feederDeviceIdSnapshot: rule.feederDevice?.id ?? null,
+                  feederDeviceCodeSnapshot: rule.feederDevice?.deviceCode ?? null,
+                  feederDeviceNameSnapshot: rule.feederDevice?.name ?? null,
+                  feedItemIdSnapshot: rule.feedItem?.id ?? null,
+                  feedItemNameSnapshot: rule.feedItem?.name ?? null,
+                  feedItemUnitSnapshot: rule.feedItem?.unit ?? null,
+                  throwCountSnapshot: rule.throwCount,
+                  doseGramsSnapshot: rule.feederDevice?.feederDoseGramsPerThrow ?? null,
+
                   reason,
 
                   occurredAt: scheduledAt,
@@ -275,24 +285,12 @@ export async function GET(
             // BUAT PENERIMA
             // ====================================
 
-            const recipientIds =
-              await createReminderRecipients(
-                tx,
-                event.id,
-                {
-                  assignedToId: rule.assignedToId,
+            const recipientIds = await createReminderRecipients(tx, event.id, {
+              assignedToId: rule.assignedToId,
+              createdById: rule.createdById,
+            });
 
-                  createdById: rule.createdById,
-                }
-              );
-
-            return {
-              eventId: event.id,
-
-              reason: event.reason,
-
-              recipientIds,
-            };
+            return { eventId: event.id, reason: event.reason, recipientIds };
           }
         );
 
@@ -308,9 +306,7 @@ export async function GET(
       // PERIKSA PENERIMA
       // ==========================================
 
-      if (
-        transactionResult.recipientIds.length === 0
-      ) {
+      if (transactionResult.recipientIds.length === 0) {
         withoutRecipient++;
         continue;
       }
@@ -326,7 +322,7 @@ export async function GET(
         body:
           transactionResult.reason.slice(0, 180),
 
-        url: "/notifications",
+        url: `/activities/new?reminderEventId=${encodeURIComponent(transactionResult.eventId)}`,
 
         tag:
           `reminder-${transactionResult.eventId}`,
@@ -395,9 +391,6 @@ export async function GET(
       error
     );
 
-    return apiError(
-      "Gagal menjalankan scheduler pengingat.",
-      500
-    );
+    return apiError("Gagal menjalankan scheduler pengingat.", 500);
   }
 }

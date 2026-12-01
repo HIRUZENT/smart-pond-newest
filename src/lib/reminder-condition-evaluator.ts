@@ -351,8 +351,24 @@ async function evaluateDeviceMetricRules(
           );
 
     if (!ruleMatched) {
+      if (rule.lastTriggeredAt) {
+        await tx.reminderRule.updateMany({
+          where: { id: rule.id, lastTriggeredAt: rule.lastTriggeredAt },
+          data: { lastTriggeredAt: null },
+        });
+      }
       continue;
     }
+
+    // One event per abnormal episode. Keep the rule latched while the
+    // condition remains abnormal; reset only after a later reading returns
+    // the full rule to normal.
+    if (rule.lastTriggeredAt) continue;
+    const claimed = await tx.reminderRule.updateMany({
+      where: { id: rule.id, lastTriggeredAt: null },
+      data: { lastTriggeredAt: reading.measuredAt },
+    });
+    if (claimed.count !== 1) continue;
 
     const matchedDetails = evaluatedGroups
       .flatMap((group) => group.conditions)
@@ -448,7 +464,7 @@ async function evaluateDeviceMetricRules(
 
           body: event.reason.slice(0, 180),
 
-          url: "/notifications",
+          url: `/activities/new?reminderEventId=${encodeURIComponent(event.id)}`,
 
           tag: `reminder-${event.id}`,
         },
@@ -612,8 +628,21 @@ async function evaluateLegacyWaterQualityRules(
       reading.value > Number(rule.maximumValue);
 
     if (!below && !above) {
+      if (rule.lastTriggeredAt) {
+        await tx.reminderRule.updateMany({
+          where: { id: rule.id, lastTriggeredAt: rule.lastTriggeredAt },
+          data: { lastTriggeredAt: null },
+        });
+      }
       continue;
     }
+
+    if (rule.lastTriggeredAt) continue;
+    const claimed = await tx.reminderRule.updateMany({
+      where: { id: rule.id, lastTriggeredAt: null },
+      data: { lastTriggeredAt: reading.measuredAt },
+    });
+    if (claimed.count !== 1) continue;
 
     const eventKey =
       `WATER_QUALITY:${rule.id}:${reading.id}`;
@@ -682,7 +711,7 @@ async function evaluateLegacyWaterQualityRules(
 
           body: event.reason.slice(0, 180),
 
-          url: "/notifications",
+          url: `/activities/new?reminderEventId=${encodeURIComponent(event.id)}`,
 
           tag: `reminder-${event.id}`,
         },

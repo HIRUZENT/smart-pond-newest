@@ -317,13 +317,14 @@ function getScheduleSummary(rule: ReminderRule) {
     return `Satu kali · ${formatDate(rule.scheduledAt)}`;
   }
 
+  if (interval === 10080) {
+    const weekday = new Intl.DateTimeFormat("id-ID", { weekday: "long", timeZone: "Asia/Jakarta" }).format(new Date(rule.scheduledAt));
+    return `Setiap ${weekday} pukul ${time} WIB`;
+  }
+
   if (interval % 1440 === 0) {
     const days = interval / 1440;
-
-    if (days === 1) {
-      return `Setiap hari pukul ${time} WIB`;
-    }
-
+    if (days === 1) return `Setiap hari pukul ${time} WIB`;
     return `Setiap ${days} hari sekali pukul ${time} WIB`;
   }
 

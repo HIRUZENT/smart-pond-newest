@@ -22,6 +22,19 @@ export async function authorizeApi(
     };
   }
 
+  if (context.user.mustChangePassword) {
+    return {
+      ok: false as const,
+      response: NextResponse.json(
+        {
+          success: false,
+          message: "Anda harus mengganti password terlebih dahulu.",
+        },
+        { status: 403 }
+      ),
+    };
+  }
+
   if (
     allowedRoles &&
     !allowedRoles.includes(context.user.role as AppRole)

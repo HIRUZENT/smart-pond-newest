@@ -61,6 +61,10 @@ export type ReminderContext = {
   minimumStockAtTrigger: string | null;
   unitAtTrigger: string | null;
   instruction: string | null;
+  assignedToId: string | null;
+  assignedToName: string | null;
+  triggerItemId: string | null;
+  inventoryActions: Array<{ itemId: string; itemName: string; direction: "IN" | "OUT"; quantity: string; note: string }>;
 };
 
 type MovementRow = {
@@ -73,7 +77,15 @@ type MovementRow = {
   savedMovementId?: string;
 };
 
-type ActivityRow = {
+type ExpenseDraft = {
+  id: string;
+  category: string;
+  amount: string;
+  spentAt: string;
+  description: string;
+};
+
+export type ActivityRow = {
   id: string;
   pondId: string;
   title: string;
@@ -185,6 +197,9 @@ type Props = {
   initialPondId: string;
   initialReminder: ReminderContext | null;
   currentUserId: string;
+  initialActivityId?: string;
+  initialInventoryItemId?: string;
+  returnTo?: string;
   view?: "list" | "form";
 };
 
@@ -241,17 +256,23 @@ function createEmptyForm(
   const now = localDateTimeValue();
   const [activityDate, startTime] = now.split("T");
   return {
-    title: reminder ? "Tindak Lanjut Kondisi Kolam" : "",
+    title: reminder
+      ? reminder.maintenanceTask ?? (reminder.itemName ? `Pengadaan ${reminder.itemName}` : reminder.parameter ? `Tindak Lanjut ${reminder.parameter}` : "Tindak Lanjut Pengingat")
+      : "",
     pondId: reminder?.pondId ?? pondId,
-    activityType: reminder ? "FOLLOW_UP" : "OTHER",
+    activityType: reminder?.triggerType === "INVENTORY_LOW"
+      ? "INVENTORY_ADJUSTMENT"
+      : reminder?.parameter
+        ? "WATER_QUALITY_CHECK"
+        : reminder ? "FOLLOW_UP" : "OTHER",
     activityDate,
     startTime,
-    completedAt: now,
-    status: "COMPLETED",
+    completedAt: reminder ? "" : now,
+    status: reminder ? "TODO" : "COMPLETED",
     instruction: reminder?.instruction ?? "",
-    responsibleTarget: "",
-    description: "",
-    assignedToId: "",
+    responsibleTarget: reminder?.assignedToId ? `USER:${reminder.assignedToId}` : "",
+    description: reminder?.reason ?? "",
+    assignedToId: reminder?.assignedToId ?? "",
     performedById: "",
     responsibleDeviceId: "",
     performedAt: "",
@@ -259,15 +280,17 @@ function createEmptyForm(
     result: "",
   };
 }
-function newMovement(): MovementRow {
-  return {
-    id: crypto.randomUUID(),
-    itemId: "",
-    direction: "OUT",
-    quantity: "",
-    note: "",
-    file: null,
-  };
+function newMovement(
+  direction: "IN" | "OUT" = "OUT",
+  itemId = "",
+  quantity = "",
+  note = "",
+): MovementRow {
+  return { id: crypto.randomUUID(), itemId, direction, quantity, note, file: null };
+}
+
+function newExpense(): ExpenseDraft {
+  return { id: crypto.randomUUID(), category: "OTHER", amount: "", spentAt: localDateTimeValue(), description: "" };
 }
 
 function formatDateTime(value: string | null | undefined): string {
@@ -354,6 +377,9 @@ export default function ActivitiesWorkspace({
   initialPondId,
   initialReminder,
   currentUserId,
+  initialActivityId,
+  initialInventoryItemId,
+  returnTo,
   view = "list",
 }: Props) {
   const router = useRouter();
@@ -376,7 +402,17 @@ export default function ActivitiesWorkspace({
     ...createEmptyForm(initialPondId, initialReminder),
     performedById: currentUserId,
   }));
-  const [movements, setMovements] = useState<MovementRow[]>(() => initialReminder ? [newMovement(), newMovement()] : []);
+  const [movements, setMovements] = useState<MovementRow[]>(() => {
+    if (initialReminder?.inventoryActions?.length) {
+      return initialReminder.inventoryActions.map((action) => newMovement(action.direction, action.itemId, action.quantity, action.note));
+    }
+    if (initialReminder?.triggerType === "INVENTORY_LOW" && initialReminder.triggerItemId) {
+      return [newMovement("IN", initialReminder.triggerItemId, "", "Pengisian ulang setelah peringatan stok minimum")];
+    }
+    if (initialInventoryItemId) return [newMovement("IN", initialInventoryItemId, "", "Pemasukan barang melalui detail persediaan")];
+    return [];
+  });
+  const [expenseRows, setExpenseRows] = useState<ExpenseDraft[]>([]);
 
   const load = useCallback(async (signal?: AbortSignal) => {
     try {
@@ -468,9 +504,11 @@ export default function ActivitiesWorkspace({
 
   function closeForm() {
     if (view === "form") {
-      const destination = initialPondId
-        ? `/activities?pondId=${encodeURIComponent(initialPondId)}`
-        : "/activities";
+      const destination = returnTo === "/operations"
+        ? "/operations"
+        : initialPondId
+          ? `/activities?pondId=${encodeURIComponent(initialPondId)}`
+          : "/activities";
       router.push(destination);
       return;
     }
@@ -480,6 +518,7 @@ export default function ActivitiesWorkspace({
     setEditingRow(null);
     setForm({ ...createEmptyForm(initialPondId, initialReminder), performedById: currentUserId });
     setMovements([]);
+    setExpenseRows([]);
   }
 
   function startCreate() {
@@ -499,6 +538,7 @@ export default function ActivitiesWorkspace({
     setForm({ ...createEmptyForm(initialPondId, initialReminder), performedById: currentUserId });
     // The reference UI starts with two editable inventory rows.
     setMovements([newMovement(), newMovement()]);
+    setExpenseRows([]);
     setShowForm(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -539,9 +579,70 @@ export default function ActivitiesWorkspace({
     });
     // Existing ledger rows are immutable; only new movements can be appended.
     setMovements([]);
+    setExpenseRows((row.expenses ?? []).map((expense) => ({
+      id: crypto.randomUUID(),
+      category: expense.category,
+      amount: String(expense.amount),
+      spentAt: toLocalDateTime(expense.spentAt),
+      description: expense.description ?? "",
+    })));
     setShowForm(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
+
+  useEffect(() => {
+    if (!initialActivityId) return;
+    let active = true;
+    (async () => {
+      try {
+        const response = await fetch(`/api/activities/${encodeURIComponent(initialActivityId)}`, { cache: "no-store" });
+        const json = await response.json() as ApiResponse<ActivityRow>;
+        if (!response.ok || !json.success || !json.data) throw new Error(json.message || "Aktivitas tidak ditemukan.");
+        if (!active) return;
+        const row = json.data;
+        if (row.source === "AUTOMATIC" || row.feederExecution) {
+          setSelectedDetail(row);
+          setShowForm(false);
+          return;
+        }
+        setEditingId(row.id);
+        setEditingRow(row);
+        const localStart = toLocalDateTime(row.activityAt);
+        const target = row.responsibleDeviceId
+          ? `DEVICE:${row.responsibleDeviceId}`
+          : row.status === "TODO"
+            ? row.assignedToId ? `USER:${row.assignedToId}` : ""
+            : row.performedById ? `USER:${row.performedById}` : "";
+        setForm({
+          title: row.title,
+          pondId: row.pondId,
+          activityType: row.activityType,
+          activityDate: localStart.split("T")[0] ?? "",
+          startTime: localStart.split("T")[1] ?? "",
+          completedAt: toLocalDateTime(row.completedAt),
+          status: row.status as ActivityForm["status"],
+          instruction: row.instruction ?? "",
+          responsibleTarget: target,
+          description: row.description ?? "",
+          assignedToId: row.assignedToId ?? "",
+          performedById: row.performedById ?? "",
+          responsibleDeviceId: row.responsibleDeviceId ?? "",
+          performedAt: toLocalDateTime(row.performedAt),
+          actionTaken: row.actionTaken ?? "",
+          result: row.result ?? "",
+        });
+        setExpenseRows((row.expenses ?? []).map((expense) => ({
+          id: crypto.randomUUID(), category: expense.category, amount: String(expense.amount),
+          spentAt: toLocalDateTime(expense.spentAt), description: expense.description ?? "",
+        })));
+        setMovements([]);
+        setShowForm(true);
+      } catch (cause) {
+        if (active) setError(cause instanceof Error ? cause.message : "Gagal membuka detail aktivitas.");
+      }
+    })();
+    return () => { active = false; };
+  }, [initialActivityId]);
 
   async function saveActivity(event?: FormEvent<HTMLFormElement>) {
     event?.preventDefault();
@@ -573,9 +674,16 @@ export default function ActivitiesWorkspace({
       return;
     }
 
-    const movementRows = status === "TODO" ? [] : movements.filter((movement) =>
+    const movementRows = status !== "COMPLETED" ? [] : movements.filter((movement) =>
       movement.itemId !== "" || movement.quantity.trim() !== "" || movement.file !== null,
     );
+    const activeExpenses = status === "TODO" ? [] : expenseRows.filter((expense) => expense.amount.trim() !== "" || expense.description.trim() !== "");
+    for (const expense of activeExpenses) {
+      if (!Number.isFinite(Number(expense.amount)) || Number(expense.amount) <= 0 || !toIso(expense.spentAt)) {
+        setError("Setiap pengeluaran harus memiliki kategori, nominal lebih dari nol, dan waktu pengeluaran yang valid.");
+        return;
+      }
+    }
     const newMovementRows = movementRows.filter((movement) => !movement.savedMovementId);
     for (const movement of movementRows) {
       const quantity = Number(movement.quantity);
@@ -592,7 +700,11 @@ export default function ActivitiesWorkspace({
     const payload = {
       title: form.title.trim(),
       pondId: form.pondId,
-      activityType: initialReminder && !editingId ? "FOLLOW_UP" : inferActivityType(form.title),
+      activityType: editingId && editingRow
+        ? editingRow.activityType
+        : initialReminder && !editingId
+          ? form.activityType
+          : inferActivityType(form.title),
       activityAt,
       status,
       reminderEventId: editingId ? undefined : initialReminder?.id ?? null,
@@ -605,6 +717,12 @@ export default function ActivitiesWorkspace({
       completedAt,
       actionTaken: form.actionTaken.trim() || null,
       result: form.result.trim() || null,
+      expenses: activeExpenses.map((expense) => ({
+        category: expense.category,
+        amount: Number(expense.amount),
+        spentAt: toIso(expense.spentAt),
+        description: expense.description.trim() || null,
+      })),
       inventoryMovements: newMovementRows.map((movement) => ({
         clientKey: movement.id,
         itemId: movement.itemId,
@@ -666,6 +784,7 @@ export default function ActivitiesWorkspace({
         setSuccess("Catatan aktivitas sudah tersimpan. Ada lampiran yang belum berhasil diunggah; periksa kembali lalu tekan Simpan Catatan Aktivitas untuk mencoba lagi.");
       } else {
         closeForm();
+        setExpenseRows([]);
         setSuccess(status === "TODO" ? "Arahan aktivitas berhasil disimpan." : "Catatan aktivitas berhasil disimpan.");
       }
     } catch (cause) {
@@ -845,30 +964,65 @@ export default function ActivitiesWorkspace({
 
               <div className="space-y-2 md:col-span-3">
                 <span className="block text-sm font-medium text-slate-700">Status Penanganan Lapangan Saat Ini <span className="text-red-500">*</span></span>
-                <div className="grid max-w-[460px] grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setForm((current) => ({ ...current, status: "COMPLETED", completedAt: current.completedAt || localDateTimeValue() }))}
-                    className={`flex h-10 items-center justify-center gap-2 rounded-lg border text-sm font-medium transition ${form.status === "COMPLETED" ? "border-emerald-500 bg-emerald-50 text-emerald-700" : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"}`}
-                  >
-                    <span className={`size-3 rounded-full border-2 ${form.status === "COMPLETED" ? "border-emerald-600 bg-emerald-600 ring-2 ring-emerald-100" : "border-slate-400"}`} />
-                    Selesai
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setForm((current) => ({ ...current, status: "TODO", completedAt: "" }))}
-                    className={`flex h-10 items-center justify-center gap-2 rounded-lg border text-sm font-medium transition ${form.status !== "COMPLETED" ? "border-blue-500 bg-blue-50 text-blue-700" : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"}`}
-                  >
-                    <span className={`size-3 rounded-full border-2 ${form.status !== "COMPLETED" ? "border-blue-600 bg-blue-600 ring-2 ring-blue-100" : "border-slate-400"}`} />
-                    Untuk Dilakukan
-                  </button>
+                <div className="grid max-w-[720px] grid-cols-1 gap-2 sm:grid-cols-3">
+                  {ACTIVITY_STATUSES.map((statusOption) => {
+                    const selected = form.status === statusOption.value;
+                    const selectedClass = statusOption.value === "COMPLETED"
+                      ? "border-emerald-500 bg-emerald-50 text-emerald-700"
+                      : statusOption.value === "IN_PROGRESS"
+                        ? "border-blue-500 bg-blue-50 text-blue-700"
+                        : "border-slate-500 bg-slate-100 text-slate-700";
+                    const selectedDotClass = statusOption.value === "COMPLETED"
+                      ? "border-emerald-600 bg-emerald-600 ring-2 ring-emerald-100"
+                      : statusOption.value === "IN_PROGRESS"
+                        ? "border-blue-600 bg-blue-600 ring-2 ring-blue-100"
+                        : "border-slate-600 bg-slate-600 ring-2 ring-slate-200";
+                    return (
+                      <button key={statusOption.value} type="button" onClick={() => setForm((current) => ({
+                        ...current,
+                        status: statusOption.value,
+                        completedAt: statusOption.value === "COMPLETED" ? current.completedAt || localDateTimeValue() : "",
+                      }))} className={`flex h-10 items-center justify-center gap-2 rounded-lg border text-sm font-medium transition ${selected ? selectedClass : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"}`}>
+                        <span className={`size-3 rounded-full border-2 ${selected ? selectedDotClass : "border-slate-400"}`} />
+                        {statusOption.label}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </div>
           </section>
 
           <section className="space-y-3 border-t border-slate-100 pt-5">
-            <SectionHeading number="2" title="Pengeluaran & Pemasukan Barang Operasional" />
+            <SectionHeading number="2" title="Pengeluaran Biaya Operasional" />
+            <p className="text-xs text-slate-500">Bagian ini untuk pengeluaran uang. Pemasukan/pengeluaran barang dicatat terpisah pada mutasi persediaan di bawah.</p>
+            <div className="space-y-2 rounded-xl border border-slate-200 bg-[#f7f6f5] p-3 sm:p-4">
+              {expenseRows.map((expense) => (
+                <div key={expense.id} className="grid gap-2 rounded-lg border border-slate-200 bg-white p-3 md:grid-cols-[1fr_0.8fr_1fr_1.2fr_auto] md:items-end">
+                  <Field label="Kategori Pengeluaran">
+                    <select value={expense.category} disabled={form.status === "TODO"} onChange={(event) => setExpenseRows((current) => current.map((row) => row.id === expense.id ? { ...row, category: event.target.value } : row))} className={inputClass}>
+                      {EXPENSE_CATEGORIES.map((category) => <option key={category.value} value={category.value}>{category.label}</option>)}
+                    </select>
+                  </Field>
+                  <Field label="Nominal (Rp)">
+                    <input type="number" min="0.01" step="0.01" value={expense.amount} disabled={form.status === "TODO"} onChange={(event) => setExpenseRows((current) => current.map((row) => row.id === expense.id ? { ...row, amount: event.target.value } : row))} className={inputClass} placeholder="0" />
+                  </Field>
+                  <Field label="Waktu Pengeluaran">
+                    <input type="datetime-local" value={expense.spentAt} disabled={form.status === "TODO"} onChange={(event) => setExpenseRows((current) => current.map((row) => row.id === expense.id ? { ...row, spentAt: event.target.value } : row))} className={inputClass} />
+                  </Field>
+                  <Field label="Keterangan">
+                    <input value={expense.description} disabled={form.status === "TODO"} onChange={(event) => setExpenseRows((current) => current.map((row) => row.id === expense.id ? { ...row, description: event.target.value } : row))} className={inputClass} placeholder="Keterangan pengeluaran" />
+                  </Field>
+                  <button type="button" disabled={form.status === "TODO"} onClick={() => setExpenseRows((current) => current.filter((row) => row.id !== expense.id))} className="mb-1 rounded-md p-2 text-slate-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-30" aria-label="Hapus pengeluaran"><Trash2 size={15} /></button>
+                </div>
+              ))}
+              <button type="button" disabled={form.status === "TODO"} onClick={() => setExpenseRows((current) => [...current, newExpense()])} className="inline-flex items-center gap-1 rounded-md border border-blue-200 bg-white px-3 py-2 text-xs font-medium text-blue-700 disabled:opacity-40"><Plus size={13} /> Tambah Pengeluaran</button>
+              {form.status === "TODO" && <p className="text-xs text-slate-500">Pilih status Sedang Dilakukan atau Selesai untuk mencatat biaya.</p>}
+            </div>
+          </section>
+
+          <section className="space-y-3 border-t border-slate-100 pt-5">
+            <SectionHeading number="3" title="Pengeluaran & Pemasukan Barang Operasional" />
             {editingId && (editingRow?.inventoryMovements?.length ?? 0) > 0 && (
               <div className="space-y-2">
                 <p className="text-xs text-slate-500">Mutasi yang sudah tersimpan ditampilkan sebagai riwayat dan tidak mengubah saldo stok saat formulir diperbarui.</p>

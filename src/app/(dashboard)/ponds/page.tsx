@@ -13,13 +13,15 @@ export default async function PondsPage() {
     redirect("/login");
   }
 
-  // FR-7: Admin dan Pengelola dapat mengelola kolam serta perangkat.
-
   const ponds = await prisma.pond.findMany({
     orderBy: {
       name: "asc",
     },
-    include: {
+    select: {
+      id: true,
+      name: true,
+      description: true,
+      isActive: true,
       devices: {
         select: {
           id: true,
@@ -33,7 +35,20 @@ export default async function PondsPage() {
     },
   });
 
-  return (
-    <PondsListClient initialPonds={ponds} />
-  );
+  const initialPonds = ponds.map((pond) => ({
+    id: pond.id,
+    name: pond.name,
+    description: pond.description,
+    isActive: pond.isActive,
+    devices: pond.devices.map((device) => ({
+      id: device.id,
+      name: device.name,
+      deviceCode: device.deviceCode,
+      type: device.type,
+      isActive: device.isActive,
+      lastSeenAt: device.lastSeenAt?.toISOString() ?? null,
+    })),
+  }));
+
+  return <PondsListClient initialPonds={initialPonds} />;
 }

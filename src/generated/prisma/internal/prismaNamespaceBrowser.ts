@@ -141,6 +141,12 @@ export const PondScalarFieldEnum = {
   name: 'name',
   description: 'description',
   isActive: 'isActive',
+  phMinimum: 'phMinimum',
+  phMaximum: 'phMaximum',
+  temperatureMinimum: 'temperatureMinimum',
+  temperatureMaximum: 'temperatureMaximum',
+  tdsMinimum: 'tdsMinimum',
+  tdsMaximum: 'tdsMaximum',
   createdById: 'createdById',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

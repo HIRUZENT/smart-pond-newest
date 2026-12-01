@@ -1,8 +1,9 @@
 
 import { NextRequest, NextResponse } from "next/server";
 
-import { getAuthContext } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
+import { authorizeApi } from "@/lib/auth/authorization";
+import { getPondWaterQualityThresholds } from "@/lib/water-quality-thresholds";
 
 // ======================================================
 // TYPES
@@ -124,41 +125,8 @@ export async function GET(
     // 1. AUTHENTICATION
     // ==================================================
 
-    const context = await getAuthContext();
-
-    if (!context) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Silakan login terlebih dahulu.",
-        },
-        { status: 401 }
-      );
-    }
-
-    if (context.user.mustChangePassword) {
-      return NextResponse.json(
-        {
-          success: false,
-          message:
-            "Anda harus mengganti password terlebih dahulu.",
-        },
-        { status: 403 }
-      );
-    }
-
-    if (
-      context.user.role !== "ADMIN" &&
-      context.user.role !== "PENGELOLA"
-    ) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Anda tidak memiliki akses.",
-        },
-        { status: 403 }
-      );
-    }
+    const auth = await authorizeApi(["ADMIN", "PENGELOLA"]);
+    if (!auth.ok) return auth.response;
 
     const { id } = await params;
 
@@ -178,6 +146,18 @@ export async function GET(
           success: false,
           message: "Tanggal tidak valid.",
         },
+        { status: 400 }
+      );
+    }
+
+    const [currentYear, currentMonth, currentDay] = getJakartaDate().split("-").map(Number);
+    const todayUtc = Date.UTC(currentYear, currentMonth - 1, currentDay);
+    const [selectedYear, selectedMonth, selectedDay] = selectedDate.split("-").map(Number);
+    const selectedUtc = Date.UTC(selectedYear, selectedMonth - 1, selectedDay);
+    const earliestAllowedUtc = todayUtc - 6 * 24 * 60 * 60 * 1000;
+    if (selectedUtc < earliestAllowedUtc || selectedUtc > todayUtc) {
+      return NextResponse.json(
+        { success: false, message: "Histori hanya tersedia untuk tujuh hari terakhir." },
         { status: 400 }
       );
     }
@@ -273,7 +253,7 @@ export async function GET(
           },
         ],
 
-        take: 1000,
+        take: 5000,
 
         select: {
           id: true,
@@ -344,158 +324,24 @@ export async function GET(
     );
 
     // ==================================================
-    // 6. GET NORMAL THRESHOLD CONFIGURATION
-    // FROM REMINDER RULES
+    // 6. READ THE SAME THRESHOLD SOURCE AS IF-3
     // ==================================================
 
-    const thresholds = createThresholds();
-
-    const rules = await prisma.reminderRule.findMany({
-      where: {
-        pondId: id,
-        triggerType: "WATER_QUALITY",
-        isActive: true,
+    const configuredThresholds = await getPondWaterQualityThresholds(id);
+    const thresholds: ThresholdMap = {
+      PH: {
+        minimum: configuredThresholds.PH.minimumValue,
+        maximum: configuredThresholds.PH.maximumValue,
       },
-
-      orderBy: {
-        updatedAt: "desc",
+      TEMPERATURE: {
+        minimum: configuredThresholds.TEMPERATURE.minimumValue,
+        maximum: configuredThresholds.TEMPERATURE.maximumValue,
       },
-
-      select: {
-        parameter: true,
-        minimumValue: true,
-        maximumValue: true,
-
-        conditionGroups: {
-          select: {
-            conditions: {
-              select: {
-                source: true,
-                parameter: true,
-                operator: true,
-                value: true,
-                upperValue: true,
-              },
-            },
-          },
-        },
+      TDS: {
+        minimum: configuredThresholds.TDS.minimumValue,
+        maximum: configuredThresholds.TDS.maximumValue,
       },
-    });
-
-    // ==================================================
-    // 7. THRESHOLD HELPER
-    // ==================================================
-
-    function setMinimum(
-      parameter: Parameter,
-      value: number | null
-    ) {
-      if (
-        value !== null &&
-        thresholds[parameter].minimum === null
-      ) {
-        thresholds[parameter].minimum = value;
-      }
-    }
-
-    function setMaximum(
-      parameter: Parameter,
-      value: number | null
-    ) {
-      if (
-        value !== null &&
-        thresholds[parameter].maximum === null
-      ) {
-        thresholds[parameter].maximum = value;
-      }
-    }
-
-    // ==================================================
-    // 8. PROCESS REMINDER RULES
-    // ==================================================
-
-    for (const rule of rules) {
-      // ----------------------------------------------
-      // LEGACY THRESHOLD CONFIGURATION
-      // ----------------------------------------------
-
-      if (rule.parameter) {
-        const parameter =
-          rule.parameter as Parameter;
-
-        setMinimum(
-          parameter,
-          toNumber(rule.minimumValue)
-        );
-
-        setMaximum(
-          parameter,
-          toNumber(rule.maximumValue)
-        );
-      }
-
-      // ----------------------------------------------
-      // CONDITION GROUP CONFIGURATION
-      // ----------------------------------------------
-
-      for (const group of rule.conditionGroups) {
-        for (const condition of group.conditions) {
-          if (
-            condition.source !== "WATER_QUALITY" ||
-            !condition.parameter
-          ) {
-            continue;
-          }
-
-          const parameter =
-            condition.parameter as Parameter;
-
-          const value = toNumber(
-            condition.value
-          );
-
-          const upperValue = toNumber(
-            condition.upperValue
-          );
-
-          switch (condition.operator) {
-            // Nilai di bawah batas minimum.
-            case "LT":
-            case "LTE":
-              setMinimum(
-                parameter,
-                value
-              );
-              break;
-
-            // Nilai di atas batas maksimum.
-            case "GT":
-            case "GTE":
-              setMaximum(
-                parameter,
-                value
-              );
-              break;
-
-            // Nilai normal berada di antara dua batas.
-            case "OUTSIDE_RANGE":
-              setMinimum(
-                parameter,
-                value
-              );
-
-              setMaximum(
-                parameter,
-                upperValue
-              );
-              break;
-
-            default:
-              break;
-          }
-        }
-      }
-    }
+    };
 
     // ==================================================
     // 9. CALCULATE PARAMETER STATUS
@@ -513,8 +359,8 @@ export async function GET(
     for (const parameter of parameters) {
       const reading = latest[parameter];
 
-      const threshold =
-        thresholds[parameter];
+      const threshold = thresholds[parameter];
+      const thresholdConflict = configuredThresholds[parameter].isConflict;
 
       // Tidak ada pembacaan sensor.
       if (!reading) {
@@ -526,8 +372,8 @@ export async function GET(
 
       // Ambang batas belum diatur.
       if (
-        threshold.minimum === null &&
-        threshold.maximum === null
+        thresholdConflict ||
+        (threshold.minimum === null && threshold.maximum === null)
       ) {
         status[parameter] =
           "NOT_CONFIGURED";

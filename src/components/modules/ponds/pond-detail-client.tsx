@@ -30,6 +30,14 @@ export type PondDetailInitialData = {
   name: string;
   description: string | null;
   isActive: boolean;
+  waterQualityThresholds: {
+    phMinimum: string;
+    phMaximum: string;
+    temperatureMinimum: string;
+    temperatureMaximum: string;
+    tdsMinimum: string;
+    tdsMaximum: string;
+  };
 
   devices: {
     id: string;
@@ -825,6 +833,44 @@ export default function PondDetailClient({
               : "Simpan Identitas Kolam"}
           </button>
         </div>
+      </section>
+
+      {/* DEFAULT WATER QUALITY THRESHOLDS */}
+
+      <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div>
+          <h2 className="font-semibold text-slate-800">Ambang Batas Kualitas Air</h2>
+          <p className="mt-1 text-xs text-slate-500">
+            Nilai default otomatis untuk kolam ini dan digunakan sebagai acuan awal monitoring.
+          </p>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div className="rounded-xl border border-blue-100 bg-blue-50/60 p-4">
+            <p className="text-xs font-semibold text-blue-700">pH Air</p>
+            <p className="mt-2 text-xl font-bold text-slate-900">
+              {initialPond.waterQualityThresholds.phMinimum} – {initialPond.waterQualityThresholds.phMaximum}
+            </p>
+            <p className="mt-1 text-[11px] text-slate-500">Rentang acuan</p>
+          </div>
+          <div className="rounded-xl border border-green-100 bg-green-50/60 p-4">
+            <p className="text-xs font-semibold text-green-700">Suhu Air</p>
+            <p className="mt-2 text-xl font-bold text-slate-900">
+              {initialPond.waterQualityThresholds.temperatureMinimum} – {initialPond.waterQualityThresholds.temperatureMaximum} °C
+            </p>
+            <p className="mt-1 text-[11px] text-slate-500">Rentang acuan</p>
+          </div>
+          <div className="rounded-xl border border-amber-100 bg-amber-50/60 p-4">
+            <p className="text-xs font-semibold text-amber-700">TDS Air</p>
+            <p className="mt-2 text-xl font-bold text-slate-900">
+              {initialPond.waterQualityThresholds.tdsMinimum} – {initialPond.waterQualityThresholds.tdsMaximum} mg/L
+            </p>
+            <p className="mt-1 text-[11px] text-slate-500">Rentang acuan</p>
+          </div>
+        </div>
+        <p className="text-[11px] text-slate-500">
+          Ambang batas yang dikonfigurasi melalui aturan sensor aktif pada Pengingat dapat menimpa batas terkait untuk evaluasi monitoring.
+        </p>
       </section>
 
       {/* DEVICE CONFIGURATION */}

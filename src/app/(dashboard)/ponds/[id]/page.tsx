@@ -24,8 +24,6 @@ export default async function PondDetailPage({
     redirect("/change-password");
   }
 
-  // FR-7 dapat diakses oleh ADMIN dan PENGELOLA.
-
   const { id } = await params;
 
   const pond = await prisma.pond.findUnique({
@@ -38,6 +36,12 @@ export default async function PondDetailPage({
       name: true,
       description: true,
       isActive: true,
+      phMinimum: true,
+      phMaximum: true,
+      temperatureMinimum: true,
+      temperatureMaximum: true,
+      tdsMinimum: true,
+      tdsMaximum: true,
 
       devices: {
         orderBy: {
@@ -69,6 +73,14 @@ export default async function PondDetailPage({
     name: pond.name,
     description: pond.description,
     isActive: pond.isActive,
+    waterQualityThresholds: {
+      phMinimum: pond.phMinimum.toString(),
+      phMaximum: pond.phMaximum.toString(),
+      temperatureMinimum: pond.temperatureMinimum.toString(),
+      temperatureMaximum: pond.temperatureMaximum.toString(),
+      tdsMinimum: pond.tdsMinimum.toString(),
+      tdsMaximum: pond.tdsMaximum.toString(),
+    },
 
     devices: pond.devices.map((device) => ({
       id: device.id,

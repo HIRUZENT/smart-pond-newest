@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { authorizeApi } from "@/lib/auth/authorization";
 import { apiError } from "@/lib/api-response";
 import type { Prisma } from "@/generated/prisma/client";
+import { createInventoryLowAlertOnCrossing, type InventoryLowAlertJob } from "@/lib/inventory-low-alerts";
+import { sendPushToUsers } from "@/lib/web-push";
 
 const ACTIVITY_STATUSES = ["TODO", "IN_PROGRESS", "COMPLETED"] as const;
 const ACTIVITY_TYPES = [
@@ -221,6 +223,13 @@ export async function POST(request: NextRequest) {
   try {
     const transactionResult = await prisma.$transaction(async (tx) => {
       const movementIdByClientKey: Record<string, string> = {};
+      const inventoryLowAlerts: InventoryLowAlertJob[] = [];
+      const stockChanges = new Map<string, {
+        item: { id: string; name: string; unit: string; minimumStock: number };
+        beforeStock: number;
+        afterStock: number;
+        transitionId: string;
+      }>();
       const pond = await tx.pond.findUnique({
         where: { id: pondId },
         select: { id: true, isActive: true },
@@ -249,9 +258,21 @@ export async function POST(request: NextRequest) {
           select: { id: true, pondId: true },
         });
         if (!reminder) throw new Error("REMINDER_NOT_FOUND");
+        if (auth.context.user.role !== "ADMIN") {
+          const recipient = await tx.reminderRecipient.findFirst({
+            where: { eventId: reminderEventId, userId: auth.context.user.id },
+            select: { id: true },
+          });
+          if (!recipient) throw new Error("REMINDER_NOT_ASSIGNED");
+        }
         if (reminder.pondId && reminder.pondId !== pondId) {
           throw new Error("REMINDER_POND_MISMATCH");
         }
+        const linkedActivity = await tx.operationalActivity.findFirst({
+          where: { reminderEventId },
+          select: { id: true },
+        });
+        if (linkedActivity) throw new Error("REMINDER_ALREADY_LINKED");
       }
 
       const activity = await tx.operationalActivity.create({
@@ -326,7 +347,7 @@ export async function POST(request: NextRequest) {
 
         const item = await tx.inventoryItem.findUnique({
           where: { id: itemId },
-          select: { id: true, unit: true, isActive: true },
+          select: { id: true, name: true, unit: true, isActive: true, minimumStock: true },
         });
         if (!item || !item.isActive) throw new Error("ITEM_NOT_FOUND");
 
@@ -345,7 +366,7 @@ export async function POST(request: NextRequest) {
 
         const updatedItem = await tx.inventoryItem.findUniqueOrThrow({
           where: { id: item.id },
-          select: { currentStock: true },
+          select: { currentStock: true, minimumStock: true },
         });
         const balanceAfter = Number(updatedItem.currentStock);
         const balanceBefore = direction === "OUT"
@@ -371,6 +392,27 @@ export async function POST(request: NextRequest) {
         if (typeof rawMovement.clientKey === "string" && rawMovement.clientKey.trim()) {
           movementIdByClientKey[rawMovement.clientKey] = createdMovement.id;
         }
+        const existingChange = stockChanges.get(item.id);
+        if (existingChange) {
+          existingChange.afterStock = balanceAfter;
+          existingChange.transitionId = createdMovement.id;
+          existingChange.item.minimumStock = Number(updatedItem.minimumStock);
+        } else {
+          stockChanges.set(item.id, {
+            item: { id: item.id, name: item.name, unit: item.unit, minimumStock: Number(updatedItem.minimumStock) },
+            beforeStock: balanceBefore,
+            afterStock: balanceAfter,
+            transitionId: createdMovement.id,
+          });
+        }
+      }
+
+      for (const change of stockChanges.values()) {
+        const lowAlert = await createInventoryLowAlertOnCrossing(tx, {
+          ...change,
+          actorId: auth.context.user.id,
+        });
+        if (lowAlert) inventoryLowAlerts.push(lowAlert);
       }
 
       await tx.auditLog.create({
@@ -386,8 +428,22 @@ export async function POST(request: NextRequest) {
         where: { id: activity.id },
         include: activityInclude,
       });
-      return { data, movementIdByClientKey };
+      return { data, movementIdByClientKey, inventoryLowAlerts };
     });
+
+    for (const alert of transactionResult.inventoryLowAlerts) {
+      if (!alert.userIds.length) continue;
+      try {
+        await sendPushToUsers(alert.userIds, {
+          title: "SMART-POND - Stok Minimum",
+          body: alert.reason.slice(0, 180),
+          url: `/activities/new?reminderEventId=${encodeURIComponent(alert.eventId)}`,
+          tag: `reminder-${alert.eventId}`,
+        });
+      } catch (pushError) {
+        console.error("INVENTORY_LOW_PUSH_ERROR", pushError);
+      }
+    }
 
     return NextResponse.json({ success: true, ...transactionResult }, { status: 201 });
   } catch (cause) {
@@ -396,7 +452,10 @@ export async function POST(request: NextRequest) {
     if (message === "USER_NOT_FOUND") return apiError("Petugas tidak ditemukan atau tidak aktif.", 404);
     if (message === "DEVICE_NOT_FOUND") return apiError("Perangkat tidak ditemukan, tidak aktif, atau bukan milik kolam yang dipilih.", 404);
     if (message === "REMINDER_NOT_FOUND") return apiError("Pengingat terkait tidak ditemukan.", 404);
+    if (message === "REMINDER_NOT_ASSIGNED") return apiError("Pengingat ini bukan ditujukan kepada akun Anda.", 403);
     if (message === "REMINDER_POND_MISMATCH") return apiError("Pengingat tidak terkait dengan kolam yang dipilih.");
+    if (message === "REMINDER_ALREADY_LINKED") return apiError("Pengingat ini sudah memiliki catatan aktivitas. Buka catatan yang sudah ada.", 409);
+    if (message.includes("Unique constraint") || message.includes("P2002")) return apiError("Pengingat ini sudah memiliki catatan aktivitas. Buka aktivitas yang sudah ada untuk melanjutkan.", 409);
     if (message === "INVALID_EXPENSE") return apiError("Rincian pengeluaran tidak valid.");
     if (message === "INVALID_MOVEMENT") return apiError("Rincian mutasi barang tidak valid.");
     if (message === "ITEM_NOT_FOUND") return apiError("Barang tidak ditemukan atau tidak aktif.", 404);

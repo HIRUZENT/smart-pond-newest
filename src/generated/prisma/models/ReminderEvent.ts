@@ -458,7 +458,7 @@ export type ReminderEventWhereInput = {
   sourceWaterReading?: Prisma.XOR<Prisma.WaterQualityReadingNullableScalarRelationFilter, Prisma.WaterQualityReadingWhereInput> | null
   sourceDeviceMetricReading?: Prisma.XOR<Prisma.DeviceMetricReadingNullableScalarRelationFilter, Prisma.DeviceMetricReadingWhereInput> | null
   recipients?: Prisma.ReminderRecipientListRelationFilter
-  activities?: Prisma.OperationalActivityListRelationFilter
+  activity?: Prisma.XOR<Prisma.OperationalActivityNullableScalarRelationFilter, Prisma.OperationalActivityWhereInput> | null
   feederExecution?: Prisma.XOR<Prisma.FeederExecutionNullableScalarRelationFilter, Prisma.FeederExecutionWhereInput> | null
 }
 
@@ -501,7 +501,7 @@ export type ReminderEventOrderByWithRelationInput = {
   sourceWaterReading?: Prisma.WaterQualityReadingOrderByWithRelationInput
   sourceDeviceMetricReading?: Prisma.DeviceMetricReadingOrderByWithRelationInput
   recipients?: Prisma.ReminderRecipientOrderByRelationAggregateInput
-  activities?: Prisma.OperationalActivityOrderByRelationAggregateInput
+  activity?: Prisma.OperationalActivityOrderByWithRelationInput
   feederExecution?: Prisma.FeederExecutionOrderByWithRelationInput
   _relevance?: Prisma.ReminderEventOrderByRelevanceInput
 }
@@ -548,7 +548,7 @@ export type ReminderEventWhereUniqueInput = Prisma.AtLeast<{
   sourceWaterReading?: Prisma.XOR<Prisma.WaterQualityReadingNullableScalarRelationFilter, Prisma.WaterQualityReadingWhereInput> | null
   sourceDeviceMetricReading?: Prisma.XOR<Prisma.DeviceMetricReadingNullableScalarRelationFilter, Prisma.DeviceMetricReadingWhereInput> | null
   recipients?: Prisma.ReminderRecipientListRelationFilter
-  activities?: Prisma.OperationalActivityListRelationFilter
+  activity?: Prisma.XOR<Prisma.OperationalActivityNullableScalarRelationFilter, Prisma.OperationalActivityWhereInput> | null
   feederExecution?: Prisma.XOR<Prisma.FeederExecutionNullableScalarRelationFilter, Prisma.FeederExecutionWhereInput> | null
 }, "id" | "eventKey">
 
@@ -664,7 +664,7 @@ export type ReminderEventCreateInput = {
   sourceWaterReading?: Prisma.WaterQualityReadingCreateNestedOneWithoutReminderEventsInput
   sourceDeviceMetricReading?: Prisma.DeviceMetricReadingCreateNestedOneWithoutReminderEventsInput
   recipients?: Prisma.ReminderRecipientCreateNestedManyWithoutEventInput
-  activities?: Prisma.OperationalActivityCreateNestedManyWithoutReminderEventInput
+  activity?: Prisma.OperationalActivityCreateNestedOneWithoutReminderEventInput
   feederExecution?: Prisma.FeederExecutionCreateNestedOneWithoutReminderEventInput
 }
 
@@ -702,7 +702,7 @@ export type ReminderEventUncheckedCreateInput = {
   occurredAt: Date | string
   createdAt?: Date | string
   recipients?: Prisma.ReminderRecipientUncheckedCreateNestedManyWithoutEventInput
-  activities?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutReminderEventInput
+  activity?: Prisma.OperationalActivityUncheckedCreateNestedOneWithoutReminderEventInput
   feederExecution?: Prisma.FeederExecutionUncheckedCreateNestedOneWithoutReminderEventInput
 }
 
@@ -740,7 +740,7 @@ export type ReminderEventUpdateInput = {
   sourceWaterReading?: Prisma.WaterQualityReadingUpdateOneWithoutReminderEventsNestedInput
   sourceDeviceMetricReading?: Prisma.DeviceMetricReadingUpdateOneWithoutReminderEventsNestedInput
   recipients?: Prisma.ReminderRecipientUpdateManyWithoutEventNestedInput
-  activities?: Prisma.OperationalActivityUpdateManyWithoutReminderEventNestedInput
+  activity?: Prisma.OperationalActivityUpdateOneWithoutReminderEventNestedInput
   feederExecution?: Prisma.FeederExecutionUpdateOneWithoutReminderEventNestedInput
 }
 
@@ -778,7 +778,7 @@ export type ReminderEventUncheckedUpdateInput = {
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recipients?: Prisma.ReminderRecipientUncheckedUpdateManyWithoutEventNestedInput
-  activities?: Prisma.OperationalActivityUncheckedUpdateManyWithoutReminderEventNestedInput
+  activity?: Prisma.OperationalActivityUncheckedUpdateOneWithoutReminderEventNestedInput
   feederExecution?: Prisma.FeederExecutionUncheckedUpdateOneWithoutReminderEventNestedInput
 }
 
@@ -1255,20 +1255,20 @@ export type ReminderEventUpdateOneRequiredWithoutRecipientsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ReminderEventUpdateToOneWithWhereWithoutRecipientsInput, Prisma.ReminderEventUpdateWithoutRecipientsInput>, Prisma.ReminderEventUncheckedUpdateWithoutRecipientsInput>
 }
 
-export type ReminderEventCreateNestedOneWithoutActivitiesInput = {
-  create?: Prisma.XOR<Prisma.ReminderEventCreateWithoutActivitiesInput, Prisma.ReminderEventUncheckedCreateWithoutActivitiesInput>
-  connectOrCreate?: Prisma.ReminderEventCreateOrConnectWithoutActivitiesInput
+export type ReminderEventCreateNestedOneWithoutActivityInput = {
+  create?: Prisma.XOR<Prisma.ReminderEventCreateWithoutActivityInput, Prisma.ReminderEventUncheckedCreateWithoutActivityInput>
+  connectOrCreate?: Prisma.ReminderEventCreateOrConnectWithoutActivityInput
   connect?: Prisma.ReminderEventWhereUniqueInput
 }
 
-export type ReminderEventUpdateOneWithoutActivitiesNestedInput = {
-  create?: Prisma.XOR<Prisma.ReminderEventCreateWithoutActivitiesInput, Prisma.ReminderEventUncheckedCreateWithoutActivitiesInput>
-  connectOrCreate?: Prisma.ReminderEventCreateOrConnectWithoutActivitiesInput
-  upsert?: Prisma.ReminderEventUpsertWithoutActivitiesInput
+export type ReminderEventUpdateOneWithoutActivityNestedInput = {
+  create?: Prisma.XOR<Prisma.ReminderEventCreateWithoutActivityInput, Prisma.ReminderEventUncheckedCreateWithoutActivityInput>
+  connectOrCreate?: Prisma.ReminderEventCreateOrConnectWithoutActivityInput
+  upsert?: Prisma.ReminderEventUpsertWithoutActivityInput
   disconnect?: Prisma.ReminderEventWhereInput | boolean
   delete?: Prisma.ReminderEventWhereInput | boolean
   connect?: Prisma.ReminderEventWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.ReminderEventUpdateToOneWithWhereWithoutActivitiesInput, Prisma.ReminderEventUpdateWithoutActivitiesInput>, Prisma.ReminderEventUncheckedUpdateWithoutActivitiesInput>
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ReminderEventUpdateToOneWithWhereWithoutActivityInput, Prisma.ReminderEventUpdateWithoutActivityInput>, Prisma.ReminderEventUncheckedUpdateWithoutActivityInput>
 }
 
 export type ReminderEventCreateNestedOneWithoutFeederExecutionInput = {
@@ -1320,7 +1320,7 @@ export type ReminderEventCreateWithoutPondInput = {
   sourceWaterReading?: Prisma.WaterQualityReadingCreateNestedOneWithoutReminderEventsInput
   sourceDeviceMetricReading?: Prisma.DeviceMetricReadingCreateNestedOneWithoutReminderEventsInput
   recipients?: Prisma.ReminderRecipientCreateNestedManyWithoutEventInput
-  activities?: Prisma.OperationalActivityCreateNestedManyWithoutReminderEventInput
+  activity?: Prisma.OperationalActivityCreateNestedOneWithoutReminderEventInput
   feederExecution?: Prisma.FeederExecutionCreateNestedOneWithoutReminderEventInput
 }
 
@@ -1357,7 +1357,7 @@ export type ReminderEventUncheckedCreateWithoutPondInput = {
   occurredAt: Date | string
   createdAt?: Date | string
   recipients?: Prisma.ReminderRecipientUncheckedCreateNestedManyWithoutEventInput
-  activities?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutReminderEventInput
+  activity?: Prisma.OperationalActivityUncheckedCreateNestedOneWithoutReminderEventInput
   feederExecution?: Prisma.FeederExecutionUncheckedCreateNestedOneWithoutReminderEventInput
 }
 
@@ -1458,7 +1458,7 @@ export type ReminderEventCreateWithoutSourceWaterReadingInput = {
   triggerItem?: Prisma.InventoryItemCreateNestedOneWithoutReminderEventsInput
   sourceDeviceMetricReading?: Prisma.DeviceMetricReadingCreateNestedOneWithoutReminderEventsInput
   recipients?: Prisma.ReminderRecipientCreateNestedManyWithoutEventInput
-  activities?: Prisma.OperationalActivityCreateNestedManyWithoutReminderEventInput
+  activity?: Prisma.OperationalActivityCreateNestedOneWithoutReminderEventInput
   feederExecution?: Prisma.FeederExecutionCreateNestedOneWithoutReminderEventInput
 }
 
@@ -1495,7 +1495,7 @@ export type ReminderEventUncheckedCreateWithoutSourceWaterReadingInput = {
   occurredAt: Date | string
   createdAt?: Date | string
   recipients?: Prisma.ReminderRecipientUncheckedCreateNestedManyWithoutEventInput
-  activities?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutReminderEventInput
+  activity?: Prisma.OperationalActivityUncheckedCreateNestedOneWithoutReminderEventInput
   feederExecution?: Prisma.FeederExecutionUncheckedCreateNestedOneWithoutReminderEventInput
 }
 
@@ -1558,7 +1558,7 @@ export type ReminderEventCreateWithoutSourceDeviceMetricReadingInput = {
   triggerItem?: Prisma.InventoryItemCreateNestedOneWithoutReminderEventsInput
   sourceWaterReading?: Prisma.WaterQualityReadingCreateNestedOneWithoutReminderEventsInput
   recipients?: Prisma.ReminderRecipientCreateNestedManyWithoutEventInput
-  activities?: Prisma.OperationalActivityCreateNestedManyWithoutReminderEventInput
+  activity?: Prisma.OperationalActivityCreateNestedOneWithoutReminderEventInput
   feederExecution?: Prisma.FeederExecutionCreateNestedOneWithoutReminderEventInput
 }
 
@@ -1595,7 +1595,7 @@ export type ReminderEventUncheckedCreateWithoutSourceDeviceMetricReadingInput = 
   occurredAt: Date | string
   createdAt?: Date | string
   recipients?: Prisma.ReminderRecipientUncheckedCreateNestedManyWithoutEventInput
-  activities?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutReminderEventInput
+  activity?: Prisma.OperationalActivityUncheckedCreateNestedOneWithoutReminderEventInput
   feederExecution?: Prisma.FeederExecutionUncheckedCreateNestedOneWithoutReminderEventInput
 }
 
@@ -1658,7 +1658,7 @@ export type ReminderEventCreateWithoutTriggerItemInput = {
   sourceWaterReading?: Prisma.WaterQualityReadingCreateNestedOneWithoutReminderEventsInput
   sourceDeviceMetricReading?: Prisma.DeviceMetricReadingCreateNestedOneWithoutReminderEventsInput
   recipients?: Prisma.ReminderRecipientCreateNestedManyWithoutEventInput
-  activities?: Prisma.OperationalActivityCreateNestedManyWithoutReminderEventInput
+  activity?: Prisma.OperationalActivityCreateNestedOneWithoutReminderEventInput
   feederExecution?: Prisma.FeederExecutionCreateNestedOneWithoutReminderEventInput
 }
 
@@ -1695,7 +1695,7 @@ export type ReminderEventUncheckedCreateWithoutTriggerItemInput = {
   occurredAt: Date | string
   createdAt?: Date | string
   recipients?: Prisma.ReminderRecipientUncheckedCreateNestedManyWithoutEventInput
-  activities?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutReminderEventInput
+  activity?: Prisma.OperationalActivityUncheckedCreateNestedOneWithoutReminderEventInput
   feederExecution?: Prisma.FeederExecutionUncheckedCreateNestedOneWithoutReminderEventInput
 }
 
@@ -1758,7 +1758,7 @@ export type ReminderEventCreateWithoutRuleInput = {
   sourceWaterReading?: Prisma.WaterQualityReadingCreateNestedOneWithoutReminderEventsInput
   sourceDeviceMetricReading?: Prisma.DeviceMetricReadingCreateNestedOneWithoutReminderEventsInput
   recipients?: Prisma.ReminderRecipientCreateNestedManyWithoutEventInput
-  activities?: Prisma.OperationalActivityCreateNestedManyWithoutReminderEventInput
+  activity?: Prisma.OperationalActivityCreateNestedOneWithoutReminderEventInput
   feederExecution?: Prisma.FeederExecutionCreateNestedOneWithoutReminderEventInput
 }
 
@@ -1795,7 +1795,7 @@ export type ReminderEventUncheckedCreateWithoutRuleInput = {
   occurredAt: Date | string
   createdAt?: Date | string
   recipients?: Prisma.ReminderRecipientUncheckedCreateNestedManyWithoutEventInput
-  activities?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutReminderEventInput
+  activity?: Prisma.OperationalActivityUncheckedCreateNestedOneWithoutReminderEventInput
   feederExecution?: Prisma.FeederExecutionUncheckedCreateNestedOneWithoutReminderEventInput
 }
 
@@ -1858,7 +1858,7 @@ export type ReminderEventCreateWithoutRecipientsInput = {
   triggerItem?: Prisma.InventoryItemCreateNestedOneWithoutReminderEventsInput
   sourceWaterReading?: Prisma.WaterQualityReadingCreateNestedOneWithoutReminderEventsInput
   sourceDeviceMetricReading?: Prisma.DeviceMetricReadingCreateNestedOneWithoutReminderEventsInput
-  activities?: Prisma.OperationalActivityCreateNestedManyWithoutReminderEventInput
+  activity?: Prisma.OperationalActivityCreateNestedOneWithoutReminderEventInput
   feederExecution?: Prisma.FeederExecutionCreateNestedOneWithoutReminderEventInput
 }
 
@@ -1895,7 +1895,7 @@ export type ReminderEventUncheckedCreateWithoutRecipientsInput = {
   reason: string
   occurredAt: Date | string
   createdAt?: Date | string
-  activities?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutReminderEventInput
+  activity?: Prisma.OperationalActivityUncheckedCreateNestedOneWithoutReminderEventInput
   feederExecution?: Prisma.FeederExecutionUncheckedCreateNestedOneWithoutReminderEventInput
 }
 
@@ -1948,7 +1948,7 @@ export type ReminderEventUpdateWithoutRecipientsInput = {
   triggerItem?: Prisma.InventoryItemUpdateOneWithoutReminderEventsNestedInput
   sourceWaterReading?: Prisma.WaterQualityReadingUpdateOneWithoutReminderEventsNestedInput
   sourceDeviceMetricReading?: Prisma.DeviceMetricReadingUpdateOneWithoutReminderEventsNestedInput
-  activities?: Prisma.OperationalActivityUpdateManyWithoutReminderEventNestedInput
+  activity?: Prisma.OperationalActivityUpdateOneWithoutReminderEventNestedInput
   feederExecution?: Prisma.FeederExecutionUpdateOneWithoutReminderEventNestedInput
 }
 
@@ -1985,11 +1985,11 @@ export type ReminderEventUncheckedUpdateWithoutRecipientsInput = {
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  activities?: Prisma.OperationalActivityUncheckedUpdateManyWithoutReminderEventNestedInput
+  activity?: Prisma.OperationalActivityUncheckedUpdateOneWithoutReminderEventNestedInput
   feederExecution?: Prisma.FeederExecutionUncheckedUpdateOneWithoutReminderEventNestedInput
 }
 
-export type ReminderEventCreateWithoutActivitiesInput = {
+export type ReminderEventCreateWithoutActivityInput = {
   id?: string
   eventKey: string
   triggerType: $Enums.ReminderTriggerType
@@ -2026,7 +2026,7 @@ export type ReminderEventCreateWithoutActivitiesInput = {
   feederExecution?: Prisma.FeederExecutionCreateNestedOneWithoutReminderEventInput
 }
 
-export type ReminderEventUncheckedCreateWithoutActivitiesInput = {
+export type ReminderEventUncheckedCreateWithoutActivityInput = {
   id?: string
   eventKey: string
   ruleId: string
@@ -2063,23 +2063,23 @@ export type ReminderEventUncheckedCreateWithoutActivitiesInput = {
   feederExecution?: Prisma.FeederExecutionUncheckedCreateNestedOneWithoutReminderEventInput
 }
 
-export type ReminderEventCreateOrConnectWithoutActivitiesInput = {
+export type ReminderEventCreateOrConnectWithoutActivityInput = {
   where: Prisma.ReminderEventWhereUniqueInput
-  create: Prisma.XOR<Prisma.ReminderEventCreateWithoutActivitiesInput, Prisma.ReminderEventUncheckedCreateWithoutActivitiesInput>
+  create: Prisma.XOR<Prisma.ReminderEventCreateWithoutActivityInput, Prisma.ReminderEventUncheckedCreateWithoutActivityInput>
 }
 
-export type ReminderEventUpsertWithoutActivitiesInput = {
-  update: Prisma.XOR<Prisma.ReminderEventUpdateWithoutActivitiesInput, Prisma.ReminderEventUncheckedUpdateWithoutActivitiesInput>
-  create: Prisma.XOR<Prisma.ReminderEventCreateWithoutActivitiesInput, Prisma.ReminderEventUncheckedCreateWithoutActivitiesInput>
+export type ReminderEventUpsertWithoutActivityInput = {
+  update: Prisma.XOR<Prisma.ReminderEventUpdateWithoutActivityInput, Prisma.ReminderEventUncheckedUpdateWithoutActivityInput>
+  create: Prisma.XOR<Prisma.ReminderEventCreateWithoutActivityInput, Prisma.ReminderEventUncheckedCreateWithoutActivityInput>
   where?: Prisma.ReminderEventWhereInput
 }
 
-export type ReminderEventUpdateToOneWithWhereWithoutActivitiesInput = {
+export type ReminderEventUpdateToOneWithWhereWithoutActivityInput = {
   where?: Prisma.ReminderEventWhereInput
-  data: Prisma.XOR<Prisma.ReminderEventUpdateWithoutActivitiesInput, Prisma.ReminderEventUncheckedUpdateWithoutActivitiesInput>
+  data: Prisma.XOR<Prisma.ReminderEventUpdateWithoutActivityInput, Prisma.ReminderEventUncheckedUpdateWithoutActivityInput>
 }
 
-export type ReminderEventUpdateWithoutActivitiesInput = {
+export type ReminderEventUpdateWithoutActivityInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   eventKey?: Prisma.StringFieldUpdateOperationsInput | string
   triggerType?: Prisma.EnumReminderTriggerTypeFieldUpdateOperationsInput | $Enums.ReminderTriggerType
@@ -2116,7 +2116,7 @@ export type ReminderEventUpdateWithoutActivitiesInput = {
   feederExecution?: Prisma.FeederExecutionUpdateOneWithoutReminderEventNestedInput
 }
 
-export type ReminderEventUncheckedUpdateWithoutActivitiesInput = {
+export type ReminderEventUncheckedUpdateWithoutActivityInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   eventKey?: Prisma.StringFieldUpdateOperationsInput | string
   ruleId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2187,7 +2187,7 @@ export type ReminderEventCreateWithoutFeederExecutionInput = {
   sourceWaterReading?: Prisma.WaterQualityReadingCreateNestedOneWithoutReminderEventsInput
   sourceDeviceMetricReading?: Prisma.DeviceMetricReadingCreateNestedOneWithoutReminderEventsInput
   recipients?: Prisma.ReminderRecipientCreateNestedManyWithoutEventInput
-  activities?: Prisma.OperationalActivityCreateNestedManyWithoutReminderEventInput
+  activity?: Prisma.OperationalActivityCreateNestedOneWithoutReminderEventInput
 }
 
 export type ReminderEventUncheckedCreateWithoutFeederExecutionInput = {
@@ -2224,7 +2224,7 @@ export type ReminderEventUncheckedCreateWithoutFeederExecutionInput = {
   occurredAt: Date | string
   createdAt?: Date | string
   recipients?: Prisma.ReminderRecipientUncheckedCreateNestedManyWithoutEventInput
-  activities?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutReminderEventInput
+  activity?: Prisma.OperationalActivityUncheckedCreateNestedOneWithoutReminderEventInput
 }
 
 export type ReminderEventCreateOrConnectWithoutFeederExecutionInput = {
@@ -2277,7 +2277,7 @@ export type ReminderEventUpdateWithoutFeederExecutionInput = {
   sourceWaterReading?: Prisma.WaterQualityReadingUpdateOneWithoutReminderEventsNestedInput
   sourceDeviceMetricReading?: Prisma.DeviceMetricReadingUpdateOneWithoutReminderEventsNestedInput
   recipients?: Prisma.ReminderRecipientUpdateManyWithoutEventNestedInput
-  activities?: Prisma.OperationalActivityUpdateManyWithoutReminderEventNestedInput
+  activity?: Prisma.OperationalActivityUpdateOneWithoutReminderEventNestedInput
 }
 
 export type ReminderEventUncheckedUpdateWithoutFeederExecutionInput = {
@@ -2314,7 +2314,7 @@ export type ReminderEventUncheckedUpdateWithoutFeederExecutionInput = {
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recipients?: Prisma.ReminderRecipientUncheckedUpdateManyWithoutEventNestedInput
-  activities?: Prisma.OperationalActivityUncheckedUpdateManyWithoutReminderEventNestedInput
+  activity?: Prisma.OperationalActivityUncheckedUpdateOneWithoutReminderEventNestedInput
 }
 
 export type ReminderEventCreateManyPondInput = {
@@ -2384,7 +2384,7 @@ export type ReminderEventUpdateWithoutPondInput = {
   sourceWaterReading?: Prisma.WaterQualityReadingUpdateOneWithoutReminderEventsNestedInput
   sourceDeviceMetricReading?: Prisma.DeviceMetricReadingUpdateOneWithoutReminderEventsNestedInput
   recipients?: Prisma.ReminderRecipientUpdateManyWithoutEventNestedInput
-  activities?: Prisma.OperationalActivityUpdateManyWithoutReminderEventNestedInput
+  activity?: Prisma.OperationalActivityUpdateOneWithoutReminderEventNestedInput
   feederExecution?: Prisma.FeederExecutionUpdateOneWithoutReminderEventNestedInput
 }
 
@@ -2421,7 +2421,7 @@ export type ReminderEventUncheckedUpdateWithoutPondInput = {
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recipients?: Prisma.ReminderRecipientUncheckedUpdateManyWithoutEventNestedInput
-  activities?: Prisma.OperationalActivityUncheckedUpdateManyWithoutReminderEventNestedInput
+  activity?: Prisma.OperationalActivityUncheckedUpdateOneWithoutReminderEventNestedInput
   feederExecution?: Prisma.FeederExecutionUncheckedUpdateOneWithoutReminderEventNestedInput
 }
 
@@ -2526,7 +2526,7 @@ export type ReminderEventUpdateWithoutSourceWaterReadingInput = {
   triggerItem?: Prisma.InventoryItemUpdateOneWithoutReminderEventsNestedInput
   sourceDeviceMetricReading?: Prisma.DeviceMetricReadingUpdateOneWithoutReminderEventsNestedInput
   recipients?: Prisma.ReminderRecipientUpdateManyWithoutEventNestedInput
-  activities?: Prisma.OperationalActivityUpdateManyWithoutReminderEventNestedInput
+  activity?: Prisma.OperationalActivityUpdateOneWithoutReminderEventNestedInput
   feederExecution?: Prisma.FeederExecutionUpdateOneWithoutReminderEventNestedInput
 }
 
@@ -2563,7 +2563,7 @@ export type ReminderEventUncheckedUpdateWithoutSourceWaterReadingInput = {
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recipients?: Prisma.ReminderRecipientUncheckedUpdateManyWithoutEventNestedInput
-  activities?: Prisma.OperationalActivityUncheckedUpdateManyWithoutReminderEventNestedInput
+  activity?: Prisma.OperationalActivityUncheckedUpdateOneWithoutReminderEventNestedInput
   feederExecution?: Prisma.FeederExecutionUncheckedUpdateOneWithoutReminderEventNestedInput
 }
 
@@ -2668,7 +2668,7 @@ export type ReminderEventUpdateWithoutSourceDeviceMetricReadingInput = {
   triggerItem?: Prisma.InventoryItemUpdateOneWithoutReminderEventsNestedInput
   sourceWaterReading?: Prisma.WaterQualityReadingUpdateOneWithoutReminderEventsNestedInput
   recipients?: Prisma.ReminderRecipientUpdateManyWithoutEventNestedInput
-  activities?: Prisma.OperationalActivityUpdateManyWithoutReminderEventNestedInput
+  activity?: Prisma.OperationalActivityUpdateOneWithoutReminderEventNestedInput
   feederExecution?: Prisma.FeederExecutionUpdateOneWithoutReminderEventNestedInput
 }
 
@@ -2705,7 +2705,7 @@ export type ReminderEventUncheckedUpdateWithoutSourceDeviceMetricReadingInput = 
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recipients?: Prisma.ReminderRecipientUncheckedUpdateManyWithoutEventNestedInput
-  activities?: Prisma.OperationalActivityUncheckedUpdateManyWithoutReminderEventNestedInput
+  activity?: Prisma.OperationalActivityUncheckedUpdateOneWithoutReminderEventNestedInput
   feederExecution?: Prisma.FeederExecutionUncheckedUpdateOneWithoutReminderEventNestedInput
 }
 
@@ -2810,7 +2810,7 @@ export type ReminderEventUpdateWithoutTriggerItemInput = {
   sourceWaterReading?: Prisma.WaterQualityReadingUpdateOneWithoutReminderEventsNestedInput
   sourceDeviceMetricReading?: Prisma.DeviceMetricReadingUpdateOneWithoutReminderEventsNestedInput
   recipients?: Prisma.ReminderRecipientUpdateManyWithoutEventNestedInput
-  activities?: Prisma.OperationalActivityUpdateManyWithoutReminderEventNestedInput
+  activity?: Prisma.OperationalActivityUpdateOneWithoutReminderEventNestedInput
   feederExecution?: Prisma.FeederExecutionUpdateOneWithoutReminderEventNestedInput
 }
 
@@ -2847,7 +2847,7 @@ export type ReminderEventUncheckedUpdateWithoutTriggerItemInput = {
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recipients?: Prisma.ReminderRecipientUncheckedUpdateManyWithoutEventNestedInput
-  activities?: Prisma.OperationalActivityUncheckedUpdateManyWithoutReminderEventNestedInput
+  activity?: Prisma.OperationalActivityUncheckedUpdateOneWithoutReminderEventNestedInput
   feederExecution?: Prisma.FeederExecutionUncheckedUpdateOneWithoutReminderEventNestedInput
 }
 
@@ -2952,7 +2952,7 @@ export type ReminderEventUpdateWithoutRuleInput = {
   sourceWaterReading?: Prisma.WaterQualityReadingUpdateOneWithoutReminderEventsNestedInput
   sourceDeviceMetricReading?: Prisma.DeviceMetricReadingUpdateOneWithoutReminderEventsNestedInput
   recipients?: Prisma.ReminderRecipientUpdateManyWithoutEventNestedInput
-  activities?: Prisma.OperationalActivityUpdateManyWithoutReminderEventNestedInput
+  activity?: Prisma.OperationalActivityUpdateOneWithoutReminderEventNestedInput
   feederExecution?: Prisma.FeederExecutionUpdateOneWithoutReminderEventNestedInput
 }
 
@@ -2989,7 +2989,7 @@ export type ReminderEventUncheckedUpdateWithoutRuleInput = {
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recipients?: Prisma.ReminderRecipientUncheckedUpdateManyWithoutEventNestedInput
-  activities?: Prisma.OperationalActivityUncheckedUpdateManyWithoutReminderEventNestedInput
+  activity?: Prisma.OperationalActivityUncheckedUpdateOneWithoutReminderEventNestedInput
   feederExecution?: Prisma.FeederExecutionUncheckedUpdateOneWithoutReminderEventNestedInput
 }
 
@@ -3034,12 +3034,10 @@ export type ReminderEventUncheckedUpdateManyWithoutRuleInput = {
 
 export type ReminderEventCountOutputType = {
   recipients: number
-  activities: number
 }
 
 export type ReminderEventCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   recipients?: boolean | ReminderEventCountOutputTypeCountRecipientsArgs
-  activities?: boolean | ReminderEventCountOutputTypeCountActivitiesArgs
 }
 
 /**
@@ -3057,13 +3055,6 @@ export type ReminderEventCountOutputTypeDefaultArgs<ExtArgs extends runtime.Type
  */
 export type ReminderEventCountOutputTypeCountRecipientsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ReminderRecipientWhereInput
-}
-
-/**
- * ReminderEventCountOutputType without action
- */
-export type ReminderEventCountOutputTypeCountActivitiesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.OperationalActivityWhereInput
 }
 
 
@@ -3106,7 +3097,7 @@ export type ReminderEventSelect<ExtArgs extends runtime.Types.Extensions.Interna
   sourceWaterReading?: boolean | Prisma.ReminderEvent$sourceWaterReadingArgs<ExtArgs>
   sourceDeviceMetricReading?: boolean | Prisma.ReminderEvent$sourceDeviceMetricReadingArgs<ExtArgs>
   recipients?: boolean | Prisma.ReminderEvent$recipientsArgs<ExtArgs>
-  activities?: boolean | Prisma.ReminderEvent$activitiesArgs<ExtArgs>
+  activity?: boolean | Prisma.ReminderEvent$activityArgs<ExtArgs>
   feederExecution?: boolean | Prisma.ReminderEvent$feederExecutionArgs<ExtArgs>
   _count?: boolean | Prisma.ReminderEventCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["reminderEvent"]>
@@ -3156,7 +3147,7 @@ export type ReminderEventInclude<ExtArgs extends runtime.Types.Extensions.Intern
   sourceWaterReading?: boolean | Prisma.ReminderEvent$sourceWaterReadingArgs<ExtArgs>
   sourceDeviceMetricReading?: boolean | Prisma.ReminderEvent$sourceDeviceMetricReadingArgs<ExtArgs>
   recipients?: boolean | Prisma.ReminderEvent$recipientsArgs<ExtArgs>
-  activities?: boolean | Prisma.ReminderEvent$activitiesArgs<ExtArgs>
+  activity?: boolean | Prisma.ReminderEvent$activityArgs<ExtArgs>
   feederExecution?: boolean | Prisma.ReminderEvent$feederExecutionArgs<ExtArgs>
   _count?: boolean | Prisma.ReminderEventCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -3170,7 +3161,7 @@ export type $ReminderEventPayload<ExtArgs extends runtime.Types.Extensions.Inter
     sourceWaterReading: Prisma.$WaterQualityReadingPayload<ExtArgs> | null
     sourceDeviceMetricReading: Prisma.$DeviceMetricReadingPayload<ExtArgs> | null
     recipients: Prisma.$ReminderRecipientPayload<ExtArgs>[]
-    activities: Prisma.$OperationalActivityPayload<ExtArgs>[]
+    activity: Prisma.$OperationalActivityPayload<ExtArgs> | null
     feederExecution: Prisma.$FeederExecutionPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -3552,7 +3543,7 @@ export interface Prisma__ReminderEventClient<T, Null = never, ExtArgs extends ru
   sourceWaterReading<T extends Prisma.ReminderEvent$sourceWaterReadingArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ReminderEvent$sourceWaterReadingArgs<ExtArgs>>): Prisma.Prisma__WaterQualityReadingClient<runtime.Types.Result.GetResult<Prisma.$WaterQualityReadingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   sourceDeviceMetricReading<T extends Prisma.ReminderEvent$sourceDeviceMetricReadingArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ReminderEvent$sourceDeviceMetricReadingArgs<ExtArgs>>): Prisma.Prisma__DeviceMetricReadingClient<runtime.Types.Result.GetResult<Prisma.$DeviceMetricReadingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   recipients<T extends Prisma.ReminderEvent$recipientsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ReminderEvent$recipientsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReminderRecipientPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  activities<T extends Prisma.ReminderEvent$activitiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ReminderEvent$activitiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OperationalActivityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  activity<T extends Prisma.ReminderEvent$activityArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ReminderEvent$activityArgs<ExtArgs>>): Prisma.Prisma__OperationalActivityClient<runtime.Types.Result.GetResult<Prisma.$OperationalActivityPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   feederExecution<T extends Prisma.ReminderEvent$feederExecutionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ReminderEvent$feederExecutionArgs<ExtArgs>>): Prisma.Prisma__FeederExecutionClient<runtime.Types.Result.GetResult<Prisma.$FeederExecutionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -4063,9 +4054,9 @@ export type ReminderEvent$recipientsArgs<ExtArgs extends runtime.Types.Extension
 }
 
 /**
- * ReminderEvent.activities
+ * ReminderEvent.activity
  */
-export type ReminderEvent$activitiesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type ReminderEvent$activityArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
    * Select specific fields to fetch from the OperationalActivity
    */
@@ -4079,11 +4070,6 @@ export type ReminderEvent$activitiesArgs<ExtArgs extends runtime.Types.Extension
    */
   include?: Prisma.OperationalActivityInclude<ExtArgs> | null
   where?: Prisma.OperationalActivityWhereInput
-  orderBy?: Prisma.OperationalActivityOrderByWithRelationInput | Prisma.OperationalActivityOrderByWithRelationInput[]
-  cursor?: Prisma.OperationalActivityWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.OperationalActivityScalarFieldEnum | Prisma.OperationalActivityScalarFieldEnum[]
 }
 
 /**

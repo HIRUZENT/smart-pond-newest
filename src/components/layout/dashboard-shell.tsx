@@ -99,9 +99,11 @@ export default function DashboardShell({
   const roleLabel =
     isAdmin ? "Admin" : "Pengelola Tambak";
 
-  // Kedua role dapat mengakses seluruh modul operasional,
-  // termasuk pengelolaan kolam dan perangkat.
-  // Hanya manajemen akun yang khusus untuk ADMIN.
+  // ADMIN:
+  // - Semua menu dapat diakses.
+  //
+  // PENGELOLA memiliki seluruh akses operasional kecuali manajemen akun.
+  // Hanya menu Kelola Pengguna yang dibatasi untuk ADMIN.
 
   const visibleNavigation = navigation.filter(
     (item) => !item.adminOnly || isAdmin

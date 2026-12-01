@@ -140,6 +140,12 @@ function getTodayJakarta() {
     }).format(new Date());
 }
 
+function getEarliestJakartaDate() {
+    const [year, month, day] = getTodayJakarta().split("-").map(Number);
+    const date = new Date(Date.UTC(year, month - 1, day) - 6 * 24 * 60 * 60 * 1000);
+    return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}-${String(date.getUTCDate()).padStart(2, "0")}`;
+}
+
 function formatDate(value: string) {
     const date = new Date(value);
 
@@ -544,53 +550,38 @@ export default function PondMonitoringDetail({
 
     useEffect(() => {
         const controller = new AbortController();
+        let timer: ReturnType<typeof setTimeout> | undefined;
 
-        async function fetchDetail() {
+        async function fetchDetail(showLoader: boolean) {
+            if (showLoader) setLoading(true);
             try {
-                setLoading(true);
                 setError("");
-
                 const response = await fetch(
                     `/api/monitoring/${encodeURIComponent(pondId)}?date=${selectedDate}`,
-                    {
-                        method: "GET",
-                        cache: "no-store",
-                        signal: controller.signal,
-                    }
+                    { method: "GET", cache: "no-store", signal: controller.signal }
                 );
-
-                const json =
-                    (await response.json()) as ApiResponse;
-
+                const json = (await response.json()) as ApiResponse;
                 if (!response.ok || !json.success) {
-                    throw new Error(
-                        json.message ??
-                        "Gagal mengambil data monitoring."
-                    );
+                    throw new Error(json.message ?? "Gagal mengambil data monitoring.");
                 }
-
                 setData(json.data);
                 setOffset(0);
                 setCurrentPage(1);
             } catch (err) {
                 if (controller.signal.aborted) return;
-
-                setError(
-                    err instanceof Error
-                        ? err.message
-                        : "Terjadi kesalahan."
-                );
+                setError(err instanceof Error ? err.message : "Terjadi kesalahan.");
             } finally {
                 if (!controller.signal.aborted) {
                     setLoading(false);
+                    timer = setTimeout(() => { void fetchDetail(false); }, 10000);
                 }
             }
         }
 
-        void fetchDetail();
-
+        void fetchDetail(true);
         return () => {
             controller.abort();
+            if (timer) clearTimeout(timer);
         };
     }, [pondId, selectedDate, refreshKey]);
 
@@ -831,6 +822,8 @@ export default function PondMonitoringDetail({
 
                         <input
                             type="date"
+                            min={getEarliestJakartaDate()}
+                            max={getTodayJakarta()}
                             value={selectedDate}
                             onChange={(event) => {
                                 setSelectedDate(event.target.value);

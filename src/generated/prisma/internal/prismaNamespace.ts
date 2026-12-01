@@ -1979,6 +1979,12 @@ export const PondScalarFieldEnum = {
   name: 'name',
   description: 'description',
   isActive: 'isActive',
+  phMinimum: 'phMinimum',
+  phMaximum: 'phMaximum',
+  temperatureMinimum: 'temperatureMinimum',
+  temperatureMaximum: 'temperatureMaximum',
+  tdsMinimum: 'tdsMinimum',
+  tdsMaximum: 'tdsMaximum',
   createdById: 'createdById',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -2702,6 +2708,13 @@ export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel
 
 
 /**
+ * Reference to a field of type 'Decimal'
+ */
+export type DecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal'>
+    
+
+
+/**
  * Reference to a field of type 'DeviceType'
  */
 export type EnumDeviceTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DeviceType'>
@@ -2719,13 +2732,6 @@ export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'J
  * Reference to a field of type 'QueryMode'
  */
 export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
-    
-
-
-/**
- * Reference to a field of type 'Decimal'
- */
-export type DecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal'>
     
 
 

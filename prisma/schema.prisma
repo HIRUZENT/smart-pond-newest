@@ -222,6 +222,15 @@ model Pond {
   description String? @db.Text
   isActive    Boolean @default(true)
 
+  // FR-1 / FR-7: default water-quality thresholds per pond.
+  // Existing ponds receive the same values through the SQL migration.
+  phMinimum          Decimal @default(6.5) @db.Decimal(5, 2)
+  phMaximum          Decimal @default(8.5) @db.Decimal(5, 2)
+  temperatureMinimum Decimal @default(28) @db.Decimal(5, 2)
+  temperatureMaximum Decimal @default(31) @db.Decimal(5, 2)
+  tdsMinimum         Decimal @default(6) @db.Decimal(5, 2)
+  tdsMaximum         Decimal @default(8) @db.Decimal(5, 2)
+
   createdById String? @db.VarChar(30)
 
   createdAt DateTime @default(now())
@@ -635,7 +644,7 @@ model ReminderEvent {
 
   recipients ReminderRecipient[]
 
-  activities OperationalActivity[]
+  activity OperationalActivity?
 
   feederExecution FeederExecution?
 
@@ -674,7 +683,7 @@ model OperationalActivity {
   id     String @id @default(cuid()) @db.VarChar(30)
   pondId String @db.VarChar(30)
 
-  reminderEventId String? @db.VarChar(30)
+  reminderEventId String? @unique @db.VarChar(30)
 
   title        String         @db.VarChar(150)
   activityType ActivityType
@@ -739,7 +748,6 @@ model OperationalActivity {
   @@index([pondId, activityAt])
   @@index([status, activityAt])
   @@index([activityType, activityAt])
-  @@index([reminderEventId])
   @@index([createdById, createdAt])
   @@index([assignedToId, status])
   @@index([performedById, performedAt])

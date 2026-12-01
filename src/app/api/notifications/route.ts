@@ -8,7 +8,14 @@ export async function GET(request: NextRequest) {
   const unreadOnly = request.nextUrl.searchParams.get("unread") === "true";
   const data = await prisma.reminderRecipient.findMany({
     where: { userId: auth.context.user.id, ...(unreadOnly ? { readAt: null } : {}) },
-    include: { event: { include: { pond: { select: { name: true } }, rule: { select: { name: true } } } } },
+    include: {
+      event: {
+        include: {
+          pond: { select: { id: true, name: true } },
+          rule: { select: { name: true } },
+        },
+      },
+    },
     orderBy: { createdAt: "desc" },
     take: 100,
   });

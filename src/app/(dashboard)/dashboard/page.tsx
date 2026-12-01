@@ -93,21 +93,22 @@ export default async function DashboardPage() {
       href: "/inventory",
       icon: Boxes,
     },
-    {
-      title: "Kelola Kolam & Perangkat",
-      description: "Kelola kolam dan perangkat tambak.",
-      href: "/ponds",
-      icon: Waves,
-    },
   ];
 
-  // Hanya manajemen akun yang khusus ADMIN.
+  // Modul khusus ADMIN.
+  // PENGELOLA tidak mendapatkan akses ke modul ini.
   const adminModules = [
     {
       title: "Kelola Pengguna",
       description: "Atur akun dan hak akses pengguna.",
       href: "/users",
       icon: Users,
+    },
+    {
+      title: "Kelola Kolam",
+      description: "Kelola kolam dan perangkat tambak.",
+      href: "/ponds",
+      icon: Waves,
     },
   ];
 

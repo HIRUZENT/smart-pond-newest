@@ -404,11 +404,11 @@ export type OperationalActivityOrderByWithRelationInput = {
 
 export type OperationalActivityWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  reminderEventId?: string
   AND?: Prisma.OperationalActivityWhereInput | Prisma.OperationalActivityWhereInput[]
   OR?: Prisma.OperationalActivityWhereInput[]
   NOT?: Prisma.OperationalActivityWhereInput | Prisma.OperationalActivityWhereInput[]
   pondId?: Prisma.StringFilter<"OperationalActivity"> | string
-  reminderEventId?: Prisma.StringNullableFilter<"OperationalActivity"> | string | null
   title?: Prisma.StringFilter<"OperationalActivity"> | string
   activityType?: Prisma.EnumActivityTypeFilter<"OperationalActivity"> | $Enums.ActivityType
   source?: Prisma.EnumActivitySourceFilter<"OperationalActivity"> | $Enums.ActivitySource
@@ -439,7 +439,7 @@ export type OperationalActivityWhereUniqueInput = Prisma.AtLeast<{
   statusHistory?: Prisma.ActivityStatusHistoryListRelationFilter
   attachments?: Prisma.ActivityAttachmentListRelationFilter
   feederExecution?: Prisma.XOR<Prisma.FeederExecutionNullableScalarRelationFilter, Prisma.FeederExecutionWhereInput> | null
-}, "id">
+}, "id" | "reminderEventId">
 
 export type OperationalActivityOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -517,7 +517,7 @@ export type OperationalActivityCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   pond: Prisma.PondCreateNestedOneWithoutActivitiesInput
-  reminderEvent?: Prisma.ReminderEventCreateNestedOneWithoutActivitiesInput
+  reminderEvent?: Prisma.ReminderEventCreateNestedOneWithoutActivityInput
   createdBy: Prisma.UserCreateNestedOneWithoutActivitiesCreatedInput
   assignedTo?: Prisma.UserCreateNestedOneWithoutActivitiesAssignedInput
   performedBy?: Prisma.UserCreateNestedOneWithoutActivitiesPerformedInput
@@ -577,7 +577,7 @@ export type OperationalActivityUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pond?: Prisma.PondUpdateOneRequiredWithoutActivitiesNestedInput
-  reminderEvent?: Prisma.ReminderEventUpdateOneWithoutActivitiesNestedInput
+  reminderEvent?: Prisma.ReminderEventUpdateOneWithoutActivityNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutActivitiesCreatedNestedInput
   assignedTo?: Prisma.UserUpdateOneWithoutActivitiesAssignedNestedInput
   performedBy?: Prisma.UserUpdateOneWithoutActivitiesPerformedNestedInput
@@ -698,6 +698,11 @@ export type OperationalActivityOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type OperationalActivityNullableScalarRelationFilter = {
+  is?: Prisma.OperationalActivityWhereInput | null
+  isNot?: Prisma.OperationalActivityWhereInput | null
+}
+
 export type OperationalActivityOrderByRelevanceInput = {
   fields: Prisma.OperationalActivityOrderByRelevanceFieldEnum | Prisma.OperationalActivityOrderByRelevanceFieldEnum[]
   sort: Prisma.SortOrder
@@ -790,11 +795,6 @@ export type OperationalActivitySumOrderByAggregateInput = {
 export type OperationalActivityScalarRelationFilter = {
   is?: Prisma.OperationalActivityWhereInput
   isNot?: Prisma.OperationalActivityWhereInput
-}
-
-export type OperationalActivityNullableScalarRelationFilter = {
-  is?: Prisma.OperationalActivityWhereInput | null
-  isNot?: Prisma.OperationalActivityWhereInput | null
 }
 
 export type OperationalActivityCreateNestedManyWithoutCreatedByInput = {
@@ -1007,46 +1007,36 @@ export type OperationalActivityUncheckedUpdateManyWithoutResponsibleDeviceNested
   deleteMany?: Prisma.OperationalActivityScalarWhereInput | Prisma.OperationalActivityScalarWhereInput[]
 }
 
-export type OperationalActivityCreateNestedManyWithoutReminderEventInput = {
-  create?: Prisma.XOR<Prisma.OperationalActivityCreateWithoutReminderEventInput, Prisma.OperationalActivityUncheckedCreateWithoutReminderEventInput> | Prisma.OperationalActivityCreateWithoutReminderEventInput[] | Prisma.OperationalActivityUncheckedCreateWithoutReminderEventInput[]
-  connectOrCreate?: Prisma.OperationalActivityCreateOrConnectWithoutReminderEventInput | Prisma.OperationalActivityCreateOrConnectWithoutReminderEventInput[]
-  createMany?: Prisma.OperationalActivityCreateManyReminderEventInputEnvelope
-  connect?: Prisma.OperationalActivityWhereUniqueInput | Prisma.OperationalActivityWhereUniqueInput[]
+export type OperationalActivityCreateNestedOneWithoutReminderEventInput = {
+  create?: Prisma.XOR<Prisma.OperationalActivityCreateWithoutReminderEventInput, Prisma.OperationalActivityUncheckedCreateWithoutReminderEventInput>
+  connectOrCreate?: Prisma.OperationalActivityCreateOrConnectWithoutReminderEventInput
+  connect?: Prisma.OperationalActivityWhereUniqueInput
 }
 
-export type OperationalActivityUncheckedCreateNestedManyWithoutReminderEventInput = {
-  create?: Prisma.XOR<Prisma.OperationalActivityCreateWithoutReminderEventInput, Prisma.OperationalActivityUncheckedCreateWithoutReminderEventInput> | Prisma.OperationalActivityCreateWithoutReminderEventInput[] | Prisma.OperationalActivityUncheckedCreateWithoutReminderEventInput[]
-  connectOrCreate?: Prisma.OperationalActivityCreateOrConnectWithoutReminderEventInput | Prisma.OperationalActivityCreateOrConnectWithoutReminderEventInput[]
-  createMany?: Prisma.OperationalActivityCreateManyReminderEventInputEnvelope
-  connect?: Prisma.OperationalActivityWhereUniqueInput | Prisma.OperationalActivityWhereUniqueInput[]
+export type OperationalActivityUncheckedCreateNestedOneWithoutReminderEventInput = {
+  create?: Prisma.XOR<Prisma.OperationalActivityCreateWithoutReminderEventInput, Prisma.OperationalActivityUncheckedCreateWithoutReminderEventInput>
+  connectOrCreate?: Prisma.OperationalActivityCreateOrConnectWithoutReminderEventInput
+  connect?: Prisma.OperationalActivityWhereUniqueInput
 }
 
-export type OperationalActivityUpdateManyWithoutReminderEventNestedInput = {
-  create?: Prisma.XOR<Prisma.OperationalActivityCreateWithoutReminderEventInput, Prisma.OperationalActivityUncheckedCreateWithoutReminderEventInput> | Prisma.OperationalActivityCreateWithoutReminderEventInput[] | Prisma.OperationalActivityUncheckedCreateWithoutReminderEventInput[]
-  connectOrCreate?: Prisma.OperationalActivityCreateOrConnectWithoutReminderEventInput | Prisma.OperationalActivityCreateOrConnectWithoutReminderEventInput[]
-  upsert?: Prisma.OperationalActivityUpsertWithWhereUniqueWithoutReminderEventInput | Prisma.OperationalActivityUpsertWithWhereUniqueWithoutReminderEventInput[]
-  createMany?: Prisma.OperationalActivityCreateManyReminderEventInputEnvelope
-  set?: Prisma.OperationalActivityWhereUniqueInput | Prisma.OperationalActivityWhereUniqueInput[]
-  disconnect?: Prisma.OperationalActivityWhereUniqueInput | Prisma.OperationalActivityWhereUniqueInput[]
-  delete?: Prisma.OperationalActivityWhereUniqueInput | Prisma.OperationalActivityWhereUniqueInput[]
-  connect?: Prisma.OperationalActivityWhereUniqueInput | Prisma.OperationalActivityWhereUniqueInput[]
-  update?: Prisma.OperationalActivityUpdateWithWhereUniqueWithoutReminderEventInput | Prisma.OperationalActivityUpdateWithWhereUniqueWithoutReminderEventInput[]
-  updateMany?: Prisma.OperationalActivityUpdateManyWithWhereWithoutReminderEventInput | Prisma.OperationalActivityUpdateManyWithWhereWithoutReminderEventInput[]
-  deleteMany?: Prisma.OperationalActivityScalarWhereInput | Prisma.OperationalActivityScalarWhereInput[]
+export type OperationalActivityUpdateOneWithoutReminderEventNestedInput = {
+  create?: Prisma.XOR<Prisma.OperationalActivityCreateWithoutReminderEventInput, Prisma.OperationalActivityUncheckedCreateWithoutReminderEventInput>
+  connectOrCreate?: Prisma.OperationalActivityCreateOrConnectWithoutReminderEventInput
+  upsert?: Prisma.OperationalActivityUpsertWithoutReminderEventInput
+  disconnect?: Prisma.OperationalActivityWhereInput | boolean
+  delete?: Prisma.OperationalActivityWhereInput | boolean
+  connect?: Prisma.OperationalActivityWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OperationalActivityUpdateToOneWithWhereWithoutReminderEventInput, Prisma.OperationalActivityUpdateWithoutReminderEventInput>, Prisma.OperationalActivityUncheckedUpdateWithoutReminderEventInput>
 }
 
-export type OperationalActivityUncheckedUpdateManyWithoutReminderEventNestedInput = {
-  create?: Prisma.XOR<Prisma.OperationalActivityCreateWithoutReminderEventInput, Prisma.OperationalActivityUncheckedCreateWithoutReminderEventInput> | Prisma.OperationalActivityCreateWithoutReminderEventInput[] | Prisma.OperationalActivityUncheckedCreateWithoutReminderEventInput[]
-  connectOrCreate?: Prisma.OperationalActivityCreateOrConnectWithoutReminderEventInput | Prisma.OperationalActivityCreateOrConnectWithoutReminderEventInput[]
-  upsert?: Prisma.OperationalActivityUpsertWithWhereUniqueWithoutReminderEventInput | Prisma.OperationalActivityUpsertWithWhereUniqueWithoutReminderEventInput[]
-  createMany?: Prisma.OperationalActivityCreateManyReminderEventInputEnvelope
-  set?: Prisma.OperationalActivityWhereUniqueInput | Prisma.OperationalActivityWhereUniqueInput[]
-  disconnect?: Prisma.OperationalActivityWhereUniqueInput | Prisma.OperationalActivityWhereUniqueInput[]
-  delete?: Prisma.OperationalActivityWhereUniqueInput | Prisma.OperationalActivityWhereUniqueInput[]
-  connect?: Prisma.OperationalActivityWhereUniqueInput | Prisma.OperationalActivityWhereUniqueInput[]
-  update?: Prisma.OperationalActivityUpdateWithWhereUniqueWithoutReminderEventInput | Prisma.OperationalActivityUpdateWithWhereUniqueWithoutReminderEventInput[]
-  updateMany?: Prisma.OperationalActivityUpdateManyWithWhereWithoutReminderEventInput | Prisma.OperationalActivityUpdateManyWithWhereWithoutReminderEventInput[]
-  deleteMany?: Prisma.OperationalActivityScalarWhereInput | Prisma.OperationalActivityScalarWhereInput[]
+export type OperationalActivityUncheckedUpdateOneWithoutReminderEventNestedInput = {
+  create?: Prisma.XOR<Prisma.OperationalActivityCreateWithoutReminderEventInput, Prisma.OperationalActivityUncheckedCreateWithoutReminderEventInput>
+  connectOrCreate?: Prisma.OperationalActivityCreateOrConnectWithoutReminderEventInput
+  upsert?: Prisma.OperationalActivityUpsertWithoutReminderEventInput
+  disconnect?: Prisma.OperationalActivityWhereInput | boolean
+  delete?: Prisma.OperationalActivityWhereInput | boolean
+  connect?: Prisma.OperationalActivityWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OperationalActivityUpdateToOneWithWhereWithoutReminderEventInput, Prisma.OperationalActivityUpdateWithoutReminderEventInput>, Prisma.OperationalActivityUncheckedUpdateWithoutReminderEventInput>
 }
 
 export type EnumActivityTypeFieldUpdateOperationsInput = {
@@ -1153,7 +1143,7 @@ export type OperationalActivityCreateWithoutCreatedByInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   pond: Prisma.PondCreateNestedOneWithoutActivitiesInput
-  reminderEvent?: Prisma.ReminderEventCreateNestedOneWithoutActivitiesInput
+  reminderEvent?: Prisma.ReminderEventCreateNestedOneWithoutActivityInput
   assignedTo?: Prisma.UserCreateNestedOneWithoutActivitiesAssignedInput
   performedBy?: Prisma.UserCreateNestedOneWithoutActivitiesPerformedInput
   responsibleDevice?: Prisma.DeviceCreateNestedOneWithoutOperationalActivitiesInput
@@ -1221,7 +1211,7 @@ export type OperationalActivityCreateWithoutAssignedToInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   pond: Prisma.PondCreateNestedOneWithoutActivitiesInput
-  reminderEvent?: Prisma.ReminderEventCreateNestedOneWithoutActivitiesInput
+  reminderEvent?: Prisma.ReminderEventCreateNestedOneWithoutActivityInput
   createdBy: Prisma.UserCreateNestedOneWithoutActivitiesCreatedInput
   performedBy?: Prisma.UserCreateNestedOneWithoutActivitiesPerformedInput
   responsibleDevice?: Prisma.DeviceCreateNestedOneWithoutOperationalActivitiesInput
@@ -1289,7 +1279,7 @@ export type OperationalActivityCreateWithoutPerformedByInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   pond: Prisma.PondCreateNestedOneWithoutActivitiesInput
-  reminderEvent?: Prisma.ReminderEventCreateNestedOneWithoutActivitiesInput
+  reminderEvent?: Prisma.ReminderEventCreateNestedOneWithoutActivityInput
   createdBy: Prisma.UserCreateNestedOneWithoutActivitiesCreatedInput
   assignedTo?: Prisma.UserCreateNestedOneWithoutActivitiesAssignedInput
   responsibleDevice?: Prisma.DeviceCreateNestedOneWithoutOperationalActivitiesInput
@@ -1432,7 +1422,7 @@ export type OperationalActivityCreateWithoutPondInput = {
   completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  reminderEvent?: Prisma.ReminderEventCreateNestedOneWithoutActivitiesInput
+  reminderEvent?: Prisma.ReminderEventCreateNestedOneWithoutActivityInput
   createdBy: Prisma.UserCreateNestedOneWithoutActivitiesCreatedInput
   assignedTo?: Prisma.UserCreateNestedOneWithoutActivitiesAssignedInput
   performedBy?: Prisma.UserCreateNestedOneWithoutActivitiesPerformedInput
@@ -1517,7 +1507,7 @@ export type OperationalActivityCreateWithoutResponsibleDeviceInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   pond: Prisma.PondCreateNestedOneWithoutActivitiesInput
-  reminderEvent?: Prisma.ReminderEventCreateNestedOneWithoutActivitiesInput
+  reminderEvent?: Prisma.ReminderEventCreateNestedOneWithoutActivityInput
   createdBy: Prisma.UserCreateNestedOneWithoutActivitiesCreatedInput
   assignedTo?: Prisma.UserCreateNestedOneWithoutActivitiesAssignedInput
   performedBy?: Prisma.UserCreateNestedOneWithoutActivitiesPerformedInput
@@ -1646,25 +1636,73 @@ export type OperationalActivityCreateOrConnectWithoutReminderEventInput = {
   create: Prisma.XOR<Prisma.OperationalActivityCreateWithoutReminderEventInput, Prisma.OperationalActivityUncheckedCreateWithoutReminderEventInput>
 }
 
-export type OperationalActivityCreateManyReminderEventInputEnvelope = {
-  data: Prisma.OperationalActivityCreateManyReminderEventInput | Prisma.OperationalActivityCreateManyReminderEventInput[]
-  skipDuplicates?: boolean
-}
-
-export type OperationalActivityUpsertWithWhereUniqueWithoutReminderEventInput = {
-  where: Prisma.OperationalActivityWhereUniqueInput
+export type OperationalActivityUpsertWithoutReminderEventInput = {
   update: Prisma.XOR<Prisma.OperationalActivityUpdateWithoutReminderEventInput, Prisma.OperationalActivityUncheckedUpdateWithoutReminderEventInput>
   create: Prisma.XOR<Prisma.OperationalActivityCreateWithoutReminderEventInput, Prisma.OperationalActivityUncheckedCreateWithoutReminderEventInput>
+  where?: Prisma.OperationalActivityWhereInput
 }
 
-export type OperationalActivityUpdateWithWhereUniqueWithoutReminderEventInput = {
-  where: Prisma.OperationalActivityWhereUniqueInput
+export type OperationalActivityUpdateToOneWithWhereWithoutReminderEventInput = {
+  where?: Prisma.OperationalActivityWhereInput
   data: Prisma.XOR<Prisma.OperationalActivityUpdateWithoutReminderEventInput, Prisma.OperationalActivityUncheckedUpdateWithoutReminderEventInput>
 }
 
-export type OperationalActivityUpdateManyWithWhereWithoutReminderEventInput = {
-  where: Prisma.OperationalActivityScalarWhereInput
-  data: Prisma.XOR<Prisma.OperationalActivityUpdateManyMutationInput, Prisma.OperationalActivityUncheckedUpdateManyWithoutReminderEventInput>
+export type OperationalActivityUpdateWithoutReminderEventInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  activityType?: Prisma.EnumActivityTypeFieldUpdateOperationsInput | $Enums.ActivityType
+  source?: Prisma.EnumActivitySourceFieldUpdateOperationsInput | $Enums.ActivitySource
+  status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus
+  activityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  instruction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  performedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  actionTaken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  iterationNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pond?: Prisma.PondUpdateOneRequiredWithoutActivitiesNestedInput
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutActivitiesCreatedNestedInput
+  assignedTo?: Prisma.UserUpdateOneWithoutActivitiesAssignedNestedInput
+  performedBy?: Prisma.UserUpdateOneWithoutActivitiesPerformedNestedInput
+  responsibleDevice?: Prisma.DeviceUpdateOneWithoutOperationalActivitiesNestedInput
+  expenses?: Prisma.ActivityExpenseUpdateManyWithoutActivityNestedInput
+  inventoryMovements?: Prisma.InventoryMovementUpdateManyWithoutActivityNestedInput
+  statusHistory?: Prisma.ActivityStatusHistoryUpdateManyWithoutActivityNestedInput
+  attachments?: Prisma.ActivityAttachmentUpdateManyWithoutActivityNestedInput
+  feederExecution?: Prisma.FeederExecutionUpdateOneWithoutActivityNestedInput
+}
+
+export type OperationalActivityUncheckedUpdateWithoutReminderEventInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  pondId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  activityType?: Prisma.EnumActivityTypeFieldUpdateOperationsInput | $Enums.ActivityType
+  source?: Prisma.EnumActivitySourceFieldUpdateOperationsInput | $Enums.ActivitySource
+  status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus
+  activityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  instruction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedToId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  performedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  performedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  responsibleDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actionTaken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  iterationNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expenses?: Prisma.ActivityExpenseUncheckedUpdateManyWithoutActivityNestedInput
+  inventoryMovements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutActivityNestedInput
+  statusHistory?: Prisma.ActivityStatusHistoryUncheckedUpdateManyWithoutActivityNestedInput
+  attachments?: Prisma.ActivityAttachmentUncheckedUpdateManyWithoutActivityNestedInput
+  feederExecution?: Prisma.FeederExecutionUncheckedUpdateOneWithoutActivityNestedInput
 }
 
 export type OperationalActivityCreateWithoutExpensesInput = {
@@ -1685,7 +1723,7 @@ export type OperationalActivityCreateWithoutExpensesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   pond: Prisma.PondCreateNestedOneWithoutActivitiesInput
-  reminderEvent?: Prisma.ReminderEventCreateNestedOneWithoutActivitiesInput
+  reminderEvent?: Prisma.ReminderEventCreateNestedOneWithoutActivityInput
   createdBy: Prisma.UserCreateNestedOneWithoutActivitiesCreatedInput
   assignedTo?: Prisma.UserCreateNestedOneWithoutActivitiesAssignedInput
   performedBy?: Prisma.UserCreateNestedOneWithoutActivitiesPerformedInput
@@ -1759,7 +1797,7 @@ export type OperationalActivityUpdateWithoutExpensesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pond?: Prisma.PondUpdateOneRequiredWithoutActivitiesNestedInput
-  reminderEvent?: Prisma.ReminderEventUpdateOneWithoutActivitiesNestedInput
+  reminderEvent?: Prisma.ReminderEventUpdateOneWithoutActivityNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutActivitiesCreatedNestedInput
   assignedTo?: Prisma.UserUpdateOneWithoutActivitiesAssignedNestedInput
   performedBy?: Prisma.UserUpdateOneWithoutActivitiesPerformedNestedInput
@@ -1817,7 +1855,7 @@ export type OperationalActivityCreateWithoutAttachmentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   pond: Prisma.PondCreateNestedOneWithoutActivitiesInput
-  reminderEvent?: Prisma.ReminderEventCreateNestedOneWithoutActivitiesInput
+  reminderEvent?: Prisma.ReminderEventCreateNestedOneWithoutActivityInput
   createdBy: Prisma.UserCreateNestedOneWithoutActivitiesCreatedInput
   assignedTo?: Prisma.UserCreateNestedOneWithoutActivitiesAssignedInput
   performedBy?: Prisma.UserCreateNestedOneWithoutActivitiesPerformedInput
@@ -1891,7 +1929,7 @@ export type OperationalActivityUpdateWithoutAttachmentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pond?: Prisma.PondUpdateOneRequiredWithoutActivitiesNestedInput
-  reminderEvent?: Prisma.ReminderEventUpdateOneWithoutActivitiesNestedInput
+  reminderEvent?: Prisma.ReminderEventUpdateOneWithoutActivityNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutActivitiesCreatedNestedInput
   assignedTo?: Prisma.UserUpdateOneWithoutActivitiesAssignedNestedInput
   performedBy?: Prisma.UserUpdateOneWithoutActivitiesPerformedNestedInput
@@ -1949,7 +1987,7 @@ export type OperationalActivityCreateWithoutStatusHistoryInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   pond: Prisma.PondCreateNestedOneWithoutActivitiesInput
-  reminderEvent?: Prisma.ReminderEventCreateNestedOneWithoutActivitiesInput
+  reminderEvent?: Prisma.ReminderEventCreateNestedOneWithoutActivityInput
   createdBy: Prisma.UserCreateNestedOneWithoutActivitiesCreatedInput
   assignedTo?: Prisma.UserCreateNestedOneWithoutActivitiesAssignedInput
   performedBy?: Prisma.UserCreateNestedOneWithoutActivitiesPerformedInput
@@ -2023,7 +2061,7 @@ export type OperationalActivityUpdateWithoutStatusHistoryInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pond?: Prisma.PondUpdateOneRequiredWithoutActivitiesNestedInput
-  reminderEvent?: Prisma.ReminderEventUpdateOneWithoutActivitiesNestedInput
+  reminderEvent?: Prisma.ReminderEventUpdateOneWithoutActivityNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutActivitiesCreatedNestedInput
   assignedTo?: Prisma.UserUpdateOneWithoutActivitiesAssignedNestedInput
   performedBy?: Prisma.UserUpdateOneWithoutActivitiesPerformedNestedInput
@@ -2081,7 +2119,7 @@ export type OperationalActivityCreateWithoutInventoryMovementsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   pond: Prisma.PondCreateNestedOneWithoutActivitiesInput
-  reminderEvent?: Prisma.ReminderEventCreateNestedOneWithoutActivitiesInput
+  reminderEvent?: Prisma.ReminderEventCreateNestedOneWithoutActivityInput
   createdBy: Prisma.UserCreateNestedOneWithoutActivitiesCreatedInput
   assignedTo?: Prisma.UserCreateNestedOneWithoutActivitiesAssignedInput
   performedBy?: Prisma.UserCreateNestedOneWithoutActivitiesPerformedInput
@@ -2155,7 +2193,7 @@ export type OperationalActivityUpdateWithoutInventoryMovementsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pond?: Prisma.PondUpdateOneRequiredWithoutActivitiesNestedInput
-  reminderEvent?: Prisma.ReminderEventUpdateOneWithoutActivitiesNestedInput
+  reminderEvent?: Prisma.ReminderEventUpdateOneWithoutActivityNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutActivitiesCreatedNestedInput
   assignedTo?: Prisma.UserUpdateOneWithoutActivitiesAssignedNestedInput
   performedBy?: Prisma.UserUpdateOneWithoutActivitiesPerformedNestedInput
@@ -2213,7 +2251,7 @@ export type OperationalActivityCreateWithoutFeederExecutionInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   pond: Prisma.PondCreateNestedOneWithoutActivitiesInput
-  reminderEvent?: Prisma.ReminderEventCreateNestedOneWithoutActivitiesInput
+  reminderEvent?: Prisma.ReminderEventCreateNestedOneWithoutActivityInput
   createdBy: Prisma.UserCreateNestedOneWithoutActivitiesCreatedInput
   assignedTo?: Prisma.UserCreateNestedOneWithoutActivitiesAssignedInput
   performedBy?: Prisma.UserCreateNestedOneWithoutActivitiesPerformedInput
@@ -2287,7 +2325,7 @@ export type OperationalActivityUpdateWithoutFeederExecutionInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pond?: Prisma.PondUpdateOneRequiredWithoutActivitiesNestedInput
-  reminderEvent?: Prisma.ReminderEventUpdateOneWithoutActivitiesNestedInput
+  reminderEvent?: Prisma.ReminderEventUpdateOneWithoutActivityNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutActivitiesCreatedNestedInput
   assignedTo?: Prisma.UserUpdateOneWithoutActivitiesAssignedNestedInput
   performedBy?: Prisma.UserUpdateOneWithoutActivitiesPerformedNestedInput
@@ -2417,7 +2455,7 @@ export type OperationalActivityUpdateWithoutCreatedByInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pond?: Prisma.PondUpdateOneRequiredWithoutActivitiesNestedInput
-  reminderEvent?: Prisma.ReminderEventUpdateOneWithoutActivitiesNestedInput
+  reminderEvent?: Prisma.ReminderEventUpdateOneWithoutActivityNestedInput
   assignedTo?: Prisma.UserUpdateOneWithoutActivitiesAssignedNestedInput
   performedBy?: Prisma.UserUpdateOneWithoutActivitiesPerformedNestedInput
   responsibleDevice?: Prisma.DeviceUpdateOneWithoutOperationalActivitiesNestedInput
@@ -2499,7 +2537,7 @@ export type OperationalActivityUpdateWithoutAssignedToInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pond?: Prisma.PondUpdateOneRequiredWithoutActivitiesNestedInput
-  reminderEvent?: Prisma.ReminderEventUpdateOneWithoutActivitiesNestedInput
+  reminderEvent?: Prisma.ReminderEventUpdateOneWithoutActivityNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutActivitiesCreatedNestedInput
   performedBy?: Prisma.UserUpdateOneWithoutActivitiesPerformedNestedInput
   responsibleDevice?: Prisma.DeviceUpdateOneWithoutOperationalActivitiesNestedInput
@@ -2581,7 +2619,7 @@ export type OperationalActivityUpdateWithoutPerformedByInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pond?: Prisma.PondUpdateOneRequiredWithoutActivitiesNestedInput
-  reminderEvent?: Prisma.ReminderEventUpdateOneWithoutActivitiesNestedInput
+  reminderEvent?: Prisma.ReminderEventUpdateOneWithoutActivityNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutActivitiesCreatedNestedInput
   assignedTo?: Prisma.UserUpdateOneWithoutActivitiesAssignedNestedInput
   responsibleDevice?: Prisma.DeviceUpdateOneWithoutOperationalActivitiesNestedInput
@@ -2686,7 +2724,7 @@ export type OperationalActivityUpdateWithoutPondInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  reminderEvent?: Prisma.ReminderEventUpdateOneWithoutActivitiesNestedInput
+  reminderEvent?: Prisma.ReminderEventUpdateOneWithoutActivityNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutActivitiesCreatedNestedInput
   assignedTo?: Prisma.UserUpdateOneWithoutActivitiesAssignedNestedInput
   performedBy?: Prisma.UserUpdateOneWithoutActivitiesPerformedNestedInput
@@ -2793,7 +2831,7 @@ export type OperationalActivityUpdateWithoutResponsibleDeviceInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pond?: Prisma.PondUpdateOneRequiredWithoutActivitiesNestedInput
-  reminderEvent?: Prisma.ReminderEventUpdateOneWithoutActivitiesNestedInput
+  reminderEvent?: Prisma.ReminderEventUpdateOneWithoutActivityNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutActivitiesCreatedNestedInput
   assignedTo?: Prisma.UserUpdateOneWithoutActivitiesAssignedNestedInput
   performedBy?: Prisma.UserUpdateOneWithoutActivitiesPerformedNestedInput
@@ -2847,112 +2885,6 @@ export type OperationalActivityUncheckedUpdateManyWithoutResponsibleDeviceInput 
   assignedToId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   performedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   performedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  actionTaken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  iterationNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  createdById?: Prisma.StringFieldUpdateOperationsInput | string
-  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-}
-
-export type OperationalActivityCreateManyReminderEventInput = {
-  id?: string
-  pondId: string
-  title: string
-  activityType: $Enums.ActivityType
-  source?: $Enums.ActivitySource
-  status?: $Enums.ActivityStatus
-  activityAt?: Date | string
-  instruction?: string | null
-  description?: string | null
-  assignedToId?: string | null
-  performedById?: string | null
-  performedAt?: Date | string | null
-  responsibleDeviceId?: string | null
-  actionTaken?: string | null
-  result?: string | null
-  errorMessage?: string | null
-  iterationNumber?: number | null
-  createdById: string
-  completedAt?: Date | string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-}
-
-export type OperationalActivityUpdateWithoutReminderEventInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.StringFieldUpdateOperationsInput | string
-  activityType?: Prisma.EnumActivityTypeFieldUpdateOperationsInput | $Enums.ActivityType
-  source?: Prisma.EnumActivitySourceFieldUpdateOperationsInput | $Enums.ActivitySource
-  status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus
-  activityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  instruction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  performedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  actionTaken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  iterationNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  pond?: Prisma.PondUpdateOneRequiredWithoutActivitiesNestedInput
-  createdBy?: Prisma.UserUpdateOneRequiredWithoutActivitiesCreatedNestedInput
-  assignedTo?: Prisma.UserUpdateOneWithoutActivitiesAssignedNestedInput
-  performedBy?: Prisma.UserUpdateOneWithoutActivitiesPerformedNestedInput
-  responsibleDevice?: Prisma.DeviceUpdateOneWithoutOperationalActivitiesNestedInput
-  expenses?: Prisma.ActivityExpenseUpdateManyWithoutActivityNestedInput
-  inventoryMovements?: Prisma.InventoryMovementUpdateManyWithoutActivityNestedInput
-  statusHistory?: Prisma.ActivityStatusHistoryUpdateManyWithoutActivityNestedInput
-  attachments?: Prisma.ActivityAttachmentUpdateManyWithoutActivityNestedInput
-  feederExecution?: Prisma.FeederExecutionUpdateOneWithoutActivityNestedInput
-}
-
-export type OperationalActivityUncheckedUpdateWithoutReminderEventInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  pondId?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.StringFieldUpdateOperationsInput | string
-  activityType?: Prisma.EnumActivityTypeFieldUpdateOperationsInput | $Enums.ActivityType
-  source?: Prisma.EnumActivitySourceFieldUpdateOperationsInput | $Enums.ActivitySource
-  status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus
-  activityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  instruction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  assignedToId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  performedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  performedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  responsibleDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  actionTaken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  iterationNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  createdById?: Prisma.StringFieldUpdateOperationsInput | string
-  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  expenses?: Prisma.ActivityExpenseUncheckedUpdateManyWithoutActivityNestedInput
-  inventoryMovements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutActivityNestedInput
-  statusHistory?: Prisma.ActivityStatusHistoryUncheckedUpdateManyWithoutActivityNestedInput
-  attachments?: Prisma.ActivityAttachmentUncheckedUpdateManyWithoutActivityNestedInput
-  feederExecution?: Prisma.FeederExecutionUncheckedUpdateOneWithoutActivityNestedInput
-}
-
-export type OperationalActivityUncheckedUpdateManyWithoutReminderEventInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  pondId?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.StringFieldUpdateOperationsInput | string
-  activityType?: Prisma.EnumActivityTypeFieldUpdateOperationsInput | $Enums.ActivityType
-  source?: Prisma.EnumActivitySourceFieldUpdateOperationsInput | $Enums.ActivitySource
-  status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus
-  activityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  instruction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  assignedToId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  performedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  performedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  responsibleDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   actionTaken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null

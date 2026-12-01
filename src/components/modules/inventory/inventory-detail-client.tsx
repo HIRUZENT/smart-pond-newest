@@ -255,7 +255,7 @@ export default function InventoryDetailClient({
               </button>
             )}
             <Link
-              href="/activities"
+              href={`/activities/new?itemId=${encodeURIComponent(item.id)}&direction=IN`}
               className="inline-flex h-10 items-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
             >
               <Plus size={16} /> Catat Barang Masuk
@@ -400,7 +400,7 @@ export default function InventoryDetailClient({
                           </td>
                           <td className="px-4 py-3.5">
                             {movement.activityTitle ? (
-                              <Link href="/activities" className="font-medium text-blue-600 hover:text-blue-800">
+                              <Link href={`/activities/new?itemId=${encodeURIComponent(item.id)}&direction=IN`} className="font-medium text-blue-600 hover:text-blue-800">
                                 {movement.activityTitle}
                               </Link>
                             ) : (
@@ -479,7 +479,7 @@ export default function InventoryDetailClient({
                 kolam budidaya.
               </p>
               <Link
-                href="/activities"
+                href={`/activities/new?itemId=${encodeURIComponent(item.id)}&direction=IN`}
                 className="mt-6 inline-flex h-11 items-center gap-2 rounded-lg bg-blue-600 px-6 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
               >
                 <Plus size={16} /> Catat Barang Masuk Sekarang

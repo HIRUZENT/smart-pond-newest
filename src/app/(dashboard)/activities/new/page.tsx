@@ -23,6 +23,10 @@ export default async function NewActivityPage({
   const params = await searchParams;
   const pondIdParam = firstParam(params.pondId);
   const reminderEventId = firstParam(params.reminderEventId);
+  const initialActivityId = firstParam(params.activityId);
+  const initialInventoryItemId = firstParam(params.itemId);
+  const requestedReturnTo = firstParam(params.returnTo);
+  const returnTo = requestedReturnTo === "/operations" ? "/operations" : undefined;
 
   const [ponds, users, inventoryItems, devices, auth] = await Promise.all([
     prisma.pond.findMany({
@@ -55,25 +59,25 @@ export default async function NewActivityPage({
   ]);
 
   const reminderEvent = reminderEventId
-    ? await prisma.reminderEvent.findUnique({
-        where: { id: reminderEventId },
-        select: {
-          id: true,
-          pondId: true,
-          triggerType: true,
-          reason: true,
-          occurredAt: true,
-          parameter: true,
-          observedValue: true,
-          minimumValueSnapshot: true,
-          maximumValueSnapshot: true,
-          maintenanceTaskSnapshot: true,
-          triggerItemNameSnapshot: true,
-          inventoryStockSnapshot: true,
-          inventoryMinimumSnapshot: true,
-          inventoryUnitSnapshot: true,
-          instructionSnapshot: true,
+    ? await prisma.reminderEvent.findFirst({
+        where: {
+          id: reminderEventId,
+          ...(auth?.user.role === "ADMIN" ? {} : {
+            recipients: { some: { userId: auth?.user.id ?? "" } },
+          }),
+        },
+        include: {
           pond: { select: { id: true, name: true } },
+          rule: {
+            select: {
+              assignedToId: true,
+              assignedTo: { select: { id: true, name: true } },
+              inventoryActions: {
+                include: { item: { select: { id: true, name: true, unit: true } } },
+                orderBy: { createdAt: "asc" },
+              },
+            },
+          },
         },
       })
     : null;
@@ -98,6 +102,16 @@ export default async function NewActivityPage({
         ),
         unitAtTrigger: reminderEvent.inventoryUnitSnapshot,
         instruction: reminderEvent.instructionSnapshot,
+        assignedToId: reminderEvent.rule.assignedToId,
+        assignedToName: reminderEvent.rule.assignedTo?.name ?? null,
+        triggerItemId: reminderEvent.triggerItemId,
+        inventoryActions: reminderEvent.rule.inventoryActions.map((action) => ({
+          itemId: action.itemId,
+          itemName: action.item.name,
+          direction: action.direction,
+          quantity: String(action.quantity),
+          note: action.note ?? "",
+        })),
       }
     : null;
 
@@ -115,6 +129,9 @@ export default async function NewActivityPage({
       initialPondId={reminderContext?.pondId ?? pondIdParam}
       initialReminder={reminderContext}
       currentUserId={auth?.user.id ?? ""}
+      initialActivityId={initialActivityId || undefined}
+      initialInventoryItemId={initialInventoryItemId || undefined}
+      returnTo={returnTo}
     />
   );
 }
