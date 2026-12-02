@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useId, useMemo, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import Select, { type StylesConfig } from "react-select";
 import {
   ArrowLeft,
   Plus,
@@ -147,7 +148,168 @@ type IndicatorOption = {
 const inputClass =
   "h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-[13px] text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-100 read-only:bg-slate-50 read-only:text-slate-600";
 const labelClass = "mb-1.5 block text-[12px] font-bold text-slate-800";
+
 const cardClass = "rounded-xl border border-slate-300 bg-[#f7f6f5] p-4 sm:p-5";
+
+type DropdownOption = {
+  value: string;
+  label: string;
+  isDisabled?: boolean;
+};
+
+type SmartDropdownProps = {
+  value: string;
+  onChange: (value: string) => void;
+  options: DropdownOption[];
+  placeholder?: string;
+  disabled?: boolean;
+  required?: boolean;
+  ariaLabel?: string;
+};
+
+const dropdownStyles: StylesConfig<DropdownOption, false> = {
+  control: (base, state) => ({
+    ...base,
+    minHeight: 40,
+    borderRadius: 10,
+    borderColor: state.isFocused ? "#3b82f6" : "#cbd5e1",
+    boxShadow: state.isFocused ? "0 0 0 3px rgba(59, 130, 246, 0.12)" : "none",
+    backgroundColor: state.isDisabled ? "#f1f5f9" : "#ffffff",
+    fontSize: 13,
+    cursor: state.isDisabled ? "not-allowed" : "pointer",
+    transition: "border-color 150ms ease, box-shadow 150ms ease",
+    "&:hover": {
+      borderColor: state.isFocused ? "#3b82f6" : "#94a3b8",
+    },
+  }),
+  valueContainer: (base) => ({
+    ...base,
+    padding: "2px 12px",
+  }),
+  input: (base) => ({
+    ...base,
+    margin: 0,
+    padding: 0,
+    color: "#1e293b",
+  }),
+  placeholder: (base) => ({
+    ...base,
+    color: "#94a3b8",
+  }),
+  singleValue: (base) => ({
+    ...base,
+    color: "#1e293b",
+  }),
+  indicatorsContainer: (base) => ({
+    ...base,
+    paddingRight: 5,
+  }),
+  indicatorSeparator: () => ({
+    display: "none",
+  }),
+  dropdownIndicator: (base, state) => ({
+    ...base,
+    padding: 7,
+    color: state.isFocused ? "#2563eb" : "#64748b",
+    transition: "color 150ms ease, transform 150ms ease",
+    "&:hover": {
+      color: "#2563eb",
+    },
+  }),
+  clearIndicator: (base) => ({
+    ...base,
+    padding: 6,
+    color: "#94a3b8",
+    "&:hover": {
+      color: "#dc2626",
+    },
+  }),
+  menu: (base) => ({
+    ...base,
+    zIndex: 1000,
+    marginTop: 6,
+    borderRadius: 12,
+    overflow: "hidden",
+    border: "1px solid #e2e8f0",
+    boxShadow: "0 12px 28px rgba(15, 23, 42, 0.12)",
+  }),
+  menuList: (base) => ({
+    ...base,
+    padding: 5,
+    maxHeight: 230,
+  }),
+  option: (base, state) => ({
+    ...base,
+    padding: "9px 12px",
+    borderRadius: 8,
+    margin: "2px 0",
+    fontSize: 13,
+    cursor: state.isDisabled ? "not-allowed" : "pointer",
+    color: state.isDisabled
+      ? "#94a3b8"
+      : state.isSelected
+        ? "#ffffff"
+        : "#334155",
+    backgroundColor: state.isSelected
+      ? "#2563eb"
+      : state.isFocused
+        ? "#eff6ff"
+        : "#ffffff",
+    opacity: state.isDisabled ? 0.55 : 1,
+    "&:active": {
+      backgroundColor: state.isDisabled ? "#ffffff" : "#dbeafe",
+    },
+  }),
+  noOptionsMessage: (base) => ({
+    ...base,
+    padding: "10px 12px",
+    fontSize: 12,
+    color: "#64748b",
+  }),
+  menuPortal: (base) => ({
+    ...base,
+    zIndex: 9999,
+  }),
+};
+
+function SmartDropdown({
+  value,
+  onChange,
+  options,
+  placeholder = "Pilih opsi",
+  disabled = false,
+  required = false,
+  ariaLabel,
+}: SmartDropdownProps) {
+  const id = useId();
+
+  return (
+    <Select<DropdownOption, false>
+      instanceId={id}
+      inputId={id}
+      className="w-full"
+      classNamePrefix="smartpond-dropdown"
+      options={options}
+      value={options.find((option) => option.value === value) ?? null}
+      onChange={(selected) => onChange(selected?.value ?? "")}
+      placeholder={placeholder}
+      isDisabled={disabled}
+      isSearchable
+      isClearable={false}
+      closeMenuOnSelect
+      menuPlacement="auto"
+      menuPosition="fixed"
+      styles={dropdownStyles}
+      required={required}
+      name={required ? id : undefined}
+      aria-label={ariaLabel ?? placeholder}
+      noOptionsMessage={({ inputValue }) =>
+        inputValue ? "Tidak ada pilihan yang cocok" : "Tidak ada opsi tersedia"
+      }
+    />
+  );
+}
+
 
 const allOperators: { value: Operator; label: string }[] = [
   { value: "LT", label: "< (Kurang dari)" },
@@ -340,7 +502,7 @@ export default function ReminderFormClient({
     }
 
     let cancelled = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
+    let timer: number | undefined;
     let controller: AbortController | undefined;
 
     async function refreshDevices() {
@@ -492,13 +654,13 @@ export default function ReminderFormClient({
         group.id !== groupId
           ? group
           : {
-              ...group,
-              conditions: group.conditions.map((condition) =>
-                condition.id !== conditionId
-                  ? condition
-                  : { ...condition, ...patch }
-              ),
-            }
+            ...group,
+            conditions: group.conditions.map((condition) =>
+              condition.id !== conditionId
+                ? condition
+                : { ...condition, ...patch }
+            ),
+          }
       )
     );
   }
@@ -783,14 +945,14 @@ export default function ReminderFormClient({
       const cleanInventory = actionMode !== "MANUAL"
         ? []
         : inventoryActions
-            .filter((item) => item.itemId || item.quantity.trim())
-            .map((item) => {
-              const quantity = Number(item.quantity);
-              if (!item.itemId || !Number.isFinite(quantity) || quantity <= 0) {
-                throw new Error("Template mutasi barang harus memiliki barang dan jumlah lebih dari 0.");
-              }
-              return { direction: item.direction, itemId: item.itemId, quantity };
-            });
+          .filter((item) => item.itemId || item.quantity.trim())
+          .map((item) => {
+            const quantity = Number(item.quantity);
+            if (!item.itemId || !Number.isFinite(quantity) || quantity <= 0) {
+              throw new Error("Template mutasi barang harus memiliki barang dan jumlah lebih dari 0.");
+            }
+            return { direction: item.direction, itemId: item.itemId, quantity };
+          });
 
       const payload = {
         name: name.trim(),
@@ -865,12 +1027,17 @@ export default function ReminderFormClient({
             <label className={labelClass}>
               Kolam <span className="text-red-500">*</span>
             </label>
-            <select className={inputClass} value={pondId} onChange={(event) => changePond(event.target.value)} required>
-              <option value="">Pilih kolam aktif</option>
-              {ponds.map((item) => (
-                <option key={item.id} value={item.id}>{item.name}</option>
-              ))}
-            </select>
+            <SmartDropdown
+              value={pondId}
+              onChange={changePond}
+              options={ponds.map((item) => ({
+                value: item.id,
+                label: item.name,
+              }))}
+              placeholder="Pilih kolam aktif"
+              required
+              ariaLabel="Kolam sasaran"
+            />
             {ponds.length === 0 && (
               <p className="mt-1 text-[11px] text-amber-700">Belum ada kolam aktif. Aktifkan atau tambahkan kolam melalui FR-7.</p>
             )}
@@ -914,49 +1081,60 @@ export default function ReminderFormClient({
                       <div className={`grid gap-3 ${isClockSchedule ? "md:grid-cols-[1.25fr_1fr_1fr_1fr_auto]" : "md:grid-cols-[1.35fr_1fr_1fr_auto]"} md:items-end`}>
                         <label>
                           <span className={labelClass}>Indikator Parameter <span className="text-red-500">*</span></span>
-                          <select
-                            className={inputClass}
+                          <SmartDropdown
                             value={condition.indicator}
-                            onChange={(event) => changeIndicator(group.id, condition, event.target.value as IndicatorKey)}
-                            required
-                          >
-                            <option value="">Pilih indikator</option>
-                            {indicatorOptions.map((item) => {
+                            onChange={(value) =>
+                              changeIndicator(group.id, condition, value as IndicatorKey)
+                            }
+                            options={indicatorOptions.map((item) => {
                               const usedElsewhere = groups.some((otherGroup) =>
-                                otherGroup.conditions.some((otherCondition) =>
-                                  otherCondition.id !== condition.id && otherCondition.indicator === item.value
+                                otherGroup.conditions.some(
+                                  (otherCondition) =>
+                                    otherCondition.id !== condition.id &&
+                                    otherCondition.indicator === item.value
                                 )
                               );
-                              return (
-                                <option key={item.value} value={item.value} disabled={usedElsewhere}>
-                                  {item.label}{usedElsewhere ? " (sudah digunakan)" : ""}
-                                </option>
-                              );
+
+                              return {
+                                value: item.value,
+                                label: `${item.label}${usedElsewhere ? " (sudah digunakan)" : ""}`,
+                                isDisabled: usedElsewhere,
+                              };
                             })}
-                          </select>
+                            placeholder="Pilih indikator"
+                            required
+                            ariaLabel="Indikator parameter"
+                          />
                         </label>
 
                         {isClockSchedule ? (
                           <>
                             <label>
                               <span className={labelClass}>Jenis Jadwal <span className="text-red-500">*</span></span>
-                              <select
-                                className={inputClass}
+                              <SmartDropdown
                                 value={scheduleType}
-                                onChange={(event) => {
-                                  const nextType = event.target.value as ScheduleType;
+                                onChange={(value) => {
+                                  const nextType = value as ScheduleType;
                                   updateCondition(group.id, condition.id, {
                                     scheduleType: nextType,
                                     operator: "EQ",
-                                    upperValue: nextType === "INTERVAL_DAYS" ? "3" : nextType === "WEEKLY" || nextType === "MONTHLY" ? "1" : "",
+                                    upperValue:
+                                      nextType === "INTERVAL_DAYS"
+                                        ? "3"
+                                        : nextType === "WEEKLY" || nextType === "MONTHLY"
+                                          ? "1"
+                                          : "",
                                   });
                                 }}
-                              >
-                                <option value="INTERVAL_DAYS">Setiap beberapa hari</option>
-                                <option value="WEEKLY">Hari tertentu setiap minggu</option>
-                                <option value="DAILY">Setiap hari</option>
-                                <option value="MONTHLY">Tanggal tertentu setiap bulan</option>
-                              </select>
+                                options={[
+                                  { value: "INTERVAL_DAYS", label: "Setiap beberapa hari" },
+                                  { value: "WEEKLY", label: "Hari tertentu setiap minggu" },
+                                  { value: "DAILY", label: "Setiap hari" },
+                                  { value: "MONTHLY", label: "Tanggal tertentu setiap bulan" },
+                                ]}
+                                placeholder="Pilih jenis jadwal"
+                                ariaLabel="Jenis jadwal"
+                              />
                             </label>
 
                             {scheduleType === "INTERVAL_DAYS" ? (
@@ -977,34 +1155,41 @@ export default function ReminderFormClient({
                             ) : scheduleType === "WEEKLY" ? (
                               <label>
                                 <span className={labelClass}>Hari Pemicu <span className="text-red-500">*</span></span>
-                                <select
-                                  className={inputClass}
+                                <SmartDropdown
                                   value={condition.upperValue || "1"}
-                                  onChange={(event) => updateCondition(group.id, condition.id, { upperValue: event.target.value })}
+                                  onChange={(value) =>
+                                    updateCondition(group.id, condition.id, { upperValue: value })
+                                  }
+                                  options={[
+                                    { value: "1", label: "Senin" },
+                                    { value: "2", label: "Selasa" },
+                                    { value: "3", label: "Rabu" },
+                                    { value: "4", label: "Kamis" },
+                                    { value: "5", label: "Jumat" },
+                                    { value: "6", label: "Sabtu" },
+                                    { value: "7", label: "Minggu" },
+                                  ]}
+                                  placeholder="Pilih hari"
                                   required
-                                >
-                                  <option value="1">Senin</option>
-                                  <option value="2">Selasa</option>
-                                  <option value="3">Rabu</option>
-                                  <option value="4">Kamis</option>
-                                  <option value="5">Jumat</option>
-                                  <option value="6">Sabtu</option>
-                                  <option value="7">Minggu</option>
-                                </select>
+                                  ariaLabel="Hari pemicu"
+                                />
                               </label>
                             ) : scheduleType === "MONTHLY" ? (
                               <label>
                                 <span className={labelClass}>Tanggal Pemicu <span className="text-red-500">*</span></span>
-                                <select
-                                  className={inputClass}
+                                <SmartDropdown
                                   value={condition.upperValue || "1"}
-                                  onChange={(event) => updateCondition(group.id, condition.id, { upperValue: event.target.value })}
+                                  onChange={(value) =>
+                                    updateCondition(group.id, condition.id, { upperValue: value })
+                                  }
+                                  options={Array.from({ length: 31 }, (_, index) => {
+                                    const day = index + 1;
+                                    return { value: String(day), label: `Tanggal ${day}` };
+                                  })}
+                                  placeholder="Pilih tanggal"
                                   required
-                                >
-                                  {Array.from({ length: 31 }, (_, index) => index + 1).map((day) => (
-                                    <option key={day} value={day}>Tanggal {day}</option>
-                                  ))}
-                                </select>
+                                  ariaLabel="Tanggal pemicu"
+                                />
                               </label>
                             ) : (
                               <div>
@@ -1031,34 +1216,41 @@ export default function ReminderFormClient({
                           <>
                             <label>
                               <span className={labelClass}>Operator <span className="text-red-500">*</span></span>
-                              <select
-                                className={inputClass}
+                              <SmartDropdown
                                 value={condition.operator}
-                                onChange={(event) => changeOperator(group.id, condition, event.target.value as Operator)}
-                              >
-                                {operatorsFor(option).map((item) => (
-                                  <option key={item.value} value={item.value}>{item.label}</option>
-                                ))}
-                              </select>
+                                onChange={(value) =>
+                                  changeOperator(group.id, condition, value as Operator)
+                                }
+                                options={operatorsFor(option).map((item) => ({
+                                  value: item.value,
+                                  label: item.label,
+                                }))}
+                                placeholder="Pilih operator"
+                                ariaLabel="Operator kondisi"
+                              />
                             </label>
 
                             <label>
                               <span className={labelClass}>{valueLabel} <span className="text-red-500">*</span></span>
                               {option?.kind === "day" ? (
-                                <select
-                                  className={inputClass}
+                                <SmartDropdown
                                   value={condition.value}
-                                  onChange={(event) => updateCondition(group.id, condition.id, { value: event.target.value })}
+                                  onChange={(value) =>
+                                    updateCondition(group.id, condition.id, { value })
+                                  }
+                                  options={[
+                                    { value: "1", label: "Senin" },
+                                    { value: "2", label: "Selasa" },
+                                    { value: "3", label: "Rabu" },
+                                    { value: "4", label: "Kamis" },
+                                    { value: "5", label: "Jumat" },
+                                    { value: "6", label: "Sabtu" },
+                                    { value: "7", label: "Minggu" },
+                                  ]}
+                                  placeholder="Pilih hari"
                                   required
-                                >
-                                  <option value="1">Senin</option>
-                                  <option value="2">Selasa</option>
-                                  <option value="3">Rabu</option>
-                                  <option value="4">Kamis</option>
-                                  <option value="5">Jumat</option>
-                                  <option value="6">Sabtu</option>
-                                  <option value="7">Minggu</option>
-                                </select>
+                                  ariaLabel="Hari kondisi"
+                                />
                               ) : (
                                 <div className="relative">
                                   <input
@@ -1249,15 +1441,19 @@ export default function ReminderFormClient({
           <div className="grid gap-3 md:grid-cols-2">
             <label>
               <span className={labelClass}>Mode Pelaksanaan <span className="text-red-500">*</span></span>
-              <select
-                className={inputClass}
+              <SmartDropdown
                 value={actionMode}
-                onChange={(event) => setActionMode(event.target.value as "MANUAL" | "AUTOMATIC" | "BOTH")}
-              >
-                <option value="MANUAL">Manual oleh Pengelola</option>
-                <option value="AUTOMATIC">Otomatis oleh Auto-Feeder</option>
-                <option value="BOTH">Manual dan Otomatis</option>
-              </select>
+                onChange={(value) =>
+                  setActionMode(value as "MANUAL" | "AUTOMATIC" | "BOTH")
+                }
+                options={[
+                  { value: "MANUAL", label: "Manual oleh Pengelola" },
+                  { value: "AUTOMATIC", label: "Otomatis oleh Auto-Feeder" },
+                  { value: "BOTH", label: "Manual dan Otomatis" },
+                ]}
+                placeholder="Pilih mode pelaksanaan"
+                ariaLabel="Mode pelaksanaan"
+              />
             </label>
 
             <label>
@@ -1280,12 +1476,17 @@ export default function ReminderFormClient({
           {(actionMode === "MANUAL" || actionMode === "BOTH") && (
             <label className="block">
               <span className={labelClass}>Pengelola Penanggung Jawab <span className="text-red-500">*</span></span>
-              <select className={inputClass} value={assignedToId} onChange={(event) => setAssignedToId(event.target.value)} required>
-                <option value="">Pilih Pengelola</option>
-                {assignableUsers.map((user) => (
-                  <option key={user.id} value={user.id}>{user.name} ({user.role === "ADMIN" ? "Admin" : "Pengelola"})</option>
-                ))}
-              </select>
+              <SmartDropdown
+                value={assignedToId}
+                onChange={setAssignedToId}
+                options={assignableUsers.map((user) => ({
+                  value: user.id,
+                  label: `${user.name} (${user.role === "ADMIN" ? "Admin" : "Pengelola"})`,
+                }))}
+                placeholder="Pilih Pengelola"
+                required
+                ariaLabel="Pengelola penanggung jawab"
+              />
             </label>
           )}
 
@@ -1293,25 +1494,31 @@ export default function ReminderFormClient({
             <div className="grid gap-3 rounded-lg border border-blue-200 bg-blue-50 p-3 md:grid-cols-2">
               <label>
                 <span className={labelClass}>Perangkat Auto-Feeder <span className="text-red-500">*</span></span>
-                <select className={inputClass} value={feederDeviceId} onChange={(event) => setFeederDeviceId(event.target.value)} required>
-                  <option value="">Pilih Auto-Feeder</option>
-                  {activeFeeders.map((device) => (
-                    <option key={device.id} value={device.id}>
-                      {device.name} ({device.deviceCode}){device.isOnline ? " · Online" : " · Offline"}
-                    </option>
-                  ))}
-                </select>
+                <SmartDropdown
+                  value={feederDeviceId}
+                  onChange={setFeederDeviceId}
+                  options={activeFeeders.map((device) => ({
+                    value: device.id,
+                    label: `${device.name} (${device.deviceCode})${device.isOnline ? " · Online" : " · Offline"}`,
+                  }))}
+                  placeholder="Pilih Auto-Feeder"
+                  required
+                  ariaLabel="Perangkat Auto-Feeder"
+                />
               </label>
               <label>
                 <span className={labelClass}>Jenis Pakan <span className="text-red-500">*</span></span>
-                <select className={inputClass} value={feedItemId} onChange={(event) => setFeedItemId(event.target.value)} required>
-                  <option value="">Pilih pakan (satuan gram)</option>
-                  {gramFeedItems.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.name} · stok {item.currentStock} {item.unit}
-                    </option>
-                  ))}
-                </select>
+                <SmartDropdown
+                  value={feedItemId}
+                  onChange={setFeedItemId}
+                  options={gramFeedItems.map((item) => ({
+                    value: item.id,
+                    label: `${item.name} · stok ${item.currentStock} ${item.unit}`,
+                  }))}
+                  placeholder="Pilih pakan (satuan gram)"
+                  required
+                  ariaLabel="Jenis pakan"
+                />
               </label>
               <label className="md:col-span-2">
                 <span className={labelClass}>Jumlah Lemparan <span className="text-red-500">*</span></span>
@@ -1340,30 +1547,46 @@ export default function ReminderFormClient({
                 >
                   <label>
                     <span className={labelClass}>Jenis Alokasi</span>
-                    <select
-                      className={inputClass}
+                    <SmartDropdown
                       value={action.direction}
                       disabled={actionMode !== "MANUAL"}
-                      onChange={(event) => setInventoryActions((current) => current.map((row) => row.id === action.id ? { ...row, direction: event.target.value as "IN" | "OUT" } : row))}
-                    >
-                      <option value="OUT">Pengeluaran (Pemakaian)</option>
-                      <option value="IN">Pemasukan</option>
-                    </select>
+                      onChange={(value) =>
+                        setInventoryActions((current) =>
+                          current.map((row) =>
+                            row.id === action.id
+                              ? { ...row, direction: value as "IN" | "OUT" }
+                              : row
+                          )
+                        )
+                      }
+                      options={[
+                        { value: "OUT", label: "Pengeluaran (Pemakaian)" },
+                        { value: "IN", label: "Pemasukan" },
+                      ]}
+                      placeholder="Pilih alokasi"
+                      ariaLabel="Jenis alokasi"
+                    />
                   </label>
 
                   <label>
                     <span className={labelClass}>Nama Barang</span>
-                    <select
-                      className={inputClass}
+                    <SmartDropdown
                       value={action.itemId}
                       disabled={actionMode !== "MANUAL"}
-                      onChange={(event) => setInventoryActions((current) => current.map((row) => row.id === action.id ? { ...row, itemId: event.target.value } : row))}
-                    >
-                      <option value="">Pilih barang</option>
-                      {inventoryItems.map((item) => (
-                        <option key={item.id} value={item.id}>{item.name}</option>
-                      ))}
-                    </select>
+                      onChange={(value) =>
+                        setInventoryActions((current) =>
+                          current.map((row) =>
+                            row.id === action.id ? { ...row, itemId: value } : row
+                          )
+                        )
+                      }
+                      options={inventoryItems.map((item) => ({
+                        value: item.id,
+                        label: item.name,
+                      }))}
+                      placeholder="Pilih barang"
+                      ariaLabel="Nama barang"
+                    />
                   </label>
 
                   <label>
