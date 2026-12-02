@@ -14,6 +14,8 @@ type NotificationRow = {
     reason: string;
     pond: { id: string; name: string } | null;
     rule: { name: string };
+    activity: { id: string } | null;
+    triggerConditionSnapshot?: unknown;
   };
 };
 type NotificationsResponse = { success: boolean; message?: string; data: NotificationRow[] };
@@ -41,10 +43,29 @@ export default function NotificationsClient() {
 
   useEffect(() => {
     let active = true;
-    fetchNotifications().then((data) => { if (active) setRows(data); }).catch((cause: unknown) => {
-      if (active) setError(cause instanceof Error ? cause.message : "Gagal memuat notifikasi");
-    });
-    return () => { active = false; };
+    const refresh = async () => {
+      try {
+        const data = await fetchNotifications();
+        if (active) {
+          setRows(data);
+          setError("");
+        }
+      } catch (cause) {
+        if (active) {
+          setError(cause instanceof Error ? cause.message : "Gagal memuat notifikasi");
+        }
+      }
+    };
+
+    void refresh();
+    // Inbox diperbarui berkala agar notifikasi yang baru dibuat oleh telemetry
+    // muncul tanpa pengguna harus memuat ulang halaman secara manual.
+    const interval = window.setInterval(() => void refresh(), 5_000);
+
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+    };
   }, []);
 
   async function markRead(id: string) {
@@ -53,10 +74,26 @@ export default function NotificationsClient() {
     if (!response.ok) throw new Error(json.message || "Gagal memperbarui notifikasi");
   }
 
+  function isDeviceOfflineNotification(row: NotificationRow): boolean {
+    const snapshot = row.event.triggerConditionSnapshot;
+    return Boolean(
+      snapshot &&
+      typeof snapshot === "object" &&
+      "kind" in snapshot &&
+      (snapshot as { kind?: unknown }).kind === "DEVICE_OFFLINE"
+    );
+  }
+
   async function openFollowUp(row: NotificationRow) {
     try {
       if (!row.readAt) await markRead(row.id);
-      router.push(`/activities/new?reminderEventId=${encodeURIComponent(row.event.id)}`);
+      if (isDeviceOfflineNotification(row)) {
+        router.push(row.event.pond?.id ? `/ponds/${row.event.pond.id}` : "/ponds");
+      } else if (row.event.activity?.id) {
+        router.push(`/activities/new?activityId=${encodeURIComponent(row.event.activity.id)}`);
+      } else {
+        router.push(`/activities/new?reminderEventId=${encodeURIComponent(row.event.id)}`);
+      }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Gagal membuka tindak lanjut");
     }
@@ -71,7 +108,7 @@ export default function NotificationsClient() {
     <div className="space-y-4">
       <div>
         <h1 className="text-xl font-bold">Notifikasi</h1>
-        <p className="mt-1 text-sm text-slate-500">Klik Tindak Lanjut untuk membuka IF-6 dengan data pengingat yang sudah diisi otomatis.</p>
+        <p className="mt-1 text-sm text-slate-500">Buka tindak lanjut untuk mencatat aktivitas manual atau melihat hasil eksekusi Auto-Feeder.</p>
       </div>
       {error && <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
       <div className="space-y-2">
@@ -87,7 +124,7 @@ export default function NotificationsClient() {
                 <p className="mt-1 text-sm text-slate-600">{row.event.reason}</p>
                 <p className="mt-1 text-xs text-slate-400">{row.event.pond?.name ?? "Persediaan umum"}</p>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <button onClick={() => void openFollowUp(row)} className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-800"><ClipboardEdit size={14} /> Tindak Lanjut <ExternalLink size={12} /></button>
+                  <button onClick={() => void openFollowUp(row)} className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-800"><ClipboardEdit size={14} /> {isDeviceOfflineNotification(row) ? "Lihat Kolam" : row.event.activity ? "Lihat Aktivitas" : "Tindak Lanjut"} <ExternalLink size={12} /></button>
                   {!row.readAt && <button onClick={() => void markOnlyRead(row.id)} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50"><Check size={14} /> Tandai dibaca</button>}
                 </div>
               </div>

@@ -4,8 +4,6 @@ import { redirect } from "next/navigation";
 
 import { getAuthContext } from "@/lib/auth/session";
 import DashboardShell from "@/components/layout/dashboard-shell";
-import PushNotificationManager from
-  "@/components/push-notification-manager";
 export default async function DashboardLayout({
   children,
 }: Readonly<{
@@ -26,7 +24,6 @@ export default async function DashboardLayout({
 
   return (
     <DashboardShell user={context.user}>
-      <PushNotificationManager />
       {children}
     </DashboardShell>
   );

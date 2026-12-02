@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getAuthContext } from "@/lib/auth/session";
 import ReminderFormClient from "@/components/modules/reminder-form-client";
+import { isDevicePresenceOnline, readDevicePresence } from "@/lib/iot/firebase-admin";
 
 export default async function NewReminderPage() {
   const context = await getAuthContext();
@@ -10,7 +11,7 @@ export default async function NewReminderPage() {
   const [ponds, users, devices, inventoryItems] = await Promise.all([
     prisma.pond.findMany({
       where: { isActive: true },
-      select: { id: true, name: true },
+      select: { id: true, name: true, phMinimum: true, phMaximum: true, temperatureMinimum: true, temperatureMaximum: true, tdsMinimum: true, tdsMaximum: true },
       orderBy: { name: "asc" },
     }),
     prisma.user.findMany({
@@ -19,13 +20,15 @@ export default async function NewReminderPage() {
       orderBy: { name: "asc" },
     }),
     prisma.device.findMany({
-      where: { isActive: true },
+      where: { isActive: true, pondId: { not: null } },
       select: {
         id: true,
         name: true,
         deviceCode: true,
         type: true,
         pondId: true,
+        isActive: true,
+        isOnline: true,
         pond: { select: { name: true } },
       },
       orderBy: [{ pond: { name: "asc" } }, { name: "asc" }],
@@ -43,11 +46,31 @@ export default async function NewReminderPage() {
     }),
   ]);
 
+  const devicesWithRealtimePresence = await Promise.all(
+    devices.map(async (device) => {
+      try {
+        const presence = await readDevicePresence(device.deviceCode);
+        return {
+          ...device,
+          isOnline: isDevicePresenceOnline(presence),
+        };
+      } catch (error) {
+        console.error("REMINDER_FORM_DEVICE_PRESENCE_ERROR", {
+          deviceCode: device.deviceCode,
+          error,
+        });
+        return { ...device, isOnline: false };
+      }
+    })
+  );
+
   return (
     <ReminderFormClient
-      ponds={ponds}
+      ponds={ponds.map((pond) => ({ ...pond, phMinimum: String(pond.phMinimum), phMaximum: String(pond.phMaximum), temperatureMinimum: String(pond.temperatureMinimum), temperatureMaximum: String(pond.temperatureMaximum), tdsMinimum: String(pond.tdsMinimum), tdsMaximum: String(pond.tdsMaximum) }))}
       users={users}
-      devices={devices}
+      devices={devicesWithRealtimePresence
+        .filter((device) => device.pondId !== null)
+        .map((device) => ({ ...device, pondId: device.pondId as string }))}
       inventoryItems={inventoryItems.map((item) => ({
         ...item,
         currentStock: String(item.currentStock),

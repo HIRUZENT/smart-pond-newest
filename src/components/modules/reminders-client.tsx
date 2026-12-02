@@ -70,12 +70,13 @@ type FeederOption = {
   pond: {
     id: string;
     name: string;
-  };
+  } | null;
 };
 
 type ReminderCondition = {
   source: string;
   parameter: string | null;
+  deviceId: string | null;
   metricKey: string;
   operator: string;
   value: string | number;
@@ -125,6 +126,7 @@ type ReminderRule = {
 
   actionMode: ActionMode;
   instruction: string | null;
+  logicBetweenGroups: "AND" | "OR";
 
   feederDevice: {
     id: string;
@@ -373,37 +375,29 @@ function getTriggerSummary(rule: ReminderRule) {
   }
 
   const operators: Record<string, string> = {
-    LT: "<",
-    LTE: "≤",
-    GT: ">",
-    GTE: "≥",
-    EQ: "=",
-    NEQ: "≠",
-    BETWEEN: "antara",
-    OUTSIDE_RANGE: "di luar rentang",
+    LT: "<", LTE: "≤", GT: ">", GTE: "≥", EQ: "=", NEQ: "≠", BETWEEN: "antara", OUTSIDE_RANGE: "di luar rentang",
   };
-
-  const conditions = rule.conditionGroups.flatMap(
-    (group) =>
-      group.conditions.map((condition) => {
-        const metric =
-          condition.parameter
-            ? getParameterLabel(condition.parameter)
-            : condition.metricKey;
-
-        const operator =
-          operators[condition.operator] ?? condition.operator;
-
-        return (
-          `${metric} ${operator} ${formatNumber(condition.value)}` +
-          (condition.upperValue !== null
-            ? ` – ${formatNumber(condition.upperValue)}`
-            : "")
-        );
-      })
-  );
-
-  return conditions.join(" / ") || "Telemetri perangkat";
+  const weekdays = ["", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"];
+  const formatConditionValue = (condition: ReminderCondition, value: string | number) => {
+    if (condition.metricKey === "TIME_OF_DAY") {
+      const minutes = Number(value);
+      return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+    }
+    if (condition.metricKey === "DAY_OF_WEEK") return weekdays[Number(value)] ?? String(value);
+    return formatNumber(value);
+  };
+  const groupSummaries = rule.conditionGroups.map((group) => {
+    const conditionSummaries = group.conditions.map((condition) => {
+      const metric = condition.parameter
+        ? getParameterLabel(condition.parameter)
+        : condition.metricKey === "TIME_OF_DAY" ? "Jam" : condition.metricKey === "DAY_OF_WEEK" ? "Hari" : condition.metricKey === "HOPPER_REMAINING_KG" ? "Sisa Pakan Feeder" : condition.metricKey;
+      const operator = operators[condition.operator] ?? condition.operator;
+      return `${metric} ${operator} ${formatConditionValue(condition, condition.value)}` +
+        (condition.upperValue !== null ? ` – ${formatConditionValue(condition, condition.upperValue)}` : "");
+    });
+    return conditionSummaries.join(group.logicOperator === "AND" ? " DAN " : " ATAU ");
+  });
+  return groupSummaries.join(rule.logicBetweenGroups === "AND" ? " · DAN · " : " · ATAU · ");
 }
 
 // ======================================================
@@ -574,26 +568,36 @@ export default function RemindersClient({
   useEffect(() => {
     let active = true;
 
-    fetchRules()
-      .then((data) => {
+    const refresh = async (initial = false) => {
+      try {
+        const data = await fetchRules();
         if (!active) return;
-        setError("");
         setRows(data);
-      })
-      .catch((err: unknown) => {
+        if (initial) setError("");
+      } catch (err) {
         if (!active) return;
-        setError(
-          err instanceof Error
-            ? err.message
-            : "Gagal mengambil data pengingat."
-        );
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+        if (initial) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Gagal mengambil data pengingat."
+          );
+        } else {
+          console.warn("REMINDERS_REALTIME_STATUS_REFRESH_ERROR", err);
+        }
+      } finally {
+        if (active && initial) setLoading(false);
+      }
+    };
+
+    void refresh(true);
+    const interval = window.setInterval(() => {
+      void refresh(false);
+    }, 10_000);
 
     return () => {
       active = false;
+      window.clearInterval(interval);
     };
   }, [fetchRules]);
 
@@ -614,6 +618,7 @@ export default function RemindersClient({
         rule.pond?.name,
         rule.assignedTo?.name,
         rule.triggerItem?.name,
+        ...rule.conditionGroups.flatMap((group) => group.conditions.map((condition) => condition.metricKey)),
       ]
         .filter(Boolean)
         .join(" ")
@@ -1599,11 +1604,10 @@ export default function RemindersClient({
                       >
                         {/* LIHAT DETAIL */}
 
-                        <button
-                          type="button"
-                          onClick={() => setSelectedRule(rule)}
-                          title="Lihat detail"
-                          aria-label={`Lihat detail ${rule.name}`}
+                        <Link
+                          href={`/reminders/${rule.id}/edit`}
+                          title="Edit pengingat"
+                          aria-label={`Edit ${rule.name}`}
                           className="
                       rounded-md p-1.5
                       text-slate-600
@@ -1613,7 +1617,7 @@ export default function RemindersClient({
                     "
                         >
                           <Eye size={17} />
-                        </button>
+                        </Link>
 
                         {/* HAPUS PENGINGAT */}
 
@@ -2307,7 +2311,7 @@ export default function RemindersClient({
 
                         {feederDevices.map((device) => (
                           <option key={device.id} value={device.id}>
-                            {device.name} — {device.pond.name}
+                            {device.name} — {device.pond?.name ?? "Belum terhubung"}
                           </option>
                         ))}
                       </select>

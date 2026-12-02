@@ -25,6 +25,8 @@ export default async function NewActivityPage({
   const reminderEventId = firstParam(params.reminderEventId);
   const initialActivityId = firstParam(params.activityId);
   const initialInventoryItemId = firstParam(params.itemId);
+  const requestedInventoryDirection = firstParam(params.direction).toUpperCase();
+  const initialInventoryDirection = requestedInventoryDirection === "OUT" ? "OUT" : "IN";
   const requestedReturnTo = firstParam(params.returnTo);
   const returnTo = requestedReturnTo === "/operations" ? "/operations" : undefined;
 
@@ -131,6 +133,7 @@ export default async function NewActivityPage({
       currentUserId={auth?.user.id ?? ""}
       initialActivityId={initialActivityId || undefined}
       initialInventoryItemId={initialInventoryItemId || undefined}
+      initialInventoryDirection={initialInventoryItemId ? initialInventoryDirection : undefined}
       returnTo={returnTo}
     />
   );

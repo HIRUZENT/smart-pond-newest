@@ -222,14 +222,14 @@ model Pond {
   description String? @db.Text
   isActive    Boolean @default(true)
 
-  // FR-1 / FR-7: default water-quality thresholds per pond.
-  // Existing ponds receive the same values through the SQL migration.
+  // Default water-quality thresholds for newly created ponds.
+  // Existing user-configured pond values are preserved by migrations.
   phMinimum          Decimal @default(6.5) @db.Decimal(5, 2)
   phMaximum          Decimal @default(8.5) @db.Decimal(5, 2)
-  temperatureMinimum Decimal @default(28) @db.Decimal(5, 2)
-  temperatureMaximum Decimal @default(31) @db.Decimal(5, 2)
-  tdsMinimum         Decimal @default(6) @db.Decimal(5, 2)
-  tdsMaximum         Decimal @default(8) @db.Decimal(5, 2)
+  temperatureMinimum Decimal @default(6.5) @db.Decimal(5, 2)
+  temperatureMaximum Decimal @default(7.5) @db.Decimal(5, 2)
+  tdsMinimum         Decimal @default(6.5) @db.Decimal(5, 2)
+  tdsMaximum         Decimal @default(8.3) @db.Decimal(5, 2)
 
   createdById String? @db.VarChar(30)
 
@@ -258,7 +258,7 @@ model Pond {
 
 model Device {
   id         String     @id @default(cuid()) @db.VarChar(30)
-  pondId     String     @db.VarChar(30)
+  pondId     String?    @db.VarChar(30)
   name       String     @db.VarChar(100)
   deviceCode String     @unique @db.VarChar(100)
   type       DeviceType
@@ -266,13 +266,15 @@ model Device {
   // Konfigurasi koneksi perangkat
   topic    String? @db.VarChar(191)
   endpoint String? @db.VarChar(500)
-  tokenId  String? @unique @db.VarChar(191)
+  tokenId  String? @unique @db.VarChar(191) // Legacy field; no longer entered in FR-7 UI
+  apiTokenHash String? @unique @db.VarChar(80)
 
   // Metadata tambahan dari tim IoT
   metadata Json?
 
   // Status administrasi, bukan indikator online
-  isActive   Boolean   @default(true)
+  isActive   Boolean   @default(true) // Administrative permission switch
+  isOnline   Boolean   @default(false) // Live connectivity mirrored from Firebase RTDB
   lastSeenAt DateTime?
 
   // Takaran statik feeder
@@ -283,7 +285,7 @@ model Device {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  pond      Pond  @relation(fields: [pondId], references: [id], onDelete: Restrict)
+  pond      Pond? @relation(fields: [pondId], references: [id], onDelete: SetNull)
   createdBy User? @relation("DeviceCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
 
   // FR-1
@@ -300,6 +302,7 @@ model Device {
 
   @@index([pondId, isActive])
   @@index([type, isActive])
+  @@index([isOnline, lastSeenAt])
   @@map("devices")
 }
 

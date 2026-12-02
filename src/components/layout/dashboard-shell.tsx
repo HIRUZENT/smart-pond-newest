@@ -5,7 +5,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  Bell,
   Boxes,
   CalendarClock,
   ChevronDown,
@@ -19,6 +18,8 @@ import {
 } from "lucide-react";
 
 import type { UserRole } from "@/generated/prisma/enums";
+import PushNotificationManager from "@/components/push-notification-manager";
+import NotificationBell from "@/components/layout/notification-bell";
 
 type DashboardUser = {
   id: string;
@@ -338,17 +339,7 @@ export default function DashboardShell({
 
             {/* NOTIFICATIONS */}
 
-            <Link
-              href="/notifications"
-              className="
-                relative rounded-lg p-2
-                text-slate-700 transition
-                hover:bg-slate-50
-              "
-              title="Notifikasi"
-            >
-              <Bell size={20} strokeWidth={1.8} />
-            </Link>
+            <NotificationBell />
 
             {/* PROFILE DROPDOWN */}
 
@@ -415,7 +406,7 @@ export default function DashboardShell({
               <div
                 className="
                   absolute right-0 top-full z-50 mt-3
-                  w-48 rounded-xl border border-slate-200
+                  w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-200
                   bg-white p-2 shadow-lg
                 "
               >
@@ -430,6 +421,11 @@ export default function DashboardShell({
                     {roleLabel}
                   </p>
 
+                </div>
+
+                {/* NOTIFICATION SETTINGS: moved from page banner to profile menu */}
+                <div className="border-b border-slate-100 px-2 py-3">
+                  <PushNotificationManager />
                 </div>
 
                 <button

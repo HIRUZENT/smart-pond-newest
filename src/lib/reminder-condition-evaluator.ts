@@ -3,6 +3,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import {
   createReminderRecipients,
 } from "@/lib/reminder-notifications";
+import { createAutomaticFeederExecution } from "@/lib/iot/feeder-executions";
 
 import type {
   WebPushPayload,
@@ -32,9 +33,18 @@ type ReminderReadingContext =
       value: number;
       unit: string;
       measuredAt: Date;
+    }
+  | {
+      source: "SCHEDULE_CLOCK";
+      id: string;
+      pondId: string;
+      metricKey: "CLOCK";
+      value: number;
+      unit: string;
+      measuredAt: Date;
     };
 
-type ReminderPushJob = {
+export type ReminderPushJob = {
   userIds: string[];
   payload: WebPushPayload;
 };
@@ -72,8 +82,43 @@ type EvaluatedCondition = {
 async function getLatestConditionReading(
   tx: Prisma.TransactionClient,
   pondId: string,
-  condition: ConditionLike
+  condition: ConditionLike,
+  referenceTime = new Date(),
+  incomingReading?: ReminderReadingContext
 ): Promise<LatestReading | null> {
+  // Gunakan payload yang baru diterima sebagai sumber utama untuk kondisi
+  // yang sedang dipicu. Jangan membaca ulang baris yang sama dari database:
+  // pada request telemetry pertama setelah perangkat offline, mirror status
+  // SQL bisa saja belum sempat berubah menjadi online.
+  if (incomingReading && incomingReading.pondId === pondId) {
+    if (
+      condition.source === "WATER_QUALITY" &&
+      incomingReading.source === "WATER_QUALITY" &&
+      incomingReading.parameter === condition.parameter
+    ) {
+      return {
+        id: incomingReading.id,
+        value: incomingReading.value,
+        unit: incomingReading.unit,
+        measuredAt: incomingReading.measuredAt,
+      };
+    }
+
+    if (
+      condition.source === "DEVICE_TELEMETRY" &&
+      incomingReading.source === "DEVICE_TELEMETRY" &&
+      incomingReading.deviceId === condition.deviceId &&
+      incomingReading.metricKey === condition.metricKey
+    ) {
+      return {
+        id: incomingReading.id,
+        value: incomingReading.value,
+        unit: incomingReading.unit,
+        measuredAt: incomingReading.measuredAt,
+      };
+    }
+  }
+
   if (condition.source === "WATER_QUALITY") {
     if (!condition.parameter) {
       return null;
@@ -95,6 +140,13 @@ async function getLatestConditionReading(
     if (!reading) {
       return null;
     }
+    if (reading.deviceId) {
+      // Status online adalah status konektivitas saat ini, bukan validitas
+      // pembacaan historis. Pembacaan yang sudah tersimpan tetap dapat dipakai
+      // untuk mengevaluasi grup AND/OR selama perangkat masih aktif.
+      const sourceDevice = await tx.device.findFirst({ where: { id: reading.deviceId, pondId, type: "SENSOR", isActive: true }, select: { id: true } });
+      if (!sourceDevice) return null;
+    }
 
     return {
       id: reading.id,
@@ -104,9 +156,27 @@ async function getLatestConditionReading(
     };
   }
 
-  if (!condition.deviceId) {
-    return null;
+  // TIME_OF_DAY and DAY_OF_WEEK are virtual indicators evaluated by the
+  // minute scheduler in Asia/Jakarta. They intentionally have no deviceId.
+  if (!condition.deviceId && condition.metricKey === "TIME_OF_DAY") {
+    const parts = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Jakarta",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    }).formatToParts(referenceTime);
+    const hour = Number(parts.find((part) => part.type === "hour")?.value ?? 0);
+    const minute = Number(parts.find((part) => part.type === "minute")?.value ?? 0);
+    return { id: `CLOCK:${referenceTime.toISOString()}:TIME_OF_DAY`, value: hour * 60 + minute, unit: "WIB", measuredAt: referenceTime };
   }
+  if (!condition.deviceId && condition.metricKey === "DAY_OF_WEEK") {
+    const weekday = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Jakarta", weekday: "short" }).format(referenceTime);
+    const dayMap: Record<string, number> = { Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6, Sun: 7 };
+    return { id: `CLOCK:${referenceTime.toISOString()}:DAY_OF_WEEK`, value: dayMap[weekday] ?? 1, unit: "hari", measuredAt: referenceTime };
+  }
+  if (!condition.deviceId) return null;
+  const sourceDevice = await tx.device.findFirst({ where: { id: condition.deviceId, pondId, isActive: true }, select: { id: true } });
+  if (!sourceDevice) return null;
 
   const reading =
     await tx.deviceMetricReading.findFirst({
@@ -145,6 +215,10 @@ function matchesIncomingReading(
     );
   }
 
+  if (reading.source === "SCHEDULE_CLOCK") {
+    return condition.source === "DEVICE_TELEMETRY" && !condition.deviceId &&
+      (condition.metricKey === "TIME_OF_DAY" || condition.metricKey === "DAY_OF_WEEK");
+  }
   return (
     reading.source === "DEVICE_TELEMETRY" &&
     reading.deviceId === condition.deviceId &&
@@ -209,6 +283,28 @@ function evaluateOperator(
   }
 }
 
+function getJakartaClockKey(date: Date, includeMinute: boolean): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    ...(includeMinute ? { hour: "2-digit", minute: "2-digit", hourCycle: "h23" as const } : {}),
+  }).format(date).replace(/, /g, "T").replace(/:/g, "-");
+}
+
+function formatConditionValue(condition: EvaluatedCondition): string {
+  if (condition.observedValue === null) return "belum tersedia";
+  if (condition.label === "Jam") {
+    const minutes = Math.round(condition.observedValue);
+    return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+  }
+  if (condition.label === "Hari") {
+    return ["", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"][Math.round(condition.observedValue)] ?? String(condition.observedValue);
+  }
+  return `${condition.observedValue} ${condition.unit ?? ""}`.trim();
+}
+
 async function evaluateDeviceMetricRules(
   tx: Prisma.TransactionClient,
   reading: ReminderReadingContext,
@@ -247,7 +343,26 @@ async function evaluateDeviceMetricRules(
     },
   });
 
+  if (rules.length === 0) {
+    console.warn("REMINDER_EVALUATION_NO_ACTIVE_RULE", {
+      pondId: reading.pondId,
+      source: reading.source,
+      parameter: reading.source === "WATER_QUALITY" ? reading.parameter : undefined,
+      deviceId: reading.source === "DEVICE_TELEMETRY" ? reading.deviceId : undefined,
+      metricKey: reading.source === "DEVICE_TELEMETRY" ? reading.metricKey : undefined,
+    });
+  }
+
   for (const rule of rules) {
+    if (!rule.conditionGroups.some((group) => group.conditions.length > 0)) {
+      console.warn("REMINDER_RULE_HAS_NO_CONDITIONS", {
+        ruleId: rule.id,
+        ruleName: rule.name,
+        pondId: rule.pondId,
+      });
+      continue;
+    }
+
     // Hanya evaluasi aturan yang memiliki kondisi
     // sesuai dengan data yang baru diterima.
 
@@ -277,7 +392,9 @@ async function evaluateDeviceMetricRules(
           await getLatestConditionReading(
             tx,
             reading.pondId,
-            condition
+            condition,
+            reading.source === "SCHEDULE_CLOCK" ? reading.measuredAt : new Date(),
+            reading
           );
 
         const threshold = Number(
@@ -296,8 +413,8 @@ async function evaluateDeviceMetricRules(
         evaluatedConditions.push({
           label:
             condition.source === "WATER_QUALITY"
-              ? condition.parameter ?? condition.metricKey
-              : condition.metricKey,
+              ? condition.parameter === "PH" ? "pH Air" : condition.parameter === "TEMPERATURE" ? "Suhu Air" : "TDS"
+              : condition.metricKey === "TIME_OF_DAY" ? "Jam" : condition.metricKey === "DAY_OF_WEEK" ? "Hari" : condition.metricKey === "HOPPER_REMAINING_KG" ? "Jumlah Sisa Pakan Feeder" : condition.metricKey,
 
           source: condition.source,
 
@@ -351,31 +468,38 @@ async function evaluateDeviceMetricRules(
           );
 
     if (!ruleMatched) {
-      if (rule.lastTriggeredAt) {
-        await tx.reminderRule.updateMany({
-          where: { id: rule.id, lastTriggeredAt: rule.lastTriggeredAt },
-          data: { lastTriggeredAt: null },
-        });
-      }
+      console.info("REMINDER_RULE_NOT_MATCHED", {
+        ruleId: rule.id,
+        ruleName: rule.name,
+        pondId: reading.pondId,
+        source: reading.source,
+        readingId: reading.id,
+        evaluatedGroups: evaluatedGroups.map((group) => ({
+          groupLabel: group.label,
+          logicOperator: group.logicOperator,
+          matched: group.matched,
+          conditions: group.conditions.map((condition) => ({
+            label: condition.label,
+            operator: condition.operator,
+            threshold: condition.threshold,
+            observedValue: condition.observedValue,
+            matched: condition.matched,
+          })),
+        })),
+      });
       continue;
     }
 
-    // One event per abnormal episode. Keep the rule latched while the
-    // condition remains abnormal; reset only after a later reading returns
-    // the full rule to normal.
-    if (rule.lastTriggeredAt) continue;
-    const claimed = await tx.reminderRule.updateMany({
-      where: { id: rule.id, lastTriggeredAt: null },
-      data: { lastTriggeredAt: reading.measuredAt },
-    });
-    if (claimed.count !== 1) continue;
+    // Event idempotency is per source reading. Every newly persisted abnormal
+    // reading creates its own event; retries of the same reading are blocked
+    // by the unique eventKey. This matches the confirmed FR-2 requirement.
 
     const matchedDetails = evaluatedGroups
       .flatMap((group) => group.conditions)
       .filter((condition) => condition.matched)
       .map(
         (condition) =>
-          `${condition.label}: ${condition.observedValue} ${condition.unit ?? ""}`
+          `${condition.label}: ${formatConditionValue(condition)}`
       )
       .join(", ");
 
@@ -389,8 +513,13 @@ async function evaluateDeviceMetricRules(
       groups: evaluatedGroups,
     } as Prisma.InputJsonValue;
 
-    const eventKey =
-      `DEVICE_METRIC:${rule.id}:${reading.id}`;
+    const hasClockCondition = rule.conditionGroups.some((group) => group.conditions.some((condition) => condition.source === "DEVICE_TELEMETRY" && !condition.deviceId && (condition.metricKey === "TIME_OF_DAY" || condition.metricKey === "DAY_OF_WEEK")));
+    const exactTimeCondition = rule.conditionGroups.some((group) => group.conditions.some((condition) => condition.metricKey === "TIME_OF_DAY" && condition.operator === "EQ"));
+    const eventKey = reading.source === "SCHEDULE_CLOCK"
+      ? `TIME_RULE:${rule.id}:${getJakartaClockKey(reading.measuredAt, exactTimeCondition)}`
+      : hasClockCondition && exactTimeCondition
+        ? `TIME_RULE:${rule.id}:${getJakartaClockKey(reading.measuredAt, true)}`
+        : `DEVICE_METRIC:${rule.id}:${reading.id}`;
 
     const event =
       await tx.reminderEvent.upsert({
@@ -403,7 +532,7 @@ async function evaluateDeviceMetricRules(
 
           ruleId: rule.id,
 
-          triggerType: "DEVICE_METRIC",
+          triggerType: reading.source === "SCHEDULE_CLOCK" ? "MAINTENANCE_SCHEDULE" : "DEVICE_METRIC",
 
           pondId: reading.pondId,
 
@@ -436,6 +565,15 @@ async function evaluateDeviceMetricRules(
           assignedToNameSnapshot:
             rule.assignedTo?.name ?? null,
 
+          feederDeviceIdSnapshot: rule.feederDevice?.id ?? null,
+          feederDeviceCodeSnapshot: rule.feederDevice?.deviceCode ?? null,
+          feederDeviceNameSnapshot: rule.feederDevice?.name ?? null,
+          feedItemIdSnapshot: rule.feedItem?.id ?? null,
+          feedItemNameSnapshot: rule.feedItem?.name ?? null,
+          feedItemUnitSnapshot: rule.feedItem?.unit ?? null,
+          throwCountSnapshot: rule.throwCount,
+          doseGramsSnapshot: rule.feederDevice?.feederDoseGramsPerThrow ?? null,
+
           reason,
 
           occurredAt: reading.measuredAt,
@@ -454,6 +592,29 @@ async function evaluateDeviceMetricRules(
         }
       );
 
+    // AUTOMATIC/BOTH rules create their operational activity and feeder
+    // execution in the same transaction as the reminder event. The command
+    // itself is dispatched after commit by the telemetry or cron handler.
+    const automaticExecution = await createAutomaticFeederExecution(tx, {
+      eventId: event.id,
+      ruleId: rule.id,
+      occurredAt: reading.measuredAt,
+      reason: event.reason,
+    });
+    const followUpUrl = automaticExecution.activityId
+      ? `/activities/new?activityId=${encodeURIComponent(automaticExecution.activityId)}`
+      : `/activities/new?reminderEventId=${encodeURIComponent(event.id)}`;
+
+    console.info("REMINDER_EVENT_EVALUATED", {
+      eventId: event.id,
+      eventKey,
+      ruleId: rule.id,
+      ruleName: rule.name,
+      source: reading.source,
+      readingId: reading.id,
+      recipientIds,
+    });
+
     if (recipientIds.length > 0) {
       pushJobs.push({
         userIds: recipientIds,
@@ -464,7 +625,7 @@ async function evaluateDeviceMetricRules(
 
           body: event.reason.slice(0, 180),
 
-          url: `/activities/new?reminderEventId=${encodeURIComponent(event.id)}`,
+          url: followUpUrl,
 
           tag: `reminder-${event.id}`,
         },
@@ -592,6 +753,53 @@ export async function evaluateReminderRuleAgainstLatestReadings(
   );
 }
 
+/**
+ * Called by /api/cron/reminders once per minute. Evaluates rules containing
+ * virtual Jam/Hari indicators, including combinations with the latest water
+ * quality and feeder telemetry values. Event idempotency is once per local
+ * calendar day for a clock-triggered rule.
+ */
+export async function evaluateTimeBasedReminderRules(
+  tx: Prisma.TransactionClient,
+  now = new Date()
+): Promise<ReminderPushJob[]> {
+  const rules = await tx.reminderRule.findMany({
+    where: {
+      isActive: true,
+      triggerType: "DEVICE_METRIC",
+      pondId: { not: null },
+      conditionGroups: {
+        some: {
+          conditions: {
+            some: {
+              source: "DEVICE_TELEMETRY",
+              deviceId: null,
+              metricKey: { in: ["TIME_OF_DAY", "DAY_OF_WEEK"] },
+            },
+          },
+        },
+      },
+    },
+    select: { id: true, pondId: true },
+    take: 200,
+  });
+
+  const jobs: ReminderPushJob[] = [];
+  for (const rule of rules) {
+    if (!rule.pondId) continue;
+    jobs.push(...await evaluateDeviceMetricRules(tx, {
+      source: "SCHEDULE_CLOCK",
+      id: `CLOCK:${now.toISOString()}`,
+      pondId: rule.pondId,
+      metricKey: "CLOCK",
+      value: 0,
+      unit: "",
+      measuredAt: now,
+    }, rule.id));
+  }
+  return jobs;
+}
+
 async function evaluateLegacyWaterQualityRules(
   tx: Prisma.TransactionClient,
   reading: Extract<
@@ -611,9 +819,13 @@ async function evaluateLegacyWaterQualityRules(
 
     include: {
       assignedTo: {
-        select: {
-          name: true,
-        },
+        select: { name: true },
+      },
+      feederDevice: {
+        select: { id: true, deviceCode: true, name: true, feederDoseGramsPerThrow: true },
+      },
+      feedItem: {
+        select: { id: true, name: true, unit: true },
       },
     },
   });
@@ -627,22 +839,7 @@ async function evaluateLegacyWaterQualityRules(
       rule.maximumValue !== null &&
       reading.value > Number(rule.maximumValue);
 
-    if (!below && !above) {
-      if (rule.lastTriggeredAt) {
-        await tx.reminderRule.updateMany({
-          where: { id: rule.id, lastTriggeredAt: rule.lastTriggeredAt },
-          data: { lastTriggeredAt: null },
-        });
-      }
-      continue;
-    }
-
-    if (rule.lastTriggeredAt) continue;
-    const claimed = await tx.reminderRule.updateMany({
-      where: { id: rule.id, lastTriggeredAt: null },
-      data: { lastTriggeredAt: reading.measuredAt },
-    });
-    if (claimed.count !== 1) continue;
+    if (!below && !above) continue;
 
     const eventKey =
       `WATER_QUALITY:${rule.id}:${reading.id}`;
@@ -701,6 +898,16 @@ async function evaluateLegacyWaterQualityRules(
         }
       );
 
+    const automaticExecution = await createAutomaticFeederExecution(tx, {
+      eventId: event.id,
+      ruleId: rule.id,
+      occurredAt: reading.measuredAt,
+      reason: event.reason,
+    });
+    const followUpUrl = automaticExecution.activityId
+      ? `/activities/new?activityId=${encodeURIComponent(automaticExecution.activityId)}`
+      : `/activities/new?reminderEventId=${encodeURIComponent(event.id)}`;
+
     if (recipientIds.length > 0) {
       pushJobs.push({
         userIds: recipientIds,
@@ -711,7 +918,7 @@ async function evaluateLegacyWaterQualityRules(
 
           body: event.reason.slice(0, 180),
 
-          url: `/activities/new?reminderEventId=${encodeURIComponent(event.id)}`,
+          url: followUpUrl,
 
           tag: `reminder-${event.id}`,
         },
@@ -751,4 +958,3 @@ export async function evaluateReminderRulesForReading(
   return pushJobs;
 }
 
-export type { ReminderPushJob };

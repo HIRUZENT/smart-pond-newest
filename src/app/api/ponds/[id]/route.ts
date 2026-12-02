@@ -2,6 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { authorizeApi } from "@/lib/auth/authorization";
 import { apiError, isPrismaUniqueError } from "@/lib/api-response";
+import { isDevicePresenceOnline, readDevicePresence } from "@/lib/iot/firebase-admin";
+import { isDeviceArchived } from "@/lib/iot/device-archive";
+
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -38,7 +44,9 @@ export async function GET(
           endpoint: true,
           tokenId: true,
           isActive: true,
+          isOnline: true,
           lastSeenAt: true,
+          metadata: true,
           feederDoseGramsPerThrow: true,
           createdAt: true,
           updatedAt: true,
@@ -60,23 +68,34 @@ export async function GET(
 
   // Token asli tidak dikirim ke browser.
 
-  const safeData = {
-    ...data,
+  try {
+    const safeDevices = await Promise.all(
+      data.devices
+        .filter((device) => !isDeviceArchived(device.metadata))
+        .map(async (device) => {
+          const { tokenId, metadata: _metadata, ...safeDevice } = device;
+          void _metadata;
+          const presence = await readDevicePresence(device.deviceCode);
+          return {
+            ...safeDevice,
+            isOnline: device.isActive && isDevicePresenceOnline(presence),
+            lastSeenAt: presence.lastSeenAt > 0 ? new Date(presence.lastSeenAt) : null,
+            hasToken: Boolean(tokenId),
+          };
+        })
+    );
 
-    devices: data.devices.map((device) => {
-      const { tokenId, ...safeDevice } = device;
-
-      return {
-        ...safeDevice,
-        hasToken: Boolean(tokenId),
-      };
-    }),
-  };
-
-  return NextResponse.json({
-    success: true,
-    data: safeData,
-  });
+    return NextResponse.json({
+      success: true,
+      data: {
+        ...data,
+        devices: safeDevices,
+      },
+    });
+  } catch (error) {
+    console.error("POND_DEVICE_PRESENCE_READ_ERROR", error);
+    return apiError("Gagal membaca status perangkat dari Firebase Realtime Database.", 503);
+  }
 }
 
 export async function PATCH(request: NextRequest, { params }: Ctx) {
@@ -90,7 +109,12 @@ export async function PATCH(request: NextRequest, { params }: Ctx) {
   if (!existing) return apiError("Kolam tidak ditemukan.", 404);
 
   const name = body.name === undefined ? undefined : String(body.name).trim();
+  const description =
+    body.description === undefined ? undefined : String(body.description).trim();
   if (name !== undefined && (!name || name.length > 100)) return apiError("Nama kolam tidak valid.");
+  if (description !== undefined && description.length > 2000) {
+    return apiError("Deskripsi kolam maksimal 2.000 karakter.");
+  }
 
   try {
     const data = await prisma.$transaction(async (tx) => {
@@ -98,7 +122,7 @@ export async function PATCH(request: NextRequest, { params }: Ctx) {
         where: { id },
         data: {
           ...(name !== undefined ? { name } : {}),
-          ...(body.description !== undefined ? { description: String(body.description).trim() || null } : {}),
+          ...(description !== undefined ? { description: description || null } : {}),
           ...(body.isActive === true || body.isActive === "true" ? { isActive: true } : {}),
           ...(body.isActive === false || body.isActive === "false" ? { isActive: false } : {}),
         },

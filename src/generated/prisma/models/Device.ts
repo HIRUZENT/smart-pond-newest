@@ -43,7 +43,9 @@ export type DeviceMinAggregateOutputType = {
   topic: string | null
   endpoint: string | null
   tokenId: string | null
+  apiTokenHash: string | null
   isActive: boolean | null
+  isOnline: boolean | null
   lastSeenAt: Date | null
   feederDoseGramsPerThrow: runtime.Decimal | null
   createdById: string | null
@@ -60,7 +62,9 @@ export type DeviceMaxAggregateOutputType = {
   topic: string | null
   endpoint: string | null
   tokenId: string | null
+  apiTokenHash: string | null
   isActive: boolean | null
+  isOnline: boolean | null
   lastSeenAt: Date | null
   feederDoseGramsPerThrow: runtime.Decimal | null
   createdById: string | null
@@ -77,8 +81,10 @@ export type DeviceCountAggregateOutputType = {
   topic: number
   endpoint: number
   tokenId: number
+  apiTokenHash: number
   metadata: number
   isActive: number
+  isOnline: number
   lastSeenAt: number
   feederDoseGramsPerThrow: number
   createdById: number
@@ -105,7 +111,9 @@ export type DeviceMinAggregateInputType = {
   topic?: true
   endpoint?: true
   tokenId?: true
+  apiTokenHash?: true
   isActive?: true
+  isOnline?: true
   lastSeenAt?: true
   feederDoseGramsPerThrow?: true
   createdById?: true
@@ -122,7 +130,9 @@ export type DeviceMaxAggregateInputType = {
   topic?: true
   endpoint?: true
   tokenId?: true
+  apiTokenHash?: true
   isActive?: true
+  isOnline?: true
   lastSeenAt?: true
   feederDoseGramsPerThrow?: true
   createdById?: true
@@ -139,8 +149,10 @@ export type DeviceCountAggregateInputType = {
   topic?: true
   endpoint?: true
   tokenId?: true
+  apiTokenHash?: true
   metadata?: true
   isActive?: true
+  isOnline?: true
   lastSeenAt?: true
   feederDoseGramsPerThrow?: true
   createdById?: true
@@ -237,15 +249,17 @@ export type DeviceGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalA
 
 export type DeviceGroupByOutputType = {
   id: string
-  pondId: string
+  pondId: string | null
   name: string
   deviceCode: string
   type: $Enums.DeviceType
   topic: string | null
   endpoint: string | null
   tokenId: string | null
+  apiTokenHash: string | null
   metadata: runtime.JsonValue | null
   isActive: boolean
+  isOnline: boolean
   lastSeenAt: Date | null
   feederDoseGramsPerThrow: runtime.Decimal | null
   createdById: string | null
@@ -278,21 +292,23 @@ export type DeviceWhereInput = {
   OR?: Prisma.DeviceWhereInput[]
   NOT?: Prisma.DeviceWhereInput | Prisma.DeviceWhereInput[]
   id?: Prisma.StringFilter<"Device"> | string
-  pondId?: Prisma.StringFilter<"Device"> | string
+  pondId?: Prisma.StringNullableFilter<"Device"> | string | null
   name?: Prisma.StringFilter<"Device"> | string
   deviceCode?: Prisma.StringFilter<"Device"> | string
   type?: Prisma.EnumDeviceTypeFilter<"Device"> | $Enums.DeviceType
   topic?: Prisma.StringNullableFilter<"Device"> | string | null
   endpoint?: Prisma.StringNullableFilter<"Device"> | string | null
   tokenId?: Prisma.StringNullableFilter<"Device"> | string | null
+  apiTokenHash?: Prisma.StringNullableFilter<"Device"> | string | null
   metadata?: Prisma.JsonNullableFilter<"Device">
   isActive?: Prisma.BoolFilter<"Device"> | boolean
+  isOnline?: Prisma.BoolFilter<"Device"> | boolean
   lastSeenAt?: Prisma.DateTimeNullableFilter<"Device"> | Date | string | null
   feederDoseGramsPerThrow?: Prisma.DecimalNullableFilter<"Device"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: Prisma.StringNullableFilter<"Device"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Device"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Device"> | Date | string
-  pond?: Prisma.XOR<Prisma.PondScalarRelationFilter, Prisma.PondWhereInput>
+  pond?: Prisma.XOR<Prisma.PondNullableScalarRelationFilter, Prisma.PondWhereInput> | null
   createdBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   readings?: Prisma.WaterQualityReadingListRelationFilter
   metricReadings?: Prisma.DeviceMetricReadingListRelationFilter
@@ -304,15 +320,17 @@ export type DeviceWhereInput = {
 
 export type DeviceOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  pondId?: Prisma.SortOrder
+  pondId?: Prisma.SortOrderInput | Prisma.SortOrder
   name?: Prisma.SortOrder
   deviceCode?: Prisma.SortOrder
   type?: Prisma.SortOrder
   topic?: Prisma.SortOrderInput | Prisma.SortOrder
   endpoint?: Prisma.SortOrderInput | Prisma.SortOrder
   tokenId?: Prisma.SortOrderInput | Prisma.SortOrder
+  apiTokenHash?: Prisma.SortOrderInput | Prisma.SortOrder
   metadata?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  isOnline?: Prisma.SortOrder
   lastSeenAt?: Prisma.SortOrderInput | Prisma.SortOrder
   feederDoseGramsPerThrow?: Prisma.SortOrderInput | Prisma.SortOrder
   createdById?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -333,22 +351,24 @@ export type DeviceWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   deviceCode?: string
   tokenId?: string
+  apiTokenHash?: string
   AND?: Prisma.DeviceWhereInput | Prisma.DeviceWhereInput[]
   OR?: Prisma.DeviceWhereInput[]
   NOT?: Prisma.DeviceWhereInput | Prisma.DeviceWhereInput[]
-  pondId?: Prisma.StringFilter<"Device"> | string
+  pondId?: Prisma.StringNullableFilter<"Device"> | string | null
   name?: Prisma.StringFilter<"Device"> | string
   type?: Prisma.EnumDeviceTypeFilter<"Device"> | $Enums.DeviceType
   topic?: Prisma.StringNullableFilter<"Device"> | string | null
   endpoint?: Prisma.StringNullableFilter<"Device"> | string | null
   metadata?: Prisma.JsonNullableFilter<"Device">
   isActive?: Prisma.BoolFilter<"Device"> | boolean
+  isOnline?: Prisma.BoolFilter<"Device"> | boolean
   lastSeenAt?: Prisma.DateTimeNullableFilter<"Device"> | Date | string | null
   feederDoseGramsPerThrow?: Prisma.DecimalNullableFilter<"Device"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: Prisma.StringNullableFilter<"Device"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Device"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Device"> | Date | string
-  pond?: Prisma.XOR<Prisma.PondScalarRelationFilter, Prisma.PondWhereInput>
+  pond?: Prisma.XOR<Prisma.PondNullableScalarRelationFilter, Prisma.PondWhereInput> | null
   createdBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   readings?: Prisma.WaterQualityReadingListRelationFilter
   metricReadings?: Prisma.DeviceMetricReadingListRelationFilter
@@ -356,19 +376,21 @@ export type DeviceWhereUniqueInput = Prisma.AtLeast<{
   conditions?: Prisma.ReminderConditionListRelationFilter
   feederExecutions?: Prisma.FeederExecutionListRelationFilter
   operationalActivities?: Prisma.OperationalActivityListRelationFilter
-}, "id" | "deviceCode" | "tokenId">
+}, "id" | "deviceCode" | "tokenId" | "apiTokenHash">
 
 export type DeviceOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  pondId?: Prisma.SortOrder
+  pondId?: Prisma.SortOrderInput | Prisma.SortOrder
   name?: Prisma.SortOrder
   deviceCode?: Prisma.SortOrder
   type?: Prisma.SortOrder
   topic?: Prisma.SortOrderInput | Prisma.SortOrder
   endpoint?: Prisma.SortOrderInput | Prisma.SortOrder
   tokenId?: Prisma.SortOrderInput | Prisma.SortOrder
+  apiTokenHash?: Prisma.SortOrderInput | Prisma.SortOrder
   metadata?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  isOnline?: Prisma.SortOrder
   lastSeenAt?: Prisma.SortOrderInput | Prisma.SortOrder
   feederDoseGramsPerThrow?: Prisma.SortOrderInput | Prisma.SortOrder
   createdById?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -386,15 +408,17 @@ export type DeviceScalarWhereWithAggregatesInput = {
   OR?: Prisma.DeviceScalarWhereWithAggregatesInput[]
   NOT?: Prisma.DeviceScalarWhereWithAggregatesInput | Prisma.DeviceScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Device"> | string
-  pondId?: Prisma.StringWithAggregatesFilter<"Device"> | string
+  pondId?: Prisma.StringNullableWithAggregatesFilter<"Device"> | string | null
   name?: Prisma.StringWithAggregatesFilter<"Device"> | string
   deviceCode?: Prisma.StringWithAggregatesFilter<"Device"> | string
   type?: Prisma.EnumDeviceTypeWithAggregatesFilter<"Device"> | $Enums.DeviceType
   topic?: Prisma.StringNullableWithAggregatesFilter<"Device"> | string | null
   endpoint?: Prisma.StringNullableWithAggregatesFilter<"Device"> | string | null
   tokenId?: Prisma.StringNullableWithAggregatesFilter<"Device"> | string | null
+  apiTokenHash?: Prisma.StringNullableWithAggregatesFilter<"Device"> | string | null
   metadata?: Prisma.JsonNullableWithAggregatesFilter<"Device">
   isActive?: Prisma.BoolWithAggregatesFilter<"Device"> | boolean
+  isOnline?: Prisma.BoolWithAggregatesFilter<"Device"> | boolean
   lastSeenAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Device"> | Date | string | null
   feederDoseGramsPerThrow?: Prisma.DecimalNullableWithAggregatesFilter<"Device"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: Prisma.StringNullableWithAggregatesFilter<"Device"> | string | null
@@ -410,13 +434,15 @@ export type DeviceCreateInput = {
   topic?: string | null
   endpoint?: string | null
   tokenId?: string | null
+  apiTokenHash?: string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
+  isOnline?: boolean
   lastSeenAt?: Date | string | null
   feederDoseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  pond: Prisma.PondCreateNestedOneWithoutDevicesInput
+  pond?: Prisma.PondCreateNestedOneWithoutDevicesInput
   createdBy?: Prisma.UserCreateNestedOneWithoutDevicesCreatedInput
   readings?: Prisma.WaterQualityReadingCreateNestedManyWithoutDeviceInput
   metricReadings?: Prisma.DeviceMetricReadingCreateNestedManyWithoutDeviceInput
@@ -428,15 +454,17 @@ export type DeviceCreateInput = {
 
 export type DeviceUncheckedCreateInput = {
   id?: string
-  pondId: string
+  pondId?: string | null
   name: string
   deviceCode: string
   type: $Enums.DeviceType
   topic?: string | null
   endpoint?: string | null
   tokenId?: string | null
+  apiTokenHash?: string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
+  isOnline?: boolean
   lastSeenAt?: Date | string | null
   feederDoseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: string | null
@@ -458,13 +486,15 @@ export type DeviceUpdateInput = {
   topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   endpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tokenId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  apiTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   feederDoseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  pond?: Prisma.PondUpdateOneRequiredWithoutDevicesNestedInput
+  pond?: Prisma.PondUpdateOneWithoutDevicesNestedInput
   createdBy?: Prisma.UserUpdateOneWithoutDevicesCreatedNestedInput
   readings?: Prisma.WaterQualityReadingUpdateManyWithoutDeviceNestedInput
   metricReadings?: Prisma.DeviceMetricReadingUpdateManyWithoutDeviceNestedInput
@@ -476,15 +506,17 @@ export type DeviceUpdateInput = {
 
 export type DeviceUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  pondId?: Prisma.StringFieldUpdateOperationsInput | string
+  pondId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   deviceCode?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumDeviceTypeFieldUpdateOperationsInput | $Enums.DeviceType
   topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   endpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tokenId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  apiTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   feederDoseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -500,15 +532,17 @@ export type DeviceUncheckedUpdateInput = {
 
 export type DeviceCreateManyInput = {
   id?: string
-  pondId: string
+  pondId?: string | null
   name: string
   deviceCode: string
   type: $Enums.DeviceType
   topic?: string | null
   endpoint?: string | null
   tokenId?: string | null
+  apiTokenHash?: string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
+  isOnline?: boolean
   lastSeenAt?: Date | string | null
   feederDoseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: string | null
@@ -524,8 +558,10 @@ export type DeviceUpdateManyMutationInput = {
   topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   endpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tokenId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  apiTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   feederDoseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -534,15 +570,17 @@ export type DeviceUpdateManyMutationInput = {
 
 export type DeviceUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  pondId?: Prisma.StringFieldUpdateOperationsInput | string
+  pondId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   deviceCode?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumDeviceTypeFieldUpdateOperationsInput | $Enums.DeviceType
   topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   endpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tokenId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  apiTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   feederDoseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -575,8 +613,10 @@ export type DeviceCountOrderByAggregateInput = {
   topic?: Prisma.SortOrder
   endpoint?: Prisma.SortOrder
   tokenId?: Prisma.SortOrder
+  apiTokenHash?: Prisma.SortOrder
   metadata?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  isOnline?: Prisma.SortOrder
   lastSeenAt?: Prisma.SortOrder
   feederDoseGramsPerThrow?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
@@ -597,7 +637,9 @@ export type DeviceMaxOrderByAggregateInput = {
   topic?: Prisma.SortOrder
   endpoint?: Prisma.SortOrder
   tokenId?: Prisma.SortOrder
+  apiTokenHash?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  isOnline?: Prisma.SortOrder
   lastSeenAt?: Prisma.SortOrder
   feederDoseGramsPerThrow?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
@@ -614,7 +656,9 @@ export type DeviceMinOrderByAggregateInput = {
   topic?: Prisma.SortOrder
   endpoint?: Prisma.SortOrder
   tokenId?: Prisma.SortOrder
+  apiTokenHash?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  isOnline?: Prisma.SortOrder
   lastSeenAt?: Prisma.SortOrder
   feederDoseGramsPerThrow?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
@@ -832,13 +876,15 @@ export type DeviceCreateWithoutCreatedByInput = {
   topic?: string | null
   endpoint?: string | null
   tokenId?: string | null
+  apiTokenHash?: string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
+  isOnline?: boolean
   lastSeenAt?: Date | string | null
   feederDoseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  pond: Prisma.PondCreateNestedOneWithoutDevicesInput
+  pond?: Prisma.PondCreateNestedOneWithoutDevicesInput
   readings?: Prisma.WaterQualityReadingCreateNestedManyWithoutDeviceInput
   metricReadings?: Prisma.DeviceMetricReadingCreateNestedManyWithoutDeviceInput
   reminderRules?: Prisma.ReminderRuleCreateNestedManyWithoutFeederDeviceInput
@@ -849,15 +895,17 @@ export type DeviceCreateWithoutCreatedByInput = {
 
 export type DeviceUncheckedCreateWithoutCreatedByInput = {
   id?: string
-  pondId: string
+  pondId?: string | null
   name: string
   deviceCode: string
   type: $Enums.DeviceType
   topic?: string | null
   endpoint?: string | null
   tokenId?: string | null
+  apiTokenHash?: string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
+  isOnline?: boolean
   lastSeenAt?: Date | string | null
   feederDoseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Date | string
@@ -901,15 +949,17 @@ export type DeviceScalarWhereInput = {
   OR?: Prisma.DeviceScalarWhereInput[]
   NOT?: Prisma.DeviceScalarWhereInput | Prisma.DeviceScalarWhereInput[]
   id?: Prisma.StringFilter<"Device"> | string
-  pondId?: Prisma.StringFilter<"Device"> | string
+  pondId?: Prisma.StringNullableFilter<"Device"> | string | null
   name?: Prisma.StringFilter<"Device"> | string
   deviceCode?: Prisma.StringFilter<"Device"> | string
   type?: Prisma.EnumDeviceTypeFilter<"Device"> | $Enums.DeviceType
   topic?: Prisma.StringNullableFilter<"Device"> | string | null
   endpoint?: Prisma.StringNullableFilter<"Device"> | string | null
   tokenId?: Prisma.StringNullableFilter<"Device"> | string | null
+  apiTokenHash?: Prisma.StringNullableFilter<"Device"> | string | null
   metadata?: Prisma.JsonNullableFilter<"Device">
   isActive?: Prisma.BoolFilter<"Device"> | boolean
+  isOnline?: Prisma.BoolFilter<"Device"> | boolean
   lastSeenAt?: Prisma.DateTimeNullableFilter<"Device"> | Date | string | null
   feederDoseGramsPerThrow?: Prisma.DecimalNullableFilter<"Device"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: Prisma.StringNullableFilter<"Device"> | string | null
@@ -925,8 +975,10 @@ export type DeviceCreateWithoutPondInput = {
   topic?: string | null
   endpoint?: string | null
   tokenId?: string | null
+  apiTokenHash?: string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
+  isOnline?: boolean
   lastSeenAt?: Date | string | null
   feederDoseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Date | string
@@ -948,8 +1000,10 @@ export type DeviceUncheckedCreateWithoutPondInput = {
   topic?: string | null
   endpoint?: string | null
   tokenId?: string | null
+  apiTokenHash?: string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
+  isOnline?: boolean
   lastSeenAt?: Date | string | null
   feederDoseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: string | null
@@ -997,13 +1051,15 @@ export type DeviceCreateWithoutReadingsInput = {
   topic?: string | null
   endpoint?: string | null
   tokenId?: string | null
+  apiTokenHash?: string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
+  isOnline?: boolean
   lastSeenAt?: Date | string | null
   feederDoseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  pond: Prisma.PondCreateNestedOneWithoutDevicesInput
+  pond?: Prisma.PondCreateNestedOneWithoutDevicesInput
   createdBy?: Prisma.UserCreateNestedOneWithoutDevicesCreatedInput
   metricReadings?: Prisma.DeviceMetricReadingCreateNestedManyWithoutDeviceInput
   reminderRules?: Prisma.ReminderRuleCreateNestedManyWithoutFeederDeviceInput
@@ -1014,15 +1070,17 @@ export type DeviceCreateWithoutReadingsInput = {
 
 export type DeviceUncheckedCreateWithoutReadingsInput = {
   id?: string
-  pondId: string
+  pondId?: string | null
   name: string
   deviceCode: string
   type: $Enums.DeviceType
   topic?: string | null
   endpoint?: string | null
   tokenId?: string | null
+  apiTokenHash?: string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
+  isOnline?: boolean
   lastSeenAt?: Date | string | null
   feederDoseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: string | null
@@ -1059,13 +1117,15 @@ export type DeviceUpdateWithoutReadingsInput = {
   topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   endpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tokenId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  apiTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   feederDoseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  pond?: Prisma.PondUpdateOneRequiredWithoutDevicesNestedInput
+  pond?: Prisma.PondUpdateOneWithoutDevicesNestedInput
   createdBy?: Prisma.UserUpdateOneWithoutDevicesCreatedNestedInput
   metricReadings?: Prisma.DeviceMetricReadingUpdateManyWithoutDeviceNestedInput
   reminderRules?: Prisma.ReminderRuleUpdateManyWithoutFeederDeviceNestedInput
@@ -1076,15 +1136,17 @@ export type DeviceUpdateWithoutReadingsInput = {
 
 export type DeviceUncheckedUpdateWithoutReadingsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  pondId?: Prisma.StringFieldUpdateOperationsInput | string
+  pondId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   deviceCode?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumDeviceTypeFieldUpdateOperationsInput | $Enums.DeviceType
   topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   endpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tokenId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  apiTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   feederDoseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1105,13 +1167,15 @@ export type DeviceCreateWithoutMetricReadingsInput = {
   topic?: string | null
   endpoint?: string | null
   tokenId?: string | null
+  apiTokenHash?: string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
+  isOnline?: boolean
   lastSeenAt?: Date | string | null
   feederDoseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  pond: Prisma.PondCreateNestedOneWithoutDevicesInput
+  pond?: Prisma.PondCreateNestedOneWithoutDevicesInput
   createdBy?: Prisma.UserCreateNestedOneWithoutDevicesCreatedInput
   readings?: Prisma.WaterQualityReadingCreateNestedManyWithoutDeviceInput
   reminderRules?: Prisma.ReminderRuleCreateNestedManyWithoutFeederDeviceInput
@@ -1122,15 +1186,17 @@ export type DeviceCreateWithoutMetricReadingsInput = {
 
 export type DeviceUncheckedCreateWithoutMetricReadingsInput = {
   id?: string
-  pondId: string
+  pondId?: string | null
   name: string
   deviceCode: string
   type: $Enums.DeviceType
   topic?: string | null
   endpoint?: string | null
   tokenId?: string | null
+  apiTokenHash?: string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
+  isOnline?: boolean
   lastSeenAt?: Date | string | null
   feederDoseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: string | null
@@ -1167,13 +1233,15 @@ export type DeviceUpdateWithoutMetricReadingsInput = {
   topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   endpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tokenId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  apiTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   feederDoseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  pond?: Prisma.PondUpdateOneRequiredWithoutDevicesNestedInput
+  pond?: Prisma.PondUpdateOneWithoutDevicesNestedInput
   createdBy?: Prisma.UserUpdateOneWithoutDevicesCreatedNestedInput
   readings?: Prisma.WaterQualityReadingUpdateManyWithoutDeviceNestedInput
   reminderRules?: Prisma.ReminderRuleUpdateManyWithoutFeederDeviceNestedInput
@@ -1184,15 +1252,17 @@ export type DeviceUpdateWithoutMetricReadingsInput = {
 
 export type DeviceUncheckedUpdateWithoutMetricReadingsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  pondId?: Prisma.StringFieldUpdateOperationsInput | string
+  pondId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   deviceCode?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumDeviceTypeFieldUpdateOperationsInput | $Enums.DeviceType
   topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   endpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tokenId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  apiTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   feederDoseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1213,13 +1283,15 @@ export type DeviceCreateWithoutReminderRulesInput = {
   topic?: string | null
   endpoint?: string | null
   tokenId?: string | null
+  apiTokenHash?: string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
+  isOnline?: boolean
   lastSeenAt?: Date | string | null
   feederDoseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  pond: Prisma.PondCreateNestedOneWithoutDevicesInput
+  pond?: Prisma.PondCreateNestedOneWithoutDevicesInput
   createdBy?: Prisma.UserCreateNestedOneWithoutDevicesCreatedInput
   readings?: Prisma.WaterQualityReadingCreateNestedManyWithoutDeviceInput
   metricReadings?: Prisma.DeviceMetricReadingCreateNestedManyWithoutDeviceInput
@@ -1230,15 +1302,17 @@ export type DeviceCreateWithoutReminderRulesInput = {
 
 export type DeviceUncheckedCreateWithoutReminderRulesInput = {
   id?: string
-  pondId: string
+  pondId?: string | null
   name: string
   deviceCode: string
   type: $Enums.DeviceType
   topic?: string | null
   endpoint?: string | null
   tokenId?: string | null
+  apiTokenHash?: string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
+  isOnline?: boolean
   lastSeenAt?: Date | string | null
   feederDoseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: string | null
@@ -1275,13 +1349,15 @@ export type DeviceUpdateWithoutReminderRulesInput = {
   topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   endpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tokenId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  apiTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   feederDoseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  pond?: Prisma.PondUpdateOneRequiredWithoutDevicesNestedInput
+  pond?: Prisma.PondUpdateOneWithoutDevicesNestedInput
   createdBy?: Prisma.UserUpdateOneWithoutDevicesCreatedNestedInput
   readings?: Prisma.WaterQualityReadingUpdateManyWithoutDeviceNestedInput
   metricReadings?: Prisma.DeviceMetricReadingUpdateManyWithoutDeviceNestedInput
@@ -1292,15 +1368,17 @@ export type DeviceUpdateWithoutReminderRulesInput = {
 
 export type DeviceUncheckedUpdateWithoutReminderRulesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  pondId?: Prisma.StringFieldUpdateOperationsInput | string
+  pondId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   deviceCode?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumDeviceTypeFieldUpdateOperationsInput | $Enums.DeviceType
   topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   endpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tokenId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  apiTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   feederDoseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1321,13 +1399,15 @@ export type DeviceCreateWithoutConditionsInput = {
   topic?: string | null
   endpoint?: string | null
   tokenId?: string | null
+  apiTokenHash?: string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
+  isOnline?: boolean
   lastSeenAt?: Date | string | null
   feederDoseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  pond: Prisma.PondCreateNestedOneWithoutDevicesInput
+  pond?: Prisma.PondCreateNestedOneWithoutDevicesInput
   createdBy?: Prisma.UserCreateNestedOneWithoutDevicesCreatedInput
   readings?: Prisma.WaterQualityReadingCreateNestedManyWithoutDeviceInput
   metricReadings?: Prisma.DeviceMetricReadingCreateNestedManyWithoutDeviceInput
@@ -1338,15 +1418,17 @@ export type DeviceCreateWithoutConditionsInput = {
 
 export type DeviceUncheckedCreateWithoutConditionsInput = {
   id?: string
-  pondId: string
+  pondId?: string | null
   name: string
   deviceCode: string
   type: $Enums.DeviceType
   topic?: string | null
   endpoint?: string | null
   tokenId?: string | null
+  apiTokenHash?: string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
+  isOnline?: boolean
   lastSeenAt?: Date | string | null
   feederDoseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: string | null
@@ -1383,13 +1465,15 @@ export type DeviceUpdateWithoutConditionsInput = {
   topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   endpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tokenId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  apiTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   feederDoseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  pond?: Prisma.PondUpdateOneRequiredWithoutDevicesNestedInput
+  pond?: Prisma.PondUpdateOneWithoutDevicesNestedInput
   createdBy?: Prisma.UserUpdateOneWithoutDevicesCreatedNestedInput
   readings?: Prisma.WaterQualityReadingUpdateManyWithoutDeviceNestedInput
   metricReadings?: Prisma.DeviceMetricReadingUpdateManyWithoutDeviceNestedInput
@@ -1400,15 +1484,17 @@ export type DeviceUpdateWithoutConditionsInput = {
 
 export type DeviceUncheckedUpdateWithoutConditionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  pondId?: Prisma.StringFieldUpdateOperationsInput | string
+  pondId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   deviceCode?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumDeviceTypeFieldUpdateOperationsInput | $Enums.DeviceType
   topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   endpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tokenId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  apiTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   feederDoseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1429,13 +1515,15 @@ export type DeviceCreateWithoutOperationalActivitiesInput = {
   topic?: string | null
   endpoint?: string | null
   tokenId?: string | null
+  apiTokenHash?: string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
+  isOnline?: boolean
   lastSeenAt?: Date | string | null
   feederDoseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  pond: Prisma.PondCreateNestedOneWithoutDevicesInput
+  pond?: Prisma.PondCreateNestedOneWithoutDevicesInput
   createdBy?: Prisma.UserCreateNestedOneWithoutDevicesCreatedInput
   readings?: Prisma.WaterQualityReadingCreateNestedManyWithoutDeviceInput
   metricReadings?: Prisma.DeviceMetricReadingCreateNestedManyWithoutDeviceInput
@@ -1446,15 +1534,17 @@ export type DeviceCreateWithoutOperationalActivitiesInput = {
 
 export type DeviceUncheckedCreateWithoutOperationalActivitiesInput = {
   id?: string
-  pondId: string
+  pondId?: string | null
   name: string
   deviceCode: string
   type: $Enums.DeviceType
   topic?: string | null
   endpoint?: string | null
   tokenId?: string | null
+  apiTokenHash?: string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
+  isOnline?: boolean
   lastSeenAt?: Date | string | null
   feederDoseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: string | null
@@ -1491,13 +1581,15 @@ export type DeviceUpdateWithoutOperationalActivitiesInput = {
   topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   endpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tokenId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  apiTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   feederDoseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  pond?: Prisma.PondUpdateOneRequiredWithoutDevicesNestedInput
+  pond?: Prisma.PondUpdateOneWithoutDevicesNestedInput
   createdBy?: Prisma.UserUpdateOneWithoutDevicesCreatedNestedInput
   readings?: Prisma.WaterQualityReadingUpdateManyWithoutDeviceNestedInput
   metricReadings?: Prisma.DeviceMetricReadingUpdateManyWithoutDeviceNestedInput
@@ -1508,15 +1600,17 @@ export type DeviceUpdateWithoutOperationalActivitiesInput = {
 
 export type DeviceUncheckedUpdateWithoutOperationalActivitiesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  pondId?: Prisma.StringFieldUpdateOperationsInput | string
+  pondId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   deviceCode?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumDeviceTypeFieldUpdateOperationsInput | $Enums.DeviceType
   topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   endpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tokenId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  apiTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   feederDoseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1537,13 +1631,15 @@ export type DeviceCreateWithoutFeederExecutionsInput = {
   topic?: string | null
   endpoint?: string | null
   tokenId?: string | null
+  apiTokenHash?: string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
+  isOnline?: boolean
   lastSeenAt?: Date | string | null
   feederDoseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  pond: Prisma.PondCreateNestedOneWithoutDevicesInput
+  pond?: Prisma.PondCreateNestedOneWithoutDevicesInput
   createdBy?: Prisma.UserCreateNestedOneWithoutDevicesCreatedInput
   readings?: Prisma.WaterQualityReadingCreateNestedManyWithoutDeviceInput
   metricReadings?: Prisma.DeviceMetricReadingCreateNestedManyWithoutDeviceInput
@@ -1554,15 +1650,17 @@ export type DeviceCreateWithoutFeederExecutionsInput = {
 
 export type DeviceUncheckedCreateWithoutFeederExecutionsInput = {
   id?: string
-  pondId: string
+  pondId?: string | null
   name: string
   deviceCode: string
   type: $Enums.DeviceType
   topic?: string | null
   endpoint?: string | null
   tokenId?: string | null
+  apiTokenHash?: string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
+  isOnline?: boolean
   lastSeenAt?: Date | string | null
   feederDoseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: string | null
@@ -1599,13 +1697,15 @@ export type DeviceUpdateWithoutFeederExecutionsInput = {
   topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   endpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tokenId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  apiTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   feederDoseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  pond?: Prisma.PondUpdateOneRequiredWithoutDevicesNestedInput
+  pond?: Prisma.PondUpdateOneWithoutDevicesNestedInput
   createdBy?: Prisma.UserUpdateOneWithoutDevicesCreatedNestedInput
   readings?: Prisma.WaterQualityReadingUpdateManyWithoutDeviceNestedInput
   metricReadings?: Prisma.DeviceMetricReadingUpdateManyWithoutDeviceNestedInput
@@ -1616,15 +1716,17 @@ export type DeviceUpdateWithoutFeederExecutionsInput = {
 
 export type DeviceUncheckedUpdateWithoutFeederExecutionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  pondId?: Prisma.StringFieldUpdateOperationsInput | string
+  pondId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   deviceCode?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumDeviceTypeFieldUpdateOperationsInput | $Enums.DeviceType
   topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   endpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tokenId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  apiTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   feederDoseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1639,15 +1741,17 @@ export type DeviceUncheckedUpdateWithoutFeederExecutionsInput = {
 
 export type DeviceCreateManyCreatedByInput = {
   id?: string
-  pondId: string
+  pondId?: string | null
   name: string
   deviceCode: string
   type: $Enums.DeviceType
   topic?: string | null
   endpoint?: string | null
   tokenId?: string | null
+  apiTokenHash?: string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
+  isOnline?: boolean
   lastSeenAt?: Date | string | null
   feederDoseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Date | string
@@ -1662,13 +1766,15 @@ export type DeviceUpdateWithoutCreatedByInput = {
   topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   endpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tokenId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  apiTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   feederDoseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  pond?: Prisma.PondUpdateOneRequiredWithoutDevicesNestedInput
+  pond?: Prisma.PondUpdateOneWithoutDevicesNestedInput
   readings?: Prisma.WaterQualityReadingUpdateManyWithoutDeviceNestedInput
   metricReadings?: Prisma.DeviceMetricReadingUpdateManyWithoutDeviceNestedInput
   reminderRules?: Prisma.ReminderRuleUpdateManyWithoutFeederDeviceNestedInput
@@ -1679,15 +1785,17 @@ export type DeviceUpdateWithoutCreatedByInput = {
 
 export type DeviceUncheckedUpdateWithoutCreatedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  pondId?: Prisma.StringFieldUpdateOperationsInput | string
+  pondId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   deviceCode?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumDeviceTypeFieldUpdateOperationsInput | $Enums.DeviceType
   topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   endpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tokenId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  apiTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   feederDoseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1702,15 +1810,17 @@ export type DeviceUncheckedUpdateWithoutCreatedByInput = {
 
 export type DeviceUncheckedUpdateManyWithoutCreatedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  pondId?: Prisma.StringFieldUpdateOperationsInput | string
+  pondId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   deviceCode?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumDeviceTypeFieldUpdateOperationsInput | $Enums.DeviceType
   topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   endpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tokenId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  apiTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   feederDoseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1725,8 +1835,10 @@ export type DeviceCreateManyPondInput = {
   topic?: string | null
   endpoint?: string | null
   tokenId?: string | null
+  apiTokenHash?: string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
+  isOnline?: boolean
   lastSeenAt?: Date | string | null
   feederDoseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: string | null
@@ -1742,8 +1854,10 @@ export type DeviceUpdateWithoutPondInput = {
   topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   endpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tokenId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  apiTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   feederDoseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1765,8 +1879,10 @@ export type DeviceUncheckedUpdateWithoutPondInput = {
   topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   endpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tokenId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  apiTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   feederDoseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1788,8 +1904,10 @@ export type DeviceUncheckedUpdateManyWithoutPondInput = {
   topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   endpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tokenId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  apiTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   feederDoseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1882,14 +2000,16 @@ export type DeviceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   topic?: boolean
   endpoint?: boolean
   tokenId?: boolean
+  apiTokenHash?: boolean
   metadata?: boolean
   isActive?: boolean
+  isOnline?: boolean
   lastSeenAt?: boolean
   feederDoseGramsPerThrow?: boolean
   createdById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  pond?: boolean | Prisma.PondDefaultArgs<ExtArgs>
+  pond?: boolean | Prisma.Device$pondArgs<ExtArgs>
   createdBy?: boolean | Prisma.Device$createdByArgs<ExtArgs>
   readings?: boolean | Prisma.Device$readingsArgs<ExtArgs>
   metricReadings?: boolean | Prisma.Device$metricReadingsArgs<ExtArgs>
@@ -1911,8 +2031,10 @@ export type DeviceSelectScalar = {
   topic?: boolean
   endpoint?: boolean
   tokenId?: boolean
+  apiTokenHash?: boolean
   metadata?: boolean
   isActive?: boolean
+  isOnline?: boolean
   lastSeenAt?: boolean
   feederDoseGramsPerThrow?: boolean
   createdById?: boolean
@@ -1920,9 +2042,9 @@ export type DeviceSelectScalar = {
   updatedAt?: boolean
 }
 
-export type DeviceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "pondId" | "name" | "deviceCode" | "type" | "topic" | "endpoint" | "tokenId" | "metadata" | "isActive" | "lastSeenAt" | "feederDoseGramsPerThrow" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["device"]>
+export type DeviceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "pondId" | "name" | "deviceCode" | "type" | "topic" | "endpoint" | "tokenId" | "apiTokenHash" | "metadata" | "isActive" | "isOnline" | "lastSeenAt" | "feederDoseGramsPerThrow" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["device"]>
 export type DeviceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  pond?: boolean | Prisma.PondDefaultArgs<ExtArgs>
+  pond?: boolean | Prisma.Device$pondArgs<ExtArgs>
   createdBy?: boolean | Prisma.Device$createdByArgs<ExtArgs>
   readings?: boolean | Prisma.Device$readingsArgs<ExtArgs>
   metricReadings?: boolean | Prisma.Device$metricReadingsArgs<ExtArgs>
@@ -1936,7 +2058,7 @@ export type DeviceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
 export type $DevicePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Device"
   objects: {
-    pond: Prisma.$PondPayload<ExtArgs>
+    pond: Prisma.$PondPayload<ExtArgs> | null
     createdBy: Prisma.$UserPayload<ExtArgs> | null
     readings: Prisma.$WaterQualityReadingPayload<ExtArgs>[]
     metricReadings: Prisma.$DeviceMetricReadingPayload<ExtArgs>[]
@@ -1947,15 +2069,17 @@ export type $DevicePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    pondId: string
+    pondId: string | null
     name: string
     deviceCode: string
     type: $Enums.DeviceType
     topic: string | null
     endpoint: string | null
     tokenId: string | null
+    apiTokenHash: string | null
     metadata: runtime.JsonValue | null
     isActive: boolean
+    isOnline: boolean
     lastSeenAt: Date | null
     feederDoseGramsPerThrow: runtime.Decimal | null
     createdById: string | null
@@ -2301,7 +2425,7 @@ readonly fields: DeviceFieldRefs;
  */
 export interface Prisma__DeviceClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  pond<T extends Prisma.PondDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PondDefaultArgs<ExtArgs>>): Prisma.Prisma__PondClient<runtime.Types.Result.GetResult<Prisma.$PondPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  pond<T extends Prisma.Device$pondArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Device$pondArgs<ExtArgs>>): Prisma.Prisma__PondClient<runtime.Types.Result.GetResult<Prisma.$PondPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   createdBy<T extends Prisma.Device$createdByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Device$createdByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   readings<T extends Prisma.Device$readingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Device$readingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WaterQualityReadingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   metricReadings<T extends Prisma.Device$metricReadingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Device$metricReadingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DeviceMetricReadingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2346,8 +2470,10 @@ export interface DeviceFieldRefs {
   readonly topic: Prisma.FieldRef<"Device", 'String'>
   readonly endpoint: Prisma.FieldRef<"Device", 'String'>
   readonly tokenId: Prisma.FieldRef<"Device", 'String'>
+  readonly apiTokenHash: Prisma.FieldRef<"Device", 'String'>
   readonly metadata: Prisma.FieldRef<"Device", 'Json'>
   readonly isActive: Prisma.FieldRef<"Device", 'Boolean'>
+  readonly isOnline: Prisma.FieldRef<"Device", 'Boolean'>
   readonly lastSeenAt: Prisma.FieldRef<"Device", 'DateTime'>
   readonly feederDoseGramsPerThrow: Prisma.FieldRef<"Device", 'Decimal'>
   readonly createdById: Prisma.FieldRef<"Device", 'String'>
@@ -2698,6 +2824,25 @@ export type DeviceDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Intern
    * Limit how many Devices to delete.
    */
   limit?: number
+}
+
+/**
+ * Device.pond
+ */
+export type Device$pondArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Pond
+   */
+  select?: Prisma.PondSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Pond
+   */
+  omit?: Prisma.PondOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PondInclude<ExtArgs> | null
+  where?: Prisma.PondWhereInput
 }
 
 /**

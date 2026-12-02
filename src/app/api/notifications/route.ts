@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { authorizeApi } from "@/lib/auth/authorization";
 
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
 export async function GET(request: NextRequest) {
   const auth = await authorizeApi(["ADMIN", "PENGELOLA"]);
   if (!auth.ok) return auth.response;
@@ -13,6 +16,7 @@ export async function GET(request: NextRequest) {
         include: {
           pond: { select: { id: true, name: true } },
           rule: { select: { name: true } },
+          activity: { select: { id: true } },
         },
       },
     },

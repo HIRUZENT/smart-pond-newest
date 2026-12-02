@@ -1,215 +1,108 @@
-
 import { NextRequest, NextResponse } from "next/server";
-
 import { prisma } from "@/lib/prisma";
 import { authorizeApi } from "@/lib/auth/authorization";
+import { apiError } from "@/lib/api-response";
+import { updateDeviceAssignment, writeDevicePresence } from "@/lib/iot/firebase-admin";
 
-import {
-  apiError,
-  isPrismaUniqueError,
-} from "@/lib/api-response";
 
-type Ctx = {
-  params: Promise<{
-    id: string;
-    deviceId: string;
-  }>;
-};
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
-export async function PATCH(
-  request: NextRequest,
-  { params }: Ctx
-) {
+type Ctx = { params: Promise<{ id: string; deviceId: string }> };
+
+export async function PATCH(request: NextRequest, { params }: Ctx) {
   const auth = await authorizeApi(["ADMIN", "PENGELOLA"]);
+  if (!auth.ok) return auth.response;
 
-  if (!auth.ok) {
-    return auth.response;
-  }
-
-  const { id, deviceId } = await params;
-
+  const { id: pondId, deviceId } = await params;
   const body = await request.json().catch(() => null);
-
   if (!body || typeof body !== "object" || Array.isArray(body)) {
-    return apiError("Payload tidak valid.");
+    return apiError("Payload tidak valid.", 400);
+  }
+  if (typeof body.isActive !== "boolean") {
+    return apiError("isActive harus berupa boolean.", 400);
   }
 
   const existing = await prisma.device.findFirst({
-    where: {
-      id: deviceId,
-      pondId: id,
+    where: { id: deviceId, pondId },
+    select: { id: true, deviceCode: true, isActive: true, isOnline: true, lastSeenAt: true },
+  });
+  if (!existing) return apiError("Perangkat tidak ditemukan pada kolam ini.", 404);
+
+  const updated = await prisma.device.update({
+    where: { id: deviceId },
+    data: {
+      isActive: body.isActive,
+      ...(body.isActive ? {} : { isOnline: false }),
+    },
+    select: {
+      id: true,
+      pondId: true,
+      name: true,
+      deviceCode: true,
+      type: true,
+      isActive: true,
+      isOnline: true,
+      lastSeenAt: true,
     },
   });
 
-  if (!existing) {
-    return apiError("Perangkat tidak ditemukan.", 404);
+  if (!body.isActive) {
+    await writeDevicePresence(existing.deviceCode, {
+      status: false,
+      lastSeenAt: existing.lastSeenAt?.getTime() ?? 0,
+      receivedAt: Date.now(),
+      source: "ADMIN",
+    }).catch((error) => console.error("DEVICE_DISABLE_RTDB_SYNC", error));
   }
 
-  const data: {
-    name?: string;
-    deviceCode?: string;
-    type?: "SENSOR" | "FEEDER";
-    topic?: string | null;
-    endpoint?: string | null;
-    tokenId?: string | null;
-    isActive?: boolean;
-  } = {};
+  await prisma.auditLog.create({
+    data: {
+      actorId: auth.context.user.id,
+      action: body.isActive ? "ENABLE_DEVICE" : "DISABLE_DEVICE",
+      entityType: "DEVICE",
+      entityId: deviceId,
+      beforeData: { isActive: existing.isActive, isOnline: existing.isOnline },
+      afterData: { isActive: updated.isActive, isOnline: updated.isOnline },
+    },
+  });
 
-  if (body.deviceCode !== undefined) {
-    if (typeof body.deviceCode !== "string") {
-      return apiError("Identitas perangkat tidak valid.");
-    }
+  return NextResponse.json({ success: true, data: updated });
+}
 
-    const deviceCode = body.deviceCode.trim();
+export async function DELETE(request: NextRequest, { params }: Ctx) {
+  const auth = await authorizeApi(["ADMIN", "PENGELOLA"]);
+  if (!auth.ok) return auth.response;
 
-    if (!deviceCode || deviceCode.length > 100) {
-      return apiError("Identitas perangkat tidak valid.");
-    }
-
-    data.deviceCode = deviceCode;
-  }
-
-  if (body.type !== undefined) {
-    if (
-      body.type !== "SENSOR" &&
-      body.type !== "FEEDER"
-    ) {
-      return apiError("Jenis perangkat tidak valid.");
-    }
-
-    data.type = body.type;
-    data.name =
-      body.type === "FEEDER"
-        ? "Auto Feeder"
-        : "Sensor";
-  }
-
-  if (body.topic !== undefined) {
-    if (typeof body.topic !== "string") {
-      return apiError("Topic tidak valid.");
-    }
-
-    const topic = body.topic.trim();
-
-    if (topic.length > 191) {
-      return apiError("Topic maksimal 191 karakter.");
-    }
-
-    data.topic = topic || null;
-  }
-
-  if (body.endpoint !== undefined) {
-    if (typeof body.endpoint !== "string") {
-      return apiError("Endpoint tidak valid.");
-    }
-
-    const endpoint = body.endpoint.trim();
-
-    if (endpoint.length > 500) {
-      return apiError("Endpoint maksimal 500 karakter.");
-    }
-
-    data.endpoint = endpoint || null;
-  }
-
-  // Token hanya berubah jika token baru diisi.
-  // Token kosong tidak menghapus token lama.
-
-  if (
-    typeof body.tokenId === "string" &&
-    body.tokenId.trim()
-  ) {
-    const tokenId = body.tokenId.trim();
-
-    if (tokenId.length > 191) {
-      return apiError("Token ID maksimal 191 karakter.");
-    }
-
-    data.tokenId = tokenId;
-  }
-
-  if (body.clearToken === true) {
-    data.tokenId = null;
-  }
-
-  if (body.isActive !== undefined) {
-    if (typeof body.isActive !== "boolean") {
-      return apiError("Status perangkat tidak valid.");
-    }
-
-    data.isActive = body.isActive;
-  }
+  const { id: pondId, deviceId } = await params;
+  const device = await prisma.device.findFirst({
+    where: { id: deviceId, pondId },
+    select: { id: true, deviceCode: true, pondId: true },
+  });
+  if (!device) return apiError("Perangkat tidak ditemukan pada kolam ini.", 404);
 
   try {
-    const updated = await prisma.$transaction(
-      async (tx) => {
-        const device = await tx.device.update({
-          where: {
-            id: deviceId,
-          },
-          data,
-        });
-
-        await tx.auditLog.create({
-          data: {
-            actorId: auth.context.user.id,
-            action: "UPDATE_DEVICE",
-            entityType: "DEVICE",
-            entityId: deviceId,
-
-            beforeData: {
-              pondId: existing.pondId,
-              name: existing.name,
-              deviceCode: existing.deviceCode,
-              type: existing.type,
-              topic: existing.topic,
-              endpoint: existing.endpoint,
-              isActive: existing.isActive,
-              hasToken: Boolean(existing.tokenId),
-            },
-
-            afterData: {
-              pondId: device.pondId,
-              name: device.name,
-              deviceCode: device.deviceCode,
-              type: device.type,
-              topic: device.topic,
-              endpoint: device.endpoint,
-              isActive: device.isActive,
-              hasToken: Boolean(device.tokenId),
-            },
-          },
-        });
-
-        return device;
-      }
-    );
-
-    // Token ID tidak dikirim ke frontend.
-    const { tokenId, ...safeData } = updated;
-
-    return NextResponse.json({
-      success: true,
-      message: "Perangkat berhasil diperbarui.",
-      data: {
-        ...safeData,
-        hasToken: Boolean(tokenId),
-      },
+    await updateDeviceAssignment(device.deviceCode, null);
+    await prisma.$transaction(async (tx) => {
+      await tx.device.update({
+        where: { id: deviceId },
+        data: { pondId: null },
+      });
+      await tx.auditLog.create({
+        data: {
+          actorId: auth.context.user.id,
+          action: "UNASSIGN_DEVICE_FROM_POND",
+          entityType: "DEVICE",
+          entityId: deviceId,
+          beforeData: { pondId },
+          afterData: { assigned: false },
+        },
+      });
     });
-
+    return NextResponse.json({ success: true, message: "Perangkat dilepaskan dari kolam. Data registrasi perangkat tetap tersimpan." });
   } catch (error) {
-    if (isPrismaUniqueError(error)) {
-      return apiError(
-        "Serial ID atau Token ID sudah digunakan.",
-        409
-      );
-    }
-
-    console.error("UPDATE_DEVICE", error);
-
-    return apiError(
-      "Gagal memperbarui perangkat.",
-      500
-    );
+    await updateDeviceAssignment(device.deviceCode, pondId).catch(() => undefined);
+    console.error("UNASSIGN_DEVICE_FROM_POND", error);
+    return apiError("Gagal melepaskan perangkat dari kolam.", 503);
   }
 }

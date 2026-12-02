@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createHash } from "node:crypto";
 
 import { prisma } from "@/lib/prisma";
 import { apiError } from "@/lib/api-response";
+import { verifyDeviceApiToken } from "@/lib/iot/device-auth";
+import { recordDeviceHeartbeat } from "@/lib/iot/firebase-admin";
+import { dispatchPendingFeederExecutions } from "@/lib/iot/feeder-executions";
 
 import {
   evaluateReminderRulesForReading,
@@ -63,26 +67,6 @@ const params: readonly SensorConfig[] = [
 
 export async function POST(request: NextRequest) {
   // ============================================
-  // 1. VALIDASI AUTENTIKASI PERANGKAT
-  // ============================================
-
-  const expected = process.env.IOT_INGEST_TOKEN;
-
-  const supplied =
-    request.headers.get("x-iot-token");
-
-  if (
-    !expected ||
-    !supplied ||
-    supplied !== expected
-  ) {
-    return apiError(
-      "Perangkat tidak terautentikasi.",
-      401
-    );
-  }
-
-  // ============================================
   // 2. VALIDASI PAYLOAD
   // ============================================
 
@@ -138,13 +122,13 @@ export async function POST(request: NextRequest) {
     },
   });
 
-  if (
-    !device ||
-    !device.isActive ||
-    !device.pond.isActive
-  ) {
+  if (!device || !verifyDeviceApiToken(request, device.apiTokenHash)) {
+    return apiError("Autentikasi perangkat gagal.", 401);
+  }
+
+  if (!device.isActive || !device.pondId || !device.pond || !device.pond.isActive) {
     return apiError(
-      "Perangkat atau kolam tidak aktif/tidak ditemukan.",
+      "Perangkat belum diaktifkan, belum terhubung ke kolam, atau kolam tidak aktif.",
       404
     );
   }
@@ -165,6 +149,8 @@ export async function POST(request: NextRequest) {
       400
     );
   }
+
+  const assignedPondId = device.pondId;
 
   // ============================================
   // 4. VALIDASI DATA SENSOR
@@ -227,7 +213,33 @@ export async function POST(request: NextRequest) {
   }
 
   // ============================================
-  // 5. SIMPAN DATA DAN EVALUASI PENGINGAT
+  // 5. SIMPAN TELEMETRY KE FIREBASE TERLEBIH DAHULU
+  // ============================================
+
+  const stableEventIds = Object.fromEntries(records.map((record) => [
+    record.parameter,
+    `iot:${createHash("sha256").update(`${deviceCode}:${eventId}:${record.parameter}`).digest("hex")}`,
+  ]));
+
+  try {
+    await recordDeviceHeartbeat(
+      device.deviceCode,
+      "TELEMETRY_API",
+      Object.fromEntries(records.map((record) => [record.parameter, record.value])),
+      measuredAt.getTime(),
+      Object.values(stableEventIds).sort().join("|"),
+      Object.fromEntries(records.map((record) => [
+        record.parameter,
+        { measuredAt: measuredAt.getTime(), unit: record.unit },
+      ])),
+    );
+  } catch (firebaseError) {
+    console.error("IOT_FIREBASE_TELEMETRY_WRITE_ERROR", firebaseError);
+    return apiError("Firebase Realtime Database tidak dapat menerima telemetry. Perangkat dapat mencoba mengirim ulang event yang sama.", 503);
+  }
+
+  // ============================================
+  // 6. SIMPAN DATA DAN EVALUASI PENGINGAT KE MYSQL
   // ============================================
 
   try {
@@ -238,8 +250,7 @@ export async function POST(request: NextRequest) {
         const pushJobs: ReminderPushJob[] = [];
 
         for (const record of records) {
-          const externalEventId =
-            `${eventId}:${record.parameter}`;
+          const externalEventId = stableEventIds[record.parameter];
 
           // Periksa apakah data sudah pernah diterima.
           const existing =
@@ -261,7 +272,7 @@ export async function POST(request: NextRequest) {
               },
 
               create: {
-                pondId: device.pondId,
+                pondId: assignedPondId,
 
                 deviceId: device.id,
 
@@ -299,7 +310,7 @@ export async function POST(request: NextRequest) {
 
                 id: reading.id,
 
-                pondId: device.pondId,
+                pondId: assignedPondId,
 
                 parameter: record.parameter,
 
@@ -322,6 +333,7 @@ export async function POST(request: NextRequest) {
 
           data: {
             lastSeenAt: new Date(),
+            isOnline: true,
           },
         });
 
@@ -332,8 +344,15 @@ export async function POST(request: NextRequest) {
       }
     );
 
+    // Firebase has already accepted the batch before MySQL was committed.
+    const firebaseSynced = true;
+    const firebaseSyncWarning: string | null = null;
+    await dispatchPendingFeederExecutions().catch((error) => {
+      console.error("FEEDER_DISPATCH_AFTER_WATER_QUALITY_ERROR", error);
+    });
+
     // ==========================================
-    // 7. KIRIM WEB PUSH DI LUAR TRANSAKSI
+    // 8. KIRIM WEB PUSH DI LUAR TRANSAKSI
     // ==========================================
 
     let pushSent = 0;
@@ -374,8 +393,14 @@ export async function POST(request: NextRequest) {
       {
         success: true,
 
-        message:
-          "Data sensor berhasil diterima.",
+        message: firebaseSynced
+          ? "Data sensor berhasil diterima."
+          : "Data sensor dan evaluasi pengingat berhasil diproses; sinkronisasi Firebase perlu diperiksa.",
+
+        firebase: {
+          synced: firebaseSynced,
+          warning: firebaseSyncWarning,
+        },
 
         accepted:
           transactionResult.saved.length,

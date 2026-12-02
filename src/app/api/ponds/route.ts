@@ -10,10 +10,15 @@ import {
   isPrismaUniqueError,
 } from "@/lib/api-response";
 import { DEFAULT_POND_WATER_THRESHOLDS } from "@/lib/water-quality-thresholds";
+import { isDevicePresenceOnline, readDevicePresence } from "@/lib/iot/firebase-admin";
+import { isDeviceArchived } from "@/lib/iot/device-archive";
 
 // ======================================================
 // GET: DAFTAR KOLAM
 // ======================================================
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
   const auth = await authorizeApi(["ADMIN", "PENGELOLA"]);
@@ -75,7 +80,9 @@ export async function GET(request: NextRequest) {
             deviceCode: true,
             type: true,
             isActive: true,
+            isOnline: true,
             lastSeenAt: true,
+            metadata: true,
           },
           orderBy: {
             createdAt: "desc",
@@ -93,11 +100,41 @@ export async function GET(request: NextRequest) {
     }),
   ]);
 
-  return NextResponse.json({
-    success: true,
-    data,
-    total,
-  });
+  try {
+    const realtimePonds = await Promise.all(
+      data.map(async (pond) => ({
+        ...pond,
+        _count: {
+          ...pond._count,
+          devices: pond.devices.filter((device) => !isDeviceArchived(device.metadata)).length,
+        },
+        devices: await Promise.all(
+          pond.devices.filter((device) => !isDeviceArchived(device.metadata)).map(async (device) => {
+            const presence = await readDevicePresence(device.deviceCode);
+            const { metadata: _metadata, ...safeDevice } = device;
+            return {
+              ...safeDevice,
+              isOnline: device.isActive && isDevicePresenceOnline(presence),
+              lastSeenAt: presence.lastSeenAt > 0
+                ? new Date(presence.lastSeenAt).toISOString()
+                : null,
+            };
+          })
+        ),
+      }))
+    );
+
+    return NextResponse.json({
+      success: true,
+      data: realtimePonds,
+      total,
+    }, {
+      headers: { "Cache-Control": "private, no-store" },
+    });
+  } catch (error) {
+    console.error("PONDS_DEVICE_PRESENCE_READ_ERROR", error);
+    return apiError("Gagal membaca status perangkat dari Firebase Realtime Database.", 503);
+  }
 }
 
 // ======================================================
@@ -131,6 +168,9 @@ export async function POST(request: NextRequest) {
     return apiError(
       "Nama kolam wajib diisi (maksimal 100 karakter)."
     );
+  }
+  if (description.length > 2000) {
+    return apiError("Deskripsi kolam maksimal 2.000 karakter.");
   }
 
   try {

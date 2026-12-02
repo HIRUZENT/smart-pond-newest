@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createHash } from "node:crypto";
 import { prisma } from "@/lib/prisma";
+import { verifyDeviceApiToken } from "@/lib/iot/device-auth";
+import { recordDeviceHeartbeat } from "@/lib/iot/firebase-admin";
+import { dispatchPendingFeederExecutions } from "@/lib/iot/feeder-executions";
 
 import {
   evaluateReminderRulesForReading,
@@ -124,6 +128,7 @@ export async function POST(request: NextRequest) {
         pondId: true,
         type: true,
         isActive: true,
+        apiTokenHash: true,
 
         pond: {
           select: {
@@ -133,16 +138,23 @@ export async function POST(request: NextRequest) {
       },
     });
 
+    if (!device || !verifyDeviceApiToken(request, device.apiTokenHash)) {
+      return NextResponse.json(
+        { success: false, message: "Autentikasi perangkat gagal." },
+        { status: 401 }
+      );
+    }
+
     if (
-      !device ||
       !device.isActive ||
-      device.type !== "SENSOR"
+      device.type !== "SENSOR" ||
+      !device.pondId ||
+      !device.pond
     ) {
       return NextResponse.json(
         {
           success: false,
-          message:
-            "Perangkat sensor tidak ditemukan atau tidak aktif.",
+          message: "Perangkat sensor belum diaktifkan atau belum dihubungkan ke kolam.",
         },
         { status: 404 }
       );
@@ -157,6 +169,8 @@ export async function POST(request: NextRequest) {
         { status: 409 }
       );
     }
+
+    const assignedPondId = device.pondId;
 
     // =========================================
     // 3. VALIDASI DATA SENSOR
@@ -261,15 +275,11 @@ export async function POST(request: NextRequest) {
         );
       }
 
-      const externalEventId =
-        item.externalEventId == null
-          ? null
-          : String(item.externalEventId).trim();
+      const sourceEventId = item.externalEventId == null
+        ? `${parameter}:${measuredAt.toISOString()}`
+        : String(item.externalEventId).trim();
 
-      if (
-        externalEventId &&
-        externalEventId.length > 191
-      ) {
+      if (sourceEventId.length > 160) {
         return NextResponse.json(
           {
             success: false,
@@ -279,12 +289,19 @@ export async function POST(request: NextRequest) {
         );
       }
 
+      // A globally unique, deterministic key makes device retries safe even
+      // when firmware omits externalEventId. The same key is used by MySQL
+      // idempotency and Firebase event history.
+      const externalEventId = `iot:${createHash("sha256")
+        .update(`${deviceCode}:${sourceEventId}:${parameter}`)
+        .digest("hex")}`;
+
       readings.push({
         parameter,
         value,
         unit,
         measuredAt,
-        externalEventId: externalEventId || null,
+        externalEventId,
       });
     }
 
@@ -294,12 +311,49 @@ export async function POST(request: NextRequest) {
 
     const receivedAt = new Date();
 
+    // Firebase RTDB is the live telemetry source. Write it before MySQL so a
+    // failed MySQL transaction can be retried by the device with the same
+    // deterministic event IDs. The RTDB writer is idempotent and prevents old
+    // packets from overwriting newer latest values.
+    try {
+      const latestReadings: Record<string, number> = {};
+      for (const reading of readings) latestReadings[reading.parameter] = reading.value;
+      await recordDeviceHeartbeat(
+        device.deviceCode,
+        "TELEMETRY_API",
+        latestReadings,
+        Math.max(...readings.map((item) => item.measuredAt.getTime())),
+        readings.map((item) => item.externalEventId).sort().join("|"),
+        Object.fromEntries(readings.map((item) => [
+          item.parameter,
+          { measuredAt: item.measuredAt.getTime(), unit: item.unit },
+        ])),
+      );
+    } catch (firebaseError) {
+      console.error("IOT_FIREBASE_TELEMETRY_WRITE_ERROR", firebaseError);
+      return NextResponse.json(
+        { success: false, message: "Firebase Realtime Database tidak dapat menerima telemetry. Perangkat dapat mencoba mengirim ulang data yang sama." },
+        { status: 503 },
+      );
+    }
+
     const transactionResult = await prisma.$transaction(
       async (tx) => {
         let insertedCount = 0;
         let duplicateIgnored = 0;
 
         const pushJobs: ReminderPushJob[] = [];
+
+        // Perbarui mirror status perangkat sebelum evaluator dijalankan.
+        // Evaluasi juga menerima payload terbaru secara langsung, sehingga
+        // trigger tidak bergantung pada urutan update status online.
+        await tx.device.update({
+          where: { id: device.id },
+          data: {
+            lastSeenAt: receivedAt,
+            isOnline: true,
+          },
+        });
 
         // -------------------------------------
         // HELPER EVALUASI PEMBACAAN BARU
@@ -316,7 +370,7 @@ export async function POST(request: NextRequest) {
 
                 id: savedReading.id,
 
-                pondId: device.pondId,
+                pondId: assignedPondId,
 
                 parameter: savedReading.parameter,
 
@@ -337,7 +391,7 @@ export async function POST(request: NextRequest) {
 
         for (const reading of readings) {
           const data = {
-            pondId: device.pondId,
+            pondId: assignedPondId,
 
             deviceId: device.id,
 
@@ -407,20 +461,6 @@ export async function POST(request: NextRequest) {
           await evaluateSavedReading(savedReading);
         }
 
-        // ===================================
-        // UPDATE STATUS PERANGKAT
-        // ===================================
-
-        await tx.device.update({
-          where: {
-            id: device.id,
-          },
-
-          data: {
-            lastSeenAt: receivedAt,
-          },
-        });
-
         return {
           insertedCount,
           duplicateIgnored,
@@ -429,8 +469,18 @@ export async function POST(request: NextRequest) {
       }
     );
 
+    // Firebase was written before the MySQL transaction. If the transaction
+    // above fails, the device receives an error and may safely retry because
+    // every reading has a deterministic externalEventId.
+    const feederDispatch = await dispatchPendingFeederExecutions().catch((error) => {
+      console.error("FEEDER_DISPATCH_AFTER_TELEMETRY_ERROR", error);
+      return { checked: 0, sent: 0, failed: 0, waiting: 0 };
+    });
+    const firebaseSynced = true;
+    const firebaseSyncWarning: string | null = null;
+
     // =========================================
-    // 5. KIRIM WEB PUSH SETELAH TRANSAKSI
+    // 6. KIRIM WEB PUSH SETELAH TRANSAKSI
     // =========================================
 
     let pushSent = 0;
@@ -474,14 +524,21 @@ export async function POST(request: NextRequest) {
       {
         success: true,
 
-        message: "Data IoT berhasil diterima.",
+        message: firebaseSynced
+          ? "Data IoT berhasil diterima."
+          : "Data IoT dan evaluasi pengingat berhasil diproses; sinkronisasi Firebase perlu diperiksa.",
+
+        firebase: {
+          synced: firebaseSynced,
+          warning: firebaseSyncWarning,
+        },
 
         data: {
           deviceCode: device.deviceCode,
 
           deviceId: device.id,
 
-          pondId: device.pondId,
+          pondId: assignedPondId,
 
           totalReceived: readings.length,
 
@@ -495,11 +552,10 @@ export async function POST(request: NextRequest) {
 
         notifications: {
           jobs: transactionResult.pushJobs.length,
-
           sent: pushSent,
-
           failed: pushFailed,
         },
+        feederDispatch,
       },
       { status: 201 }
     );

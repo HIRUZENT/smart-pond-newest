@@ -2,6 +2,7 @@
 "use client";
 
 import {
+    useEffect,
     useMemo,
     useState,
     type FormEvent,
@@ -40,6 +41,7 @@ type PondDevice = {
     deviceCode: string;
     type: DeviceType;
     isActive: boolean;
+    isOnline: boolean;
     lastSeenAt: Date | string | null;
 };
 
@@ -184,6 +186,33 @@ export default function PondsListClient({
 
     const [successMessage, setSuccessMessage] =
         useState("");
+
+    // Keep device presence and last-seen timestamps fresh from Firebase RTDB.
+    useEffect(() => {
+        let active = true;
+
+        const refreshRealtimeStatus = async () => {
+            try {
+                const response = await fetch("/api/ponds", { cache: "no-store" });
+                const json = await response.json();
+                if (active && response.ok && json.success && Array.isArray(json.data)) {
+                    setPonds(json.data);
+                }
+            } catch (error) {
+                console.warn("PONDS_REALTIME_STATUS_REFRESH_ERROR", error);
+            }
+        };
+
+        void refreshRealtimeStatus();
+        const interval = window.setInterval(() => {
+            void refreshRealtimeStatus();
+        }, 10_000);
+
+        return () => {
+            active = false;
+            window.clearInterval(interval);
+        };
+    }, []);
 
     // ====================================================
     // FILTER AND SORT
@@ -1404,14 +1433,20 @@ export default function PondsListClient({
 
                                                 </div>
 
-                                                <span className={`w-fit rounded-full px-3 py-1 text-xs font-medium ${device.isActive
-                                                    ? "bg-green-50 text-green-700"
-                                                    : "bg-slate-100 text-slate-500"
-                                                    }`}>
-                                                    {device.isActive
-                                                        ? "Aktif"
-                                                        : "Tidak Aktif"}
-                                                </span>
+                                                <div className="flex flex-wrap gap-1.5">
+                                                    <span className={`w-fit rounded-full px-3 py-1 text-xs font-medium ${device.isActive
+                                                        ? "bg-green-50 text-green-700"
+                                                        : "bg-slate-100 text-slate-500"
+                                                        }`}>
+                                                        {device.isActive ? "Aktif" : "Tidak Aktif"}
+                                                    </span>
+                                                    <span className={`w-fit rounded-full px-3 py-1 text-xs font-medium ${device.isOnline
+                                                        ? "bg-emerald-50 text-emerald-700"
+                                                        : "bg-amber-50 text-amber-700"
+                                                        }`}>
+                                                        {device.isOnline ? "Online" : "Offline"}
+                                                    </span>
+                                                </div>
 
                                             </div>
 

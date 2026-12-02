@@ -9,6 +9,7 @@ const nextConfig: NextConfig = {
 
   // Konfigurasi Turbopack tetap dipertahankan
   turbopack: {
+    root: process.cwd(),
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],

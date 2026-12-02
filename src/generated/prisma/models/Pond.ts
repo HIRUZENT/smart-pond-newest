@@ -623,14 +623,14 @@ export type PondSumOrderByAggregateInput = {
   tdsMaximum?: Prisma.SortOrder
 }
 
-export type PondScalarRelationFilter = {
-  is?: Prisma.PondWhereInput
-  isNot?: Prisma.PondWhereInput
-}
-
 export type PondNullableScalarRelationFilter = {
   is?: Prisma.PondWhereInput | null
   isNot?: Prisma.PondWhereInput | null
+}
+
+export type PondScalarRelationFilter = {
+  is?: Prisma.PondWhereInput
+  isNot?: Prisma.PondWhereInput
 }
 
 export type PondCreateNestedManyWithoutCreatedByInput = {
@@ -689,10 +689,12 @@ export type PondCreateNestedOneWithoutDevicesInput = {
   connect?: Prisma.PondWhereUniqueInput
 }
 
-export type PondUpdateOneRequiredWithoutDevicesNestedInput = {
+export type PondUpdateOneWithoutDevicesNestedInput = {
   create?: Prisma.XOR<Prisma.PondCreateWithoutDevicesInput, Prisma.PondUncheckedCreateWithoutDevicesInput>
   connectOrCreate?: Prisma.PondCreateOrConnectWithoutDevicesInput
   upsert?: Prisma.PondUpsertWithoutDevicesInput
+  disconnect?: Prisma.PondWhereInput | boolean
+  delete?: Prisma.PondWhereInput | boolean
   connect?: Prisma.PondWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.PondUpdateToOneWithWhereWithoutDevicesInput, Prisma.PondUpdateWithoutDevicesInput>, Prisma.PondUncheckedUpdateWithoutDevicesInput>
 }

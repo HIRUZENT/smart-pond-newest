@@ -1,176 +1,94 @@
-
 import { NextRequest, NextResponse } from "next/server";
-
 import { prisma } from "@/lib/prisma";
 import { authorizeApi } from "@/lib/auth/authorization";
+import { apiError } from "@/lib/api-response";
+import { isDevicePresenceOnline, readDevicePresence, updateDeviceAssignment } from "@/lib/iot/firebase-admin";
 
-import {
-  apiError,
-  isPrismaUniqueError,
-} from "@/lib/api-response";
 
-type Ctx = {
-  params: Promise<{
-    id: string;
-  }>;
-};
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
-export async function POST(
-  request: NextRequest,
-  { params }: Ctx
-) {
+type Ctx = { params: Promise<{ id: string }> };
+
+export async function POST(request: NextRequest, { params }: Ctx) {
   const auth = await authorizeApi(["ADMIN", "PENGELOLA"]);
+  if (!auth.ok) return auth.response;
 
-  if (!auth.ok) {
-    return auth.response;
-  }
-
-  const { id } = await params;
-
+  const { id: pondId } = await params;
   const body = await request.json().catch(() => null);
+  const deviceId = typeof body?.deviceId === "string" ? body.deviceId.trim() : "";
 
-  if (!body || typeof body !== "object" || Array.isArray(body)) {
-    return apiError("Payload tidak valid.");
-  }
+  if (!deviceId) return apiError("Pilih perangkat yang sudah terdaftar.", 400);
 
   const pond = await prisma.pond.findUnique({
-    where: {
-      id,
-    },
+    where: { id: pondId },
+    select: { id: true, name: true, isActive: true },
   });
+  if (!pond || !pond.isActive) return apiError("Kolam tidak ditemukan atau tidak aktif.", 404);
 
-  if (!pond) {
-    return apiError("Kolam tidak ditemukan.", 404);
-  }
-
-  const deviceCode =
-    typeof body.deviceCode === "string"
-      ? body.deviceCode.trim()
-      : "";
-
-  const type = body.type;
-
-  const topic =
-    typeof body.topic === "string"
-      ? body.topic.trim()
-      : "";
-
-  const endpoint =
-    typeof body.endpoint === "string"
-      ? body.endpoint.trim()
-      : "";
-
-  const tokenId =
-    typeof body.tokenId === "string"
-      ? body.tokenId.trim()
-      : "";
-
-  if (!deviceCode || deviceCode.length > 100) {
-    return apiError("Identitas perangkat tidak valid.");
-  }
-
-  if (type !== "SENSOR" && type !== "FEEDER") {
-    return apiError("Jenis perangkat tidak valid.");
-  }
-
-  if (topic.length > 191) {
-    return apiError("Topic maksimal 191 karakter.");
-  }
-
-  if (endpoint.length > 500) {
-    return apiError("Endpoint maksimal 500 karakter.");
-  }
-
-  if (tokenId.length > 191) {
-    return apiError("Token ID maksimal 191 karakter.");
-  }
-
-  if (
-    body.isActive !== undefined &&
-    typeof body.isActive !== "boolean"
-  ) {
-    return apiError("Status perangkat tidak valid.");
-  }
+  const device = await prisma.device.findUnique({
+    where: { id: deviceId },
+    select: { id: true, name: true, deviceCode: true, type: true, pondId: true, isActive: true, isOnline: true },
+  });
+  if (!device) return apiError("Perangkat tidak ditemukan.", 404);
+  if (!device.isActive) return apiError("Perangkat sedang dinonaktifkan.", 409);
+  if (device.pondId) return apiError("Perangkat sudah terhubung dengan kolam lain.", 409);
 
   try {
-    const data = await prisma.$transaction(
-      async (tx) => {
-        const device = await tx.device.create({
-          data: {
-            pondId: id,
+    // Write RTDB assignment first; revert it if the MySQL transaction fails.
+    await updateDeviceAssignment(device.deviceCode, pondId);
+    const updated = await prisma.$transaction(async (tx) => {
+      const claimed = await tx.device.updateMany({
+        where: { id: deviceId, pondId: null },
+        data: { pondId },
+      });
+      if (claimed.count !== 1) throw new Error("DEVICE_ALREADY_ASSIGNED");
 
-            name:
-              type === "FEEDER"
-                ? "Auto Feeder"
-                : "Sensor",
-
-            deviceCode,
-            type,
-
-            topic: topic || null,
-            endpoint: endpoint || null,
-            tokenId: tokenId || null,
-
-            isActive: body.isActive ?? true,
-
-            createdById: auth.context.user.id,
-          },
-        });
-
-        await tx.auditLog.create({
-          data: {
-            actorId: auth.context.user.id,
-            action: "CREATE_DEVICE",
-            entityType: "DEVICE",
-            entityId: device.id,
-
-            afterData: {
-              pondId: id,
-              name: device.name,
-              deviceCode: device.deviceCode,
-              type: device.type,
-              topic: device.topic,
-              endpoint: device.endpoint,
-              isActive: device.isActive,
-              hasToken: Boolean(device.tokenId),
-            },
-          },
-        });
-
-        return device;
-      }
-    );
-
-    // Token ID tidak dikirim ke frontend.
-    const { tokenId: savedTokenId, ...safeData } = data;
-
-    return NextResponse.json(
-      {
-        success: true,
-        message: "Perangkat berhasil ditambahkan.",
+      await tx.auditLog.create({
         data: {
-          ...safeData,
-          hasToken: Boolean(savedTokenId),
+          actorId: auth.context.user.id,
+          action: "ASSIGN_DEVICE_TO_POND",
+          entityType: "DEVICE",
+          entityId: deviceId,
+          afterData: { pondId, deviceCode: device.deviceCode, type: device.type },
         },
+      });
+
+      return tx.device.findUniqueOrThrow({
+        where: { id: deviceId },
+        select: {
+          id: true,
+          pondId: true,
+          name: true,
+          deviceCode: true,
+          type: true,
+          isActive: true,
+          isOnline: true,
+          lastSeenAt: true,
+          feederDoseGramsPerThrow: true,
+        },
+      });
+    });
+
+    const presence = await readDevicePresence(updated.deviceCode).catch(() => null);
+    return NextResponse.json({
+      success: true,
+      message: "Perangkat berhasil dihubungkan ke kolam.",
+      data: {
+        ...updated,
+        isOnline: presence ? isDevicePresenceOnline(presence) : false,
+        lastSeenAt: presence?.lastSeenAt
+          ? new Date(presence.lastSeenAt).toISOString()
+          : null,
+        feederDoseGramsPerThrow: updated.feederDoseGramsPerThrow?.toString() ?? null,
       },
-      {
-        status: 201,
-      }
-    );
-
+    }, { status: 201 });
   } catch (error) {
-    if (isPrismaUniqueError(error)) {
-      return apiError(
-        "Serial ID atau Token ID sudah digunakan.",
-        409
-      );
+    await updateDeviceAssignment(device.deviceCode, null).catch(() => undefined);
+    console.error("ASSIGN_DEVICE_TO_POND", error);
+    if (error instanceof Error && error.message === "DEVICE_ALREADY_ASSIGNED") {
+      return apiError("Perangkat sudah dihubungkan ke kolam lain.", 409);
     }
-
-    console.error("CREATE_DEVICE", error);
-
-    return apiError(
-      "Gagal menambahkan perangkat.",
-      500
-    );
+    return apiError("Gagal menghubungkan perangkat. Periksa koneksi Firebase dan MySQL.", 503);
   }
 }

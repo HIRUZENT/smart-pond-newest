@@ -279,6 +279,8 @@ export default function MonitoringDashboard() {
 
   const [loading, setLoading] = useState(true);
 
+  const [hasLoaded, setHasLoaded] = useState(false);
+
   const [error, setError] = useState("");
 
   const [refreshKey, setRefreshKey] =
@@ -347,6 +349,7 @@ export default function MonitoringDashboard() {
 
         setPonds(result);
         setError("");
+        setHasLoaded(true);
       } catch (err: unknown) {
         if (controller.signal.aborted) {
           return;
@@ -837,6 +840,8 @@ export default function MonitoringDashboard() {
       {/* ============================================== */}
 
       {!loading &&
+        !error &&
+        hasLoaded &&
         filteredPonds.length === 0 && (
           <div className="
             flex min-h-[300px]

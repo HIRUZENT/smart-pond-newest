@@ -199,6 +199,7 @@ type Props = {
   currentUserId: string;
   initialActivityId?: string;
   initialInventoryItemId?: string;
+  initialInventoryDirection?: "IN" | "OUT";
   returnTo?: string;
   view?: "list" | "form";
 };
@@ -379,6 +380,7 @@ export default function ActivitiesWorkspace({
   currentUserId,
   initialActivityId,
   initialInventoryItemId,
+  initialInventoryDirection,
   returnTo,
   view = "list",
 }: Props) {
@@ -409,7 +411,19 @@ export default function ActivitiesWorkspace({
     if (initialReminder?.triggerType === "INVENTORY_LOW" && initialReminder.triggerItemId) {
       return [newMovement("IN", initialReminder.triggerItemId, "", "Pengisian ulang setelah peringatan stok minimum")];
     }
-    if (initialInventoryItemId) return [newMovement("IN", initialInventoryItemId, "", "Pemasukan barang melalui detail persediaan")];
+    if (initialInventoryItemId) {
+      const direction = initialInventoryDirection ?? "IN";
+      return [
+        newMovement(
+          direction,
+          initialInventoryItemId,
+          "",
+          direction === "IN"
+            ? "Pemasukan barang melalui halaman persediaan"
+            : "Pengeluaran barang melalui halaman persediaan"
+        ),
+      ];
+    }
     return [];
   });
   const [expenseRows, setExpenseRows] = useState<ExpenseDraft[]>([]);

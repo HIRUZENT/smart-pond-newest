@@ -31,7 +31,12 @@ function configureWebPush(): boolean {
 
   if (!publicKey || !privateKey || !subject) {
     console.error(
-      "WEB_PUSH_CONFIG_ERROR: VAPID environment variables belum lengkap."
+      "WEB_PUSH_CONFIG_ERROR: VAPID environment variables belum lengkap.",
+      {
+        hasPublicKey: Boolean(publicKey),
+        hasPrivateKey: Boolean(privateKey),
+        hasSubject: Boolean(subject),
+      }
     );
 
     return false;
@@ -83,6 +88,11 @@ function getPushStatusCode(
   }
 
   return undefined;
+}
+
+function getPushErrorMessage(error: unknown): string {
+  if (error instanceof Error) return error.message.slice(0, 500);
+  return String(error).slice(0, 500);
 }
 
 // =====================================================
@@ -272,6 +282,7 @@ async function sendPushToSubscription(
           subscriptionId: subscription.id,
           userId: subscription.userId,
           statusCode,
+          error: getPushErrorMessage(error),
           attempt,
         }
       );

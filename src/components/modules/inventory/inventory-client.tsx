@@ -6,6 +6,7 @@ import {
   AlertCircle,
   ArrowRight,
   Check,
+  ClipboardList,
   ChevronLeft,
   ChevronRight,
   Package,
@@ -185,14 +186,23 @@ export default function InventoryClient({
         </div>
 
         {canManage && (
-          <button
-            type="button"
-            onClick={() => setModalItem(null)}
-            className="ml-auto inline-flex h-[46px] items-center gap-2 rounded-lg bg-blue-600 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
-          >
-            <Plus size={18} />
-            Tambah Barang
-          </button>
+          <div className="ml-auto flex flex-wrap items-center gap-2">
+            <Link
+              href="/activities/new"
+              className="inline-flex h-[46px] items-center gap-2 rounded-lg border border-blue-200 bg-white px-4 text-sm font-semibold text-blue-700 transition hover:bg-blue-50"
+            >
+              <ClipboardList size={17} />
+              Catat Perubahan Stok
+            </Link>
+            <button
+              type="button"
+              onClick={() => setModalItem(null)}
+              className="inline-flex h-[46px] items-center gap-2 rounded-lg bg-blue-600 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
+            >
+              <Plus size={18} />
+              Tambah Barang
+            </button>
+          </div>
         )}
       </section>
 

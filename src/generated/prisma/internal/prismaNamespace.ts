@@ -2002,8 +2002,10 @@ export const DeviceScalarFieldEnum = {
   topic: 'topic',
   endpoint: 'endpoint',
   tokenId: 'tokenId',
+  apiTokenHash: 'apiTokenHash',
   metadata: 'metadata',
   isActive: 'isActive',
+  isOnline: 'isOnline',
   lastSeenAt: 'lastSeenAt',
   feederDoseGramsPerThrow: 'feederDoseGramsPerThrow',
   createdById: 'createdById',
@@ -2438,6 +2440,7 @@ export const DeviceOrderByRelevanceFieldEnum = {
   topic: 'topic',
   endpoint: 'endpoint',
   tokenId: 'tokenId',
+  apiTokenHash: 'apiTokenHash',
   createdById: 'createdById'
 } as const
 

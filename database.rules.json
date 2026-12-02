@@ -1,0 +1,17 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "devices": {
+      "$deviceCode": {
+        "telemetry": {
+          "events": {
+            ".indexOn": [
+              "measuredAt"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

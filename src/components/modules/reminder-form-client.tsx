@@ -1,139 +1,761 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Plus, Save, Trash2, Info, CalendarClock, Droplets, Package } from "lucide-react";
+import {
+  ArrowLeft,
+  Plus,
+  Save,
+  Trash2,
+  Info,
+  ListPlus,
+  Package,
+  CalendarClock,
+  Wifi,
+  WifiOff,
+} from "lucide-react";
 
-type PondOption = { id: string; name: string };
-type UserOption = { id: string; name: string; role: string };
-type DeviceOption = {
-  id: string; name: string; deviceCode: string; type: "SENSOR" | "FEEDER"; pondId: string; pond: { name: string };
+type PondOption = {
+  id: string;
+  name: string;
+  phMinimum: string;
+  phMaximum: string;
+  temperatureMinimum: string;
+  temperatureMaximum: string;
+  tdsMinimum: string;
+  tdsMaximum: string;
 };
-type InventoryOption = { id: string; name: string; unit: string; currentStock: string; minimumStock: string };
-type Props = { ponds: PondOption[]; users: UserOption[]; devices: DeviceOption[]; inventoryItems: InventoryOption[] };
-type Parameter = "PH" | "TEMPERATURE" | "TDS";
-type ThresholdDraft = { parameter: Parameter; minimum: string; maximum: string };
-type InventoryActionDraft = { id: string; direction: "IN" | "OUT"; itemId: string; quantity: string };
 
-const inputClass = "h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-[13px] text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100";
+type UserOption = { id: string; name: string; role: string };
+
+type DeviceOption = {
+  id: string;
+  name: string;
+  deviceCode: string;
+  type: "SENSOR" | "FEEDER";
+  pondId: string;
+  isActive: boolean;
+  isOnline: boolean;
+  pond: { name: string } | null;
+};
+
+type InventoryOption = {
+  id: string;
+  name: string;
+  unit: string;
+  currentStock: string;
+  minimumStock: string;
+};
+
+type Props = {
+  ponds: PondOption[];
+  users: UserOption[];
+  devices: DeviceOption[];
+  inventoryItems: InventoryOption[];
+  initialRule?: ReminderFormInitialRule;
+};
+
+type Operator =
+  | "LT"
+  | "LTE"
+  | "GT"
+  | "GTE"
+  | "EQ"
+  | "NEQ"
+  | "BETWEEN"
+  | "OUTSIDE_RANGE";
+
+export type ReminderFormInitialRule = {
+  id: string;
+  name: string;
+  pondId: string;
+  instruction: string;
+  assignedToId: string;
+  actionMode: "MANUAL" | "AUTOMATIC" | "BOTH";
+  feederDeviceId: string;
+  feedItemId: string;
+  throwCount: number;
+  plannedIterationCount: number;
+  logicBetweenGroups: "AND" | "OR";
+  conditionGroups: Array<{
+    label: string | null;
+    logicOperator: "AND" | "OR";
+    conditions: Array<{
+      source: "WATER_QUALITY" | "DEVICE_TELEMETRY";
+      parameter: "PH" | "TEMPERATURE" | "TDS" | null;
+      deviceId: string | null;
+      metricKey: string;
+      operator: Operator;
+      value: string;
+      upperValue: string | null;
+    }>;
+  }>;
+  inventoryActions: Array<{
+    direction: "IN" | "OUT";
+    itemId: string;
+    quantity: string;
+  }>;
+};
+
+type IndicatorKey =
+  | "PH"
+  | "TEMPERATURE"
+  | "TDS"
+  | "TIME_OF_DAY"
+  | "DAY_OF_WEEK"
+  | `FEEDER_REMAINING:${string}`;
+
+type ConditionDraft = {
+  id: string;
+  indicator: IndicatorKey;
+  operator: Operator;
+  value: string;
+  upperValue: string;
+};
+
+type ConditionGroupDraft = {
+  id: string;
+  label: string;
+  logicOperator: "AND" | "OR";
+  conditions: ConditionDraft[];
+};
+
+type InventoryActionDraft = {
+  id: string;
+  direction: "IN" | "OUT";
+  itemId: string;
+  quantity: string;
+};
+
+type IndicatorOption = {
+  value: IndicatorKey;
+  label: string;
+  unit: string;
+  kind: "number" | "time" | "day";
+  source: "WATER_QUALITY" | "DEVICE_TELEMETRY";
+  parameter?: "PH" | "TEMPERATURE" | "TDS";
+  deviceId?: string;
+  metricKey: string;
+  hint: string;
+  safeMinimum?: string;
+  safeMaximum?: string;
+};
+
+const inputClass =
+  "h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-[13px] text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-100 read-only:bg-slate-50 read-only:text-slate-600";
 const labelClass = "mb-1.5 block text-[12px] font-bold text-slate-800";
 const cardClass = "rounded-xl border border-slate-300 bg-[#f7f6f5] p-4 sm:p-5";
-const dayOptions = [
-  { value: 1, label: "Senin" }, { value: 2, label: "Selasa" }, { value: 3, label: "Rabu" },
-  { value: 4, label: "Kamis" }, { value: 5, label: "Jumat" }, { value: 6, label: "Sabtu" }, { value: 0, label: "Minggu" },
-];
-const parameterDefaults: ThresholdDraft[] = [
-  { parameter: "PH", minimum: "6.5", maximum: "8.5" },
-  { parameter: "TEMPERATURE", minimum: "6.5", maximum: "7.5" },
-  { parameter: "TDS", minimum: "6.5", maximum: "8.3" },
-];
-const parameterLabels: Record<Parameter, string> = { PH: "pH Air", TEMPERATURE: "Suhu Air", TDS: "TDS" };
-const parameterUnits: Record<Parameter, string> = { PH: "pH", TEMPERATURE: "°C", TDS: "mg/L" };
-const newAction = (): InventoryActionDraft => ({ id: crypto.randomUUID(), direction: "OUT", itemId: "", quantity: "" });
 
-export default function ReminderFormClient({ ponds, users, devices, inventoryItems }: Props) {
+const allOperators: { value: Operator; label: string }[] = [
+  { value: "LT", label: "< (Kurang dari)" },
+  { value: "LTE", label: "≤ (Kurang dari atau sama dengan)" },
+  { value: "GT", label: "> (Lebih besar dari)" },
+  { value: "GTE", label: "≥ (Lebih besar dari atau sama dengan)" },
+  { value: "EQ", label: "= (Sama dengan)" },
+  { value: "NEQ", label: "≠ (Tidak sama dengan)" },
+  { value: "BETWEEN", label: "Di antara" },
+  { value: "OUTSIDE_RANGE", label: "Di luar rentang" },
+];
+
+function createId() {
+  return globalThis.crypto.randomUUID();
+}
+
+function timeToMinutes(value: string): number {
+  const match = /^(\d{2}):(\d{2})$/.exec(value);
+  if (!match) return Number.NaN;
+  const hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  if (hours > 23 || minutes > 59) return Number.NaN;
+  return hours * 60 + minutes;
+}
+
+function defaultConditionValues(
+  indicator: IndicatorKey,
+  option?: IndicatorOption
+): Pick<ConditionDraft, "operator" | "value" | "upperValue"> {
+  if (option?.source === "WATER_QUALITY") {
+    return {
+      operator: "OUTSIDE_RANGE",
+      value: option.safeMinimum ?? "",
+      upperValue: option.safeMaximum ?? "",
+    };
+  }
+
+  if (indicator.startsWith("FEEDER_REMAINING:")) {
+    return { operator: "LT", value: "", upperValue: "" };
+  }
+
+  if (indicator === "TIME_OF_DAY") {
+    return { operator: "EQ", value: "07:00", upperValue: "" };
+  }
+
+  if (indicator === "DAY_OF_WEEK") {
+    return { operator: "EQ", value: "1", upperValue: "" };
+  }
+
+  return { operator: "EQ", value: "", upperValue: "" };
+}
+
+function newCondition(
+  indicator: IndicatorKey = "TIME_OF_DAY",
+  option?: IndicatorOption
+): ConditionDraft {
+  return {
+    id: createId(),
+    indicator,
+    ...defaultConditionValues(indicator, option),
+  };
+}
+
+function newGroup(): ConditionGroupDraft {
+  return {
+    id: createId(),
+    label: "",
+    logicOperator: "AND",
+    conditions: [newCondition("TIME_OF_DAY")],
+  };
+}
+
+function newAction(): InventoryActionDraft {
+  return { id: createId(), direction: "OUT", itemId: "", quantity: "" };
+}
+
+function minutesToTime(value: string): string {
+  const minutes = Number(value);
+  if (!Number.isFinite(minutes)) return "07:00";
+  const safeMinutes = Math.max(0, Math.min(1439, Math.round(minutes)));
+  return `${String(Math.floor(safeMinutes / 60)).padStart(2, "0")}:${String(safeMinutes % 60).padStart(2, "0")}`;
+}
+
+function initialIndicator(
+  condition: ReminderFormInitialRule["conditionGroups"][number]["conditions"][number]
+): IndicatorKey {
+  if (condition.source === "WATER_QUALITY" && condition.parameter) {
+    return condition.parameter;
+  }
+  if (condition.metricKey === "TIME_OF_DAY") return "TIME_OF_DAY";
+  if (condition.metricKey === "DAY_OF_WEEK") return "DAY_OF_WEEK";
+  if (condition.deviceId) return `FEEDER_REMAINING:${condition.deviceId}`;
+  return "TIME_OF_DAY";
+}
+
+function initialConditionGroups(initialRule?: ReminderFormInitialRule): ConditionGroupDraft[] {
+  if (!initialRule?.conditionGroups.length) return [newGroup()];
+
+  return initialRule.conditionGroups.map((group) => ({
+    id: createId(),
+    label: group.label ?? "",
+    logicOperator: group.logicOperator === "OR" ? "OR" : "AND",
+    conditions: group.conditions.map((condition) => {
+      const indicator = initialIndicator(condition);
+      const isTime = indicator === "TIME_OF_DAY";
+      return {
+        id: createId(),
+        indicator,
+        operator: condition.operator,
+        value: isTime ? minutesToTime(condition.value) : condition.value,
+        upperValue: condition.upperValue == null
+          ? ""
+          : isTime
+            ? minutesToTime(condition.upperValue)
+            : condition.upperValue,
+      };
+    }),
+  }));
+}
+
+function operatorsFor(option?: IndicatorOption) {
+  // Waktu dievaluasi scheduler per menit. Operator "=" mencegah aturan
+  // terpicu terus-menerus sepanjang hari seperti operator > atau ≠.
+  if (option?.kind === "time") {
+    return allOperators.filter((item) => item.value === "EQ");
+  }
+  if (option?.kind === "day") {
+    return allOperators.filter((item) => item.value === "EQ" || item.value === "NEQ");
+  }
+
+  // pH, suhu, TDS, dan sisa pakan adalah nilai numerik.
+  return allOperators;
+}
+
+export default function ReminderFormClient({
+  ponds,
+  users,
+  devices,
+  inventoryItems,
+  initialRule,
+}: Props) {
   const router = useRouter();
-  const [triggerType, setTriggerType] = useState<"DEVICE_METRIC" | "MAINTENANCE_SCHEDULE">("DEVICE_METRIC");
-  const [name, setName] = useState("");
-  const [pondId, setPondId] = useState("");
-  const [instruction, setInstruction] = useState("");
-  const [assignedToId, setAssignedToId] = useState("");
-  const [thresholds, setThresholds] = useState<ThresholdDraft[]>(parameterDefaults);
-  const [selectedParameters, setSelectedParameters] = useState<Parameter[]>(["PH", "TEMPERATURE", "TDS"]);
-  const [days, setDays] = useState<number[]>([1, 2, 3, 4, 5, 6, 0]);
-  const [times, setTimes] = useState<string[]>(["07:00"]);
-  const [actionMode, setActionMode] = useState<"MANUAL" | "AUTOMATIC">("MANUAL");
-  const [feederDeviceId, setFeederDeviceId] = useState("");
-  const [feedItemId, setFeedItemId] = useState("");
-  const [throwCount, setThrowCount] = useState("1");
-  const [plannedIterationCount, setPlannedIterationCount] = useState("1");
-  const [inventoryActions, setInventoryActions] = useState<InventoryActionDraft[]>([]);
+
+  const [name, setName] = useState(initialRule?.name ?? "");
+  const [pondId, setPondId] = useState(initialRule?.pondId ?? "");
+  const [liveDevices, setLiveDevices] = useState<DeviceOption[]>(devices);
+  const [instruction, setInstruction] = useState(initialRule?.instruction ?? "");
+  const [assignedToId, setAssignedToId] = useState(initialRule?.assignedToId ?? "");
+  const [actionMode, setActionMode] = useState<"MANUAL" | "AUTOMATIC" | "BOTH">(initialRule?.actionMode ?? "MANUAL");
+  const [feederDeviceId, setFeederDeviceId] = useState(initialRule?.feederDeviceId ?? "");
+  const [feedItemId, setFeedItemId] = useState(initialRule?.feedItemId ?? "");
+  const [throwCount, setThrowCount] = useState(String(initialRule?.throwCount ?? 1));
+  const [plannedIterationCount, setPlannedIterationCount] = useState(String(initialRule?.plannedIterationCount ?? 1));
+  const [groups, setGroups] = useState<ConditionGroupDraft[]>(() => initialConditionGroups(initialRule));
+  const [logicBetweenGroups, setLogicBetweenGroups] = useState<"AND" | "OR">(initialRule?.logicBetweenGroups ?? "AND");
+  const [inventoryActions, setInventoryActions] = useState<InventoryActionDraft[]>(() =>
+    initialRule?.inventoryActions.map((action) => ({
+      id: createId(),
+      direction: action.direction,
+      itemId: action.itemId,
+      quantity: action.quantity,
+    })) ?? []
+  );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  const pondFeeders = useMemo(() => devices.filter((device) => device.type === "FEEDER" && device.pondId === pondId), [devices, pondId]);
-  const assignableUsers = useMemo(() => users.filter((user) => user.role === "PENGELOLA" || user.role === "ADMIN"), [users]);
+  const pond = ponds.find((item) => item.id === pondId);
 
-  function updateThreshold(parameter: Parameter, key: "minimum" | "maximum", value: string) {
-    setThresholds((current) => current.map((row) => row.parameter === parameter ? { ...row, [key]: value } : row));
+  // Refresh the selected pond's device presence from Firebase RTDB while the
+  // rule builder is open. Connectivity is shown separately from administrative activity.
+  useEffect(() => {
+    if (!pondId) {
+      setLiveDevices([]);
+      return;
+    }
+
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let controller: AbortController | undefined;
+
+    async function refreshDevices() {
+      controller = new AbortController();
+      try {
+        const response = await fetch(
+          `/api/devices?pondId=${encodeURIComponent(pondId)}`,
+          { cache: "no-store", signal: controller.signal }
+        );
+        const json = await response.json();
+        if (!response.ok || !json.success) {
+          throw new Error(json.message || "Gagal memperbarui status perangkat.");
+        }
+        if (!cancelled) {
+          setLiveDevices(Array.isArray(json.data) ? json.data : []);
+        }
+      } catch (caught) {
+        if (!(caught instanceof Error && caught.name === "AbortError")) {
+          console.error("REMINDER_LIVE_DEVICE_REFRESH_ERROR", caught);
+        }
+      } finally {
+        if (!cancelled) {
+          timer = window.setTimeout(() => void refreshDevices(), 10_000);
+        }
+      }
+    }
+
+    void refreshDevices();
+    return () => {
+      cancelled = true;
+      controller?.abort();
+      if (timer) window.clearTimeout(timer);
+    };
+  }, [pondId]);
+
+  // Keep the selected pond filter here so device indicators cannot leak
+  // across ponds. Administrative activity controls availability; online status
+  // is displayed separately and does not hide an active device from the form.
+  const pondDevices = useMemo(
+    () => liveDevices.filter(
+      (device) => device.pondId === pondId && device.isActive
+    ),
+    [liveDevices, pondId]
+  );
+  const activeSensors = pondDevices.filter((device) => device.type === "SENSOR");
+  const activeFeeders = pondDevices.filter((device) => device.type === "FEEDER");
+  const gramFeedItems = inventoryItems.filter((item) => ["g", "gr", "gram", "grams"].includes(item.unit.trim().toLowerCase()));
+  const hasActiveDevices = activeSensors.length > 0 || activeFeeders.length > 0;
+  const hasOnlineActiveDevices = pondDevices.some((device) => device.isOnline);
+  const hasOfflineActiveDevices = pondDevices.some((device) => !device.isOnline);
+
+  const assignableUsers = useMemo(
+    () => users.filter((user) => user.role === "PENGELOLA" || user.role === "ADMIN"),
+    [users]
+  );
+
+  const indicatorOptions: IndicatorOption[] = useMemo(() => {
+    const options: IndicatorOption[] = [];
+
+    if (activeSensors.length > 0 && pond) {
+      options.push(
+        {
+          value: "PH",
+          label: "pH Air",
+          unit: "pH",
+          kind: "number",
+          source: "WATER_QUALITY",
+          parameter: "PH",
+          metricKey: "PH",
+          safeMinimum: pond.phMinimum,
+          safeMaximum: pond.phMaximum,
+          hint: `Rentang aman pH: ${pond.phMinimum}–${pond.phMaximum} pH. Nilai ini mengikuti ambang batas yang diatur melalui IF-3 dan ditampilkan pada IF-2.`,
+        },
+        {
+          value: "TEMPERATURE",
+          label: "Suhu Air",
+          unit: "°C",
+          kind: "number",
+          source: "WATER_QUALITY",
+          parameter: "TEMPERATURE",
+          metricKey: "TEMPERATURE",
+          safeMinimum: pond.temperatureMinimum,
+          safeMaximum: pond.temperatureMaximum,
+          hint: `Rentang aman suhu: ${pond.temperatureMinimum}–${pond.temperatureMaximum} °C. Nilai ini mengikuti ambang batas yang diatur melalui IF-3 dan ditampilkan pada IF-2.`,
+        },
+        {
+          value: "TDS",
+          label: "TDS (Total Dissolved Solids)",
+          unit: "mg/L",
+          kind: "number",
+          source: "WATER_QUALITY",
+          parameter: "TDS",
+          metricKey: "TDS",
+          safeMinimum: pond.tdsMinimum,
+          safeMaximum: pond.tdsMaximum,
+          hint: `Rentang aman TDS: ${pond.tdsMinimum}–${pond.tdsMaximum} mg/L. Nilai ini mengikuti ambang batas yang diatur melalui IF-3 dan ditampilkan pada IF-2.`,
+        }
+      );
+    }
+
+    // Waktu adalah indikator virtual dan selalu tersedia tanpa perangkat.
+    options.push({
+      value: "TIME_OF_DAY",
+      label: "Waktu",
+      unit: "WIB",
+      kind: "time",
+      source: "DEVICE_TELEMETRY",
+      metricKey: "TIME_OF_DAY",
+      hint: "Waktu menggunakan zona Asia/Jakarta dan dievaluasi scheduler setiap menit.",
+    });
+    options.push({
+      value: "DAY_OF_WEEK",
+      label: "Hari",
+      unit: "hari",
+      kind: "day",
+      source: "DEVICE_TELEMETRY",
+      metricKey: "DAY_OF_WEEK",
+      hint: "Hari menggunakan zona Asia/Jakarta. Senin = 1 sampai Minggu = 7.",
+    });
+
+    // Setiap feeder yang aktif pada kolam terpilih menjadi indikator tersendiri.
+    for (const feeder of activeFeeders) {
+      options.push({
+        value: `FEEDER_REMAINING:${feeder.id}`,
+        label: `Jumlah Sisa Pakan Feeder (${feeder.name || feeder.deviceCode})`,
+        unit: "kg",
+        kind: "number",
+        source: "DEVICE_TELEMETRY",
+        deviceId: feeder.id,
+        metricKey: "HOPPER_REMAINING_KG",
+        hint: `Data berasal dari ${feeder.deviceCode}. Perangkat harus mengirim telemetry HOPPER_REMAINING_KG dengan satuan kg.`,
+      });
+    }
+
+    return options;
+  }, [activeSensors.length, activeFeeders, pond]);
+
+  function optionFor(key: IndicatorKey) {
+    return indicatorOptions.find((option) => option.value === key);
   }
 
-  function toggleParameter(parameter: Parameter) {
-    setSelectedParameters((current) => current.includes(parameter) ? current.filter((item) => item !== parameter) : [...current, parameter]);
+  function updateCondition(
+    groupId: string,
+    conditionId: string,
+    patch: Partial<ConditionDraft>
+  ) {
+    setGroups((current) =>
+      current.map((group) =>
+        group.id !== groupId
+          ? group
+          : {
+              ...group,
+              conditions: group.conditions.map((condition) =>
+                condition.id !== conditionId
+                  ? condition
+                  : { ...condition, ...patch }
+              ),
+            }
+      )
+    );
   }
 
-  function toggleDay(day: number) {
-    setDays((current) => current.includes(day) ? current.filter((item) => item !== day) : [...current, day]);
+  function updateGroup(groupId: string, patch: Partial<ConditionGroupDraft>) {
+    setGroups((current) =>
+      current.map((group) => (group.id === groupId ? { ...group, ...patch } : group))
+    );
   }
 
-  function addTime() { setTimes((current) => [...current, "12:00"]); }
-  function updateTime(index: number, value: string) { setTimes((current) => current.map((time, i) => i === index ? value : time)); }
-  function removeTime(index: number) { setTimes((current) => current.filter((_, i) => i !== index)); }
+  function changeIndicator(
+    groupId: string,
+    condition: ConditionDraft,
+    nextIndicator: IndicatorKey
+  ) {
+    const option = optionFor(nextIndicator);
+    updateCondition(groupId, condition.id, {
+      indicator: nextIndicator,
+      ...defaultConditionValues(nextIndicator, option),
+    });
+  }
+
+  function changeOperator(
+    groupId: string,
+    condition: ConditionDraft,
+    nextOperator: Operator
+  ) {
+    const option = optionFor(condition.indicator);
+    let value = condition.value;
+    let upperValue = "";
+
+    if (option?.source === "WATER_QUALITY") {
+      const previousWasRange = condition.operator === "BETWEEN" || condition.operator === "OUTSIDE_RANGE";
+      const previousWasUpper = condition.operator === "GT" || condition.operator === "GTE";
+      const previousWasLower = condition.operator === "LT" || condition.operator === "LTE";
+      if (nextOperator === "OUTSIDE_RANGE" || nextOperator === "BETWEEN") {
+        value = previousWasRange ? condition.value : (option.safeMinimum ?? condition.value);
+        upperValue = previousWasRange ? condition.upperValue : (option.safeMaximum ?? "");
+      } else if (nextOperator === "GT" || nextOperator === "GTE") {
+        value = previousWasUpper ? condition.value : (option.safeMaximum ?? condition.value);
+      } else if (nextOperator === "LT" || nextOperator === "LTE") {
+        value = previousWasLower ? condition.value : (option.safeMinimum ?? condition.value);
+      } else if (nextOperator === "EQ" || nextOperator === "NEQ") {
+        value = condition.operator === "EQ" || condition.operator === "NEQ" ? condition.value : "";
+      }
+    } else if (nextOperator === "BETWEEN" || nextOperator === "OUTSIDE_RANGE") {
+      // For time and feeder values, keep the first value and ask the user for
+      // the second boundary. A day indicator does not expose range operators.
+      upperValue = condition.operator === "BETWEEN" || condition.operator === "OUTSIDE_RANGE" ? condition.upperValue : "";
+    }
+
+    updateCondition(groupId, condition.id, {
+      operator: nextOperator,
+      value,
+      upperValue,
+    });
+  }
+
+  function addCondition(groupId: string) {
+    setGroups((current) =>
+      current.map((group) => {
+        if (group.id !== groupId) return group;
+        const used = new Set(current.flatMap((item) => item.conditions.map((condition) => condition.indicator)));
+        const nextOption = indicatorOptions.find((option) => !used.has(option.value));
+        if (!nextOption) return group;
+        return {
+          ...group,
+          conditions: [...group.conditions, newCondition(nextOption.value, nextOption)],
+        };
+      })
+    );
+  }
+
+  function addGroup() {
+    const used = new Set(
+      groups.flatMap((group) =>
+        group.conditions.map((condition) => condition.indicator)
+      )
+    );
+    const nextOption = indicatorOptions.find((option) => !used.has(option.value));
+
+    // Jangan membuat grup baru dengan indikator duplikat jika semua pilihan
+    // yang tersedia sudah dipakai.
+    if (!nextOption) return;
+
+    const group = {
+      id: createId(),
+      label: "",
+      logicOperator: "AND" as const,
+      conditions: [newCondition(nextOption.value, nextOption)],
+    };
+    setGroups((current) => [...current, group]);
+  }
+
+  function changePond(nextPondId: string) {
+    setPondId(nextPondId);
+    // A condition tied to the previous pond's sensor/feeder must not silently
+    // remain attached to a different pond.
+    setGroups([newGroup()]);
+    setFeederDeviceId("");
+    setFeedItemId("");
+    setActionMode("MANUAL");
+    setAssignedToId("");
+  }
+
+  function makeConditionPayload(condition: ConditionDraft) {
+    const option = optionFor(condition.indicator);
+    if (!option) {
+      throw new Error(
+        "Indikator tidak tersedia. Pastikan perangkat sensor/feeder aktif dan sudah ditautkan ke kolam yang dipilih."
+      );
+    }
+
+    if (!condition.value.trim()) {
+      throw new Error(`Nilai indikator ${option.label} wajib diisi.`);
+    }
+
+    let value: number;
+    let upperValue: number | null = null;
+
+    if (option.kind === "time") value = timeToMinutes(condition.value);
+    else value = Number(condition.value);
+
+    if (!Number.isFinite(value)) {
+      throw new Error(`Nilai indikator ${option.label} belum valid.`);
+    }
+
+    if (option.kind === "time" && (!Number.isInteger(value) || value < 0 || value > 1439)) {
+      throw new Error("Jam harus berada pada rentang 00:00 sampai 23:59.");
+    }
+    if (option.kind === "day" && (!Number.isInteger(value) || value < 1 || value > 7 || !["EQ", "NEQ"].includes(condition.operator))) {
+      throw new Error("Hari harus dipilih dari Senin sampai Minggu.");
+    }
+
+    if (condition.operator === "BETWEEN" || condition.operator === "OUTSIDE_RANGE") {
+      if (!condition.upperValue.trim()) {
+        throw new Error(`Nilai batas kedua ${option.label} wajib diisi.`);
+      }
+      upperValue = option.kind === "time" ? timeToMinutes(condition.upperValue) : Number(condition.upperValue);
+      if (!Number.isFinite(upperValue)) {
+        throw new Error(`Nilai batas kedua ${option.label} belum valid.`);
+      }
+      if (value >= upperValue) {
+        throw new Error(
+          option.kind === "time"
+            ? "Rentang jam harus berurutan dan tidak boleh melewati tengah malam."
+            : `Nilai pertama ${option.label} harus lebih kecil dari nilai kedua.`
+        );
+      }
+      if (option.kind === "time" && (!Number.isInteger(upperValue) || upperValue > 1439)) {
+        throw new Error("Batas akhir jam harus berada pada rentang 00:00 sampai 23:59.");
+      }
+    }
+
+    if (option.source === "WATER_QUALITY") {
+      const decimals = condition.value.split(".")[1]?.length ?? 0;
+      const upperDecimals = condition.upperValue.split(".")[1]?.length ?? 0;
+      if (decimals > 2 || upperDecimals > 2) {
+        throw new Error(`${option.label} maksimal menggunakan dua angka di belakang koma.`);
+      }
+    }
+
+    return {
+      source: option.source,
+      parameter: option.parameter ?? null,
+      deviceId: option.deviceId ?? null,
+      metricKey: option.metricKey,
+      operator: condition.operator,
+      value,
+      upperValue,
+      unit: option.unit || null,
+    };
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
-    if (!name.trim()) return setError("Nama jadwal/pengingat wajib diisi.");
-    if (!pondId) return setError("Kolam sasaran wajib dipilih.");
-    if (!instruction.trim()) return setError("Instruksi tindakan wajib diisi.");
 
-    const iterationCount = Number(plannedIterationCount);
-    if (!Number.isInteger(iterationCount) || iterationCount < 1) return setError("Jumlah iterasi minimal 1.");
-
-    let payload: Record<string, unknown>;
-    if (triggerType === "DEVICE_METRIC") {
-      if (selectedParameters.length === 0) return setError("Pilih minimal satu indikator sensor.");
-      if (!assignedToId) return setError("Pilih Pengguna yang bertanggung jawab.");
-      const conditions = selectedParameters.map((parameter) => {
-        const row = thresholds.find((item) => item.parameter === parameter)!;
-        return { parameter, minimum: Number(row.minimum), maximum: Number(row.maximum) };
-      });
-      for (const row of conditions) {
-        if (!Number.isFinite(row.minimum) || !Number.isFinite(row.maximum) || row.minimum >= row.maximum) {
-          return setError(`Batas minimum dan maksimum ${parameterLabels[row.parameter]} tidak valid.`);
-        }
-      }
-      payload = {
-        name: name.trim(), triggerType: "DEVICE_METRIC", pondId, actionMode: "MANUAL", assignedToId,
-        instruction: instruction.trim(), plannedIterationCount: iterationCount, logicBetweenGroups: "OR",
-        conditionGroups: conditions.map((row, index) => ({
-          label: parameterLabels[row.parameter], groupOrder: index + 1, logicOperator: "AND",
-          conditions: [{ source: "WATER_QUALITY", parameter: row.parameter, metricKey: row.parameter, operator: "OUTSIDE_RANGE", value: row.minimum, upperValue: row.maximum, unit: parameterUnits[row.parameter] }],
-        })),
-        inventoryActions: inventoryActions.filter((item) => item.itemId || item.quantity).map((item) => ({ direction: item.direction, itemId: item.itemId, quantity: Number(item.quantity) })),
-      };
-    } else {
-      if (days.length === 0) return setError("Pilih minimal satu hari pelaksanaan.");
-      if (times.length === 0 || times.some((time) => !/^([01]\d|2[0-3]):[0-5]\d$/.test(time))) return setError("Pilih minimal satu jam pelaksanaan yang valid.");
-      if (new Set(times).size !== times.length) return setError("Jam pelaksanaan tidak boleh duplikat.");
-      if (actionMode === "MANUAL" && !assignedToId) return setError("Pilih Pengguna yang bertanggung jawab.");
-      if (actionMode === "AUTOMATIC") {
-        if (!feederDeviceId || !feedItemId || !Number.isInteger(Number(throwCount)) || Number(throwCount) < 1) return setError("Pilih Auto-Feeder, pakan, dan jumlah lemparan yang valid.");
-      }
-      payload = {
-        name: name.trim(), triggerType: "MAINTENANCE_SCHEDULE", pondId, actionMode,
-        assignedToId: actionMode === "MANUAL" ? assignedToId : null,
-        feederDeviceId: actionMode === "AUTOMATIC" ? feederDeviceId : null,
-        feedItemId: actionMode === "AUTOMATIC" ? feedItemId : null,
-        throwCount: actionMode === "AUTOMATIC" ? Number(throwCount) : null,
-        maintenanceTask: name.trim(), instruction: instruction.trim(),
-        plannedIterationCount: iterationCount, scheduleTimezone: "Asia/Jakarta",
-        scheduleSlots: days.flatMap((dayOfWeek) => times.map((time) => ({ dayOfWeek, time }))),
-        inventoryActions: inventoryActions.filter((item) => item.itemId || item.quantity).map((item) => ({ direction: item.direction, itemId: item.itemId, quantity: Number(item.quantity) })),
-      };
-    }
-
-    for (const action of inventoryActions.filter((item) => item.itemId || item.quantity)) {
-      if (!action.itemId || !Number.isFinite(Number(action.quantity)) || Number(action.quantity) <= 0) {
-        return setError("Template mutasi barang harus memiliki barang dan jumlah lebih dari 0.");
-      }
-    }
-
-    setSaving(true);
     try {
-      const response = await fetch("/api/reminders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      if (!name.trim()) throw new Error("Nama jadwal/pengingat wajib diisi.");
+      if (!pondId) throw new Error("Kolam sasaran wajib dipilih.");
+      if (!instruction.trim()) throw new Error("Catatan/instruksi prosedur standar wajib diisi.");
+      if (!groups.length || groups.some((group) => !group.conditions.length)) {
+        throw new Error("Setiap grup harus memiliki minimal satu indikator.");
+      }
+      if (groups.length > 10 || groups.some((group) => group.conditions.length > 20)) {
+        throw new Error("Maksimal 10 grup dan 20 indikator per grup.");
+      }
+
+      const iterationCount = Number(plannedIterationCount);
+      if (!Number.isInteger(iterationCount) || iterationCount < 1) {
+        throw new Error("Jumlah iterasi minimal 1.");
+      }
+      if ((actionMode === "MANUAL" || actionMode === "BOTH") && !assignedToId) {
+        throw new Error("Pilih Pengelola yang bertanggung jawab untuk tindak lanjut manual.");
+      }
+      if (
+        (actionMode === "AUTOMATIC" || actionMode === "BOTH") &&
+        (!feederDeviceId || !feedItemId || !Number.isInteger(Number(throwCount)) || Number(throwCount) < 1)
+      ) {
+        throw new Error("Pilih Auto-Feeder, jenis pakan, dan jumlah lemparan yang valid.");
+      }
+
+      const containsClockIndicator = groups.some((group) =>
+        group.conditions.some(
+          (condition) => condition.indicator === "TIME_OF_DAY" || condition.indicator === "DAY_OF_WEEK"
+        )
+      );
+      if ((actionMode === "AUTOMATIC" || actionMode === "BOTH") && !containsClockIndicator) {
+        throw new Error("Auto-Feeder harus memiliki indikator Hari dan/atau Waktu sebagai jadwal pemicu.");
+      }
+
+      const seenWaterParameters = new Set<string>();
+      const conditionGroups = groups.map((group, groupIndex) => ({
+        label: group.label.trim() || `Grup ${groupIndex + 1}`,
+        groupOrder: groupIndex + 1,
+        logicOperator: group.logicOperator,
+        conditions: group.conditions.map((condition) => {
+          const option = optionFor(condition.indicator);
+          if (!option) {
+            throw new Error("Salah satu indikator sudah tidak tersedia. Periksa status perangkat pada FR-7.");
+          }
+          if (option.source === "WATER_QUALITY") {
+            if (seenWaterParameters.has(option.metricKey)) {
+              throw new Error(`${option.label} hanya boleh dipakai satu kali dalam satu aturan.`);
+            }
+            seenWaterParameters.add(option.metricKey);
+          }
+          return makeConditionPayload(condition);
+        }),
+      }));
+
+      const cleanInventory = actionMode !== "MANUAL"
+        ? []
+        : inventoryActions
+            .filter((item) => item.itemId || item.quantity.trim())
+            .map((item) => {
+              const quantity = Number(item.quantity);
+              if (!item.itemId || !Number.isFinite(quantity) || quantity <= 0) {
+                throw new Error("Template mutasi barang harus memiliki barang dan jumlah lebih dari 0.");
+              }
+              return { direction: item.direction, itemId: item.itemId, quantity };
+            });
+
+      const payload = {
+        name: name.trim(),
+        triggerType: "DEVICE_METRIC",
+        pondId,
+        actionMode,
+        assignedToId: actionMode === "MANUAL" || actionMode === "BOTH" ? assignedToId : null,
+        feederDeviceId: actionMode === "MANUAL" ? null : feederDeviceId,
+        feedItemId: actionMode === "MANUAL" ? null : feedItemId,
+        throwCount: actionMode === "MANUAL" ? null : Number(throwCount),
+        instruction: instruction.trim(),
+        plannedIterationCount: iterationCount,
+        logicBetweenGroups,
+        scheduleTimezone: "Asia/Jakarta",
+        conditionGroups,
+        inventoryActions: cleanInventory,
+      };
+
+      setSaving(true);
+      const response = await fetch(
+        initialRule ? `/api/reminders/${initialRule.id}` : "/api/reminders",
+        {
+          method: initialRule ? "PUT" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        }
+      );
       const json = await response.json();
-      if (!response.ok || !json.success) throw new Error(json.message || "Gagal menyimpan jadwal dan pengingat.");
+      if (!response.ok || !json.success) {
+        throw new Error(json.message || "Gagal menyimpan jadwal dan pengingat.");
+      }
+
       router.push("/reminders");
       router.refresh();
     } catch (cause) {
@@ -145,122 +767,525 @@ export default function ReminderFormClient({ ponds, users, devices, inventoryIte
 
   return (
     <form onSubmit={handleSubmit} className="min-h-[calc(100vh-7rem)] pb-24">
-      <div className="mx-auto w-full max-w-[1180px] space-y-6">
+      <div className="mx-auto w-full max-w-[1180px] space-y-5">
         <header>
-          <h1 className="text-xl font-bold text-slate-900">Buat Jadwal & Pengingat</h1>
-          <p className="mt-1 text-sm text-slate-500">Indikator kualitas air hanya berasal dari sensor pH, suhu, dan TDS. Auto-Feeder dipilih sebagai pelaksana pada jadwal.</p>
+          <h1 className="text-xl font-bold text-slate-900">Jadwal & Pengingat</h1>
+          <p className="mt-1 text-xs text-slate-500">
+            Atur pemicu dari sensor kualitas air, feeder, hari, dan waktu. Ambang batas kualitas air diatur di sini dan ditampilkan pada detail kolam IF-2.
+          </p>
         </header>
 
-        <section className="space-y-3">
-          <label className={labelClass}>Nama Jadwal / Pengingat <span className="text-red-500">*</span></label>
-          <input value={name} onChange={(event) => setName(event.target.value)} placeholder="Contoh: Pemberian pakan pagi" className={inputClass} maxLength={150} required />
-          <label className={labelClass}>Kolam Sasaran <span className="text-red-500">*</span></label>
-          <select className={inputClass} value={pondId} onChange={(event) => { setPondId(event.target.value); setFeederDeviceId(""); }} required>
-            <option value="">Pilih kolam</option>
-            {ponds.map((pond) => <option key={pond.id} value={pond.id}>{pond.name}</option>)}
-          </select>
+        <section className="space-y-2">
+          <label className={labelClass}>
+            Nama Jadwal / Pengingat <span className="text-red-500">*</span>
+          </label>
+          <input
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            placeholder="Contoh: Penggantian Air Darurat TDS Kolam 1"
+            className={inputClass}
+            maxLength={150}
+            required
+          />
         </section>
 
-        <section className="space-y-3">
-          <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900"><CalendarClock size={17} /> Jenis Pengingat</h2>
-          <div className="grid gap-3 md:grid-cols-2">
-            <button type="button" onClick={() => setTriggerType("DEVICE_METRIC")} className={`rounded-xl border p-4 text-left ${triggerType === "DEVICE_METRIC" ? "border-blue-500 bg-blue-50" : "border-slate-200 bg-white"}`}>
-              <div className="flex items-center gap-2 font-semibold text-slate-900"><Droplets size={17} /> Kondisi Kualitas Air</div>
-              <p className="mt-1 text-xs text-slate-500">Memicu pengingat ketika nilai sensor melewati batas yang ditentukan.</p>
-            </button>
-            <button type="button" onClick={() => setTriggerType("MAINTENANCE_SCHEDULE")} className={`rounded-xl border p-4 text-left ${triggerType === "MAINTENANCE_SCHEDULE" ? "border-blue-500 bg-blue-50" : "border-slate-200 bg-white"}`}>
-              <div className="flex items-center gap-2 font-semibold text-slate-900"><CalendarClock size={17} /> Jadwal Pemeliharaan</div>
-              <p className="mt-1 text-xs text-slate-500">Menjalankan pengingat atau jadwal Auto-Feeder pada hari dan jam tertentu.</p>
-            </button>
+        <section className="space-y-2">
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-blue-100 text-[11px] font-bold text-blue-700">1</span>
+            Pilih Kolam Sasaran
+          </h2>
+          <div className="max-w-[420px]">
+            <label className={labelClass}>
+              Kolam <span className="text-red-500">*</span>
+            </label>
+            <select className={inputClass} value={pondId} onChange={(event) => changePond(event.target.value)} required>
+              <option value="">Pilih kolam aktif</option>
+              {ponds.map((item) => (
+                <option key={item.id} value={item.id}>{item.name}</option>
+              ))}
+            </select>
+            {ponds.length === 0 && (
+              <p className="mt-1 text-[11px] text-amber-700">Belum ada kolam aktif. Aktifkan atau tambahkan kolam melalui FR-7.</p>
+            )}
           </div>
         </section>
 
-        {triggerType === "DEVICE_METRIC" ? (
-          <section className="space-y-3">
-            <h2 className="text-sm font-semibold text-slate-900">Indikator Sensor dan Ambang Batas</h2>
-            <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-xs text-blue-900"><Info size={14} className="mr-1 inline" /> Batas pada halaman monitoring kolam membaca konfigurasi aktif dari bagian ini. Setiap kolam menggunakan satu konfigurasi sensor aktif; menyimpan konfigurasi baru akan menggantikan konfigurasi sensor aktif sebelumnya.</div>
-            {parameterDefaults.map((item) => {
-              const row = thresholds.find((value) => value.parameter === item.parameter)!;
-              const selected = selectedParameters.includes(item.parameter);
+        <section className="space-y-3">
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-blue-100 text-[11px] font-bold text-blue-700">2</span>
+            Konfigurasi Trigger
+          </h2>
+
+          {groups.map((group, groupIndex) => (
+            <div key={group.id} className={cardClass}>
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-300 pb-3">
+                <div className="flex items-center gap-2">
+                  <span className="rounded bg-blue-700 px-2 py-1 text-[11px] font-bold text-white">Grup {groupIndex + 1}</span>
+                  <span className="text-xs font-semibold text-slate-800">Kondisi Parameter Sensor & Alat IoT</span>
+                </div>
+                <span className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[10px] ${hasOnlineActiveDevices && !hasOfflineActiveDevices ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-amber-200 bg-amber-50 text-amber-700"}`}>
+                  {hasOnlineActiveDevices ? <Wifi size={12} /> : <WifiOff size={12} />}
+                  {hasActiveDevices
+                    ? hasOfflineActiveDevices
+                      ? "Perangkat aktif · ada yang offline"
+                      : "Perangkat aktif & online"
+                    : "Waktu tersedia · belum ada perangkat aktif"}
+                </span>
+              </div>
+
+              <div className="space-y-3">
+                {group.conditions.map((condition) => {
+                  const option = optionFor(condition.indicator);
+                  const rangeOperator = condition.operator === "BETWEEN" || condition.operator === "OUTSIDE_RANGE";
+                  const valueLabel = option?.kind === "time" ? "Waktu Pemicu (WIB)" : option?.value.startsWith("FEEDER_REMAINING:") ? "Batas Sisa Pakan" : "Nilai Ambang Batas";
+                  const numberStep = option?.source === "WATER_QUALITY" ? "0.01" : "0.001";
+
+                  return (
+                    <div key={condition.id} className="rounded-lg border border-slate-300 bg-white p-3">
+                      <div className="grid gap-3 md:grid-cols-[1.35fr_1fr_1fr_auto] md:items-end">
+                        <label>
+                          <span className={labelClass}>Indikator Parameter <span className="text-red-500">*</span></span>
+                          <select
+                            className={inputClass}
+                            value={condition.indicator}
+                            onChange={(event) => changeIndicator(group.id, condition, event.target.value as IndicatorKey)}
+                            required
+                          >
+                            <option value="">Pilih indikator</option>
+                            {indicatorOptions.map((item) => {
+                              const usedElsewhere = groups.some((otherGroup) =>
+                                otherGroup.conditions.some((otherCondition) =>
+                                  otherCondition.id !== condition.id && otherCondition.indicator === item.value
+                                )
+                              );
+                              return (
+                                <option key={item.value} value={item.value} disabled={usedElsewhere}>
+                                  {item.label}{usedElsewhere ? " (sudah digunakan)" : ""}
+                                </option>
+                              );
+                            })}
+                          </select>
+                        </label>
+
+                        <label>
+                          <span className={labelClass}>Operator <span className="text-red-500">*</span></span>
+                          <select
+                            className={inputClass}
+                            value={condition.operator}
+                            onChange={(event) => changeOperator(group.id, condition, event.target.value as Operator)}
+                          >
+                            {operatorsFor(option).map((item) => (
+                              <option key={item.value} value={item.value}>{item.label}</option>
+                            ))}
+                          </select>
+                        </label>
+
+                        <label>
+                          <span className={labelClass}>{valueLabel} <span className="text-red-500">*</span></span>
+                          {option?.kind === "day" ? (
+                            <select
+                              className={inputClass}
+                              value={condition.value}
+                              onChange={(event) => updateCondition(group.id, condition.id, { value: event.target.value })}
+                              required
+                            >
+                              <option value="1">Senin</option>
+                              <option value="2">Selasa</option>
+                              <option value="3">Rabu</option>
+                              <option value="4">Kamis</option>
+                              <option value="5">Jumat</option>
+                              <option value="6">Sabtu</option>
+                              <option value="7">Minggu</option>
+                            </select>
+                          ) : option?.kind === "time" ? (
+                            <input
+                              type="time"
+                              step={60}
+                              value={condition.value}
+                              onChange={(event) => updateCondition(group.id, condition.id, { value: event.target.value })}
+                              className={inputClass}
+                              required
+                            />
+                          ) : (
+                            <div className="relative">
+                              <input
+                                type="number"
+                                min={option?.source === "DEVICE_TELEMETRY" ? "0" : undefined}
+                                step={numberStep}
+                                value={condition.value}
+                                onChange={(event) => updateCondition(group.id, condition.id, { value: event.target.value })}
+                                className={`${inputClass} pr-16`}
+                                placeholder="Masukkan nilai"
+                                required
+                              />
+                              <span className="absolute right-2 top-1/2 -translate-y-1/2 rounded bg-slate-100 px-2 py-1 text-[10px] text-slate-600">
+                                {option?.unit ?? "-"}
+                              </span>
+                            </div>
+                          )}
+                        </label>
+
+                        <button
+                          type="button"
+                          disabled={group.conditions.length === 1}
+                          onClick={() => updateGroup(group.id, { conditions: group.conditions.filter((item) => item.id !== condition.id) })}
+                          className="h-10 rounded-lg border border-slate-200 px-3 text-slate-500 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-30"
+                          aria-label="Hapus indikator"
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </div>
+
+                      {rangeOperator && (
+                        <div className="mt-3 grid max-w-md gap-2 sm:grid-cols-2">
+                          <label>
+                            <span className={labelClass}>Nilai Batas Kedua <span className="text-red-500">*</span></span>
+                            {option?.kind === "time" ? (
+                              <input
+                                type="time"
+                                step={60}
+                                value={condition.upperValue}
+                                onChange={(event) => updateCondition(group.id, condition.id, { upperValue: event.target.value })}
+                                className={inputClass}
+                                required
+                              />
+                            ) : (
+                              <div className="relative">
+                                <input
+                                  type="number"
+                                  min={option?.source === "DEVICE_TELEMETRY" ? "0" : undefined}
+                                  step={numberStep}
+                                  value={condition.upperValue}
+                                  onChange={(event) => updateCondition(group.id, condition.id, { upperValue: event.target.value })}
+                                  className={`${inputClass} pr-16`}
+                                  placeholder="Masukkan batas kedua"
+                                  required
+                                />
+                                <span className="absolute right-2 top-1/2 -translate-y-1/2 rounded bg-slate-100 px-2 py-1 text-[10px] text-slate-600">{option?.unit ?? "-"}</span>
+                              </div>
+                            )}
+                          </label>
+                        </div>
+                      )}
+
+                      {option && (
+                        <p className="mt-2 flex items-start gap-1.5 text-[11px] leading-5 text-slate-500">
+                          <Info size={12} className="mt-0.5 shrink-0 text-blue-600" />
+                          <span>
+                            {option.hint}
+                            {option.kind === "time" ? " Contoh: Waktu = 07:00 berarti pemicu diperiksa pada pukul 07.00 WIB." : ""}
+                            {option.kind === "day" ? " Contoh: Hari = Senin berarti pemicu diperiksa pada hari Senin." : ""}
+                          </span>
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => addCondition(group.id)}
+                  disabled={indicatorOptions.length === 0 || indicatorOptions.every((option) => groups.some((otherGroup) => otherGroup.conditions.some((item) => item.indicator === option.value)))}
+                  className="inline-flex items-center gap-1 rounded-md border border-blue-200 bg-white px-3 py-2 text-[11px] font-semibold text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <Plus size={13} /> Tambah Indikator
+                </button>
+                <div className="flex items-center gap-2 text-[11px] text-slate-600">
+                  Logika dalam grup
+                  <div className="flex rounded-md border bg-slate-100 p-0.5">
+                    {(["AND", "OR"] as const).map((logic) => (
+                      <button
+                        key={logic}
+                        type="button"
+                        onClick={() => updateGroup(group.id, { logicOperator: logic })}
+                        className={`rounded px-3 py-1.5 font-bold ${group.logicOperator === logic ? "bg-blue-700 text-white" : "text-slate-600"}`}
+                      >
+                        {logic === "AND" ? "DAN" : "ATAU"}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {groups.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => setGroups((current) => current.filter((item) => item.id !== group.id))}
+                  className="mt-3 text-[11px] font-semibold text-red-600"
+                >
+                  Hapus Grup {groupIndex + 1}
+                </button>
+              )}
+            </div>
+          ))}
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-[11px] text-slate-600">
+              Logika Antar Grup
+              <div className="flex rounded-md border bg-slate-100 p-0.5">
+                {(["AND", "OR"] as const).map((logic) => (
+                  <button
+                    key={logic}
+                    type="button"
+                    onClick={() => setLogicBetweenGroups(logic)}
+                    className={`rounded px-3 py-1.5 font-bold ${logicBetweenGroups === logic ? "bg-blue-700 text-white" : "text-slate-600"}`}
+                  >
+                    {logic === "AND" ? "DAN" : "ATAU"}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={addGroup}
+              disabled={groups.length >= 10 || indicatorOptions.every((option) => groups.some((group) => group.conditions.some((item) => item.indicator === option.value)))}
+              className="inline-flex items-center gap-1 rounded-md border border-dashed border-blue-400 bg-white px-3 py-2 text-[11px] font-semibold text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <ListPlus size={14} /> Tambah Grup Parameter
+            </button>
+          </div>
+
+          <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-[11px] leading-5 text-blue-900">
+            <strong>Contoh konfigurasi:</strong> pilih parameter kualitas air dan tentukan batas sesuai kondisi kolam. Untuk jadwal feeder, kombinasikan indikator Hari dan Waktu. Scheduler memeriksa pemicu setiap menit.
+          </div>
+
+          {!pondId && (
+            <p className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-[11px] text-slate-600">
+              Pilih kolam terlebih dahulu agar pilihan indikator sensor dan feeder dimuat sesuai perangkat yang aktif pada kolam tersebut.
+            </p>
+          )}
+          {pondId && activeSensors.length === 0 && (
+            <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-[11px] text-amber-800">
+              Tidak ada perangkat sensor kualitas air yang aktif pada kolam ini. Indikator pH, suhu, dan TDS hanya ditampilkan jika sensor aktif sudah ditautkan ke kolam ini. Indikator Waktu tetap tersedia.
+            </p>
+          )}
+          {pondId && activeFeeders.length === 0 && (
+            <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-[11px] text-amber-800">
+              Tidak ada Auto-Feeder yang aktif pada kolam ini. Indikator sisa pakan dan pelaksana otomatis tidak tersedia.
+            </p>
+          )}
+          {pondId && hasOfflineActiveDevices && (
+            <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-[11px] text-amber-800">
+              Perangkat yang berstatus aktif tetap tersedia sebagai indikator meskipun sedang offline. Pastikan perangkat kembali mengirim heartbeat dan telemetry agar pemicu sensor dapat dievaluasi menggunakan data terbaru.
+            </p>
+          )}
+        </section>
+
+        <section className="space-y-2">
+          <label className={labelClass}>
+            Catatan / Instruksi Prosedur Standar <span className="text-red-500">*</span>
+          </label>
+          <textarea
+            rows={3}
+            value={instruction}
+            onChange={(event) => setInstruction(event.target.value)}
+            placeholder="Tuliskan tindakan yang harus dilakukan ketika pengingat aktif..."
+            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-[13px] outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            required
+          />
+        </section>
+
+        <section className="space-y-3">
+          <div className="grid gap-3 md:grid-cols-2">
+            <label>
+              <span className={labelClass}>Mode Pelaksanaan <span className="text-red-500">*</span></span>
+              <select
+                className={inputClass}
+                value={actionMode}
+                onChange={(event) => setActionMode(event.target.value as "MANUAL" | "AUTOMATIC" | "BOTH")}
+              >
+                <option value="MANUAL">Manual oleh Pengelola</option>
+                <option value="AUTOMATIC">Otomatis oleh Auto-Feeder</option>
+                <option value="BOTH">Manual dan Otomatis</option>
+              </select>
+            </label>
+
+            <label>
+              <span className={labelClass}>Jumlah Iterasi Pelaksanaan <span className="text-red-500">*</span></span>
+              <div className="relative">
+                <input
+                  type="number"
+                  min="1"
+                  step="1"
+                  value={plannedIterationCount}
+                  onChange={(event) => setPlannedIterationCount(event.target.value)}
+                  className={`${inputClass} pr-24`}
+                  required
+                />
+                <span className="absolute right-2 top-1/2 -translate-y-1/2 rounded bg-slate-100 px-2 py-1 text-[10px] text-slate-600">Kali Siklus</span>
+              </div>
+            </label>
+          </div>
+
+          {(actionMode === "MANUAL" || actionMode === "BOTH") && (
+            <label className="block">
+              <span className={labelClass}>Pengelola Penanggung Jawab <span className="text-red-500">*</span></span>
+              <select className={inputClass} value={assignedToId} onChange={(event) => setAssignedToId(event.target.value)} required>
+                <option value="">Pilih Pengelola</option>
+                {assignableUsers.map((user) => (
+                  <option key={user.id} value={user.id}>{user.name} ({user.role === "ADMIN" ? "Admin" : "Pengelola"})</option>
+                ))}
+              </select>
+            </label>
+          )}
+
+          {(actionMode === "AUTOMATIC" || actionMode === "BOTH") && (
+            <div className="grid gap-3 rounded-lg border border-blue-200 bg-blue-50 p-3 md:grid-cols-2">
+              <label>
+                <span className={labelClass}>Perangkat Auto-Feeder <span className="text-red-500">*</span></span>
+                <select className={inputClass} value={feederDeviceId} onChange={(event) => setFeederDeviceId(event.target.value)} required>
+                  <option value="">Pilih Auto-Feeder</option>
+                  {activeFeeders.map((device) => (
+                    <option key={device.id} value={device.id}>
+                      {device.name} ({device.deviceCode}){device.isOnline ? " · Online" : " · Offline"}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                <span className={labelClass}>Jenis Pakan <span className="text-red-500">*</span></span>
+                <select className={inputClass} value={feedItemId} onChange={(event) => setFeedItemId(event.target.value)} required>
+                  <option value="">Pilih pakan (satuan gram)</option>
+                  {gramFeedItems.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.name} · stok {item.currentStock} {item.unit}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="md:col-span-2">
+                <span className={labelClass}>Jumlah Lemparan <span className="text-red-500">*</span></span>
+                <input type="number" min="1" step="1" value={throwCount} onChange={(event) => setThrowCount(event.target.value)} className={inputClass} required />
+              </label>
+              <p className="md:col-span-2 text-[11px] text-blue-800">
+                Perangkat harus aktif dan online ketika perintah dijalankan. Sistem mengirim perintah melalui antrean Firebase dan menunggu konfirmasi hasil perangkat. Stok hanya berkurang berdasarkan jumlah lemparan yang berhasil dikonfirmasi.
+              </p>
+              {gramFeedItems.length === 0 && <p className="md:col-span-2 text-[11px] text-amber-800">Belum ada master pakan dengan satuan gram (g). Atur satuan barang melalui IF-13 sebelum membuat jadwal Auto-Feeder.</p>}
+            </div>
+          )}
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-blue-100 text-[11px] font-bold text-blue-700">3</span>
+            <Package size={17} /> Pengeluaran & Pemasukan Barang
+          </h2>
+          <div className={cardClass}>
+            {inventoryActions.map((action) => {
+              const selectedItem = inventoryItems.find((item) => item.id === action.itemId);
               return (
-                <div key={item.parameter} className={`grid gap-3 rounded-xl border p-4 md:grid-cols-[1.2fr_1fr_1fr] md:items-end ${selected ? "border-slate-300 bg-white" : "border-slate-200 bg-slate-50"}`}>
-                  <label className="flex items-center gap-2 text-sm font-semibold text-slate-800"><input type="checkbox" checked={selected} onChange={() => toggleParameter(item.parameter)} /> {parameterLabels[item.parameter]}</label>
-                  <label><span className={labelClass}>Batas Minimum ({parameterUnits[item.parameter]})</span><input type="number" step="any" disabled={!selected} value={row.minimum} onChange={(event) => updateThreshold(item.parameter, "minimum", event.target.value)} className={inputClass} /></label>
-                  <label><span className={labelClass}>Batas Maksimum ({parameterUnits[item.parameter]})</span><input type="number" step="any" disabled={!selected} value={row.maximum} onChange={(event) => updateThreshold(item.parameter, "maximum", event.target.value)} className={inputClass} /></label>
+                <div
+                  key={action.id}
+                  className="mb-3 grid gap-2 rounded-lg border border-slate-200 bg-white p-3 md:grid-cols-[1fr_1.35fr_0.55fr_0.75fr_auto] md:items-end"
+                >
+                  <label>
+                    <span className={labelClass}>Jenis Alokasi</span>
+                    <select
+                      className={inputClass}
+                      value={action.direction}
+                      disabled={actionMode !== "MANUAL"}
+                      onChange={(event) => setInventoryActions((current) => current.map((row) => row.id === action.id ? { ...row, direction: event.target.value as "IN" | "OUT" } : row))}
+                    >
+                      <option value="OUT">Pengeluaran (Pemakaian)</option>
+                      <option value="IN">Pemasukan</option>
+                    </select>
+                  </label>
+
+                  <label>
+                    <span className={labelClass}>Nama Barang</span>
+                    <select
+                      className={inputClass}
+                      value={action.itemId}
+                      disabled={actionMode !== "MANUAL"}
+                      onChange={(event) => setInventoryActions((current) => current.map((row) => row.id === action.id ? { ...row, itemId: event.target.value } : row))}
+                    >
+                      <option value="">Pilih barang</option>
+                      {inventoryItems.map((item) => (
+                        <option key={item.id} value={item.id}>{item.name}</option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label>
+                    <span className={labelClass}>Satuan</span>
+                    <input
+                      className={inputClass}
+                      value={selectedItem?.unit ?? "Otomatis"}
+                      readOnly
+                      aria-readonly="true"
+                      tabIndex={-1}
+                      disabled={actionMode !== "MANUAL"}
+                    />
+                  </label>
+
+                  <label>
+                    <span className={labelClass}>Jumlah</span>
+                    <input
+                      type="number"
+                      min="0.001"
+                      step="0.001"
+                      className={inputClass}
+                      value={action.quantity}
+                      disabled={actionMode !== "MANUAL"}
+                      onChange={(event) => setInventoryActions((current) => current.map((row) => row.id === action.id ? { ...row, quantity: event.target.value } : row))}
+                    />
+                  </label>
+
+                  <button
+                    type="button"
+                    onClick={() => setInventoryActions((current) => current.filter((row) => row.id !== action.id))}
+                    className="h-10 rounded-lg border border-slate-200 px-3 text-slate-500 hover:text-red-600"
+                    aria-label="Hapus alokasi"
+                  >
+                    <Trash2 size={15} />
+                  </button>
                 </div>
               );
             })}
-            <label className={labelClass}>Pengguna yang Ditugaskan <span className="text-red-500">*</span></label>
-            <select className={inputClass} value={assignedToId} onChange={(event) => setAssignedToId(event.target.value)} required>
-              <option value="">Pilih Pengguna</option>
-              {assignableUsers.map((user) => <option key={user.id} value={user.id}>{user.name}</option>)}
-            </select>
-          </section>
-        ) : (
-          <section className="space-y-4">
-            <h2 className="text-sm font-semibold text-slate-900">Pengaturan Hari dan Jam</h2>
-            <div className={cardClass}>
-              <label className={labelClass}>Hari Pelaksanaan <span className="text-red-500">*</span></label>
-              <div className="flex flex-wrap gap-2">
-                {dayOptions.map((day) => <button type="button" key={day.value} onClick={() => toggleDay(day.value)} className={`rounded-lg border px-3 py-2 text-xs font-semibold ${days.includes(day.value) ? "border-blue-600 bg-blue-600 text-white" : "border-slate-300 bg-white text-slate-700"}`}>{day.label}</button>)}
-              </div>
-              <div className="mt-4 space-y-2">
-                <label className={labelClass}>Jam Pelaksanaan <span className="text-red-500">*</span></label>
-                {times.map((time, index) => <div key={index} className="flex max-w-sm gap-2"><input type="time" value={time} onChange={(event) => updateTime(index, event.target.value)} className={inputClass} /><button type="button" disabled={times.length === 1} onClick={() => removeTime(index)} className="rounded-lg border border-slate-200 px-3 text-slate-500 disabled:opacity-30" aria-label="Hapus jam"><Trash2 size={15} /></button></div>)}
-                <button type="button" onClick={addTime} className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-white px-3 py-2 text-xs font-semibold text-blue-700"><Plus size={14} /> Tambah Jam</button>
-              </div>
-              <p className="mt-3 text-xs text-slate-500">Setiap kombinasi hari dan jam akan disimpan sebagai jadwal mingguan. Zona waktu: WIB (Asia/Jakarta).</p>
-            </div>
-            <div className={cardClass}>
-              <label className={labelClass}>Pelaksana <span className="text-red-500">*</span></label>
-              <div className="mb-3 flex flex-wrap gap-2">
-                <button type="button" onClick={() => { setActionMode("MANUAL"); setFeederDeviceId(""); }} className={`rounded-lg border px-3 py-2 text-xs font-semibold ${actionMode === "MANUAL" ? "border-blue-600 bg-blue-600 text-white" : "border-slate-300 bg-white text-slate-700"}`}>Pengelola</button>
-                <button type="button" onClick={() => { setActionMode("AUTOMATIC"); setAssignedToId(""); setInventoryActions([]); }} className={`rounded-lg border px-3 py-2 text-xs font-semibold ${actionMode === "AUTOMATIC" ? "border-blue-600 bg-blue-600 text-white" : "border-slate-300 bg-white text-slate-700"}`}>Auto-Feeder</button>
-              </div>
-              {actionMode === "MANUAL" ? (
-                <select className={inputClass} value={assignedToId} onChange={(event) => setAssignedToId(event.target.value)} required><option value="">Pilih Pengguna</option>{assignableUsers.map((user) => <option key={user.id} value={user.id}>{user.name}</option>)}</select>
-              ) : (
-                <div className="grid gap-3 md:grid-cols-3">
-                  <label><span className={labelClass}>Perangkat Feeder</span><select className={inputClass} value={feederDeviceId} onChange={(event) => setFeederDeviceId(event.target.value)} required><option value="">Pilih Auto-Feeder</option>{pondFeeders.map((device) => <option key={device.id} value={device.id}>{device.name} ({device.deviceCode})</option>)}</select></label>
-                  <label><span className={labelClass}>Jenis Pakan</span><select className={inputClass} value={feedItemId} onChange={(event) => setFeedItemId(event.target.value)} required><option value="">Pilih pakan</option>{inventoryItems.map((item) => <option key={item.id} value={item.id}>{item.name} · stok {item.currentStock} {item.unit}</option>)}</select></label>
-                  <label><span className={labelClass}>Jumlah Lemparan per Jadwal</span><input type="number" min="1" step="1" value={throwCount} onChange={(event) => setThrowCount(event.target.value)} className={inputClass} required /></label>
-                </div>
-              )}
-              {actionMode === "AUTOMATIC" && <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">Jadwal Auto-Feeder tersimpan sebagai konfigurasi. Pengiriman perintah fisik belum diaktifkan sampai integrasi Firebase, autentikasi perangkat, dan callback hasil feeder selesai.</p>}
-            </div>
-          </section>
-        )}
 
-        <section className="space-y-2">
-          <label className={labelClass}>Catatan / Instruksi Prosedur Standar <span className="text-red-500">*</span></label>
-          <textarea rows={3} value={instruction} onChange={(event) => setInstruction(event.target.value)} placeholder="Tuliskan tindakan yang harus dilakukan ketika pengingat aktif..." className="w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-[13px] outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" required />
-        </section>
-
-        <section className="space-y-3">
-          <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900"><Package size={17} /> Template Pengeluaran & Pemasukan Barang (Opsional)</h2>
-          <p className="text-xs text-slate-500">Template hanya mengisi formulir IF-6 ketika Pengelola menindaklanjuti pengingat. Stok tidak berubah saat membuat jadwal. Untuk Auto-Feeder, mutasi stok harus dihitung dari hasil lemparan yang terkonfirmasi sehingga template manual tidak digunakan.</p>
-          <div className={cardClass}>
-            {inventoryActions.map((action) => <div key={action.id} className="mb-3 grid gap-2 rounded-lg border border-slate-200 bg-white p-3 md:grid-cols-[1fr_1.4fr_0.7fr_auto] md:items-end">
-              <label><span className={labelClass}>Jenis</span><select className={inputClass} value={action.direction} onChange={(event) => setInventoryActions((current) => current.map((row) => row.id === action.id ? { ...row, direction: event.target.value as "IN" | "OUT" } : row))}><option value="OUT">Pengeluaran</option><option value="IN">Pemasukan</option></select></label>
-              <label><span className={labelClass}>Barang</span><select className={inputClass} value={action.itemId} onChange={(event) => setInventoryActions((current) => current.map((row) => row.id === action.id ? { ...row, itemId: event.target.value } : row))}><option value="">Pilih barang</option>{inventoryItems.map((item) => <option key={item.id} value={item.id}>{item.name} ({item.unit})</option>)}</select></label>
-              <label><span className={labelClass}>Jumlah</span><input type="number" min="0.001" step="0.001" className={inputClass} value={action.quantity} onChange={(event) => setInventoryActions((current) => current.map((row) => row.id === action.id ? { ...row, quantity: event.target.value } : row))} /></label>
-              <button type="button" onClick={() => setInventoryActions((current) => current.filter((row) => row.id !== action.id))} className="h-10 rounded-lg border border-slate-200 px-3 text-slate-500 hover:text-red-600" aria-label="Hapus template"><Trash2 size={15} /></button>
-            </div>)}
-            <button type="button" disabled={triggerType === "MAINTENANCE_SCHEDULE" && actionMode === "AUTOMATIC"} onClick={() => setInventoryActions((current) => [...current, newAction()])} className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-white px-3 py-2 text-xs font-semibold text-blue-700 disabled:opacity-40"><Plus size={14} /> Tambah Barang</button>
+            <button
+              type="button"
+              disabled={actionMode !== "MANUAL"}
+              onClick={() => setInventoryActions((current) => [...current, newAction()])}
+              className="inline-flex items-center gap-1 rounded-md border border-blue-200 bg-white px-3 py-2 text-[11px] font-semibold text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <Plus size={13} /> Tambah Barang
+            </button>
+            <p className="mt-2 text-[10px] text-slate-500">
+              Nama barang dan satuannya diambil dari master persediaan FR-6. Satuan terisi otomatis dan tidak dapat diubah. Stok tidak berubah ketika aturan dibuat; mutasi dicatat saat aktivitas benar-benar dilakukan. Untuk Auto-Feeder, perubahan stok hanya dicatat dari jumlah pakan yang benar-benar berhasil dikeluarkan dan dikonfirmasi perangkat.
+            </p>
+            {inventoryItems.length === 0 && (
+              <p className="mt-2 text-[11px] text-amber-700">Belum ada barang aktif pada FR-6. Tambahkan master barang terlebih dahulu.</p>
+            )}
           </div>
         </section>
 
-        <section className="max-w-sm space-y-1">
-          <label className={labelClass}>Jumlah Iterasi Pelaksanaan</label>
-          <input type="number" min="1" step="1" value={plannedIterationCount} onChange={(event) => setPlannedIterationCount(event.target.value)} className={inputClass} />
-        </section>
-
-        {error && <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">{error}</div>}
+        {error && (
+          <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">
+            {error}
+          </div>
+        )}
       </div>
+
       <div className="sticky bottom-0 z-30 mt-8 border-t border-slate-300 bg-white/95 px-4 py-3 shadow-[0_-4px_14px_rgba(15,23,42,0.05)] backdrop-blur sm:px-6">
         <div className="mx-auto flex max-w-[1180px] items-center justify-between gap-3">
-          <button type="button" onClick={() => router.push("/reminders")} disabled={saving} className="inline-flex items-center gap-2 rounded-lg px-2 py-2 text-xs text-slate-500 hover:bg-slate-100"><ArrowLeft size={15} /> Batal</button>
-          <button type="submit" disabled={saving} className="inline-flex h-10 items-center gap-2 rounded-lg bg-blue-700 px-5 text-xs font-semibold text-white hover:bg-blue-800 disabled:opacity-60"><Save size={15} /> {saving ? "Menyimpan..." : "Simpan Jadwal & Pengingat"}</button>
+          <button
+            type="button"
+            onClick={() => router.push("/reminders")}
+            disabled={saving}
+            className="inline-flex items-center gap-2 rounded-lg px-2 py-2 text-xs text-slate-500 hover:bg-slate-100"
+          >
+            <ArrowLeft size={15} /> Batal
+          </button>
+          <button
+            type="submit"
+            disabled={saving || ponds.length === 0}
+            className="inline-flex h-10 items-center gap-2 rounded-lg bg-blue-700 px-5 text-xs font-semibold text-white hover:bg-blue-800 disabled:opacity-60"
+          >
+            <Save size={15} /> {saving ? "Menyimpan..." : initialRule ? "Simpan Perubahan" : "Simpan Jadwal & Pengingat"}
+          </button>
         </div>
       </div>
     </form>

@@ -17,15 +17,15 @@ type ThresholdBounds = { minimum: number; maximum: number };
 
 export const DEFAULT_POND_WATER_THRESHOLDS: Record<WaterParameterKey, ThresholdBounds> = {
   PH: { minimum: 6.5, maximum: 8.5 },
-  TEMPERATURE: { minimum: 28, maximum: 31 },
-  TDS: { minimum: 6, maximum: 8 },
+  TEMPERATURE: { minimum: 6.5, maximum: 7.5 },
+  TDS: { minimum: 6.5, maximum: 8.3 },
 };
 
 /**
- * FR-7 stores default bounds on each Pond. Existing ponds receive these values
- * through migration; new ponds receive them from Prisma defaults and the API.
- * Active sensor reminder rules may override the relevant parameter bounds,
- * preserving the established IF-3 -> IF-2 configuration flow.
+ * Pond records store default bounds. New ponds receive these values from the
+ * Prisma defaults; existing user-configured pond values are preserved by the
+ * migration. Active sensor reminder rules override relevant bounds, preserving
+ * the IF-3 -> IF-2 configuration flow.
  */
 export async function getPondWaterQualityThresholds(
   pondId: string,
@@ -101,18 +101,20 @@ export async function getPondWaterQualityThresholds(
         if (!Number.isFinite(value)) continue;
 
         switch (condition.operator) {
-          case "LT":
-          case "LTE":
+          // A trigger above an upper limit means the safe maximum is the
+          // configured value; a trigger below a lower limit means the safe
+          // minimum is the configured value.
+          case "GT":
+          case "GTE":
             maximums[parameter].push(value);
             ruleIds[parameter].add(rule.id);
             break;
-          case "GT":
-          case "GTE":
+          case "LT":
+          case "LTE":
             minimums[parameter].push(value);
             ruleIds[parameter].add(rule.id);
             break;
           case "OUTSIDE_RANGE":
-          case "BETWEEN":
             if (upper !== null && Number.isFinite(upper)) {
               minimums[parameter].push(value);
               maximums[parameter].push(upper);

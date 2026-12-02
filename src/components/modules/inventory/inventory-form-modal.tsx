@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Link from "next/link";
 import { AlertCircle, Check, Info, X } from "lucide-react";
 
 export type InventoryFormItem = {
@@ -185,6 +186,14 @@ export default function InventoryFormModal({ item, onClose, onSaved }: Props) {
             <p>
               Stok awal dan perubahan stok dicatat melalui <strong>Pencatatan Aktivitas</strong> (barang masuk/keluar), bukan
               di formulir ini.
+              {item && (
+                <Link
+                  href={`/activities/new?itemId=${encodeURIComponent(item.id)}&direction=IN`}
+                  className="mt-2 inline-flex items-center gap-1 font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-900"
+                >
+                  Buka Pencatatan Aktivitas untuk barang ini
+                </Link>
+              )}
             </p>
           </div>
 

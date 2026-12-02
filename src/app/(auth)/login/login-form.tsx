@@ -8,6 +8,7 @@ import {
   EyeOff,
   Waves,
   ArrowRight,
+  LoaderCircle,
 } from "lucide-react";
 import Image from "next/image";
 
@@ -332,11 +333,15 @@ export default function LoginForm() {
             <button
               type="submit"
               disabled={loading}
+              aria-busy={loading}
               className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#0866f5] px-5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
 
               {loading ? (
-                "Memproses..."
+                <>
+                  <LoaderCircle size={18} className="animate-spin" aria-hidden="true" />
+                  <span>Memproses...</span>
+                </>
               ) : (
                 <>
                   Masuk
