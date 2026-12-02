@@ -326,6 +326,21 @@ async function evaluateDeviceMetricRules(
           name: true,
         },
       },
+      feederDevice: {
+        select: {
+          id: true,
+          deviceCode: true,
+          name: true,
+          feederDoseGramsPerThrow: true,
+        },
+      },
+      feedItem: {
+        select: {
+          id: true,
+          name: true,
+          unit: true,
+        },
+      },
 
       conditionGroups: {
         orderBy: {

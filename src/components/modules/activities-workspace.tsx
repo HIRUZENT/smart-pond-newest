@@ -439,7 +439,11 @@ export default function ActivitiesWorkspace({
       if (!response.ok || !json.success) {
         throw new Error(json.message || "Gagal memuat aktivitas.");
       }
-      setRows(Array.isArray(json.data) ? json.data : []);
+      const nextRows = Array.isArray(json.data) ? json.data : [];
+      setRows(nextRows);
+      setSelectedDetail((current) =>
+        current ? nextRows.find((row) => row.id === current.id) ?? current : null,
+      );
     } catch (cause) {
       if (cause instanceof Error && cause.name === "AbortError") return;
       setError(
@@ -475,6 +479,24 @@ export default function ActivitiesWorkspace({
     });
     return () => controller.abort();
   }, [load]);
+
+  useEffect(() => {
+    if (showForm || editingId) return;
+
+    const refreshVisibleActivities = () => {
+      if (!document.hidden) void load();
+    };
+
+    window.addEventListener("focus", refreshVisibleActivities);
+    document.addEventListener("visibilitychange", refreshVisibleActivities);
+    const intervalId = window.setInterval(refreshVisibleActivities, 15_000);
+
+    return () => {
+      window.removeEventListener("focus", refreshVisibleActivities);
+      document.removeEventListener("visibilitychange", refreshVisibleActivities);
+      window.clearInterval(intervalId);
+    };
+  }, [editingId, load, showForm]);
 
   const filteredRows = useMemo(() => {
     const normalizedSearch = search.trim().toLocaleLowerCase("id-ID");

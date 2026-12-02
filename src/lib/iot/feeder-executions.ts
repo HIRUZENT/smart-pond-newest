@@ -354,23 +354,46 @@ export async function claimFeederCommands(
     if (!command || command.command !== "FEED") continue;
     const status = String(command.status ?? "PENDING");
     const leaseUntil = Number(command.leaseUntil ?? 0);
-    if (status !== "PENDING" && !(status === "ACKNOWLEDGED" && leaseUntil <= now)) continue;
+    const uncompletedLegacyAcknowledgement =
+      status === "ACKNOWLEDGED" &&
+      command.result == null &&
+      command.completedAt == null;
+    if (
+      !(status === "PENDING" || uncompletedLegacyAcknowledgement) ||
+      leaseUntil > now
+    ) continue;
 
     const result = await ref.child(executionId).transaction((current) => {
-      if (!current) return;
+      // Returning the current value from a null/invalid first callback lets
+      // Firebase Admin retry with the server snapshot instead of aborting the
+      // transaction before it has seen the queued command.
+      if (!current) return current;
+      if (typeof current !== "object") return current;
       const currentStatus = String(current.status ?? "PENDING");
       const currentLeaseUntil = Number(current.leaseUntil ?? 0);
-      if (currentStatus !== "PENDING" && !(currentStatus === "ACKNOWLEDGED" && currentLeaseUntil <= now)) return;
+      const currentUncompletedLegacyAcknowledgement =
+        currentStatus === "ACKNOWLEDGED" &&
+        current.result == null &&
+        current.completedAt == null;
+      if (
+        !(currentStatus === "PENDING" || currentUncompletedLegacyAcknowledgement) ||
+        currentLeaseUntil > now
+      ) return;
       return {
         ...current,
-        status: "ACKNOWLEDGED",
-        acknowledgedAt: now,
+        status: "PENDING",
+        acknowledgedAt: null,
+        polledAt: now,
         leaseUntil: now + leaseMs,
       };
     });
 
     const value = result.snapshot.val() as Record<string, unknown> | null;
-    if (result.committed && value?.status === "ACKNOWLEDGED" && Number(value.acknowledgedAt) === now) {
+    if (
+      result.committed &&
+      value?.status === "PENDING" &&
+      Number(value.polledAt) >= now
+    ) {
       claimed.push({ ...value, executionId });
     }
   }

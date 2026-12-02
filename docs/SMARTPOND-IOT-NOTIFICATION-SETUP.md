@@ -117,10 +117,16 @@ Contoh command yang dikembalikan:
   "feedItemName": "Pelet",
   "doseGramsPerThrow": 25,
   "issuedAt": 1796169600000,
-  "status": "ACKNOWLEDGED",
+  "status": "PENDING",
+  "polledAt": 1796169600000,
   "leaseUntil": 1796169660000
 }
 ```
+
+Status command tetap `PENDING` saat dibagikan dan sedang dijalankan. Setelah
+feeder mengirim callback hasil sukses penuh, status di Firebase berubah menjadi
+`ACKNOWLEDGED`. Hasil selain sukses penuh disimpan sebagai `PARTIAL`, `FAILED`,
+atau `UNKNOWN`; status tersebut tidak menandakan aktivitas selesai.
 
 Firmware wajib:
 

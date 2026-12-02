@@ -12,8 +12,10 @@ export const dynamic = "force-dynamic";
  * Device polling endpoint.
  * GET /api/iot/feeder/commands?deviceCode=FEEDER-01
  * Authorization: Bearer <device API token>
- * Each returned command receives a 60-second lease. Devices must persist and
- * deduplicate executionId/idempotencyKey before moving the feeder motor.
+ * Each returned command remains PENDING and receives a 60-second lease.
+ * Completion is acknowledged only after the device reports its result.
+ * Devices must persist and deduplicate executionId/idempotencyKey before
+ * moving the feeder motor.
  */
 export async function GET(request: NextRequest) {
   const deviceCode = request.nextUrl.searchParams.get("deviceCode")?.trim() ?? "";

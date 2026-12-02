@@ -206,7 +206,12 @@ const globalForReminderScheduler = globalThis as typeof globalThis & {
 
 export function startReminderScheduler(intervalMs = Number(process.env.REMINDER_SCHEDULER_INTERVAL_MS ?? 60_000)) {
   if (globalForReminderScheduler.__smartPondReminderScheduler) return;
-  const safeInterval = Number.isFinite(intervalMs) && intervalMs >= 15_000 ? intervalMs : 60_000;
+  const configuredInterval = Number.isFinite(intervalMs) && intervalMs >= 15_000
+    ? intervalMs
+    : 60_000;
+  // Clock-based reminders must be evaluated at least once per minute.
+  // This prevents a 30-minute or larger interval from skipping the exact trigger minute.
+  const safeInterval = Math.min(configuredInterval, 60_000);
 
   const run = async () => {
     if (globalForReminderScheduler.__smartPondReminderSchedulerBusy) return;

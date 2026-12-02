@@ -77,13 +77,19 @@ export async function POST(request: NextRequest) {
       responsePayload: JSON.parse(JSON.stringify(parsed)),
     });
 
-    await syncFeederCommandResult(deviceCode, executionId, result.status, {
-      duplicate: result.duplicate,
-      confirmedSuccessfulThrows,
-      externalExecutionId,
-      errorCode,
-      errorMessage,
-    }).catch((error) => {
+    await syncFeederCommandResult(
+      deviceCode,
+      executionId,
+      result.status === "SUCCEEDED" ? "ACKNOWLEDGED" : result.status,
+      {
+        duplicate: result.duplicate,
+        confirmedSuccessfulThrows,
+        externalExecutionId,
+        errorCode,
+        errorMessage,
+        executionStatus: result.status,
+      },
+    ).catch((error) => {
       // MySQL is the source of truth for the execution result. A failed RTDB
       // mirror is logged and can be repaired by a later callback retry.
       console.error("FEEDER_COMMAND_RESULT_RTDB_SYNC_ERROR", error);
