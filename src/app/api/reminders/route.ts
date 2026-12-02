@@ -20,7 +20,7 @@ const OPERATORS = ["LT", "LTE", "GT", "GTE", "EQ", "NEQ", "BETWEEN", "OUTSIDE_RA
 const EXPENSE_DIRECTIONS = ["IN", "OUT"] as const;
 const WEEKLY_MINUTES = 7 * 24 * 60;
 const TIME_ZONE = "Asia/Jakarta";
-const VIRTUAL_METRICS = ["TIME_OF_DAY", "DAY_OF_WEEK"] as const;
+const VIRTUAL_METRICS = ["TIME_OF_DAY", "DAY_OF_WEEK", "SCHEDULE_INTERVAL_DAYS", "SCHEDULE_WEEKLY", "SCHEDULE_DAILY", "SCHEDULE_MONTHLY"] as const;
 const FEEDER_METRICS = ["HOPPER_REMAINING_KG"] as const;
 
 type JsonObject = Record<string, unknown>;
@@ -125,6 +125,13 @@ function validateConditionGroups(raw: unknown): { groups: ConditionGroupInput[];
           hasClockCondition = true;
           if (metricKey === "TIME_OF_DAY" && (!Number.isInteger(value) || value < 0 || value > 1439 || (upperValue !== null && (!Number.isInteger(upperValue) || upperValue > 1439)))) return { error: `${prefix}: nilai jam harus berada pada rentang 00:00–23:59.` };
           if (metricKey === "DAY_OF_WEEK" && (!Number.isInteger(value) || value < 1 || value > 7 || !["EQ", "NEQ"].includes(operator))) return { error: `${prefix}: hari menggunakan pilihan Senin–Minggu dan operator = atau ≠.` };
+          if (metricKey.startsWith("SCHEDULE_")) {
+            if (operator !== "EQ" || !Number.isInteger(value) || value < 0 || value > 1439) return { error: `${prefix}: jadwal harus menggunakan operator = dan jam 00:00–23:59.` };
+            if (metricKey === "SCHEDULE_INTERVAL_DAYS" && (upperValue === null || !Number.isInteger(upperValue) || upperValue < 1 || upperValue > 365)) return { error: `${prefix}: interval jadwal harus berupa bilangan bulat 1–365 hari.` };
+            if (metricKey === "SCHEDULE_WEEKLY" && (upperValue === null || !Number.isInteger(upperValue) || upperValue < 1 || upperValue > 7)) return { error: `${prefix}: hari jadwal mingguan harus Senin–Minggu.` };
+            if (metricKey === "SCHEDULE_MONTHLY" && (upperValue === null || !Number.isInteger(upperValue) || upperValue < 1 || upperValue > 31)) return { error: `${prefix}: tanggal jadwal bulanan harus 1–31.` };
+            if (metricKey === "SCHEDULE_DAILY" && upperValue !== null) return { error: `${prefix}: jadwal harian tidak memerlukan nilai pengulangan tambahan.` };
+          }
           conditions.push({ source, parameter: null, deviceId: null, metricKey, operator, value, upperValue, unit });
         } else {
           if (!FEEDER_METRICS.includes(metricKey as (typeof FEEDER_METRICS)[number]) || !deviceId) return { error: `${prefix}: indikator telemetri perangkat tidak dikenal.` };

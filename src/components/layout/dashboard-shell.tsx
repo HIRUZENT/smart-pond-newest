@@ -193,7 +193,7 @@ export default function DashboardShell({
           "
         >
           <Image
-            src="/logo_smartpond.png"
+            src="/logo_smartpond.svg"
             alt="SMART-POND"
             width={300}
             height={90}
@@ -289,7 +289,7 @@ export default function DashboardShell({
 
           <div className="flex items-center lg:hidden">
             <Image
-              src="/logo_smartpond.png"
+              src="/logo_smartpond.svg"
               alt="SMART-POND"
               width={300}
               height={90}

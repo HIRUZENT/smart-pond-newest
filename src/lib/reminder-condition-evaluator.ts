@@ -58,7 +58,47 @@ type ConditionLike = {
   value: unknown;
   upperValue: unknown;
   unit: string | null;
+  createdAt?: Date;
 };
+
+const CLOCK_METRIC_KEYS = [
+  "TIME_OF_DAY",
+  "DAY_OF_WEEK",
+  "SCHEDULE_INTERVAL_DAYS",
+  "SCHEDULE_WEEKLY",
+  "SCHEDULE_DAILY",
+  "SCHEDULE_MONTHLY",
+] as const;
+
+function isClockMetricKey(metricKey: string): boolean {
+  return CLOCK_METRIC_KEYS.includes(metricKey as (typeof CLOCK_METRIC_KEYS)[number]);
+}
+
+function getJakartaDateParts(date: Date) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return {
+    year: Number(values.year),
+    month: Number(values.month),
+    day: Number(values.day),
+  };
+}
+
+function getJakartaDayOrdinal(date: Date): number {
+  const { year, month, day } = getJakartaDateParts(date);
+  return Math.floor(Date.UTC(year, month - 1, day) / 86_400_000);
+}
+
+function getJakartaWeekday(date: Date): number {
+  const { year, month, day } = getJakartaDateParts(date);
+  const sundayBased = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+  return sundayBased === 0 ? 7 : sundayBased;
+}
 
 type LatestReading = {
   id: string;
@@ -156,9 +196,9 @@ async function getLatestConditionReading(
     };
   }
 
-  // TIME_OF_DAY and DAY_OF_WEEK are virtual indicators evaluated by the
-  // minute scheduler in Asia/Jakarta. They intentionally have no deviceId.
-  if (!condition.deviceId && condition.metricKey === "TIME_OF_DAY") {
+  // Jam/hari/jadwal adalah indikator virtual. Scheduler mengevaluasinya
+  // setiap menit menggunakan zona waktu Asia/Jakarta tanpa membutuhkan deviceId.
+  if (!condition.deviceId && isClockMetricKey(condition.metricKey)) {
     const parts = new Intl.DateTimeFormat("en-GB", {
       timeZone: "Asia/Jakarta",
       hour: "2-digit",
@@ -167,12 +207,33 @@ async function getLatestConditionReading(
     }).formatToParts(referenceTime);
     const hour = Number(parts.find((part) => part.type === "hour")?.value ?? 0);
     const minute = Number(parts.find((part) => part.type === "minute")?.value ?? 0);
-    return { id: `CLOCK:${referenceTime.toISOString()}:TIME_OF_DAY`, value: hour * 60 + minute, unit: "WIB", measuredAt: referenceTime };
-  }
-  if (!condition.deviceId && condition.metricKey === "DAY_OF_WEEK") {
-    const weekday = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Jakarta", weekday: "short" }).format(referenceTime);
-    const dayMap: Record<string, number> = { Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6, Sun: 7 };
-    return { id: `CLOCK:${referenceTime.toISOString()}:DAY_OF_WEEK`, value: dayMap[weekday] ?? 1, unit: "hari", measuredAt: referenceTime };
+    const currentMinutes = hour * 60 + minute;
+    const weekday = getJakartaWeekday(referenceTime);
+    const { day: dayOfMonth } = getJakartaDateParts(referenceTime);
+
+    if (condition.metricKey === "DAY_OF_WEEK") {
+      return { id: `CLOCK:${referenceTime.toISOString()}:DAY_OF_WEEK`, value: weekday, unit: "hari", measuredAt: referenceTime };
+    }
+
+    if (condition.metricKey === "SCHEDULE_INTERVAL_DAYS") {
+      const intervalDays = Number(condition.upperValue);
+      const anchorDate = condition.createdAt ?? referenceTime;
+      const elapsedDays = getJakartaDayOrdinal(referenceTime) - getJakartaDayOrdinal(anchorDate);
+      if (!Number.isInteger(intervalDays) || intervalDays < 1 || elapsedDays < 0 || elapsedDays % intervalDays !== 0) {
+        return null;
+      }
+    } else if (condition.metricKey === "SCHEDULE_WEEKLY") {
+      if (weekday !== Number(condition.upperValue)) return null;
+    } else if (condition.metricKey === "SCHEDULE_MONTHLY") {
+      if (dayOfMonth !== Number(condition.upperValue)) return null;
+    }
+
+    return {
+      id: `CLOCK:${referenceTime.toISOString()}:${condition.metricKey}`,
+      value: currentMinutes,
+      unit: "WIB",
+      measuredAt: referenceTime,
+    };
   }
   if (!condition.deviceId) return null;
   const sourceDevice = await tx.device.findFirst({ where: { id: condition.deviceId, pondId, isActive: true }, select: { id: true } });
@@ -217,7 +278,7 @@ function matchesIncomingReading(
 
   if (reading.source === "SCHEDULE_CLOCK") {
     return condition.source === "DEVICE_TELEMETRY" && !condition.deviceId &&
-      (condition.metricKey === "TIME_OF_DAY" || condition.metricKey === "DAY_OF_WEEK");
+      isClockMetricKey(condition.metricKey);
   }
   return (
     reading.source === "DEVICE_TELEMETRY" &&
@@ -429,7 +490,7 @@ async function evaluateDeviceMetricRules(
           label:
             condition.source === "WATER_QUALITY"
               ? condition.parameter === "PH" ? "pH Air" : condition.parameter === "TEMPERATURE" ? "Suhu Air" : "TDS"
-              : condition.metricKey === "TIME_OF_DAY" ? "Jam" : condition.metricKey === "DAY_OF_WEEK" ? "Hari" : condition.metricKey === "HOPPER_REMAINING_KG" ? "Jumlah Sisa Pakan Feeder" : condition.metricKey,
+              : condition.metricKey === "TIME_OF_DAY" || condition.metricKey.startsWith("SCHEDULE_") ? "Jam" : condition.metricKey === "DAY_OF_WEEK" ? "Hari" : condition.metricKey === "HOPPER_REMAINING_KG" ? "Jumlah Sisa Pakan Feeder" : condition.metricKey,
 
           source: condition.source,
 
@@ -528,8 +589,8 @@ async function evaluateDeviceMetricRules(
       groups: evaluatedGroups,
     } as Prisma.InputJsonValue;
 
-    const hasClockCondition = rule.conditionGroups.some((group) => group.conditions.some((condition) => condition.source === "DEVICE_TELEMETRY" && !condition.deviceId && (condition.metricKey === "TIME_OF_DAY" || condition.metricKey === "DAY_OF_WEEK")));
-    const exactTimeCondition = rule.conditionGroups.some((group) => group.conditions.some((condition) => condition.metricKey === "TIME_OF_DAY" && condition.operator === "EQ"));
+    const hasClockCondition = rule.conditionGroups.some((group) => group.conditions.some((condition) => condition.source === "DEVICE_TELEMETRY" && !condition.deviceId && isClockMetricKey(condition.metricKey)));
+    const exactTimeCondition = rule.conditionGroups.some((group) => group.conditions.some((condition) => (condition.metricKey === "TIME_OF_DAY" || condition.metricKey.startsWith("SCHEDULE_")) && condition.operator === "EQ"));
     const eventKey = reading.source === "SCHEDULE_CLOCK"
       ? `TIME_RULE:${rule.id}:${getJakartaClockKey(reading.measuredAt, exactTimeCondition)}`
       : hasClockCondition && exactTimeCondition
@@ -770,9 +831,9 @@ export async function evaluateReminderRuleAgainstLatestReadings(
 
 /**
  * Called by /api/cron/reminders once per minute. Evaluates rules containing
- * virtual Jam/Hari indicators, including combinations with the latest water
- * quality and feeder telemetry values. Event idempotency is once per local
- * calendar day for a clock-triggered rule.
+ * virtual Jam/Hari and recurring schedule indicators, including combinations
+ * with the latest water quality and feeder telemetry values. Event idempotency
+ * is keyed to the local trigger minute for clock-based rules.
  */
 export async function evaluateTimeBasedReminderRules(
   tx: Prisma.TransactionClient,
@@ -789,7 +850,7 @@ export async function evaluateTimeBasedReminderRules(
             some: {
               source: "DEVICE_TELEMETRY",
               deviceId: null,
-              metricKey: { in: ["TIME_OF_DAY", "DAY_OF_WEEK"] },
+              metricKey: { in: [...CLOCK_METRIC_KEYS] },
             },
           },
         },

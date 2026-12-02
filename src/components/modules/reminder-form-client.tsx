@@ -105,12 +105,15 @@ type IndicatorKey =
   | "DAY_OF_WEEK"
   | `FEEDER_REMAINING:${string}`;
 
+type ScheduleType = "INTERVAL_DAYS" | "WEEKLY" | "DAILY" | "MONTHLY";
+
 type ConditionDraft = {
   id: string;
   indicator: IndicatorKey;
   operator: Operator;
   value: string;
   upperValue: string;
+  scheduleType?: ScheduleType;
 };
 
 type ConditionGroupDraft = {
@@ -173,7 +176,7 @@ function timeToMinutes(value: string): number {
 function defaultConditionValues(
   indicator: IndicatorKey,
   option?: IndicatorOption
-): Pick<ConditionDraft, "operator" | "value" | "upperValue"> {
+): Pick<ConditionDraft, "operator" | "value" | "upperValue" | "scheduleType"> {
   if (option?.source === "WATER_QUALITY") {
     return {
       operator: "OUTSIDE_RANGE",
@@ -187,7 +190,7 @@ function defaultConditionValues(
   }
 
   if (indicator === "TIME_OF_DAY") {
-    return { operator: "EQ", value: "07:00", upperValue: "" };
+    return { operator: "EQ", value: "07:00", upperValue: "", scheduleType: "DAILY" };
   }
 
   if (indicator === "DAY_OF_WEEK") {
@@ -234,10 +237,23 @@ function initialIndicator(
   if (condition.source === "WATER_QUALITY" && condition.parameter) {
     return condition.parameter;
   }
-  if (condition.metricKey === "TIME_OF_DAY") return "TIME_OF_DAY";
+  if (
+    condition.metricKey === "TIME_OF_DAY" ||
+    condition.metricKey === "SCHEDULE_INTERVAL_DAYS" ||
+    condition.metricKey === "SCHEDULE_WEEKLY" ||
+    condition.metricKey === "SCHEDULE_DAILY" ||
+    condition.metricKey === "SCHEDULE_MONTHLY"
+  ) return "TIME_OF_DAY";
   if (condition.metricKey === "DAY_OF_WEEK") return "DAY_OF_WEEK";
   if (condition.deviceId) return `FEEDER_REMAINING:${condition.deviceId}`;
   return "TIME_OF_DAY";
+}
+
+function scheduleTypeFromMetricKey(metricKey: string): ScheduleType {
+  if (metricKey === "SCHEDULE_INTERVAL_DAYS") return "INTERVAL_DAYS";
+  if (metricKey === "SCHEDULE_WEEKLY") return "WEEKLY";
+  if (metricKey === "SCHEDULE_MONTHLY") return "MONTHLY";
+  return "DAILY";
 }
 
 function initialConditionGroups(initialRule?: ReminderFormInitialRule): ConditionGroupDraft[] {
@@ -250,16 +266,18 @@ function initialConditionGroups(initialRule?: ReminderFormInitialRule): Conditio
     conditions: group.conditions.map((condition) => {
       const indicator = initialIndicator(condition);
       const isTime = indicator === "TIME_OF_DAY";
+      const isNewSchedule = condition.metricKey.startsWith("SCHEDULE_");
       return {
         id: createId(),
         indicator,
-        operator: condition.operator,
+        operator: isTime ? "EQ" : condition.operator,
         value: isTime ? minutesToTime(condition.value) : condition.value,
-        upperValue: condition.upperValue == null
-          ? ""
-          : isTime
-            ? minutesToTime(condition.upperValue)
-            : condition.upperValue,
+        upperValue: isTime
+          ? isNewSchedule && condition.upperValue != null
+            ? condition.upperValue
+            : ""
+          : condition.upperValue ?? "",
+        ...(isTime ? { scheduleType: scheduleTypeFromMetricKey(condition.metricKey) } : {}),
       };
     }),
   }));
@@ -598,11 +616,60 @@ export default function ReminderFormClient({
       throw new Error(`Nilai indikator ${option.label} wajib diisi.`);
     }
 
+    // Waktu disimpan sebagai indikator jadwal virtual. Jenis jadwal dan
+    // parameter pengulangannya dikodekan pada metricKey + upperValue agar
+    // tidak memerlukan perubahan struktur tabel database.
+    if (condition.indicator === "TIME_OF_DAY") {
+      const timeValue = timeToMinutes(condition.value);
+      if (!Number.isInteger(timeValue) || timeValue < 0 || timeValue > 1439) {
+        throw new Error("Jam harus berada pada rentang 00:00 sampai 23:59.");
+      }
+
+      const scheduleType = condition.scheduleType ?? "DAILY";
+      let metricKey: string;
+      let upperValue: number | null = null;
+
+      if (scheduleType === "INTERVAL_DAYS") {
+        const intervalDays = Number(condition.upperValue);
+        if (!Number.isInteger(intervalDays) || intervalDays < 1 || intervalDays > 365) {
+          throw new Error("Interval hari harus berupa bilangan bulat antara 1 sampai 365.");
+        }
+        metricKey = "SCHEDULE_INTERVAL_DAYS";
+        upperValue = intervalDays;
+      } else if (scheduleType === "WEEKLY") {
+        const weekday = Number(condition.upperValue);
+        if (!Number.isInteger(weekday) || weekday < 1 || weekday > 7) {
+          throw new Error("Pilih hari pemicu dari Senin sampai Minggu.");
+        }
+        metricKey = "SCHEDULE_WEEKLY";
+        upperValue = weekday;
+      } else if (scheduleType === "MONTHLY") {
+        const dayOfMonth = Number(condition.upperValue);
+        if (!Number.isInteger(dayOfMonth) || dayOfMonth < 1 || dayOfMonth > 31) {
+          throw new Error("Tanggal pemicu harus berada pada rentang 1 sampai 31.");
+        }
+        metricKey = "SCHEDULE_MONTHLY";
+        upperValue = dayOfMonth;
+      } else {
+        metricKey = "SCHEDULE_DAILY";
+      }
+
+      return {
+        source: "DEVICE_TELEMETRY",
+        parameter: null,
+        deviceId: null,
+        metricKey,
+        operator: "EQ",
+        value: timeValue,
+        upperValue,
+        unit: "WIB",
+      };
+    }
+
     let value: number;
     let upperValue: number | null = null;
 
-    if (option.kind === "time") value = timeToMinutes(condition.value);
-    else value = Number(condition.value);
+    value = Number(condition.value);
 
     if (!Number.isFinite(value)) {
       throw new Error(`Nilai indikator ${option.label} belum valid.`);
@@ -836,13 +903,15 @@ export default function ReminderFormClient({
               <div className="space-y-3">
                 {group.conditions.map((condition) => {
                   const option = optionFor(condition.indicator);
-                  const rangeOperator = condition.operator === "BETWEEN" || condition.operator === "OUTSIDE_RANGE";
-                  const valueLabel = option?.kind === "time" ? "Waktu Pemicu (WIB)" : option?.value.startsWith("FEEDER_REMAINING:") ? "Batas Sisa Pakan" : "Nilai Ambang Batas";
+                  const isClockSchedule = condition.indicator === "TIME_OF_DAY";
+                  const scheduleType = condition.scheduleType ?? "DAILY";
+                  const rangeOperator = !isClockSchedule && (condition.operator === "BETWEEN" || condition.operator === "OUTSIDE_RANGE");
+                  const valueLabel = option?.value.startsWith("FEEDER_REMAINING:") ? "Batas Sisa Pakan" : "Nilai Ambang Batas";
                   const numberStep = option?.source === "WATER_QUALITY" ? "0.01" : "0.001";
 
                   return (
                     <div key={condition.id} className="rounded-lg border border-slate-300 bg-white p-3">
-                      <div className="grid gap-3 md:grid-cols-[1.35fr_1fr_1fr_auto] md:items-end">
+                      <div className={`grid gap-3 ${isClockSchedule ? "md:grid-cols-[1.25fr_1fr_1fr_1fr_auto]" : "md:grid-cols-[1.35fr_1fr_1fr_auto]"} md:items-end`}>
                         <label>
                           <span className={labelClass}>Indikator Parameter <span className="text-red-500">*</span></span>
                           <select
@@ -867,63 +936,149 @@ export default function ReminderFormClient({
                           </select>
                         </label>
 
-                        <label>
-                          <span className={labelClass}>Operator <span className="text-red-500">*</span></span>
-                          <select
-                            className={inputClass}
-                            value={condition.operator}
-                            onChange={(event) => changeOperator(group.id, condition, event.target.value as Operator)}
-                          >
-                            {operatorsFor(option).map((item) => (
-                              <option key={item.value} value={item.value}>{item.label}</option>
-                            ))}
-                          </select>
-                        </label>
+                        {isClockSchedule ? (
+                          <>
+                            <label>
+                              <span className={labelClass}>Jenis Jadwal <span className="text-red-500">*</span></span>
+                              <select
+                                className={inputClass}
+                                value={scheduleType}
+                                onChange={(event) => {
+                                  const nextType = event.target.value as ScheduleType;
+                                  updateCondition(group.id, condition.id, {
+                                    scheduleType: nextType,
+                                    operator: "EQ",
+                                    upperValue: nextType === "INTERVAL_DAYS" ? "3" : nextType === "WEEKLY" || nextType === "MONTHLY" ? "1" : "",
+                                  });
+                                }}
+                              >
+                                <option value="INTERVAL_DAYS">Setiap beberapa hari</option>
+                                <option value="WEEKLY">Hari tertentu setiap minggu</option>
+                                <option value="DAILY">Setiap hari</option>
+                                <option value="MONTHLY">Tanggal tertentu setiap bulan</option>
+                              </select>
+                            </label>
 
-                        <label>
-                          <span className={labelClass}>{valueLabel} <span className="text-red-500">*</span></span>
-                          {option?.kind === "day" ? (
-                            <select
-                              className={inputClass}
-                              value={condition.value}
-                              onChange={(event) => updateCondition(group.id, condition.id, { value: event.target.value })}
-                              required
-                            >
-                              <option value="1">Senin</option>
-                              <option value="2">Selasa</option>
-                              <option value="3">Rabu</option>
-                              <option value="4">Kamis</option>
-                              <option value="5">Jumat</option>
-                              <option value="6">Sabtu</option>
-                              <option value="7">Minggu</option>
-                            </select>
-                          ) : option?.kind === "time" ? (
-                            <input
-                              type="time"
-                              step={60}
-                              value={condition.value}
-                              onChange={(event) => updateCondition(group.id, condition.id, { value: event.target.value })}
-                              className={inputClass}
-                              required
-                            />
-                          ) : (
-                            <div className="relative">
+                            {scheduleType === "INTERVAL_DAYS" ? (
+                              <label>
+                                <span className={labelClass}>Setiap Berapa Hari <span className="text-red-500">*</span></span>
+                                <input
+                                  type="number"
+                                  min="1"
+                                  max="365"
+                                  step="1"
+                                  value={condition.upperValue || "3"}
+                                  onChange={(event) => updateCondition(group.id, condition.id, { upperValue: event.target.value })}
+                                  className={inputClass}
+                                  placeholder="Contoh: 3"
+                                  required
+                                />
+                              </label>
+                            ) : scheduleType === "WEEKLY" ? (
+                              <label>
+                                <span className={labelClass}>Hari Pemicu <span className="text-red-500">*</span></span>
+                                <select
+                                  className={inputClass}
+                                  value={condition.upperValue || "1"}
+                                  onChange={(event) => updateCondition(group.id, condition.id, { upperValue: event.target.value })}
+                                  required
+                                >
+                                  <option value="1">Senin</option>
+                                  <option value="2">Selasa</option>
+                                  <option value="3">Rabu</option>
+                                  <option value="4">Kamis</option>
+                                  <option value="5">Jumat</option>
+                                  <option value="6">Sabtu</option>
+                                  <option value="7">Minggu</option>
+                                </select>
+                              </label>
+                            ) : scheduleType === "MONTHLY" ? (
+                              <label>
+                                <span className={labelClass}>Tanggal Pemicu <span className="text-red-500">*</span></span>
+                                <select
+                                  className={inputClass}
+                                  value={condition.upperValue || "1"}
+                                  onChange={(event) => updateCondition(group.id, condition.id, { upperValue: event.target.value })}
+                                  required
+                                >
+                                  {Array.from({ length: 31 }, (_, index) => index + 1).map((day) => (
+                                    <option key={day} value={day}>Tanggal {day}</option>
+                                  ))}
+                                </select>
+                              </label>
+                            ) : (
+                              <div>
+                                <span className={labelClass}>Pengulangan</span>
+                                <div className="flex h-10 items-center rounded-lg border border-slate-200 bg-slate-50 px-3 text-[13px] text-slate-600">
+                                  Setiap hari
+                                </div>
+                              </div>
+                            )}
+
+                            <label>
+                              <span className={labelClass}>Waktu Pemicu (WIB) <span className="text-red-500">*</span></span>
                               <input
-                                type="number"
-                                min={option?.source === "DEVICE_TELEMETRY" ? "0" : undefined}
-                                step={numberStep}
+                                type="time"
+                                step={60}
                                 value={condition.value}
                                 onChange={(event) => updateCondition(group.id, condition.id, { value: event.target.value })}
-                                className={`${inputClass} pr-16`}
-                                placeholder="Masukkan nilai"
+                                className={inputClass}
                                 required
                               />
-                              <span className="absolute right-2 top-1/2 -translate-y-1/2 rounded bg-slate-100 px-2 py-1 text-[10px] text-slate-600">
-                                {option?.unit ?? "-"}
-                              </span>
-                            </div>
-                          )}
-                        </label>
+                            </label>
+                          </>
+                        ) : (
+                          <>
+                            <label>
+                              <span className={labelClass}>Operator <span className="text-red-500">*</span></span>
+                              <select
+                                className={inputClass}
+                                value={condition.operator}
+                                onChange={(event) => changeOperator(group.id, condition, event.target.value as Operator)}
+                              >
+                                {operatorsFor(option).map((item) => (
+                                  <option key={item.value} value={item.value}>{item.label}</option>
+                                ))}
+                              </select>
+                            </label>
+
+                            <label>
+                              <span className={labelClass}>{valueLabel} <span className="text-red-500">*</span></span>
+                              {option?.kind === "day" ? (
+                                <select
+                                  className={inputClass}
+                                  value={condition.value}
+                                  onChange={(event) => updateCondition(group.id, condition.id, { value: event.target.value })}
+                                  required
+                                >
+                                  <option value="1">Senin</option>
+                                  <option value="2">Selasa</option>
+                                  <option value="3">Rabu</option>
+                                  <option value="4">Kamis</option>
+                                  <option value="5">Jumat</option>
+                                  <option value="6">Sabtu</option>
+                                  <option value="7">Minggu</option>
+                                </select>
+                              ) : (
+                                <div className="relative">
+                                  <input
+                                    type="number"
+                                    min={option?.source === "DEVICE_TELEMETRY" ? "0" : undefined}
+                                    step={numberStep}
+                                    value={condition.value}
+                                    onChange={(event) => updateCondition(group.id, condition.id, { value: event.target.value })}
+                                    className={`${inputClass} pr-16`}
+                                    placeholder="Masukkan nilai"
+                                    required
+                                  />
+                                  <span className="absolute right-2 top-1/2 -translate-y-1/2 rounded bg-slate-100 px-2 py-1 text-[10px] text-slate-600">
+                                    {option?.unit ?? "-"}
+                                  </span>
+                                </div>
+                              )}
+                            </label>
+                          </>
+                        )}
 
                         <button
                           type="button"
@@ -973,7 +1128,10 @@ export default function ReminderFormClient({
                           <Info size={12} className="mt-0.5 shrink-0 text-blue-600" />
                           <span>
                             {option.hint}
-                            {option.kind === "time" ? " Contoh: Waktu = 07:00 berarti pemicu diperiksa pada pukul 07.00 WIB." : ""}
+                            {isClockSchedule && scheduleType === "INTERVAL_DAYS" ? ` Jadwal berulang setiap ${condition.upperValue || "3"} hari, dihitung sejak tanggal jadwal dibuat, pada pukul ${condition.value} WIB.` : ""}
+                            {isClockSchedule && scheduleType === "WEEKLY" ? ` Jadwal berjalan setiap hari ${["", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"][Number(condition.upperValue || "1")]} pukul ${condition.value} WIB.` : ""}
+                            {isClockSchedule && scheduleType === "DAILY" ? ` Jadwal berjalan setiap hari pukul ${condition.value} WIB.` : ""}
+                            {isClockSchedule && scheduleType === "MONTHLY" ? ` Jadwal berjalan setiap tanggal ${condition.upperValue || "1"} setiap bulan pukul ${condition.value} WIB. Jika tanggal tersebut tidak ada pada suatu bulan, jadwal dilewati pada bulan itu.` : ""}
                             {option.kind === "day" ? " Contoh: Hari = Senin berarti pemicu diperiksa pada hari Senin." : ""}
                           </span>
                         </p>
@@ -1048,7 +1206,7 @@ export default function ReminderFormClient({
           </div>
 
           <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-[11px] leading-5 text-blue-900">
-            <strong>Contoh konfigurasi:</strong> pilih parameter kualitas air dan tentukan batas sesuai kondisi kolam. Untuk jadwal feeder, kombinasikan indikator Hari dan Waktu. Scheduler memeriksa pemicu setiap menit.
+            <strong>Contoh konfigurasi:</strong> pilih parameter kualitas air dan tentukan batas sesuai kondisi kolam. Untuk jadwal feeder, pilih indikator Waktu lalu tentukan pola pengulangan (interval hari, mingguan, harian, atau bulanan) beserta jam pemicunya. Scheduler memeriksa pemicu setiap menit.
           </div>
 
           {!pondId && (

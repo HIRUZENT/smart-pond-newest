@@ -378,16 +378,30 @@ function getTriggerSummary(rule: ReminderRule) {
     LT: "<", LTE: "≤", GT: ">", GTE: "≥", EQ: "=", NEQ: "≠", BETWEEN: "antara", OUTSIDE_RANGE: "di luar rentang",
   };
   const weekdays = ["", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"];
+  const formatTime = (value: string | number) => {
+    const minutes = Number(value);
+    return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+  };
   const formatConditionValue = (condition: ReminderCondition, value: string | number) => {
-    if (condition.metricKey === "TIME_OF_DAY") {
-      const minutes = Number(value);
-      return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
-    }
+    if (condition.metricKey === "TIME_OF_DAY" || condition.metricKey.startsWith("SCHEDULE_")) return formatTime(value);
     if (condition.metricKey === "DAY_OF_WEEK") return weekdays[Number(value)] ?? String(value);
     return formatNumber(value);
   };
   const groupSummaries = rule.conditionGroups.map((group) => {
     const conditionSummaries = group.conditions.map((condition) => {
+      if (condition.metricKey === "SCHEDULE_INTERVAL_DAYS") {
+        return `Setiap ${formatNumber(condition.upperValue ?? 0)} hari sekali pukul ${formatTime(condition.value)} WIB`;
+      }
+      if (condition.metricKey === "SCHEDULE_WEEKLY") {
+        return `Setiap ${weekdays[Number(condition.upperValue)] ?? "hari terpilih"} pukul ${formatTime(condition.value)} WIB`;
+      }
+      if (condition.metricKey === "SCHEDULE_DAILY") {
+        return `Setiap hari pukul ${formatTime(condition.value)} WIB`;
+      }
+      if (condition.metricKey === "SCHEDULE_MONTHLY") {
+        return `Setiap tanggal ${formatNumber(condition.upperValue ?? 0)} pukul ${formatTime(condition.value)} WIB`;
+      }
+
       const metric = condition.parameter
         ? getParameterLabel(condition.parameter)
         : condition.metricKey === "TIME_OF_DAY" ? "Jam" : condition.metricKey === "DAY_OF_WEEK" ? "Hari" : condition.metricKey === "HOPPER_REMAINING_KG" ? "Sisa Pakan Feeder" : condition.metricKey;

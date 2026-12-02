@@ -17,7 +17,7 @@ function BrandLogo() {
   return (
     <div className="flex items-center">
       <Image
-        src="/logo_smartpond.png"
+        src="/logo_smartpond.svg"
         alt="SMART-POND Logo"
         width={220}
         height={65}
