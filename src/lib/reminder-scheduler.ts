@@ -169,7 +169,7 @@ export async function runReminderScheduler(now = new Date()) {
     schedulePushJobs.push({
       userIds: transactionResult.recipientIds,
       payload: {
-        title: "SMART-POND - Pengingat Pemeliharaan",
+        title: "Pengingat Pemeliharaan",
         body: transactionResult.reason.slice(0, 180),
         url: transactionResult.activityId
           ? `/activities/new?activityId=${encodeURIComponent(transactionResult.activityId)}`

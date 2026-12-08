@@ -4,6 +4,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import {
   Boxes,
   CalendarClock,
@@ -12,6 +13,8 @@ import {
   ClipboardList,
   Droplets,
   LogOut,
+  Menu,
+  X,
   Users,
   Waves,
   Wallet,
@@ -90,6 +93,21 @@ export default function DashboardShell({
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+
+  // Tutup drawer dengan tombol Escape saat tampilan mobile.
+  useEffect(() => {
+    if (!mobileSidebarOpen) return;
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setMobileSidebarOpen(false);
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [mobileSidebarOpen]);
 
   // ============================================
   // ROLE AUTHORITY
@@ -172,6 +190,129 @@ export default function DashboardShell({
     <div className="min-h-screen bg-white lg:flex">
 
       {/* ================================== */}
+      {/* MOBILE SIDEBAR DRAWER */}
+      {/* ================================== */}
+
+      <div
+        className={`
+    fixed inset-0 z-40 lg:hidden
+    ${mobileSidebarOpen ? "pointer-events-auto" : "pointer-events-none"}
+  `}
+        aria-hidden={!mobileSidebarOpen}
+        inert={!mobileSidebarOpen}
+      >
+        {/* BACKDROP */}
+
+        <button
+          type="button"
+          aria-label="Tutup menu navigasi"
+          tabIndex={mobileSidebarOpen ? 0 : -1}
+          onClick={() => setMobileSidebarOpen(false)}
+          className="absolute inset-0 bg-slate-900/40 backdrop-blur-[1px]"
+          style={{
+            opacity: mobileSidebarOpen ? 1 : 0,
+            transition: "opacity 350ms ease-in-out",
+          }}
+        />
+
+        {/* SIDEBAR PANEL */}
+
+        <aside
+          aria-label="Navigasi utama"
+          className="
+      absolute inset-y-0 left-0 z-50
+      flex h-dvh w-[min(82vw,300px)] flex-col
+      overflow-hidden rounded-r-2xl
+      border border-slate-200
+      bg-white shadow-2xl
+    "
+          style={{
+            transform: mobileSidebarOpen
+              ? "translate3d(0, 0, 0)"
+              : "translate3d(-100%, 0, 0)",
+            transition:
+              "transform 350ms cubic-bezier(0.22, 1, 0.36, 1)",
+            willChange: "transform",
+          }}
+        >
+          {/* BRAND */}
+
+          <div className="flex h-[78px] shrink-0 items-center justify-between border-b border-slate-100 px-5">
+            <Image
+              src="/logo_smartpond.svg"
+              alt="SMART-POND"
+              width={300}
+              height={90}
+              priority
+              className="h-auto w-[145px] max-w-[calc(100%-44px)] object-contain object-left"
+            />
+
+            <button
+              type="button"
+              aria-label="Tutup menu navigasi"
+              onClick={() => setMobileSidebarOpen(false)}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800"
+            >
+              <X size={20} />
+            </button>
+          </div>
+
+          {/* NAVIGATION */}
+
+          <nav className="flex-1 space-y-2 overflow-y-auto p-4">
+            {visibleNavigation.map((item) => {
+              const Icon = item.icon;
+
+              const active =
+                pathname === item.href ||
+                pathname.startsWith(item.href + "/");
+
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileSidebarOpen(false)}
+                  className={`
+              flex min-h-[48px] items-center gap-3
+              rounded-xl px-3 py-3
+              text-[13px] transition-colors duration-100
+              ${active
+                      ? "bg-[#edf4ff] font-semibold text-blue-600"
+                      : "bg-[#fcfbfb] text-slate-600 hover:bg-slate-100"
+                    }
+            `}
+                >
+                  <Icon size={19} strokeWidth={1.8} className="shrink-0" />
+
+                  <span className="min-w-0 flex-1">
+                    {item.label}
+                  </span>
+
+                  {active && (
+                    <ChevronRight size={17} className="shrink-0" />
+                  )}
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* ROLE INFO */}
+
+          <div className="border-t border-slate-100 p-4">
+            <div className="rounded-xl bg-slate-50 px-3 py-3">
+              <p className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
+                Hak Akses
+              </p>
+
+              <p className="mt-1 text-sm font-semibold text-slate-700">
+                {roleLabel}
+              </p>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      {/* ================================== */}
       {/* SIDEBAR DESKTOP */}
       {/* ================================== */}
 
@@ -223,7 +364,7 @@ export default function DashboardShell({
                 className={`
                   flex min-h-[48px] items-center gap-3
                   rounded-xl px-3 py-3
-                  text-[13px] transition-colors duration-150
+                  text-[13px] transition-colors duration-100
                   ${active
                     ? "bg-[#edf4ff] font-semibold text-blue-600"
                     : "bg-[#fcfbfb] text-slate-600 hover:bg-slate-100"
@@ -294,7 +435,7 @@ export default function DashboardShell({
               width={300}
               height={90}
               priority
-              className="h-auto w-[145px] object-contain"
+              className="h-auto w-[120px] object-contain sm:w-[145px]"
             />
           </div>
 
@@ -311,7 +452,24 @@ export default function DashboardShell({
 
           {/* HEADER RIGHT */}
 
-          <div className="ml-auto flex items-center gap-3 sm:gap-4">
+          <div className="ml-auto flex items-center gap-2 sm:gap-4">
+
+            {/* MOBILE SIDEBAR TOGGLE */}
+            <button
+              type="button"
+              aria-label={mobileSidebarOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
+              aria-expanded={mobileSidebarOpen}
+              onClick={() => setMobileSidebarOpen((open) => !open)}
+              className="
+                flex h-9 w-9 shrink-0 items-center justify-center
+                rounded-lg border border-slate-200 bg-white
+                text-slate-600 transition-colors
+                hover:bg-slate-50 hover:text-blue-600
+                lg:hidden
+              "
+            >
+              {mobileSidebarOpen ? <X size={19} /> : <Menu size={19} />}
+            </button>
 
             {/* ROLE BADGE */}
 

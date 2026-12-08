@@ -16,33 +16,33 @@ type WaterParameter =
 
 type ReminderReadingContext =
   | {
-      source: "WATER_QUALITY";
-      id: string;
-      pondId: string;
-      parameter: WaterParameter;
-      value: number;
-      unit: string;
-      measuredAt: Date;
-    }
+    source: "WATER_QUALITY";
+    id: string;
+    pondId: string;
+    parameter: WaterParameter;
+    value: number;
+    unit: string;
+    measuredAt: Date;
+  }
   | {
-      source: "DEVICE_TELEMETRY";
-      id: string;
-      pondId: string;
-      deviceId: string;
-      metricKey: string;
-      value: number;
-      unit: string;
-      measuredAt: Date;
-    }
+    source: "DEVICE_TELEMETRY";
+    id: string;
+    pondId: string;
+    deviceId: string;
+    metricKey: string;
+    value: number;
+    unit: string;
+    measuredAt: Date;
+  }
   | {
-      source: "SCHEDULE_CLOCK";
-      id: string;
-      pondId: string;
-      metricKey: "CLOCK";
-      value: number;
-      unit: string;
-      measuredAt: Date;
-    };
+    source: "SCHEDULE_CLOCK";
+    id: string;
+    pondId: string;
+    metricKey: "CLOCK";
+    value: number;
+    unit: string;
+    measuredAt: Date;
+  };
 
 export type ReminderPushJob = {
   userIds: string[];
@@ -387,6 +387,11 @@ async function evaluateDeviceMetricRules(
           name: true,
         },
       },
+      pond: {
+        select: {
+          name: true,
+        },
+      },
       feederDevice: {
         select: {
           id: true,
@@ -515,11 +520,11 @@ async function evaluateDeviceMetricRules(
         (
           group.logicOperator === "OR"
             ? evaluatedConditions.some(
-                (condition) => condition.matched
-              )
+              (condition) => condition.matched
+            )
             : evaluatedConditions.every(
-                (condition) => condition.matched
-              )
+              (condition) => condition.matched
+            )
         );
 
       evaluatedGroups.push({
@@ -537,11 +542,11 @@ async function evaluateDeviceMetricRules(
     const ruleMatched =
       rule.logicBetweenGroups === "OR"
         ? evaluatedGroups.some(
-            (group) => group.matched
-          )
+          (group) => group.matched
+        )
         : evaluatedGroups.every(
-            (group) => group.matched
-          );
+          (group) => group.matched
+        );
 
     if (!ruleMatched) {
       console.info("REMINDER_RULE_NOT_MATCHED", {
@@ -580,7 +585,8 @@ async function evaluateDeviceMetricRules(
       .join(", ");
 
     const reason =
-      `Kondisi aturan "${rule.name}" terpenuhi. ` +
+      `${rule.pond?.name ?? "Tidak diketahui"} - ` +
+      `${rule.name}. ` +
       matchedDetails;
 
     const triggerConditionSnapshot = {
@@ -697,7 +703,7 @@ async function evaluateDeviceMetricRules(
 
         payload: {
           title:
-            "SMART-POND - Pengingat Kondisi Perangkat",
+            "Pengingat Kondisi Perangkat",
 
           body: event.reason.slice(0, 180),
 
@@ -990,7 +996,7 @@ async function evaluateLegacyWaterQualityRules(
 
         payload: {
           title:
-            "SMART-POND - Pengingat Kualitas Air",
+            "Pengingat Kualitas Air",
 
           body: event.reason.slice(0, 180),
 

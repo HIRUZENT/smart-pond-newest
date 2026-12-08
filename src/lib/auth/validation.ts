@@ -87,3 +87,21 @@ export const changePasswordSchema = z
     message: "Konfirmasi password tidak cocok",
     path: ["confirmPassword"],
   });
+
+
+export const updateOwnProfileSchema = z.object({
+  name: z.string().trim().min(2, "Nama minimal 2 karakter").max(120),
+  email: z
+    .string()
+    .trim()
+    .email("Format email tidak valid")
+    .max(191)
+    .transform((value) => value.toLowerCase()),
+  phone: z
+    .string()
+    .trim()
+    .max(30, "Nomor telepon maksimal 30 karakter")
+    .refine((value) => value.length === 0 || value.length >= 8, {
+      message: "Nomor telepon minimal 8 karakter",
+    }),
+});
