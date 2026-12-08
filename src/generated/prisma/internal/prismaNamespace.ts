@@ -2103,6 +2103,7 @@ export const ReminderConditionGroupScalarFieldEnum = {
   label: 'label',
   groupOrder: 'groupOrder',
   logicOperator: 'logicOperator',
+  logicToNext: 'logicToNext',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

@@ -151,6 +151,7 @@ export default async function EditReminderPage({ params }: PageProps) {
     conditionGroups: rule.conditionGroups.map((group) => ({
       label: group.label,
       logicOperator: group.logicOperator === "OR" ? "OR" : "AND",
+      logicToNext: group.logicToNext === "OR" ? "OR" : group.logicToNext === "AND" ? "AND" : null,
       conditions: group.conditions.map((condition) => ({
         source: condition.source,
         parameter: condition.parameter,

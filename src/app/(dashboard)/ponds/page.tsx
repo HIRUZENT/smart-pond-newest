@@ -14,6 +14,8 @@ export default async function PondsPage() {
   if (!auth) {
     redirect("/login");
   }
+  if (auth.user.mustChangePassword) redirect("/change-password");
+  if (auth.user.role !== "ADMIN") redirect("/monitoring");
 
   const ponds = await prisma.pond.findMany({
     orderBy: {

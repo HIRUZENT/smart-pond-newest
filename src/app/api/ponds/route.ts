@@ -142,7 +142,7 @@ export async function GET(request: NextRequest) {
 // ======================================================
 
 export async function POST(request: NextRequest) {
-  const auth = await authorizeApi(["ADMIN", "PENGELOLA"]);
+  const auth = await authorizeApi(["ADMIN"]);
 
   if (!auth.ok) {
     return auth.response;

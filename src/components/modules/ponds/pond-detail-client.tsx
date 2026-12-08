@@ -13,7 +13,7 @@ import {
   Wifi,
   WifiOff,
   Unlink,
-  Trash2,
+  Power,
 } from "lucide-react";
 
 type DeviceType = "SENSOR" | "FEEDER";
@@ -38,6 +38,19 @@ type Thresholds = {
   tdsMinimum: number;
   tdsMaximum: number;
 };
+
+type ThresholdForm = Record<keyof Thresholds, string>;
+
+function toThresholdForm(value: Thresholds): ThresholdForm {
+  return {
+    phMinimum: String(value.phMinimum),
+    phMaximum: String(value.phMaximum),
+    temperatureMinimum: String(value.temperatureMinimum),
+    temperatureMaximum: String(value.temperatureMaximum),
+    tdsMinimum: String(value.tdsMinimum),
+    tdsMaximum: String(value.tdsMaximum),
+  };
+}
 
 export type PondDetailInitialData = {
   id: string;
@@ -71,13 +84,17 @@ export default function PondDetailClient({
   const [pondName, setPondName] = useState(initialPond.name);
   const [pondDescription, setPondDescription] = useState(initialPond.description ?? "");
   const [pondActive, setPondActive] = useState(initialPond.isActive);
+  const [waterThresholds, setWaterThresholds] = useState<ThresholdForm>(() =>
+    toThresholdForm(initialPond.waterQualityThresholds)
+  );
   const [devices, setDevices] = useState<PondDevice[]>(initialPond.devices);
   const [availableDevices, setAvailableDevices] = useState<PondDevice[]>([]);
   const [selectedDeviceId, setSelectedDeviceId] = useState("");
   const [loadingDevices, setLoadingDevices] = useState(false);
   const [savingPond, setSavingPond] = useState(false);
+  const [savingThresholds, setSavingThresholds] = useState(false);
   const [attaching, setAttaching] = useState(false);
-  const [deletingDeviceId, setDeletingDeviceId] = useState<string | null>(null);
+  const [updatingDeviceId, setUpdatingDeviceId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
@@ -144,6 +161,66 @@ export default function PondDetailClient({
     }
   }
 
+  async function saveWaterThresholds() {
+    setSavingThresholds(true);
+    setError("");
+    setMessage("");
+
+    if (Object.values(waterThresholds).some((value) => value.trim() === "")) {
+      setError("Semua nilai ambang batas wajib diisi.");
+      setSavingThresholds(false);
+      return;
+    }
+
+    const parsed = Object.fromEntries(
+      Object.entries(waterThresholds).map(([key, value]) => [key, Number(value)])
+    ) as Thresholds;
+
+    const values = Object.values(parsed);
+    if (values.some((value) => !Number.isFinite(value))) {
+      setError("Semua nilai ambang batas wajib diisi dengan angka yang valid.");
+      setSavingThresholds(false);
+      return;
+    }
+
+    if (parsed.phMinimum < 0 || parsed.phMaximum > 14 || parsed.phMinimum >= parsed.phMaximum) {
+      setError("Rentang pH harus berada pada 0–14 dan batas minimum harus lebih kecil dari maksimum.");
+      setSavingThresholds(false);
+      return;
+    }
+
+    if (parsed.temperatureMinimum < 0 || parsed.temperatureMaximum > 100 || parsed.temperatureMinimum >= parsed.temperatureMaximum) {
+      setError("Rentang suhu harus berada pada 0–100 °C dan batas minimum harus lebih kecil dari maksimum.");
+      setSavingThresholds(false);
+      return;
+    }
+
+    if (parsed.tdsMinimum < 0 || parsed.tdsMaximum > 999.99 || parsed.tdsMinimum >= parsed.tdsMaximum) {
+      setError("Rentang TDS harus berada pada 0–999,99 mg/L dan batas minimum harus lebih kecil dari maksimum.");
+      setSavingThresholds(false);
+      return;
+    }
+
+    try {
+      const response = await fetch(`/api/ponds/${initialPond.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ waterQualityThresholds: parsed }),
+      });
+      const json = await response.json();
+      if (!response.ok || !json.success) {
+        throw new Error(json.message || "Gagal menyimpan ambang batas kualitas air.");
+      }
+
+      setMessage("Ambang batas kualitas air berhasil disimpan dan akan digunakan pada monitoring kolam ini.");
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Terjadi kesalahan saat menyimpan ambang batas.");
+    } finally {
+      setSavingThresholds(false);
+    }
+  }
+
   async function attachDevice() {
     if (!selectedDeviceId) {
       setError("Pilih perangkat yang sudah terdaftar terlebih dahulu.");
@@ -194,34 +271,33 @@ export default function PondDetailClient({
     }
   }
 
-  async function deleteDevice(device: PondDevice) {
-    const confirmed = window.confirm(
-      `Hapus perangkat ${device.deviceCode}? Perangkat akan dikeluarkan dari daftar perangkat aktif dan token API-nya dinonaktifkan. Riwayat telemetry dan aktivitas tetap dipertahankan.`
-    );
-    if (!confirmed) return;
+  async function toggleDeviceStatus(device: PondDevice) {
+    const nextStatus = !device.isActive;
+    const action = nextStatus ? "mengaktifkan" : "menonaktifkan";
+    if (!window.confirm(`Yakin ${action} perangkat ${device.deviceCode}? Riwayat telemetry dan aktivitas tetap disimpan.`)) return;
 
-    setDeletingDeviceId(device.id);
+    setUpdatingDeviceId(device.id);
     setError("");
     setMessage("");
     try {
-      const response = await fetch(`/api/devices/${encodeURIComponent(device.id)}`, {
-        method: "DELETE",
+      const response = await fetch(`/api/ponds/${initialPond.id}/devices/${device.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isActive: nextStatus }),
       });
       const json = await response.json();
       if (!response.ok || !json.success) {
-        throw new Error(json.message || "Gagal menghapus perangkat.");
+        throw new Error(json.message || `Gagal ${action} perangkat.`);
       }
-      setMessage(json.message || "Perangkat berhasil dihapus dari daftar aktif. Riwayat tetap dipertahankan.");
+      setMessage(nextStatus ? "Perangkat berhasil diaktifkan." : "Perangkat berhasil dinonaktifkan. Riwayat tetap dipertahankan.");
       await refreshDeviceLists();
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Terjadi kesalahan.");
     } finally {
-      setDeletingDeviceId(null);
+      setUpdatingDeviceId(null);
     }
   }
-
-  const thresholds = initialPond.waterQualityThresholds;
 
   return (
     <div className="space-y-5">
@@ -379,16 +455,16 @@ export default function PondDetailClient({
                 </button>
                 <button
                   type="button"
-                  onClick={() => void deleteDevice(device)}
-                  disabled={deletingDeviceId === device.id}
-                  className="inline-flex items-center gap-2 rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  onClick={() => void toggleDeviceStatus(device)}
+                  disabled={updatingDeviceId === device.id}
+                  className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${device.isActive ? "border-amber-200 text-amber-700 hover:bg-amber-50" : "border-emerald-200 text-emerald-700 hover:bg-emerald-50"}`}
                 >
-                  {deletingDeviceId === device.id ? (
+                  {updatingDeviceId === device.id ? (
                     <RefreshCw size={14} className="animate-spin" />
                   ) : (
-                    <Trash2 size={14} />
+                    <Power size={14} />
                   )}
-                  {deletingDeviceId === device.id ? "Menghapus..." : "Hapus Perangkat"}
+                  {updatingDeviceId === device.id ? "Memproses..." : device.isActive ? "Nonaktifkan Perangkat" : "Aktifkan Perangkat"}
                 </button>
               </div>
             </div>
@@ -401,20 +477,69 @@ export default function PondDetailClient({
         </div>
       </section>
 
-      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 className="font-semibold text-slate-800">Ambang Batas Kualitas Air Default</h2>
-        <p className="mt-1 text-xs text-slate-500">Nilai awal yang otomatis berlaku untuk setiap kolam dan digunakan FR-1 sebagai acuan monitoring.</p>
-        <div className="mt-4 grid gap-3 sm:grid-cols-3">
-          {[
-            { label: "pH Air", min: thresholds.phMinimum, max: thresholds.phMaximum, unit: "" },
-            { label: "Suhu", min: thresholds.temperatureMinimum, max: thresholds.temperatureMaximum, unit: "°C" },
-            { label: "TDS", min: thresholds.tdsMinimum, max: thresholds.tdsMaximum, unit: "mg/L" },
-          ].map((item) => (
-            <div key={item.label} className="rounded-lg bg-slate-50 p-4">
-              <p className="text-xs text-slate-500">{item.label}</p>
-              <p className="mt-1 text-lg font-bold text-slate-800">{item.min} – {item.max} {item.unit}</p>
+      <section className="space-y-5 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div>
+          <div className="flex items-center gap-3">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-100 text-xs font-bold text-blue-700">3</span>
+            <h2 className="font-semibold text-slate-800">Ambang Batas Kualitas Air Default</h2>
+          </div>
+          <p className="mt-2 text-sm text-slate-500">
+            Masukkan batas minimum dan maksimum pH, suhu, serta TDS untuk kolam ini. Nilai tersimpan di database dan digunakan sebagai acuan status pada Monitoring Kualitas Air (FR-1).
+          </p>
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-3">
+          {([
+            { key: "ph", label: "pH Air", minimum: "phMinimum", maximum: "phMaximum", unit: "pH", hint: "Rentang yang diperbolehkan: 0–14." },
+            { key: "temperature", label: "Suhu Air", minimum: "temperatureMinimum", maximum: "temperatureMaximum", unit: "°C", hint: "Masukkan batas suhu dalam derajat Celsius." },
+            { key: "tds", label: "TDS Air", minimum: "tdsMinimum", maximum: "tdsMaximum", unit: "mg/L", hint: "Nilai disimpan hingga dua angka desimal." },
+          ] as const).map((item) => (
+            <div key={item.key} className="rounded-xl border border-slate-200 p-4">
+              <h3 className="text-sm font-semibold text-slate-800">{item.label}</h3>
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor={`${item.key}-minimum`} className="mb-1.5 block text-xs font-medium text-slate-600">Minimum ({item.unit})</label>
+                  <input
+                    id={`${item.key}-minimum`}
+                    type="number"
+                    inputMode="decimal"
+                    step="0.01"
+                    value={waterThresholds[item.minimum]}
+                    onChange={(event) => setWaterThresholds((current) => ({ ...current, [item.minimum]: event.target.value }))}
+                    className="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  />
+                </div>
+                <div>
+                  <label htmlFor={`${item.key}-maximum`} className="mb-1.5 block text-xs font-medium text-slate-600">Maksimum ({item.unit})</label>
+                  <input
+                    id={`${item.key}-maximum`}
+                    type="number"
+                    inputMode="decimal"
+                    step="0.01"
+                    value={waterThresholds[item.maximum]}
+                    onChange={(event) => setWaterThresholds((current) => ({ ...current, [item.maximum]: event.target.value }))}
+                    className="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  />
+                </div>
+              </div>
+              <p className="mt-2 text-xs text-slate-400">{item.hint}</p>
             </div>
           ))}
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+          <p className="max-w-2xl text-xs leading-relaxed text-slate-500">
+            Nilai awal: pH 6,5–8,5; suhu 6,5–7,5 °C; TDS 6,5–8,3 mg/L. Perubahan di sini berlaku untuk kolam ini, bukan otomatis mengubah kolam lain.
+          </p>
+          <button
+            type="button"
+            onClick={() => void saveWaterThresholds()}
+            disabled={savingThresholds}
+            className="inline-flex h-11 items-center gap-2 rounded-lg bg-blue-600 px-5 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {savingThresholds ? <RefreshCw size={15} className="animate-spin" /> : <Save size={15} />}
+            {savingThresholds ? "Menyimpan..." : "Simpan Ambang Batas"}
+          </button>
         </div>
       </section>
 

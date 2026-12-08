@@ -76,6 +76,7 @@ const navigation: NavigationItem[] = [
     label: "Kelola Kolam & Perangkat",
     href: "/ponds",
     icon: Waves,
+    adminOnly: true,
   },
   {
     label: "Kelola Stok",
@@ -121,8 +122,9 @@ export default function DashboardShell({
   // ADMIN:
   // - Semua menu dapat diakses.
   //
-  // PENGELOLA memiliki seluruh akses operasional kecuali manajemen akun.
-  // Hanya menu Kelola Pengguna yang dibatasi untuk ADMIN.
+  // PENGELOLA menggabungkan tugas Pengelola Tambak dan Petugas Operasional.
+  // ADMIN mengelola akun, kolam, dan perangkat; kedua role dapat mengakses
+  // seluruh fitur operasional.
 
   const visibleNavigation = navigation.filter(
     (item) => !item.adminOnly || isAdmin

@@ -91,6 +91,7 @@ const DEFAULT_TELEMETRY_UNITS: Record<string, string> = {
   TEMPERATURE: "°C",
   TDS: "mg/L",
   HOPPER_REMAINING_KG: "kg",
+  HOPPER_REMAINING_PERCENT: "%",
 };
 
 export async function readDevicePresence(

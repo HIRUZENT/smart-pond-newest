@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 type Ctx = { params: Promise<{ id: string }> };
 
 export async function POST(request: NextRequest, { params }: Ctx) {
-  const auth = await authorizeApi(["ADMIN", "PENGELOLA"]);
+  const auth = await authorizeApi(["ADMIN"]);
   if (!auth.ok) return auth.response;
 
   const { id: pondId } = await params;

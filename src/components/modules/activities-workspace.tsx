@@ -263,9 +263,9 @@ function createEmptyForm(
     pondId: reminder?.pondId ?? pondId,
     activityType: reminder?.triggerType === "INVENTORY_LOW"
       ? "INVENTORY_ADJUSTMENT"
-      : reminder?.parameter
-        ? "WATER_QUALITY_CHECK"
-        : reminder ? "FOLLOW_UP" : "OTHER",
+      : reminder
+        ? inferActivityType(reminder.maintenanceTask ?? reminder.reason)
+        : "OTHER",
     activityDate,
     startTime,
     completedAt: reminder ? "" : now,
@@ -355,7 +355,10 @@ function statusClass(value: string): string {
   return "border-slate-200 bg-slate-100 text-slate-600";
 }
 
-function reminderTypeLabel(value: string): string {
+function reminderTypeLabel(value: string, parameter?: string | null): string {
+  // Event pembacaan pH/suhu/TDS tersimpan sebagai DEVICE_METRIC di schema
+  // baru, tetapi tetap ditampilkan sebagai pemicu kualitas air.
+  if (parameter) return "Kualitas Air";
   const labels: Record<string, string> = {
     WATER_QUALITY: "Kualitas Air",
     DEVICE_METRIC: "Telemetri Perangkat",
@@ -402,6 +405,9 @@ export default function ActivitiesWorkspace({
   const [selectedDetail, setSelectedDetail] = useState<ActivityRow | null>(null);
   const [form, setForm] = useState<ActivityForm>(() => ({
     ...createEmptyForm(initialPondId, initialReminder),
+    responsibleTarget: initialReminder?.assignedToId
+      ? `USER:${initialReminder.assignedToId}`
+      : `USER:${currentUserId}`,
     performedById: currentUserId,
   }));
   const [movements, setMovements] = useState<MovementRow[]>(() => {
@@ -456,7 +462,7 @@ export default function ActivitiesWorkspace({
 
   const refreshInventory = useCallback(async () => {
     try {
-      const response = await fetch("/api/inventory?status=active", { cache: "no-store" });
+      const response = await fetch("/api/inventory?status=ALL", { cache: "no-store" });
       const json = (await response.json()) as ApiResponse<InventoryOption[]>;
       if (response.ok && json.success && Array.isArray(json.data)) {
         setAvailableItems(json.data.map((item) => ({
@@ -552,7 +558,13 @@ export default function ActivitiesWorkspace({
     setShowForm(false);
     setEditingId(null);
     setEditingRow(null);
-    setForm({ ...createEmptyForm(initialPondId, initialReminder), performedById: currentUserId });
+    setForm({
+      ...createEmptyForm(initialPondId, initialReminder),
+      responsibleTarget: initialReminder?.assignedToId
+        ? `USER:${initialReminder.assignedToId}`
+        : `USER:${currentUserId}`,
+      performedById: currentUserId,
+    });
     setMovements([]);
     setExpenseRows([]);
   }
@@ -571,7 +583,13 @@ export default function ActivitiesWorkspace({
     setSelectedDetail(null);
     setEditingId(null);
     setEditingRow(null);
-    setForm({ ...createEmptyForm(initialPondId, initialReminder), performedById: currentUserId });
+    setForm({
+      ...createEmptyForm(initialPondId, initialReminder),
+      responsibleTarget: initialReminder?.assignedToId
+        ? `USER:${initialReminder.assignedToId}`
+        : `USER:${currentUserId}`,
+      performedById: currentUserId,
+    });
     // The reference UI starts with two editable inventory rows.
     setMovements([newMovement(), newMovement()]);
     setExpenseRows([]);
@@ -1259,7 +1277,7 @@ export default function ActivitiesWorkspace({
                   <td className="whitespace-nowrap px-4 py-3 text-slate-600">{formatDateTime(row.activityAt)}</td>
                   <td className="max-w-[190px] px-4 py-3 text-slate-600">
                     {row.reminderEvent ? (
-                      <span title={row.reminderEvent.reason} className="line-clamp-2 text-xs">{reminderTypeLabel(row.reminderEvent.triggerType)}</span>
+                      <span title={row.reminderEvent.reason} className="line-clamp-2 text-xs">{reminderTypeLabel(row.reminderEvent.triggerType, row.reminderEvent.parameter)}</span>
                     ) : "—"}
                   </td>
                   <td className="whitespace-nowrap px-4 py-3 text-slate-600">{staffName(row)}</td>
@@ -1348,7 +1366,7 @@ function ReminderCard({ reminder }: { reminder: ReminderContext }) {
       <p className="mt-2 text-sm text-amber-900">{reminder.reason}</p>
       <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-amber-800">
         <span>Kolam: {reminder.pondName ?? "—"}</span>
-        <span>Pemicu: {reminderTypeLabel(reminder.triggerType)}</span>
+        <span>Pemicu: {reminderTypeLabel(reminder.triggerType, reminder.parameter)}</span>
         <span>Waktu: {formatDateTime(reminder.occurredAt)}</span>
       </div>
       {reminder.parameter && (
@@ -1356,7 +1374,7 @@ function ReminderCard({ reminder }: { reminder: ReminderContext }) {
           {reminder.parameter}: {reminder.observedValue ?? "—"}; batas {reminder.minimumValue ?? "—"}–{reminder.maximumValue ?? "—"}
         </p>
       )}
-      {reminder.maintenanceTask && <p className="mt-2 text-xs text-amber-800">Jadwal: {reminder.maintenanceTask}</p>}
+      {reminder.maintenanceTask && <p className="mt-2 text-xs text-amber-800">{reminder.triggerType === "MAINTENANCE_SCHEDULE" ? "Jadwal" : "Tindakan yang disarankan"}: {reminder.maintenanceTask}</p>}
       {reminder.itemName && (
         <p className="mt-2 text-xs text-amber-800">
           Barang: {reminder.itemName}; stok saat pemicu {reminder.stockAtTrigger ?? "—"} {reminder.unitAtTrigger ?? ""}; minimum {reminder.minimumStockAtTrigger ?? "—"}
@@ -1414,9 +1432,9 @@ function ActivityDetail({
             <div className="space-y-2 rounded-xl border border-amber-200 bg-amber-50 p-4">
               <h3 className="text-sm font-semibold text-amber-900">Konteks Pengingat</h3>
               <p className="text-sm text-amber-900">{activity.reminderEvent.reason}</p>
-              <p className="text-xs text-amber-800">{reminderTypeLabel(activity.reminderEvent.triggerType)} · {formatDateTime(activity.reminderEvent.occurredAt)}</p>
+              <p className="text-xs text-amber-800">{reminderTypeLabel(activity.reminderEvent.triggerType, activity.reminderEvent.parameter)} · {formatDateTime(activity.reminderEvent.occurredAt)}</p>
               {activity.reminderEvent.parameter && <p className="text-xs text-amber-800">{activity.reminderEvent.parameter}: {activity.reminderEvent.observedValue ?? "—"}; batas {activity.reminderEvent.minimumValueSnapshot ?? "—"}–{activity.reminderEvent.maximumValueSnapshot ?? "—"}</p>}
-              {activity.reminderEvent.maintenanceTaskSnapshot && <p className="text-xs text-amber-800">Jadwal: {activity.reminderEvent.maintenanceTaskSnapshot}</p>}
+              {activity.reminderEvent.maintenanceTaskSnapshot && <p className="text-xs text-amber-800">{activity.reminderEvent.triggerType === "MAINTENANCE_SCHEDULE" ? "Jadwal" : "Tindakan yang disarankan"}: {activity.reminderEvent.maintenanceTaskSnapshot}</p>}
               {activity.reminderEvent.triggerItemNameSnapshot && <p className="text-xs text-amber-800">Barang: {activity.reminderEvent.triggerItemNameSnapshot}; stok {activity.reminderEvent.inventoryStockSnapshot ?? "—"} {activity.reminderEvent.inventoryUnitSnapshot ?? ""}; minimum {activity.reminderEvent.inventoryMinimumSnapshot ?? "—"}</p>}
             </div>
           )}

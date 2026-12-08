@@ -14,7 +14,7 @@ import { sendPushToUsers } from "@/lib/web-push";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const ALLOWED_METRICS = new Set(["HOPPER_REMAINING_KG"]);
+const ALLOWED_METRICS = new Set(["HOPPER_REMAINING_PERCENT", "HOPPER_REMAINING_KG"]);
 
 type MetricInput = {
   metricKey: string;
@@ -30,7 +30,8 @@ type MetricInput = {
  * Authorization: Bearer <device API token>
  * {
  *   deviceCode,
- *   readings: [{ metricKey: "HOPPER_REMAINING_KG", value: 2.5, unit: "kg", measuredAt, externalEventId }]
+ *   readings: [{ metricKey: "HOPPER_REMAINING_PERCENT", value: 35, unit: "%", measuredAt, externalEventId }]
+ * Legacy HOPPER_REMAINING_KG is accepted for devices that still use the old contract.
  * }
  */
 export async function POST(request: NextRequest) {
@@ -74,18 +75,22 @@ export async function POST(request: NextRequest) {
       const item = raw as Record<string, unknown>;
       const metricKey = String(item.metricKey ?? "").toUpperCase();
       const value = Number(item.value);
-      const unit = String(item.unit ?? "kg").trim();
+      const expectedUnit = metricKey === "HOPPER_REMAINING_PERCENT" ? "%" : "kg";
+      const unit = String(item.unit ?? expectedUnit).trim();
       const measuredAt = item.measuredAt ? new Date(String(item.measuredAt)) : new Date();
-      const sourceEventId = item.externalEventId == null
-        ? `${metricKey}:${measuredAt.toISOString()}`
-        : String(item.externalEventId).trim();
 
       if (!ALLOWED_METRICS.has(metricKey)) return apiError(`Metric ${metricKey || "(kosong)"} belum didukung.`, 400);
       if (item.value === null || item.value === undefined || item.value === "" || !Number.isFinite(value) || value < 0) {
         return apiError(`Nilai metric ke-${index + 1} harus berupa angka >= 0.`, 400);
       }
-      if (unit !== "kg") return apiError("HOPPER_REMAINING_KG harus menggunakan satuan kg.", 400);
+      if (metricKey === "HOPPER_REMAINING_PERCENT" && value > 100) {
+        return apiError("HOPPER_REMAINING_PERCENT harus berada pada rentang 0 sampai 100%.", 400);
+      }
+      if (unit !== expectedUnit) return apiError(`${metricKey} harus menggunakan satuan ${expectedUnit}.`, 400);
       if (Number.isNaN(measuredAt.getTime())) return apiError(`Waktu metric ke-${index + 1} tidak valid.`, 400);
+      const sourceEventId = item.externalEventId == null
+        ? `${metricKey}:${measuredAt.toISOString()}`
+        : String(item.externalEventId).trim();
       if (!sourceEventId || sourceEventId.length > 160) return apiError("externalEventId tidak valid atau terlalu panjang.", 400);
 
       const externalEventId = `iot:${createHash("sha256")

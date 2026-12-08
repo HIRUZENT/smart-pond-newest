@@ -10,7 +10,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
-  const auth = await authorizeApi(["ADMIN", "PENGELOLA"]);
+  const auth = await authorizeApi(["ADMIN"]);
   if (!auth.ok) return auth.response;
 
   const pondId = request.nextUrl.searchParams.get("pondId");

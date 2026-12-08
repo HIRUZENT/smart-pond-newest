@@ -151,6 +151,7 @@ type ReminderRule = {
     label: string | null;
     groupOrder: number;
     logicOperator: "AND" | "OR";
+    logicToNext: "AND" | "OR" | null;
     conditions: ReminderCondition[];
   }[];
 
@@ -193,8 +194,6 @@ type FormState = {
 
   triggerItemId: string;
 
-  assignedToId: string;
-
   actionMode: ActionMode;
   instruction: string;
 
@@ -217,8 +216,6 @@ const INITIAL_FORM: FormState = {
   repeatIntervalMinutes: "",
 
   triggerItemId: "",
-
-  assignedToId: "",
 
   actionMode: "MANUAL",
   instruction: "",
@@ -404,14 +401,21 @@ function getTriggerSummary(rule: ReminderRule) {
 
       const metric = condition.parameter
         ? getParameterLabel(condition.parameter)
-        : condition.metricKey === "TIME_OF_DAY" ? "Jam" : condition.metricKey === "DAY_OF_WEEK" ? "Hari" : condition.metricKey === "HOPPER_REMAINING_KG" ? "Sisa Pakan Feeder" : condition.metricKey;
+        : condition.metricKey === "TIME_OF_DAY" ? "Jam" : condition.metricKey === "DAY_OF_WEEK" ? "Hari" : condition.metricKey === "HOPPER_REMAINING_PERCENT" ? "Sisa Pakan Feeder (%)" : condition.metricKey === "HOPPER_REMAINING_KG" ? "Sisa Pakan Feeder (Legacy)" : condition.metricKey;
       const operator = operators[condition.operator] ?? condition.operator;
-      return `${metric} ${operator} ${formatConditionValue(condition, condition.value)}` +
-        (condition.upperValue !== null ? ` – ${formatConditionValue(condition, condition.upperValue)}` : "");
+      const unitSuffix = condition.metricKey.startsWith("HOPPER_REMAINING") && condition.unit
+        ? ` ${condition.unit}`
+        : "";
+      return `${metric} ${operator} ${formatConditionValue(condition, condition.value)}${unitSuffix}` +
+        (condition.upperValue !== null ? ` – ${formatConditionValue(condition, condition.upperValue)}${unitSuffix}` : "");
     });
     return conditionSummaries.join(group.logicOperator === "AND" ? " DAN " : " ATAU ");
   });
-  return groupSummaries.join(rule.logicBetweenGroups === "AND" ? " · DAN · " : " · ATAU · ");
+  return groupSummaries.reduce((summary, current, index) => {
+    if (index === 0) return current;
+    const connector = rule.conditionGroups[index - 1]?.logicToNext ?? rule.logicBetweenGroups;
+    return `${summary}${connector === "AND" ? " · DAN · " : " · ATAU · "}${current}`;
+  }, "");
 }
 
 // ======================================================
@@ -490,7 +494,6 @@ function SortHeader({
 
 export default function RemindersClient({
   ponds,
-  users,
   inventoryItems,
   feederDevices,
 }: Props) {
@@ -512,8 +515,6 @@ export default function RemindersClient({
   const [pondFilter, setPondFilter] = useState("ALL");
 
   const [statusFilter, setStatusFilter] = useState("ALL");
-
-  const [assigneeFilter, setAssigneeFilter] = useState("ALL");
 
   const [page, setPage] = useState(1);
 
@@ -630,7 +631,6 @@ export default function RemindersClient({
         rule.maintenanceTask,
         rule.instruction,
         rule.pond?.name,
-        rule.assignedTo?.name,
         rule.triggerItem?.name,
         ...rule.conditionGroups.flatMap((group) => group.conditions.map((condition) => condition.metricKey)),
       ]
@@ -650,17 +650,10 @@ export default function RemindersClient({
         (statusFilter === "ACTIVE" && rule.isActive) ||
         (statusFilter === "INACTIVE" && !rule.isActive);
 
-      const matchesAssignee =
-        assigneeFilter === "ALL" ||
-        (assigneeFilter === "UNASSIGNED" &&
-          !rule.assignedToId) ||
-        rule.assignedToId === assigneeFilter;
-
       return (
         matchesSearch &&
         matchesPond &&
-        matchesStatus &&
-        matchesAssignee
+        matchesStatus
       );
     });
 
@@ -712,7 +705,6 @@ export default function RemindersClient({
     search,
     pondFilter,
     statusFilter,
-    assigneeFilter,
     sort,
   ]);
 
@@ -824,7 +816,7 @@ export default function RemindersClient({
 
         maintenanceTask: task,
 
-        assignedToId: form.assignedToId || null,
+        assignedToId: null,
 
         actionMode: form.actionMode,
 
@@ -1234,30 +1226,7 @@ export default function RemindersClient({
           <option value="INACTIVE">Nonaktif</option>
         </select>
 
-        {/* ASSIGNEE FILTER */}
-        <select
-          value={assigneeFilter}
-          onChange={(event) => {
-            setAssigneeFilter(event.target.value);
-            resetPage();
-          }}
-          className="
-            h-[40px] min-w-[150px]
-            rounded-lg border border-slate-300
-            bg-white px-3 text-[12px]
-            text-slate-700 outline-none
-            focus:border-blue-400
-          "
-        >
-          <option value="ALL">Semua Petugas</option>
-          <option value="UNASSIGNED">Belum Ditugaskan</option>
 
-          {users.map((user) => (
-            <option key={user.id} value={user.id}>
-              {user.name}
-            </option>
-          ))}
-        </select>
 
       </section>
 
@@ -2242,31 +2211,7 @@ export default function RemindersClient({
                   />
                 </label>
 
-                <label className="block space-y-1.5">
-                  <span className="text-xs font-semibold">
-                    Petugas Penanggung Jawab
-                  </span>
 
-                  <select
-                    value={form.assignedToId}
-                    onChange={(e) =>
-                      updateForm("assignedToId", e.target.value)
-                    }
-                    className="
-                      h-10 w-full rounded-lg
-                      border border-slate-300
-                      bg-white px-3 text-sm
-                    "
-                  >
-                    <option value="">Belum ditentukan</option>
-
-                    {users.map((user) => (
-                      <option key={user.id} value={user.id}>
-                        {user.name} ({user.role})
-                      </option>
-                    ))}
-                  </select>
-                </label>
 
                 <label className="block space-y-1.5">
                   <span className="text-xs font-semibold">
@@ -2287,9 +2232,8 @@ export default function RemindersClient({
                       bg-white px-3 text-sm
                     "
                   >
-                    <option value="MANUAL">Manual</option>
-                    <option value="AUTOMATIC">Otomatis</option>
-                    <option value="BOTH">Manual dan Otomatis</option>
+                    <option value="MANUAL">Pengelola Tambak</option>
+                    <option value="AUTOMATIC">Auto-Feeder (Otomatis)</option>
                   </select>
                 </label>
 
@@ -2549,14 +2493,7 @@ export default function RemindersClient({
                   </p>
                 </div>
 
-                <div>
-                  <p className="text-[11px] text-slate-500">
-                    Petugas
-                  </p>
-                  <p className="mt-1 text-sm font-medium">
-                    {selectedRule.assignedTo?.name ?? "Belum ditugaskan"}
-                  </p>
-                </div>
+
 
                 <div>
                   <p className="text-[11px] text-slate-500">

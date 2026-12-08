@@ -21,7 +21,7 @@ const EXPENSE_DIRECTIONS = ["IN", "OUT"] as const;
 const WEEKLY_MINUTES = 7 * 24 * 60;
 const TIME_ZONE = "Asia/Jakarta";
 const VIRTUAL_METRICS = ["TIME_OF_DAY", "DAY_OF_WEEK", "SCHEDULE_INTERVAL_DAYS", "SCHEDULE_WEEKLY", "SCHEDULE_DAILY", "SCHEDULE_MONTHLY"] as const;
-const FEEDER_METRICS = ["HOPPER_REMAINING_KG"] as const;
+const FEEDER_METRICS = ["HOPPER_REMAINING_PERCENT", "HOPPER_REMAINING_KG"] as const;
 
 type JsonObject = Record<string, unknown>;
 type WaterParameter = (typeof WATER_PARAMETERS)[number];
@@ -40,6 +40,7 @@ type ConditionGroupInput = {
   label?: string;
   groupOrder?: number;
   logicOperator?: "AND" | "OR";
+  logicToNext?: "AND" | "OR" | null;
   conditions: ConditionInput[];
 };
 type InventoryActionInput = { direction: (typeof EXPENSE_DIRECTIONS)[number]; itemId: string; quantity: number };
@@ -89,11 +90,10 @@ async function normalizeInventoryActions(raw: unknown): Promise<InventoryActionI
   }
   return result;
 }
-function validateConditionGroups(raw: unknown): { groups: ConditionGroupInput[]; hasClockCondition: boolean; waterConditions: ConditionInput[] } | { error: string } {
+function validateConditionGroups(raw: unknown): { groups: ConditionGroupInput[]; hasClockCondition: boolean; hasTimeCondition: boolean; waterConditions: ConditionInput[] } | { error: string } {
   if (!Array.isArray(raw) || raw.length === 0 || raw.length > 10) return { error: "Minimal satu grup dan maksimal 10 grup kondisi harus dikonfigurasi." };
   const groups: ConditionGroupInput[] = [];
   const waterConditions: ConditionInput[] = [];
-  const seenWater = new Set<string>();
   let hasClockCondition = false;
   for (const [groupIndex, rawGroup] of raw.entries()) {
     if (!isObject(rawGroup) || !Array.isArray(rawGroup.conditions) || rawGroup.conditions.length === 0 || rawGroup.conditions.length > 20) return { error: `Grup ${groupIndex + 1} harus memiliki 1 sampai 20 indikator.` };
@@ -116,14 +116,12 @@ function validateConditionGroups(raw: unknown): { groups: ConditionGroupInput[];
         const valueDecimals = String(rawCondition.value).split(".")[1]?.length ?? 0;
         const upperDecimals = rawCondition.upperValue == null ? 0 : String(rawCondition.upperValue).split(".")[1]?.length ?? 0;
         if (valueDecimals > 2 || upperDecimals > 2) return { error: `${prefix}: ambang batas sensor maksimal dua angka di belakang koma agar sama dengan konfigurasi FR-7.` };
-        if (seenWater.has(parameter as string)) return { error: `${prefix}: parameter kualitas air yang sama hanya boleh dipakai sekali dalam satu aturan.` };
-        seenWater.add(parameter as string);
         waterConditions.push({ source, parameter: parameter as WaterParameter, deviceId: null, metricKey, operator, value, upperValue, unit });
       } else {
         if (VIRTUAL_METRICS.includes(metricKey as (typeof VIRTUAL_METRICS)[number])) {
           if (deviceId) return { error: `${prefix}: indikator waktu/hari tidak boleh terikat ke perangkat.` };
           hasClockCondition = true;
-          if (metricKey === "TIME_OF_DAY" && (!Number.isInteger(value) || value < 0 || value > 1439 || (upperValue !== null && (!Number.isInteger(upperValue) || upperValue > 1439)))) return { error: `${prefix}: nilai jam harus berada pada rentang 00:00–23:59.` };
+          if (metricKey === "TIME_OF_DAY" && (operator !== "EQ" || !Number.isInteger(value) || value < 0 || value > 1439 || upperValue !== null)) return { error: `${prefix}: nilai jam harus berada pada rentang 00:00–23:59.` };
           if (metricKey === "DAY_OF_WEEK" && (!Number.isInteger(value) || value < 1 || value > 7 || !["EQ", "NEQ"].includes(operator))) return { error: `${prefix}: hari menggunakan pilihan Senin–Minggu dan operator = atau ≠.` };
           if (metricKey.startsWith("SCHEDULE_")) {
             if (operator !== "EQ" || !Number.isInteger(value) || value < 0 || value > 1439) return { error: `${prefix}: jadwal harus menggunakan operator = dan jam 00:00–23:59.` };
@@ -135,13 +133,32 @@ function validateConditionGroups(raw: unknown): { groups: ConditionGroupInput[];
           conditions.push({ source, parameter: null, deviceId: null, metricKey, operator, value, upperValue, unit });
         } else {
           if (!FEEDER_METRICS.includes(metricKey as (typeof FEEDER_METRICS)[number]) || !deviceId) return { error: `${prefix}: indikator telemetri perangkat tidak dikenal.` };
+          if (metricKey === "HOPPER_REMAINING_PERCENT" && (unit !== "%" || value < 0 || value > 100 || (upperValue !== null && (upperValue < 0 || upperValue > 100)))) return { error: `${prefix}: persentase sisa pakan harus menggunakan satuan % dan rentang 0–100.` };
+          if (metricKey === "HOPPER_REMAINING_KG" && unit !== "kg") return { error: `${prefix}: metric legacy sisa pakan harus menggunakan satuan kg.` };
           conditions.push({ source, parameter: null, deviceId, metricKey, operator, value, upperValue, unit });
         }
       }
     }
-    groups.push({ label: typeof rawGroup.label === "string" ? rawGroup.label.slice(0, 100) : `Grup ${groupIndex + 1}`, groupOrder: groupIndex + 1, logicOperator: rawGroup.logicOperator === "OR" ? "OR" : "AND", conditions });
+    groups.push({
+      label: typeof rawGroup.label === "string" ? rawGroup.label.slice(0, 100) : `Grup ${groupIndex + 1}`,
+      groupOrder: groupIndex + 1,
+      logicOperator: rawGroup.logicOperator === "OR" ? "OR" : "AND",
+      logicToNext: rawGroup.logicToNext === "OR" ? "OR" : rawGroup.logicToNext === "AND" ? "AND" : null,
+      conditions,
+    });
   }
-  return { groups, hasClockCondition, waterConditions };
+  const hasTimeCondition = groups.some((group) =>
+    group.conditions.some((condition) =>
+      condition.metricKey === "TIME_OF_DAY" || condition.metricKey.startsWith("SCHEDULE_")
+    )
+  );
+  const hasDayCondition = groups.some((group) =>
+    group.conditions.some((condition) => condition.metricKey === "DAY_OF_WEEK")
+  );
+  if (hasDayCondition && !hasTimeCondition) {
+    return { error: "Indikator Hari harus dikombinasikan dengan minimal satu indikator Jam." };
+  }
+  return { groups, hasClockCondition, hasTimeCondition, waterConditions };
 }
 
 export async function GET() {
@@ -207,7 +224,6 @@ export async function POST(request: NextRequest) {
   const triggerType = body.triggerType;
   const pondId = typeof body.pondId === "string" && body.pondId.trim() ? body.pondId.trim() : null;
   const instruction = typeof body.instruction === "string" ? body.instruction.trim() : "";
-  const assignedToId = typeof body.assignedToId === "string" && body.assignedToId.trim() ? body.assignedToId.trim() : null;
   const actionMode = ["MANUAL", "AUTOMATIC", "BOTH"].includes(String(body.actionMode))
     ? body.actionMode as "MANUAL" | "AUTOMATIC" | "BOTH"
     : "MANUAL";
@@ -224,14 +240,6 @@ export async function POST(request: NextRequest) {
     if (!pond) return apiError("Kolam tidak ditemukan atau tidak aktif.", 404);
   }
 
-  if ((actionMode === "MANUAL" || actionMode === "BOTH") && triggerType !== "INVENTORY_LOW") {
-    if (!assignedToId) return apiError("Pengguna yang ditugaskan wajib dipilih untuk tindakan manual.");
-    const assignee = await prisma.user.findFirst({
-      where: { id: assignedToId, role: { in: ["ADMIN", "PENGELOLA"] }, isActive: true },
-      select: { id: true },
-    });
-    if (!assignee) return apiError("Pelaksana harus merupakan akun pengguna aktif.", 404);
-  }
 
   let feederDeviceId: string | null = null;
   let feedItemId: string | null = null;
@@ -293,6 +301,7 @@ export async function POST(request: NextRequest) {
 
   let conditionGroups: ConditionGroupInput[] = [];
   let hasClockCondition = false;
+  let hasTimeCondition = false;
   let waterConditions: ConditionInput[] = [];
   let scheduleEntries: Array<{ scheduledAt: Date; slot: ScheduleSlot | null }> = [];
   let legacyParameter: WaterParameter | null = null;
@@ -306,10 +315,11 @@ export async function POST(request: NextRequest) {
     if ("error" in validated) return apiError(validated.error);
     conditionGroups = validated.groups;
     hasClockCondition = validated.hasClockCondition;
+    hasTimeCondition = validated.hasTimeCondition;
     waterConditions = validated.waterConditions;
 
-    if ((actionMode === "AUTOMATIC" || actionMode === "BOTH") && !hasClockCondition) {
-      return apiError("Auto-Feeder harus memiliki indikator Jam dan/atau Hari sebagai jadwal pemicu.");
+    if ((actionMode === "AUTOMATIC" || actionMode === "BOTH") && !hasTimeCondition) {
+      return apiError("Auto-Feeder harus memiliki minimal satu indikator Jam sebagai jadwal pemicu.");
     }
     if (waterConditions.length) {
       const activeSensor = await prisma.device.findFirst({
@@ -425,7 +435,7 @@ export async function POST(request: NextRequest) {
             triggerItemId: triggerType === "INVENTORY_LOW" ? triggerItemId : null,
             actionMode,
             instruction: instruction || (triggerType === "INVENTORY_LOW" ? "Stok barang telah mencapai atau berada di bawah batas minimum." : null),
-            assignedToId: actionMode === "MANUAL" || actionMode === "BOTH" ? assignedToId : null,
+            assignedToId: null,
             plannedIterationCount,
             feederDeviceId: actionMode === "MANUAL" ? null : feederDeviceId,
             feedItemId: actionMode === "MANUAL" ? null : feedItemId,
@@ -435,7 +445,7 @@ export async function POST(request: NextRequest) {
             nextRunAt: entry.scheduledAt,
             scheduleTimezone: typeof body.scheduleTimezone === "string" ? body.scheduleTimezone : TIME_ZONE,
             repeatIntervalMinutes: entry.slot ? WEEKLY_MINUTES : repeatIntervalMinutes,
-            logicBetweenGroups: body.logicBetweenGroups === "OR" ? "OR" : "AND",
+            logicBetweenGroups: conditionGroups[0]?.logicToNext === "OR" ? "OR" : body.logicBetweenGroups === "OR" ? "OR" : "AND",
             createdById: auth.context.user.id,
             ...(conditionGroups.length ? {
               conditionGroups: {
@@ -443,6 +453,7 @@ export async function POST(request: NextRequest) {
                   label: group.label || `Grup ${groupIndex + 1}`,
                   groupOrder: groupIndex + 1,
                   logicOperator: group.logicOperator === "OR" ? "OR" : "AND",
+                  logicToNext: group.logicToNext === "OR" ? "OR" : group.logicToNext === "AND" ? "AND" : null,
                   conditions: {
                     create: group.conditions.map((condition) => ({
                       source: condition.source,

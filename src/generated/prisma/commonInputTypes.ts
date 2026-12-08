@@ -426,6 +426,23 @@ export type IntWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedIntFilter<$PrismaModel>
 }
 
+export type EnumReminderLogicOperatorNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.ReminderLogicOperator | Prisma.EnumReminderLogicOperatorFieldRefInput<$PrismaModel> | null
+  in?: $Enums.ReminderLogicOperator[] | null
+  notIn?: $Enums.ReminderLogicOperator[] | null
+  not?: Prisma.NestedEnumReminderLogicOperatorNullableFilter<$PrismaModel> | $Enums.ReminderLogicOperator | null
+}
+
+export type EnumReminderLogicOperatorNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ReminderLogicOperator | Prisma.EnumReminderLogicOperatorFieldRefInput<$PrismaModel> | null
+  in?: $Enums.ReminderLogicOperator[] | null
+  notIn?: $Enums.ReminderLogicOperator[] | null
+  not?: Prisma.NestedEnumReminderLogicOperatorNullableWithAggregatesFilter<$PrismaModel> | $Enums.ReminderLogicOperator | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumReminderLogicOperatorNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumReminderLogicOperatorNullableFilter<$PrismaModel>
+}
+
 export type EnumReminderMetricSourceFilter<$PrismaModel = never> = {
   equals?: $Enums.ReminderMetricSource | Prisma.EnumReminderMetricSourceFieldRefInput<$PrismaModel>
   in?: $Enums.ReminderMetricSource[]
@@ -1040,6 +1057,23 @@ export type NestedFloatFilter<$PrismaModel = never> = {
   gt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
   gte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
   not?: Prisma.NestedFloatFilter<$PrismaModel> | number
+}
+
+export type NestedEnumReminderLogicOperatorNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.ReminderLogicOperator | Prisma.EnumReminderLogicOperatorFieldRefInput<$PrismaModel> | null
+  in?: $Enums.ReminderLogicOperator[] | null
+  notIn?: $Enums.ReminderLogicOperator[] | null
+  not?: Prisma.NestedEnumReminderLogicOperatorNullableFilter<$PrismaModel> | $Enums.ReminderLogicOperator | null
+}
+
+export type NestedEnumReminderLogicOperatorNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ReminderLogicOperator | Prisma.EnumReminderLogicOperatorFieldRefInput<$PrismaModel> | null
+  in?: $Enums.ReminderLogicOperator[] | null
+  notIn?: $Enums.ReminderLogicOperator[] | null
+  not?: Prisma.NestedEnumReminderLogicOperatorNullableWithAggregatesFilter<$PrismaModel> | $Enums.ReminderLogicOperator | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumReminderLogicOperatorNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumReminderLogicOperatorNullableFilter<$PrismaModel>
 }
 
 export type NestedEnumReminderMetricSourceFilter<$PrismaModel = never> = {

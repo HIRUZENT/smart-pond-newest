@@ -40,6 +40,7 @@ export type ReminderConditionGroupMinAggregateOutputType = {
   label: string | null
   groupOrder: number | null
   logicOperator: $Enums.ReminderLogicOperator | null
+  logicToNext: $Enums.ReminderLogicOperator | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -50,6 +51,7 @@ export type ReminderConditionGroupMaxAggregateOutputType = {
   label: string | null
   groupOrder: number | null
   logicOperator: $Enums.ReminderLogicOperator | null
+  logicToNext: $Enums.ReminderLogicOperator | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -60,6 +62,7 @@ export type ReminderConditionGroupCountAggregateOutputType = {
   label: number
   groupOrder: number
   logicOperator: number
+  logicToNext: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -80,6 +83,7 @@ export type ReminderConditionGroupMinAggregateInputType = {
   label?: true
   groupOrder?: true
   logicOperator?: true
+  logicToNext?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -90,6 +94,7 @@ export type ReminderConditionGroupMaxAggregateInputType = {
   label?: true
   groupOrder?: true
   logicOperator?: true
+  logicToNext?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -100,6 +105,7 @@ export type ReminderConditionGroupCountAggregateInputType = {
   label?: true
   groupOrder?: true
   logicOperator?: true
+  logicToNext?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -197,6 +203,7 @@ export type ReminderConditionGroupGroupByOutputType = {
   label: string | null
   groupOrder: number
   logicOperator: $Enums.ReminderLogicOperator
+  logicToNext: $Enums.ReminderLogicOperator | null
   createdAt: Date
   updatedAt: Date
   _count: ReminderConditionGroupCountAggregateOutputType | null
@@ -230,6 +237,7 @@ export type ReminderConditionGroupWhereInput = {
   label?: Prisma.StringNullableFilter<"ReminderConditionGroup"> | string | null
   groupOrder?: Prisma.IntFilter<"ReminderConditionGroup"> | number
   logicOperator?: Prisma.EnumReminderLogicOperatorFilter<"ReminderConditionGroup"> | $Enums.ReminderLogicOperator
+  logicToNext?: Prisma.EnumReminderLogicOperatorNullableFilter<"ReminderConditionGroup"> | $Enums.ReminderLogicOperator | null
   createdAt?: Prisma.DateTimeFilter<"ReminderConditionGroup"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ReminderConditionGroup"> | Date | string
   rule?: Prisma.XOR<Prisma.ReminderRuleScalarRelationFilter, Prisma.ReminderRuleWhereInput>
@@ -242,6 +250,7 @@ export type ReminderConditionGroupOrderByWithRelationInput = {
   label?: Prisma.SortOrderInput | Prisma.SortOrder
   groupOrder?: Prisma.SortOrder
   logicOperator?: Prisma.SortOrder
+  logicToNext?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   rule?: Prisma.ReminderRuleOrderByWithRelationInput
@@ -259,6 +268,7 @@ export type ReminderConditionGroupWhereUniqueInput = Prisma.AtLeast<{
   label?: Prisma.StringNullableFilter<"ReminderConditionGroup"> | string | null
   groupOrder?: Prisma.IntFilter<"ReminderConditionGroup"> | number
   logicOperator?: Prisma.EnumReminderLogicOperatorFilter<"ReminderConditionGroup"> | $Enums.ReminderLogicOperator
+  logicToNext?: Prisma.EnumReminderLogicOperatorNullableFilter<"ReminderConditionGroup"> | $Enums.ReminderLogicOperator | null
   createdAt?: Prisma.DateTimeFilter<"ReminderConditionGroup"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ReminderConditionGroup"> | Date | string
   rule?: Prisma.XOR<Prisma.ReminderRuleScalarRelationFilter, Prisma.ReminderRuleWhereInput>
@@ -271,6 +281,7 @@ export type ReminderConditionGroupOrderByWithAggregationInput = {
   label?: Prisma.SortOrderInput | Prisma.SortOrder
   groupOrder?: Prisma.SortOrder
   logicOperator?: Prisma.SortOrder
+  logicToNext?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ReminderConditionGroupCountOrderByAggregateInput
@@ -289,6 +300,7 @@ export type ReminderConditionGroupScalarWhereWithAggregatesInput = {
   label?: Prisma.StringNullableWithAggregatesFilter<"ReminderConditionGroup"> | string | null
   groupOrder?: Prisma.IntWithAggregatesFilter<"ReminderConditionGroup"> | number
   logicOperator?: Prisma.EnumReminderLogicOperatorWithAggregatesFilter<"ReminderConditionGroup"> | $Enums.ReminderLogicOperator
+  logicToNext?: Prisma.EnumReminderLogicOperatorNullableWithAggregatesFilter<"ReminderConditionGroup"> | $Enums.ReminderLogicOperator | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ReminderConditionGroup"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"ReminderConditionGroup"> | Date | string
 }
@@ -298,6 +310,7 @@ export type ReminderConditionGroupCreateInput = {
   label?: string | null
   groupOrder: number
   logicOperator?: $Enums.ReminderLogicOperator
+  logicToNext?: $Enums.ReminderLogicOperator | null
   createdAt?: Date | string
   updatedAt?: Date | string
   rule: Prisma.ReminderRuleCreateNestedOneWithoutConditionGroupsInput
@@ -310,6 +323,7 @@ export type ReminderConditionGroupUncheckedCreateInput = {
   label?: string | null
   groupOrder: number
   logicOperator?: $Enums.ReminderLogicOperator
+  logicToNext?: $Enums.ReminderLogicOperator | null
   createdAt?: Date | string
   updatedAt?: Date | string
   conditions?: Prisma.ReminderConditionUncheckedCreateNestedManyWithoutGroupInput
@@ -320,6 +334,7 @@ export type ReminderConditionGroupUpdateInput = {
   label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   groupOrder?: Prisma.IntFieldUpdateOperationsInput | number
   logicOperator?: Prisma.EnumReminderLogicOperatorFieldUpdateOperationsInput | $Enums.ReminderLogicOperator
+  logicToNext?: Prisma.NullableEnumReminderLogicOperatorFieldUpdateOperationsInput | $Enums.ReminderLogicOperator | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   rule?: Prisma.ReminderRuleUpdateOneRequiredWithoutConditionGroupsNestedInput
@@ -332,6 +347,7 @@ export type ReminderConditionGroupUncheckedUpdateInput = {
   label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   groupOrder?: Prisma.IntFieldUpdateOperationsInput | number
   logicOperator?: Prisma.EnumReminderLogicOperatorFieldUpdateOperationsInput | $Enums.ReminderLogicOperator
+  logicToNext?: Prisma.NullableEnumReminderLogicOperatorFieldUpdateOperationsInput | $Enums.ReminderLogicOperator | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conditions?: Prisma.ReminderConditionUncheckedUpdateManyWithoutGroupNestedInput
@@ -343,6 +359,7 @@ export type ReminderConditionGroupCreateManyInput = {
   label?: string | null
   groupOrder: number
   logicOperator?: $Enums.ReminderLogicOperator
+  logicToNext?: $Enums.ReminderLogicOperator | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -352,6 +369,7 @@ export type ReminderConditionGroupUpdateManyMutationInput = {
   label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   groupOrder?: Prisma.IntFieldUpdateOperationsInput | number
   logicOperator?: Prisma.EnumReminderLogicOperatorFieldUpdateOperationsInput | $Enums.ReminderLogicOperator
+  logicToNext?: Prisma.NullableEnumReminderLogicOperatorFieldUpdateOperationsInput | $Enums.ReminderLogicOperator | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -362,6 +380,7 @@ export type ReminderConditionGroupUncheckedUpdateManyInput = {
   label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   groupOrder?: Prisma.IntFieldUpdateOperationsInput | number
   logicOperator?: Prisma.EnumReminderLogicOperatorFieldUpdateOperationsInput | $Enums.ReminderLogicOperator
+  logicToNext?: Prisma.NullableEnumReminderLogicOperatorFieldUpdateOperationsInput | $Enums.ReminderLogicOperator | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -393,6 +412,7 @@ export type ReminderConditionGroupCountOrderByAggregateInput = {
   label?: Prisma.SortOrder
   groupOrder?: Prisma.SortOrder
   logicOperator?: Prisma.SortOrder
+  logicToNext?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -407,6 +427,7 @@ export type ReminderConditionGroupMaxOrderByAggregateInput = {
   label?: Prisma.SortOrder
   groupOrder?: Prisma.SortOrder
   logicOperator?: Prisma.SortOrder
+  logicToNext?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -417,6 +438,7 @@ export type ReminderConditionGroupMinOrderByAggregateInput = {
   label?: Prisma.SortOrder
   groupOrder?: Prisma.SortOrder
   logicOperator?: Prisma.SortOrder
+  logicToNext?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -472,6 +494,10 @@ export type ReminderConditionGroupUncheckedUpdateManyWithoutRuleNestedInput = {
   deleteMany?: Prisma.ReminderConditionGroupScalarWhereInput | Prisma.ReminderConditionGroupScalarWhereInput[]
 }
 
+export type NullableEnumReminderLogicOperatorFieldUpdateOperationsInput = {
+  set?: $Enums.ReminderLogicOperator | null
+}
+
 export type ReminderConditionGroupCreateNestedOneWithoutConditionsInput = {
   create?: Prisma.XOR<Prisma.ReminderConditionGroupCreateWithoutConditionsInput, Prisma.ReminderConditionGroupUncheckedCreateWithoutConditionsInput>
   connectOrCreate?: Prisma.ReminderConditionGroupCreateOrConnectWithoutConditionsInput
@@ -491,6 +517,7 @@ export type ReminderConditionGroupCreateWithoutRuleInput = {
   label?: string | null
   groupOrder: number
   logicOperator?: $Enums.ReminderLogicOperator
+  logicToNext?: $Enums.ReminderLogicOperator | null
   createdAt?: Date | string
   updatedAt?: Date | string
   conditions?: Prisma.ReminderConditionCreateNestedManyWithoutGroupInput
@@ -501,6 +528,7 @@ export type ReminderConditionGroupUncheckedCreateWithoutRuleInput = {
   label?: string | null
   groupOrder: number
   logicOperator?: $Enums.ReminderLogicOperator
+  logicToNext?: $Enums.ReminderLogicOperator | null
   createdAt?: Date | string
   updatedAt?: Date | string
   conditions?: Prisma.ReminderConditionUncheckedCreateNestedManyWithoutGroupInput
@@ -541,6 +569,7 @@ export type ReminderConditionGroupScalarWhereInput = {
   label?: Prisma.StringNullableFilter<"ReminderConditionGroup"> | string | null
   groupOrder?: Prisma.IntFilter<"ReminderConditionGroup"> | number
   logicOperator?: Prisma.EnumReminderLogicOperatorFilter<"ReminderConditionGroup"> | $Enums.ReminderLogicOperator
+  logicToNext?: Prisma.EnumReminderLogicOperatorNullableFilter<"ReminderConditionGroup"> | $Enums.ReminderLogicOperator | null
   createdAt?: Prisma.DateTimeFilter<"ReminderConditionGroup"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ReminderConditionGroup"> | Date | string
 }
@@ -550,6 +579,7 @@ export type ReminderConditionGroupCreateWithoutConditionsInput = {
   label?: string | null
   groupOrder: number
   logicOperator?: $Enums.ReminderLogicOperator
+  logicToNext?: $Enums.ReminderLogicOperator | null
   createdAt?: Date | string
   updatedAt?: Date | string
   rule: Prisma.ReminderRuleCreateNestedOneWithoutConditionGroupsInput
@@ -561,6 +591,7 @@ export type ReminderConditionGroupUncheckedCreateWithoutConditionsInput = {
   label?: string | null
   groupOrder: number
   logicOperator?: $Enums.ReminderLogicOperator
+  logicToNext?: $Enums.ReminderLogicOperator | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -586,6 +617,7 @@ export type ReminderConditionGroupUpdateWithoutConditionsInput = {
   label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   groupOrder?: Prisma.IntFieldUpdateOperationsInput | number
   logicOperator?: Prisma.EnumReminderLogicOperatorFieldUpdateOperationsInput | $Enums.ReminderLogicOperator
+  logicToNext?: Prisma.NullableEnumReminderLogicOperatorFieldUpdateOperationsInput | $Enums.ReminderLogicOperator | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   rule?: Prisma.ReminderRuleUpdateOneRequiredWithoutConditionGroupsNestedInput
@@ -597,6 +629,7 @@ export type ReminderConditionGroupUncheckedUpdateWithoutConditionsInput = {
   label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   groupOrder?: Prisma.IntFieldUpdateOperationsInput | number
   logicOperator?: Prisma.EnumReminderLogicOperatorFieldUpdateOperationsInput | $Enums.ReminderLogicOperator
+  logicToNext?: Prisma.NullableEnumReminderLogicOperatorFieldUpdateOperationsInput | $Enums.ReminderLogicOperator | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -606,6 +639,7 @@ export type ReminderConditionGroupCreateManyRuleInput = {
   label?: string | null
   groupOrder: number
   logicOperator?: $Enums.ReminderLogicOperator
+  logicToNext?: $Enums.ReminderLogicOperator | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -615,6 +649,7 @@ export type ReminderConditionGroupUpdateWithoutRuleInput = {
   label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   groupOrder?: Prisma.IntFieldUpdateOperationsInput | number
   logicOperator?: Prisma.EnumReminderLogicOperatorFieldUpdateOperationsInput | $Enums.ReminderLogicOperator
+  logicToNext?: Prisma.NullableEnumReminderLogicOperatorFieldUpdateOperationsInput | $Enums.ReminderLogicOperator | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conditions?: Prisma.ReminderConditionUpdateManyWithoutGroupNestedInput
@@ -625,6 +660,7 @@ export type ReminderConditionGroupUncheckedUpdateWithoutRuleInput = {
   label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   groupOrder?: Prisma.IntFieldUpdateOperationsInput | number
   logicOperator?: Prisma.EnumReminderLogicOperatorFieldUpdateOperationsInput | $Enums.ReminderLogicOperator
+  logicToNext?: Prisma.NullableEnumReminderLogicOperatorFieldUpdateOperationsInput | $Enums.ReminderLogicOperator | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conditions?: Prisma.ReminderConditionUncheckedUpdateManyWithoutGroupNestedInput
@@ -635,6 +671,7 @@ export type ReminderConditionGroupUncheckedUpdateManyWithoutRuleInput = {
   label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   groupOrder?: Prisma.IntFieldUpdateOperationsInput | number
   logicOperator?: Prisma.EnumReminderLogicOperatorFieldUpdateOperationsInput | $Enums.ReminderLogicOperator
+  logicToNext?: Prisma.NullableEnumReminderLogicOperatorFieldUpdateOperationsInput | $Enums.ReminderLogicOperator | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -676,6 +713,7 @@ export type ReminderConditionGroupSelect<ExtArgs extends runtime.Types.Extension
   label?: boolean
   groupOrder?: boolean
   logicOperator?: boolean
+  logicToNext?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   rule?: boolean | Prisma.ReminderRuleDefaultArgs<ExtArgs>
@@ -691,11 +729,12 @@ export type ReminderConditionGroupSelectScalar = {
   label?: boolean
   groupOrder?: boolean
   logicOperator?: boolean
+  logicToNext?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ReminderConditionGroupOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "ruleId" | "label" | "groupOrder" | "logicOperator" | "createdAt" | "updatedAt", ExtArgs["result"]["reminderConditionGroup"]>
+export type ReminderConditionGroupOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "ruleId" | "label" | "groupOrder" | "logicOperator" | "logicToNext" | "createdAt" | "updatedAt", ExtArgs["result"]["reminderConditionGroup"]>
 export type ReminderConditionGroupInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   rule?: boolean | Prisma.ReminderRuleDefaultArgs<ExtArgs>
   conditions?: boolean | Prisma.ReminderConditionGroup$conditionsArgs<ExtArgs>
@@ -714,6 +753,7 @@ export type $ReminderConditionGroupPayload<ExtArgs extends runtime.Types.Extensi
     label: string | null
     groupOrder: number
     logicOperator: $Enums.ReminderLogicOperator
+    logicToNext: $Enums.ReminderLogicOperator | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["reminderConditionGroup"]>
@@ -1092,6 +1132,7 @@ export interface ReminderConditionGroupFieldRefs {
   readonly label: Prisma.FieldRef<"ReminderConditionGroup", 'String'>
   readonly groupOrder: Prisma.FieldRef<"ReminderConditionGroup", 'Int'>
   readonly logicOperator: Prisma.FieldRef<"ReminderConditionGroup", 'ReminderLogicOperator'>
+  readonly logicToNext: Prisma.FieldRef<"ReminderConditionGroup", 'ReminderLogicOperator'>
   readonly createdAt: Prisma.FieldRef<"ReminderConditionGroup", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"ReminderConditionGroup", 'DateTime'>
 }

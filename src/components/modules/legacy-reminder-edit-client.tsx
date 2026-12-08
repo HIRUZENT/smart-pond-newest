@@ -38,12 +38,11 @@ function toLocalDateTime(value: string) {
   return local.toISOString().slice(0, 16);
 }
 
-export default function LegacyReminderEditClient({ initialRule, users, devices, inventoryItems }: Props) {
+export default function LegacyReminderEditClient({ initialRule, devices, inventoryItems }: Props) {
   const router = useRouter();
   const [name, setName] = useState(initialRule.name);
   const [instruction, setInstruction] = useState(initialRule.instruction);
-  const [actionMode, setActionMode] = useState(initialRule.actionMode);
-  const [assignedToId, setAssignedToId] = useState(initialRule.assignedToId);
+  const [actionMode, setActionMode] = useState<"MANUAL" | "AUTOMATIC">(initialRule.actionMode === "AUTOMATIC" ? "AUTOMATIC" : "MANUAL");
   const [feederDeviceId, setFeederDeviceId] = useState(initialRule.feederDeviceId);
   const [feedItemId, setFeedItemId] = useState(initialRule.feedItemId);
   const [throwCount, setThrowCount] = useState(String(initialRule.throwCount || 1));
@@ -70,9 +69,9 @@ export default function LegacyReminderEditClient({ initialRule, users, devices, 
         name: name.trim(),
         instruction: instruction.trim(),
         actionMode,
-        assignedToId: actionMode === "MANUAL" || actionMode === "BOTH" ? assignedToId : null,
+        assignedToId: null,
       };
-      if (actionMode === "AUTOMATIC" || actionMode === "BOTH") {
+      if (actionMode === "AUTOMATIC") {
         payload.feederDeviceId = feederDeviceId;
         payload.feedItemId = feedItemId;
         payload.throwCount = Number(throwCount);
@@ -148,11 +147,10 @@ export default function LegacyReminderEditClient({ initialRule, users, devices, 
         )}
 
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="block"><span className={labelClass}>Mode Pelaksanaan *</span><select className={inputClass} value={actionMode} onChange={(event) => setActionMode(event.target.value as "MANUAL" | "AUTOMATIC" | "BOTH")} disabled={initialRule.triggerType === "INVENTORY_LOW"}><option value="MANUAL">Manual</option><option value="AUTOMATIC">Otomatis oleh feeder</option><option value="BOTH">Manual dan otomatis</option></select></label>
-          {(actionMode === "MANUAL" || actionMode === "BOTH") && initialRule.triggerType !== "INVENTORY_LOW" && <label className="block"><span className={labelClass}>Pengelola Penanggung Jawab *</span><select className={inputClass} value={assignedToId} onChange={(event) => setAssignedToId(event.target.value)} required><option value="">Pilih Pengelola</option>{users.filter((user) => user.role === "ADMIN" || user.role === "PENGELOLA").map((user) => <option key={user.id} value={user.id}>{user.name}</option>)}</select></label>}
+          <label className="block"><span className={labelClass}>Mode Pelaksanaan *</span><select className={inputClass} value={actionMode} onChange={(event) => setActionMode(event.target.value as "MANUAL" | "AUTOMATIC")} disabled={initialRule.triggerType === "INVENTORY_LOW"}><option value="MANUAL">Pengelola Tambak</option><option value="AUTOMATIC">Auto-Feeder (Otomatis)</option></select></label>
         </div>
 
-        {(actionMode === "AUTOMATIC" || actionMode === "BOTH") && (
+        {actionMode === "AUTOMATIC" && (
           <div className="grid gap-3 rounded-xl border border-blue-200 bg-blue-50 p-3 sm:grid-cols-2">
             <label className="block"><span className={labelClass}>Auto-Feeder *</span><select className={inputClass} value={feederDeviceId} onChange={(event) => setFeederDeviceId(event.target.value)} required><option value="">Pilih perangkat online</option>{availableFeeders.map((device) => <option key={device.id} value={device.id}>{device.name} ({device.deviceCode})</option>)}</select></label>
             <label className="block"><span className={labelClass}>Pakan (satuan gram) *</span><select className={inputClass} value={feedItemId} onChange={(event) => setFeedItemId(event.target.value)} required><option value="">Pilih pakan</option>{gramItems.map((item) => <option key={item.id} value={item.id}>{item.name} · {item.currentStock} {item.unit}</option>)}</select></label>

@@ -502,6 +502,10 @@ model ReminderConditionGroup {
   // Logika kondisi di dalam grup
   logicOperator ReminderLogicOperator @default(AND)
 
+  // Connector from this group to the next group. Nullable for legacy rules;
+  // those continue to use ReminderRule.logicBetweenGroups as a fallback.
+  logicToNext ReminderLogicOperator?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
