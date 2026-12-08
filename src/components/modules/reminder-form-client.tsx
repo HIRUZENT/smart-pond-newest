@@ -283,6 +283,7 @@ function SmartDropdown({
 }: SmartDropdownProps) {
   const id = useId();
 
+
   return (
     <Select<DropdownOption, false>
       instanceId={id}
@@ -304,10 +305,13 @@ function SmartDropdown({
       name={required ? id : undefined}
       aria-label={ariaLabel ?? placeholder}
       noOptionsMessage={({ inputValue }) =>
-        inputValue ? "Tidak ada pilihan yang cocok" : "Tidak ada opsi tersedia"
+        inputValue
+          ? "Tidak ada pilihan yang cocok"
+          : "Tidak ada opsi tersedia"
       }
     />
   );
+
 }
 
 
