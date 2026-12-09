@@ -365,10 +365,9 @@ function matchesIncomingReading(
 
 function evaluateOperator(
   observedValue: number,
-  condition: ConditionLike,
-  thresholdOverride?: number
+  condition: ConditionLike
 ): boolean {
-  const value = Number(String(thresholdOverride ?? condition.value));
+  const value = Number(String(condition.value));
 
   const upperValue =
     condition.upperValue == null
@@ -441,7 +440,22 @@ function formatConditionValue(condition: EvaluatedCondition): string {
     return ["", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"][Math.round(condition.observedValue)] ?? String(condition.observedValue);
   }
   if (condition.inventoryItemId) {
-    return `${condition.observedValue} ${condition.unit ?? ""} (batas minimum ${condition.threshold} ${condition.unit ?? ""})`.trim();
+    const operatorLabels: Record<string, string> = {
+      LT: "<",
+      LTE: "≤",
+      GT: ">",
+      GTE: "≥",
+      EQ: "=",
+      NEQ: "≠",
+      BETWEEN: "antara",
+      OUTSIDE_RANGE: "di luar rentang",
+    };
+    const unit = condition.unit ?? "";
+    const lowerBound = `${condition.threshold} ${unit}`.trim();
+    const range = condition.upperThreshold === null
+      ? lowerBound
+      : `${lowerBound} dan ${condition.upperThreshold} ${unit}`.trim();
+    return `${condition.observedValue} ${unit} (kondisi ${operatorLabels[condition.operator] ?? condition.operator} ${range})`.trim();
   }
   return `${condition.observedValue} ${condition.unit ?? ""}`.trim();
 }
@@ -553,7 +567,9 @@ async function evaluateDeviceMetricRules(
             reading
           );
 
-        const threshold = latest?.threshold ?? Number(String(condition.value));
+        // Nilai ambang dan operator stok mengikuti konfigurasi kondisi,
+        // bukan minimumStock pada master persediaan.
+        const threshold = Number(String(condition.value));
 
         const upperThreshold =
           condition.upperValue == null
@@ -561,7 +577,7 @@ async function evaluateDeviceMetricRules(
             : Number(String(condition.upperValue));
 
         const matched = latest
-          ? evaluateOperator(latest.value, condition, latest.threshold)
+          ? evaluateOperator(latest.value, condition)
           : false;
 
         evaluatedConditions.push({
@@ -757,7 +773,7 @@ async function evaluateDeviceMetricRules(
           createdById: rule.createdById,
         });
 
-    // Stok minimum selalu ditangani Pengelola, bukan perintah feeder.
+    // Kondisi persediaan selalu ditangani Pengelola, bukan perintah feeder.
     const automaticExecution = isInventoryEvent
       ? { activityId: null }
       : await createAutomaticFeederExecution(tx, {
@@ -787,7 +803,7 @@ async function evaluateDeviceMetricRules(
         eventId: event.id,
         reason: event.reason,
         payload: {
-          title: isInventoryEvent ? "SMART-POND - Stok Minimum" : "Pengingat Kondisi Perangkat",
+          title: isInventoryEvent ? "SMART-POND - Pengingat Persediaan" : "Pengingat Kondisi Perangkat",
 
           body: event.reason.slice(0, 180),
 

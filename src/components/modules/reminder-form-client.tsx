@@ -735,7 +735,6 @@ export default function ReminderFormClient({
     });
     if (nextIndicator === "INVENTORY_STOCK" || nextIndicator.startsWith("INVENTORY_STOCK:")) {
       setActionMode("MANUAL");
-      setAssignedToId("");
       setFeederDeviceId("");
     }
   }
@@ -1053,8 +1052,8 @@ export default function ReminderFormClient({
       if (!Number.isInteger(iterationCount) || iterationCount < 1) {
         throw new Error("Jumlah iterasi minimal 1.");
       }
-      if (actionMode === "MANUAL" && !hasInventoryStockIndicator && !assignedToId) {
-        throw new Error("Pilih akun Pengelola Tambak yang akan menerima tugas dan notifikasi.");
+      if (actionMode === "MANUAL" && !assignedToId) {
+        throw new Error("Pilih akun Pengelola Tambak yang akan menjadi pelaksana tugas.");
       }
       if (actionMode === "AUTOMATIC" && !feederDeviceId) {
         throw new Error("Pilih perangkat Auto-Feeder yang akan menjalankan perintah throw.");
@@ -1099,7 +1098,7 @@ export default function ReminderFormClient({
         triggerType: "DEVICE_METRIC",
         pondId: hasPondScopedIndicator ? pondId : null,
         actionMode,
-        assignedToId: actionMode === "MANUAL" && !hasInventoryStockIndicator ? assignedToId : null,
+        assignedToId: actionMode === "MANUAL" ? assignedToId : null,
         feederDeviceId: actionMode === "MANUAL" ? null : feederDeviceId,
         instruction: instruction.trim(),
         plannedIterationCount: iterationCount,
@@ -1666,7 +1665,7 @@ export default function ReminderFormClient({
         <section className="space-y-3">
           <div className="grid gap-3 md:grid-cols-2">
             <label>
-              <span className={labelClass}>Pelaksana Tugas / Dikerjakan Oleh {!hasInventoryStockIndicator && <span className="text-red-500">*</span>}</span>
+              <span className={labelClass}>Pelaksana Tugas / Dikerjakan Oleh <span className="text-red-500">*</span></span>
               <SmartDropdown
                 value={hasInventoryStockIndicator ? "MANUAL" : actionMode}
                 onChange={(value) =>
@@ -1701,29 +1700,25 @@ export default function ReminderFormClient({
             </label>
           </div>
 
-          {actionMode === "MANUAL" && hasInventoryStockIndicator && (
-            <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-[11px] leading-relaxed text-blue-900">
-              Pemicu stok berlaku bersama untuk seluruh tambak. Ketika kondisi terpenuhi, notifikasi dikirim ke seluruh akun Pengelola Tambak.
-            </div>
-          )}
-
-          {actionMode === "MANUAL" && !hasInventoryStockIndicator && (
+          {actionMode === "MANUAL" && (
             <div className="rounded-lg border border-blue-200 bg-blue-50 p-3">
               <label className="block">
-                <span className={labelClass}>Akun Pengelola yang Ditugaskan <span className="text-red-500">*</span></span>
+                <span className={labelClass}>Pilih Pengelola Tambak yang Ditugaskan <span className="text-red-500">*</span></span>
                 <SmartDropdown
                   value={assignedToId}
                   onChange={setAssignedToId}
                   options={assignableUsers.map((user) => ({
                     value: user.id,
-                    label: `${user.name} (${user.email})`,
+                    label: `${user.name}`,
                   }))}
-                  placeholder="Pilih akun Pengelola Tambak"
+                  placeholder="Cari dan pilih akun Pengelola Tambak"
                   required
-                  ariaLabel="Akun Pengelola yang ditugaskan"
+                  ariaLabel="Pengelola Tambak yang ditugaskan"
                 />
                 <span className="mt-1 block text-[10px] leading-relaxed text-slate-600">
-                  Notifikasi pengingat akan dikirim ke akun Pengelola yang dipilih ketika kondisi pemicu terpenuhi.
+                  Tugas akan ditetapkan kepada Pengelola yang dipilih. {hasInventoryStockIndicator
+                    ? "Untuk pemicu stok, notifikasi tetap dikirim ke seluruh akun Pengelola karena stok berlaku bersama untuk seluruh tambak."
+                    : "Notifikasi pengingat akan dikirim kepada Pengelola yang dipilih ketika kondisi pemicu terpenuhi."}
                 </span>
               </label>
               {assignableUsers.length === 0 && (

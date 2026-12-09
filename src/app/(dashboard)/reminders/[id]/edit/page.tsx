@@ -100,19 +100,15 @@ export default async function EditReminderPage({ params }: PageProps) {
     minimumStock: item.minimumStock.toString(),
   }));
 
-  if (rule.triggerType === "INVENTORY_LOW") {
-    redirect("/reminders");
-  }
-
   if (rule.triggerType !== "DEVICE_METRIC") {
-    if (rule.triggerType === "WATER_QUALITY" || rule.triggerType === "MAINTENANCE_SCHEDULE") {
+    if (rule.triggerType === "WATER_QUALITY" || rule.triggerType === "MAINTENANCE_SCHEDULE" || rule.triggerType === "INVENTORY_LOW") {
       return (
         <LegacyReminderEditClient
           initialRule={{
             id: rule.id,
             name: rule.name,
             triggerType: rule.triggerType,
-            pondId: rule.pondId ?? "",
+            pondId: rule.pondId,
             pondName: rule.pond?.name ?? "",
             parameter: rule.parameter,
             instruction: rule.instruction ?? "",
@@ -135,10 +131,18 @@ export default async function EditReminderPage({ params }: PageProps) {
     redirect("/reminders");
   }
 
+  const hasPondScopedCondition = rule.conditionGroups.some((group) =>
+    group.conditions.some((condition) =>
+      condition.source === "WATER_QUALITY" || Boolean(condition.deviceId)
+    )
+  );
+  if (!rule.pondId && hasPondScopedCondition) redirect("/reminders");
+
   const initialRule: ReminderFormInitialRule = {
     id: rule.id,
     name: rule.name,
-    pondId: rule.pondId,
+    // Pemicu stok/waktu dapat berlaku untuk seluruh tambak tanpa pondId.
+    pondId: rule.pondId ?? "",
     instruction: rule.instruction ?? "",
     assignedToId: rule.assignedToId ?? "",
     actionMode: rule.actionMode === "BOTH" ? "BOTH" : rule.actionMode === "AUTOMATIC" ? "AUTOMATIC" : "MANUAL",

@@ -112,6 +112,11 @@ type ReminderRule = {
 
   actionMode: ActionMode;
   instruction: string | null;
+  assignedTo: {
+    id: string;
+    name: string;
+    email: string;
+  } | null;
   logicBetweenGroups: "AND" | "OR";
 
   feederDevice: {
@@ -381,13 +386,13 @@ function getTriggerSummary(rule: ReminderRule, inventoryItems: InventoryOption[]
         : condition.parameter
           ? getParameterLabel(condition.parameter)
           : condition.metricKey === "TIME_OF_DAY" ? "Jam" : condition.metricKey === "DAY_OF_WEEK" ? "Hari" : condition.metricKey === "HOPPER_REMAINING_PERCENT" ? "Persentase Sisa Pakan Feeder" : condition.metricKey;
-      const operator = inventoryItem ? "≤" : operators[condition.operator] ?? condition.operator;
-      const shownValue = inventoryItem ? inventoryItem.minimumStock : condition.value;
+      const operator = operators[condition.operator] ?? condition.operator;
+      const shownValue = condition.value;
       const unitSuffix = (inventoryItem?.unit || (condition.metricKey.startsWith("HOPPER_REMAINING") ? condition.unit : null))
         ? ` ${inventoryItem?.unit || condition.unit}`
         : "";
       return `${metric} ${operator} ${formatConditionValue(condition, shownValue)}${unitSuffix}` +
-        (condition.upperValue !== null && !inventoryItem ? ` – ${formatConditionValue(condition, condition.upperValue)}${unitSuffix}` : "");
+        (condition.upperValue !== null ? ` – ${formatConditionValue(condition, condition.upperValue)}${unitSuffix}` : "");
     });
     return conditionSummaries.join(group.logicOperator === "AND" ? " DAN " : " ATAU ");
   });
@@ -2410,7 +2415,11 @@ export default function RemindersClient({
                     Pelaksana Tugas / Dikerjakan Oleh
                   </p>
                   <p className="mt-1 text-sm font-medium">
-                    {selectedRule.actionMode === "AUTOMATIC" ? "Auto-Feeder (Otomatis)" : "Pengelola Tambak"}
+                    {selectedRule.actionMode === "AUTOMATIC"
+                      ? "Auto-Feeder (Otomatis)"
+                      : selectedRule.assignedTo
+                        ? `Pengelola Tambak — ${selectedRule.assignedTo.name}`
+                        : "Pengelola Tambak (seluruh akun)"}
                   </p>
                 </div>
 

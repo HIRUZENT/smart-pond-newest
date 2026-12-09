@@ -127,10 +127,12 @@ function validateConditionGroups(raw: unknown): { groups: ConditionGroupInput[];
         if (source !== "DEVICE_TELEMETRY") return { error: `${prefix}: sumber indikator tidak valid.` };
         if (metricKey.startsWith(INVENTORY_STOCK_PREFIX)) {
           const itemId = metricKey.slice(INVENTORY_STOCK_PREFIX.length);
-          if (!itemId || deviceId || operator !== "LTE" || upperValue !== null) {
-            return { error: `${prefix}: indikator stok minimum harus menggunakan barang aktif dan operator ≤.` };
+          const valueDecimals = String(rawCondition.value).split(".")[1]?.length ?? 0;
+          const upperDecimals = rawCondition.upperValue == null ? 0 : String(rawCondition.upperValue).split(".")[1]?.length ?? 0;
+          if (!itemId || deviceId || value < 0 || (upperValue !== null && upperValue < 0) || valueDecimals > 3 || upperDecimals > 3) {
+            return { error: `${prefix}: indikator stok harus memilih barang aktif, tidak terikat perangkat, dan menggunakan nilai stok nonnegatif maksimal tiga angka desimal.` };
           }
-          conditions.push({ source, parameter: null, deviceId: null, metricKey, operator: "LTE", value, upperValue: null, unit });
+          conditions.push({ source, parameter: null, deviceId: null, metricKey, operator, value, upperValue, unit });
         } else if (VIRTUAL_METRICS.includes(metricKey as (typeof VIRTUAL_METRICS)[number])) {
           if (deviceId) return { error: `${prefix}: indikator waktu/hari tidak boleh terikat ke perangkat.` };
           hasClockCondition = true;
@@ -180,19 +182,16 @@ async function hydrateInventoryStockConditions(groups: ConditionGroupInput[]): P
   const itemIds = [...new Set(conditions.map((condition) => condition.metricKey.slice(INVENTORY_STOCK_PREFIX.length)))];
   const items = await prisma.inventoryItem.findMany({
     where: { id: { in: itemIds }, isActive: true },
-    select: { id: true, minimumStock: true, unit: true },
+    select: { id: true, unit: true },
   });
-  if (items.length !== itemIds.length) return "Salah satu barang pemicu stok minimum tidak ditemukan atau tidak aktif.";
+  if (items.length !== itemIds.length) return "Salah satu barang pemicu stok tidak ditemukan atau tidak aktif.";
 
-  const inventoryRows = items as Array<{ id: string; minimumStock: unknown; unit: string }>;
-  const byId = new Map(inventoryRows.map((item) => [item.id, item]));
+  const byId = new Map(items.map((item) => [item.id, item]));
   for (const condition of conditions) {
     const itemId = condition.metricKey.slice(INVENTORY_STOCK_PREFIX.length);
     const item = byId.get(itemId);
-    if (!item) return "Barang pemicu stok minimum tidak ditemukan atau tidak aktif.";
-    condition.operator = "LTE";
-    condition.value = Number(item.minimumStock);
-    condition.upperValue = null;
+    if (!item) return "Barang pemicu stok tidak ditemukan atau tidak aktif.";
+    // Ambang dan operator berasal dari form. API hanya mengisi satuan master barang.
     condition.unit = item.unit;
   }
   return null;
@@ -268,7 +267,7 @@ export async function POST(request: NextRequest) {
 
   if (!name || name.length > 150) return apiError("Nama pengingat wajib diisi dan maksimal 150 karakter.");
   if (!["DEVICE_METRIC", "MAINTENANCE_SCHEDULE", "WATER_QUALITY"].includes(String(triggerType))) {
-    return apiError("Jenis pemicu pengingat tidak valid. Stok minimum sekarang ditambahkan melalui Konfigurasi Trigger.");
+    return apiError("Jenis pemicu pengingat tidak valid. Indikator Stok sekarang ditambahkan melalui Konfigurasi Trigger.");
   }
   if (!instruction) return apiError("Instruksi tindakan wajib diisi.");
   if (triggerType !== "DEVICE_METRIC" && !pondId) return apiError("Kolam sasaran wajib dipilih.");
@@ -280,8 +279,8 @@ export async function POST(request: NextRequest) {
 
   const rawHasInventoryStockCondition = triggerType === "DEVICE_METRIC" && hasInventoryStockInRawGroups(body.conditionGroups);
 
-  if ((actionMode === "MANUAL" || actionMode === "BOTH") && !rawHasInventoryStockCondition) {
-    if (!assignedToId) return apiError("Pengguna yang ditugaskan wajib dipilih untuk tindakan manual.");
+  if (actionMode === "MANUAL" || actionMode === "BOTH") {
+    if (!assignedToId) return apiError("Pengelola Tambak yang ditugaskan wajib dipilih untuk tindakan manual.");
     const assignee = await prisma.user.findFirst({
       where: { id: assignedToId, role: "PENGELOLA", isActive: true },
       select: { id: true },
@@ -291,7 +290,7 @@ export async function POST(request: NextRequest) {
 
   let feederDeviceId: string | null = null;
   if (actionMode === "AUTOMATIC" || actionMode === "BOTH") {
-    if (rawHasInventoryStockCondition) return apiError("Pemicu stok minimum hanya dapat menggunakan pelaksana Pengelola Tambak.");
+    if (rawHasInventoryStockCondition) return apiError("Pemicu stok hanya dapat menggunakan pelaksana Pengelola Tambak.");
     if (!pondId) return apiError("Kolam sasaran wajib dipilih untuk tindakan Auto-Feeder.");
     feederDeviceId = typeof body.feederDeviceId === "string" ? body.feederDeviceId : null;
     if (!feederDeviceId) return apiError("Perangkat Auto-Feeder wajib dipilih.");
@@ -349,7 +348,7 @@ export async function POST(request: NextRequest) {
     if (inventoryHydrationError) return apiError(inventoryHydrationError, 404);
     const hasInventoryCondition = hasInventoryStockCondition(conditionGroups);
     if (hasInventoryCondition && actionMode !== "MANUAL") {
-      return apiError("Pemicu stok minimum hanya dapat menggunakan pelaksana Pengelola Tambak.");
+      return apiError("Pemicu stok hanya dapat menggunakan pelaksana Pengelola Tambak.");
     }
     if (hasPondScopedCondition(conditionGroups) && !pondId) {
       return apiError("Kolam sasaran wajib dipilih untuk indikator sensor atau feeder.");
@@ -469,7 +468,7 @@ export async function POST(request: NextRequest) {
             triggerItemId: null,
             actionMode,
             instruction,
-            assignedToId: hasInventoryStockCondition(conditionGroups) ? null : (actionMode === "MANUAL" || actionMode === "BOTH" ? assignedToId : null),
+            assignedToId: actionMode === "MANUAL" || actionMode === "BOTH" ? assignedToId : null,
             plannedIterationCount,
             feederDeviceId: actionMode === "MANUAL" ? null : feederDeviceId,
             maintenanceTask: triggerType === "MAINTENANCE_SCHEDULE" ? (typeof body.maintenanceTask === "string" && body.maintenanceTask.trim() ? body.maintenanceTask.trim() : name) : null,

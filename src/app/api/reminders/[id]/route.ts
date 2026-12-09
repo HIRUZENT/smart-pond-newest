@@ -154,10 +154,12 @@ function validateConditionGroups(
         return { error: `${prefix}: sumber indikator tidak valid.` };
       } else if (metricKey.startsWith(INVENTORY_STOCK_PREFIX)) {
         const itemId = metricKey.slice(INVENTORY_STOCK_PREFIX.length);
-        if (!itemId || deviceId || operator !== "LTE" || upperValue !== null) {
-          return { error: `${prefix}: indikator stok minimum harus menggunakan barang aktif dan operator ≤.` };
+        const valueDecimals = String(rawCondition.value).split(".")[1]?.length ?? 0;
+        const upperDecimals = rawCondition.upperValue == null ? 0 : String(rawCondition.upperValue).split(".")[1]?.length ?? 0;
+        if (!itemId || deviceId || value < 0 || (upperValue !== null && upperValue < 0) || valueDecimals > 3 || upperDecimals > 3) {
+          return { error: `${prefix}: indikator stok harus memilih barang aktif, tidak terikat perangkat, dan menggunakan nilai stok nonnegatif maksimal tiga angka desimal.` };
         }
-        conditions.push({ source, parameter: null, deviceId: null, metricKey, operator: "LTE", value, upperValue: null, unit });
+        conditions.push({ source, parameter: null, deviceId: null, metricKey, operator, value, upperValue, unit });
       } else if (VIRTUAL_METRICS.includes(metricKey as (typeof VIRTUAL_METRICS)[number])) {
         if (deviceId) return { error: `${prefix}: indikator waktu/hari tidak boleh terikat ke perangkat.` };
         hasClockCondition = true;
@@ -231,18 +233,16 @@ async function hydrateInventoryStockConditions(groups: ConditionGroupInput[]): P
   const itemIds = [...new Set(conditions.map((condition) => condition.metricKey.slice(INVENTORY_STOCK_PREFIX.length)))];
   const items = await prisma.inventoryItem.findMany({
     where: { id: { in: itemIds }, isActive: true },
-    select: { id: true, minimumStock: true, unit: true },
+    select: { id: true, unit: true },
   });
-  if (items.length !== itemIds.length) return "Salah satu barang pemicu stok minimum tidak ditemukan atau tidak aktif.";
+  if (items.length !== itemIds.length) return "Salah satu barang pemicu stok tidak ditemukan atau tidak aktif.";
 
-  const inventoryRows = items as Array<{ id: string; minimumStock: unknown; unit: string }>;
-  const byId = new Map(inventoryRows.map((item) => [item.id, item]));
+  const byId = new Map(items.map((item) => [item.id, item]));
   for (const condition of conditions) {
-    const item = byId.get(condition.metricKey.slice(INVENTORY_STOCK_PREFIX.length));
-    if (!item) return "Barang pemicu stok minimum tidak ditemukan atau tidak aktif.";
-    condition.operator = "LTE";
-    condition.value = Number(item.minimumStock);
-    condition.upperValue = null;
+    const itemId = condition.metricKey.slice(INVENTORY_STOCK_PREFIX.length);
+    const item = byId.get(itemId);
+    if (!item) return "Barang pemicu stok tidak ditemukan atau tidak aktif.";
+    // Ambang dan operator berasal dari form. API hanya mengisi satuan master barang.
     condition.unit = item.unit;
   }
   return null;
@@ -552,10 +552,10 @@ export async function PUT(
 
   const rawHasInventoryStockCondition = hasInventoryStockInRawGroups(body.conditionGroups);
   if (rawHasInventoryStockCondition && actionMode !== "MANUAL") {
-    return apiError("Pemicu stok minimum hanya dapat menggunakan pelaksana Pengelola Tambak.");
+    return apiError("Pemicu stok hanya dapat menggunakan pelaksana Pengelola Tambak.");
   }
-  if ((actionMode === "MANUAL" || actionMode === "BOTH") && !rawHasInventoryStockCondition) {
-    if (!assignedToId) return apiError("Pengguna yang ditugaskan wajib dipilih.");
+  if (actionMode === "MANUAL" || actionMode === "BOTH") {
+    if (!assignedToId) return apiError("Pengelola Tambak yang ditugaskan wajib dipilih.");
     const assignee = await prisma.user.findFirst({
       where: {
         id: assignedToId,
@@ -600,7 +600,7 @@ export async function PUT(
   if (inventoryHydrationError) return apiError(inventoryHydrationError, 404);
   const hasInventoryCondition = hasInventoryStockCondition(conditionGroups);
   if (hasInventoryCondition && actionMode !== "MANUAL") {
-    return apiError("Pemicu stok minimum hanya dapat menggunakan pelaksana Pengelola Tambak.");
+    return apiError("Pemicu stok hanya dapat menggunakan pelaksana Pengelola Tambak.");
   }
   if (hasPondScopedCondition(conditionGroups) && !pondId) {
     return apiError("Kolam sasaran wajib dipilih untuk indikator sensor atau feeder.");
@@ -718,7 +718,7 @@ export async function PUT(
           pondId,
           actionMode,
           instruction,
-          assignedToId: hasInventoryCondition ? null : (actionMode === "MANUAL" || actionMode === "BOTH" ? assignedToId : null),
+          assignedToId: actionMode === "MANUAL" || actionMode === "BOTH" ? assignedToId : null,
           plannedIterationCount,
           feederDeviceId: actionMode === "MANUAL" ? null : feederDeviceId,
           // Clear legacy schedule fields after migration; the new scheduler
