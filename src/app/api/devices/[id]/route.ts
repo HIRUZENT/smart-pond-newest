@@ -19,10 +19,6 @@ export async function PATCH(request: NextRequest, { params }: Ctx) {
   if (!existing) return apiError("Perangkat tidak ditemukan.", 404);
   if (isDeviceArchived(existing.metadata)) return apiError("Perangkat sudah dihapus dari daftar aktif.", 410);
 
-  const dose = body?.feederDoseGramsPerThrow === "" || body?.feederDoseGramsPerThrow == null
-    ? null : Number(body.feederDoseGramsPerThrow);
-  if (dose !== null && (!Number.isFinite(dose) || dose <= 0)) return apiError("Takaran feeder harus lebih besar dari nol.");
-
   try {
     const data = await prisma.$transaction(async (tx) => {
       const updated = await tx.device.update({
@@ -37,7 +33,6 @@ export async function PATCH(request: NextRequest, { params }: Ctx) {
           ...(body.tokenId !== undefined ? { tokenId: String(body.tokenId).trim() || null } : {}),
           ...(body.isActive === true || body.isActive === "true" ? { isActive: true } : {}),
           ...(body.isActive === false || body.isActive === "false" ? { isActive: false } : {}),
-          ...(body.feederDoseGramsPerThrow !== undefined ? { feederDoseGramsPerThrow: dose } : {}),
         },
       });
       await tx.auditLog.create({

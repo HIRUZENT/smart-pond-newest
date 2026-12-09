@@ -19,6 +19,7 @@ type ReminderReadingContext =
     source: "WATER_QUALITY";
     id: string;
     pondId: string;
+    deviceId: string | null;
     parameter: WaterParameter;
     value: number;
     unit: string;
@@ -134,7 +135,8 @@ async function getLatestConditionReading(
     if (
       condition.source === "WATER_QUALITY" &&
       incomingReading.source === "WATER_QUALITY" &&
-      incomingReading.parameter === condition.parameter
+      incomingReading.parameter === condition.parameter &&
+      (!condition.deviceId || incomingReading.deviceId === condition.deviceId)
     ) {
       return {
         id: incomingReading.id,
@@ -169,6 +171,7 @@ async function getLatestConditionReading(
         where: {
           pondId,
           parameter: condition.parameter,
+          ...(condition.deviceId ? { deviceId: condition.deviceId } : {}),
         },
 
         orderBy: [
@@ -272,7 +275,8 @@ function matchesIncomingReading(
   if (condition.source === "WATER_QUALITY") {
     return (
       reading.source === "WATER_QUALITY" &&
-      reading.parameter === condition.parameter
+      reading.parameter === condition.parameter &&
+      (!condition.deviceId || reading.deviceId === condition.deviceId)
     );
   }
 
@@ -397,14 +401,6 @@ async function evaluateDeviceMetricRules(
           id: true,
           deviceCode: true,
           name: true,
-          feederDoseGramsPerThrow: true,
-        },
-      },
-      feedItem: {
-        select: {
-          id: true,
-          name: true,
-          unit: true,
         },
       },
 
@@ -461,7 +457,6 @@ async function evaluateDeviceMetricRules(
     const evaluatedGroups: Array<{
       label: string | null;
       logicOperator: string;
-      logicToNext: string;
       matched: boolean;
       conditions: EvaluatedCondition[];
     }> = [];
@@ -496,7 +491,7 @@ async function evaluateDeviceMetricRules(
           label:
             condition.source === "WATER_QUALITY"
               ? condition.parameter === "PH" ? "pH Air" : condition.parameter === "TEMPERATURE" ? "Suhu Air" : "TDS"
-              : condition.metricKey === "TIME_OF_DAY" || condition.metricKey.startsWith("SCHEDULE_") ? "Jam" : condition.metricKey === "DAY_OF_WEEK" ? "Hari" : condition.metricKey === "HOPPER_REMAINING_PERCENT" ? "Persentase Sisa Pakan Feeder" : condition.metricKey === "HOPPER_REMAINING_KG" ? "Jumlah Sisa Pakan Feeder (Legacy)" : condition.metricKey,
+              : condition.metricKey === "TIME_OF_DAY" || condition.metricKey.startsWith("SCHEDULE_") ? "Jam" : condition.metricKey === "DAY_OF_WEEK" ? "Hari" : condition.metricKey === "HOPPER_REMAINING_PERCENT" ? "Persentase Sisa Pakan Feeder" : condition.metricKey,
 
           source: condition.source,
 
@@ -531,7 +526,6 @@ async function evaluateDeviceMetricRules(
       evaluatedGroups.push({
         label: group.label,
         logicOperator: group.logicOperator,
-        logicToNext: group.logicToNext ?? rule.logicBetweenGroups,
         matched: groupMatched,
         conditions: evaluatedConditions,
       });
@@ -541,20 +535,14 @@ async function evaluateDeviceMetricRules(
       continue;
     }
 
-    // Connectors belong to the group before each separator. Evaluate AND
-    // before OR, so A AND B OR C means (A AND B) OR C.
-    let currentAndTerm = evaluatedGroups[0].matched;
-    let completedOrTerms = false;
-    for (let index = 0; index < evaluatedGroups.length - 1; index += 1) {
-      const nextMatched = evaluatedGroups[index + 1].matched;
-      if (evaluatedGroups[index].logicToNext === "OR") {
-        completedOrTerms = completedOrTerms || currentAndTerm;
-        currentAndTerm = nextMatched;
-      } else {
-        currentAndTerm = currentAndTerm && nextMatched;
-      }
-    }
-    const ruleMatched = completedOrTerms || currentAndTerm;
+    const ruleMatched =
+      rule.logicBetweenGroups === "OR"
+        ? evaluatedGroups.some(
+          (group) => group.matched
+        )
+        : evaluatedGroups.every(
+          (group) => group.matched
+        );
 
     if (!ruleMatched) {
       console.info("REMINDER_RULE_NOT_MATCHED", {
@@ -566,7 +554,6 @@ async function evaluateDeviceMetricRules(
         evaluatedGroups: evaluatedGroups.map((group) => ({
           groupLabel: group.label,
           logicOperator: group.logicOperator,
-          logicToNext: group.logicToNext,
           matched: group.matched,
           conditions: group.conditions.map((condition) => ({
             label: condition.label,
@@ -600,6 +587,7 @@ async function evaluateDeviceMetricRules(
 
     const triggerConditionSnapshot = {
       logicBetweenGroups: rule.logicBetweenGroups,
+
       groups: evaluatedGroups,
     } as Prisma.InputJsonValue;
 
@@ -661,11 +649,6 @@ async function evaluateDeviceMetricRules(
           feederDeviceIdSnapshot: rule.feederDevice?.id ?? null,
           feederDeviceCodeSnapshot: rule.feederDevice?.deviceCode ?? null,
           feederDeviceNameSnapshot: rule.feederDevice?.name ?? null,
-          feedItemIdSnapshot: rule.feedItem?.id ?? null,
-          feedItemNameSnapshot: rule.feedItem?.name ?? null,
-          feedItemUnitSnapshot: rule.feedItem?.unit ?? null,
-          throwCountSnapshot: rule.throwCount,
-          doseGramsSnapshot: rule.feederDevice?.feederDoseGramsPerThrow ?? null,
 
           reason,
 
@@ -781,6 +764,7 @@ export async function evaluateReminderRuleAgainstLatestReadings(
           where: {
             pondId: rule.pondId,
             parameter: condition.parameter,
+            ...(condition.deviceId ? { deviceId: condition.deviceId } : {}),
           },
           orderBy: [
             { measuredAt: "desc" },
@@ -793,6 +777,7 @@ export async function evaluateReminderRuleAgainstLatestReadings(
             source: "WATER_QUALITY",
             id: latest.id,
             pondId: rule.pondId,
+            deviceId: latest.deviceId,
             parameter: latest.parameter,
             value: Number(latest.value),
             unit: latest.unit,
@@ -915,10 +900,7 @@ async function evaluateLegacyWaterQualityRules(
         select: { name: true },
       },
       feederDevice: {
-        select: { id: true, deviceCode: true, name: true, feederDoseGramsPerThrow: true },
-      },
-      feedItem: {
-        select: { id: true, name: true, unit: true },
+        select: { id: true, deviceCode: true, name: true },
       },
     },
   });

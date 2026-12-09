@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { notifyApp } from "@/lib/app-toast";
 import {
     ArrowLeft,
     Check,
@@ -361,44 +362,44 @@ export default function ReminderCreateForm({
 
     const validateForm = () => {
         if (!title.trim()) {
-            alert("Nama Jadwal / Pengingat wajib diisi.");
+            notifyApp({ type: "warning", title: "Data belum lengkap", message: "Nama Jadwal / Pengingat wajib diisi." });
             return false;
         }
 
         if (!pondId) {
-            alert("Kolam wajib dipilih.");
+            notifyApp({ type: "warning", title: "Data belum lengkap", message: "Kolam wajib dipilih." });
             return false;
         }
 
         if (!notes.trim()) {
-            alert("Catatan / Instruksi Prosedur Standar wajib diisi.");
+            notifyApp({ type: "warning", title: "Data belum lengkap", message: "Catatan / Instruksi Prosedur Standar wajib diisi." });
             return false;
         }
 
         if (!iterationCount || Number(iterationCount) <= 0) {
-            alert("Jumlah iterasi pelaksanaan harus lebih dari 0.");
+            notifyApp({ type: "warning", title: "Data belum valid", message: "Jumlah iterasi pelaksanaan harus lebih dari 0." });
             return false;
         }
 
         for (const group of conditionGroups) {
             if (!group.conditions.length) {
-                alert(`${group.label} minimal memiliki satu indikator.`);
+                notifyApp({ type: "warning", title: "Konfigurasi trigger belum lengkap", message: `${group.label} minimal memiliki satu indikator.` });
                 return false;
             }
 
             for (const condition of group.conditions) {
                 if (!condition.operator) {
-                    alert("Operator kondisi wajib diisi.");
+                    notifyApp({ type: "warning", title: "Data belum lengkap", message: "Operator kondisi wajib diisi." });
                     return false;
                 }
 
                 if (!condition.thresholdValue || Number.isNaN(Number(condition.thresholdValue))) {
-                    alert("Nilai ambang batas wajib berupa angka.");
+                    notifyApp({ type: "warning", title: "Data belum valid", message: "Nilai ambang batas wajib berupa angka." });
                     return false;
                 }
 
                 if (condition.source === "DEVICE_METRIC" && !condition.deviceId) {
-                    alert("Perangkat feeder wajib dipilih untuk indikator berbasis perangkat.");
+                    notifyApp({ type: "warning", title: "Data belum lengkap", message: "Perangkat feeder wajib dipilih untuk indikator berbasis perangkat." });
                     return false;
                 }
             }
@@ -406,12 +407,12 @@ export default function ReminderCreateForm({
 
         for (const line of inventoryLines) {
             if (!line.inventoryItemId) {
-                alert("Nama barang wajib dipilih.");
+                notifyApp({ type: "warning", title: "Data belum lengkap", message: "Nama barang wajib dipilih." });
                 return false;
             }
 
             if (!line.quantity || Number(line.quantity) <= 0) {
-                alert("Jumlah barang harus lebih dari 0.");
+                notifyApp({ type: "warning", title: "Data belum valid", message: "Jumlah barang harus lebih dari 0." });
                 return false;
             }
         }
@@ -479,7 +480,7 @@ export default function ReminderCreateForm({
         } catch (error) {
             const message =
                 error instanceof Error ? error.message : "Terjadi kesalahan.";
-            alert(message);
+            notifyApp({ type: "error", title: "Pengingat gagal disimpan", message });
         } finally {
             setSubmitting(false);
         }

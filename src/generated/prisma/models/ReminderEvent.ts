@@ -32,8 +32,6 @@ export type ReminderEventAvgAggregateOutputType = {
   maximumValueSnapshot: runtime.Decimal | null
   inventoryStockSnapshot: runtime.Decimal | null
   inventoryMinimumSnapshot: runtime.Decimal | null
-  throwCountSnapshot: number | null
-  doseGramsSnapshot: runtime.Decimal | null
 }
 
 export type ReminderEventSumAggregateOutputType = {
@@ -42,8 +40,6 @@ export type ReminderEventSumAggregateOutputType = {
   maximumValueSnapshot: runtime.Decimal | null
   inventoryStockSnapshot: runtime.Decimal | null
   inventoryMinimumSnapshot: runtime.Decimal | null
-  throwCountSnapshot: number | null
-  doseGramsSnapshot: runtime.Decimal | null
 }
 
 export type ReminderEventMinAggregateOutputType = {
@@ -70,11 +66,6 @@ export type ReminderEventMinAggregateOutputType = {
   feederDeviceIdSnapshot: string | null
   feederDeviceCodeSnapshot: string | null
   feederDeviceNameSnapshot: string | null
-  feedItemIdSnapshot: string | null
-  feedItemNameSnapshot: string | null
-  feedItemUnitSnapshot: string | null
-  throwCountSnapshot: number | null
-  doseGramsSnapshot: runtime.Decimal | null
   reason: string | null
   occurredAt: Date | null
   createdAt: Date | null
@@ -104,11 +95,6 @@ export type ReminderEventMaxAggregateOutputType = {
   feederDeviceIdSnapshot: string | null
   feederDeviceCodeSnapshot: string | null
   feederDeviceNameSnapshot: string | null
-  feedItemIdSnapshot: string | null
-  feedItemNameSnapshot: string | null
-  feedItemUnitSnapshot: string | null
-  throwCountSnapshot: number | null
-  doseGramsSnapshot: runtime.Decimal | null
   reason: string | null
   occurredAt: Date | null
   createdAt: Date | null
@@ -139,11 +125,6 @@ export type ReminderEventCountAggregateOutputType = {
   feederDeviceIdSnapshot: number
   feederDeviceCodeSnapshot: number
   feederDeviceNameSnapshot: number
-  feedItemIdSnapshot: number
-  feedItemNameSnapshot: number
-  feedItemUnitSnapshot: number
-  throwCountSnapshot: number
-  doseGramsSnapshot: number
   reason: number
   occurredAt: number
   createdAt: number
@@ -157,8 +138,6 @@ export type ReminderEventAvgAggregateInputType = {
   maximumValueSnapshot?: true
   inventoryStockSnapshot?: true
   inventoryMinimumSnapshot?: true
-  throwCountSnapshot?: true
-  doseGramsSnapshot?: true
 }
 
 export type ReminderEventSumAggregateInputType = {
@@ -167,8 +146,6 @@ export type ReminderEventSumAggregateInputType = {
   maximumValueSnapshot?: true
   inventoryStockSnapshot?: true
   inventoryMinimumSnapshot?: true
-  throwCountSnapshot?: true
-  doseGramsSnapshot?: true
 }
 
 export type ReminderEventMinAggregateInputType = {
@@ -195,11 +172,6 @@ export type ReminderEventMinAggregateInputType = {
   feederDeviceIdSnapshot?: true
   feederDeviceCodeSnapshot?: true
   feederDeviceNameSnapshot?: true
-  feedItemIdSnapshot?: true
-  feedItemNameSnapshot?: true
-  feedItemUnitSnapshot?: true
-  throwCountSnapshot?: true
-  doseGramsSnapshot?: true
   reason?: true
   occurredAt?: true
   createdAt?: true
@@ -229,11 +201,6 @@ export type ReminderEventMaxAggregateInputType = {
   feederDeviceIdSnapshot?: true
   feederDeviceCodeSnapshot?: true
   feederDeviceNameSnapshot?: true
-  feedItemIdSnapshot?: true
-  feedItemNameSnapshot?: true
-  feedItemUnitSnapshot?: true
-  throwCountSnapshot?: true
-  doseGramsSnapshot?: true
   reason?: true
   occurredAt?: true
   createdAt?: true
@@ -264,11 +231,6 @@ export type ReminderEventCountAggregateInputType = {
   feederDeviceIdSnapshot?: true
   feederDeviceCodeSnapshot?: true
   feederDeviceNameSnapshot?: true
-  feedItemIdSnapshot?: true
-  feedItemNameSnapshot?: true
-  feedItemUnitSnapshot?: true
-  throwCountSnapshot?: true
-  doseGramsSnapshot?: true
   reason?: true
   occurredAt?: true
   createdAt?: true
@@ -386,11 +348,6 @@ export type ReminderEventGroupByOutputType = {
   feederDeviceIdSnapshot: string | null
   feederDeviceCodeSnapshot: string | null
   feederDeviceNameSnapshot: string | null
-  feedItemIdSnapshot: string | null
-  feedItemNameSnapshot: string | null
-  feedItemUnitSnapshot: string | null
-  throwCountSnapshot: number | null
-  doseGramsSnapshot: runtime.Decimal | null
   reason: string
   occurredAt: Date
   createdAt: Date
@@ -444,11 +401,6 @@ export type ReminderEventWhereInput = {
   feederDeviceIdSnapshot?: Prisma.StringNullableFilter<"ReminderEvent"> | string | null
   feederDeviceCodeSnapshot?: Prisma.StringNullableFilter<"ReminderEvent"> | string | null
   feederDeviceNameSnapshot?: Prisma.StringNullableFilter<"ReminderEvent"> | string | null
-  feedItemIdSnapshot?: Prisma.StringNullableFilter<"ReminderEvent"> | string | null
-  feedItemNameSnapshot?: Prisma.StringNullableFilter<"ReminderEvent"> | string | null
-  feedItemUnitSnapshot?: Prisma.StringNullableFilter<"ReminderEvent"> | string | null
-  throwCountSnapshot?: Prisma.IntNullableFilter<"ReminderEvent"> | number | null
-  doseGramsSnapshot?: Prisma.DecimalNullableFilter<"ReminderEvent"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason?: Prisma.StringFilter<"ReminderEvent"> | string
   occurredAt?: Prisma.DateTimeFilter<"ReminderEvent"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"ReminderEvent"> | Date | string
@@ -487,11 +439,6 @@ export type ReminderEventOrderByWithRelationInput = {
   feederDeviceIdSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
   feederDeviceCodeSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
   feederDeviceNameSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
-  feedItemIdSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
-  feedItemNameSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
-  feedItemUnitSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
-  throwCountSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
-  doseGramsSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
   reason?: Prisma.SortOrder
   occurredAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -534,11 +481,6 @@ export type ReminderEventWhereUniqueInput = Prisma.AtLeast<{
   feederDeviceIdSnapshot?: Prisma.StringNullableFilter<"ReminderEvent"> | string | null
   feederDeviceCodeSnapshot?: Prisma.StringNullableFilter<"ReminderEvent"> | string | null
   feederDeviceNameSnapshot?: Prisma.StringNullableFilter<"ReminderEvent"> | string | null
-  feedItemIdSnapshot?: Prisma.StringNullableFilter<"ReminderEvent"> | string | null
-  feedItemNameSnapshot?: Prisma.StringNullableFilter<"ReminderEvent"> | string | null
-  feedItemUnitSnapshot?: Prisma.StringNullableFilter<"ReminderEvent"> | string | null
-  throwCountSnapshot?: Prisma.IntNullableFilter<"ReminderEvent"> | number | null
-  doseGramsSnapshot?: Prisma.DecimalNullableFilter<"ReminderEvent"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason?: Prisma.StringFilter<"ReminderEvent"> | string
   occurredAt?: Prisma.DateTimeFilter<"ReminderEvent"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"ReminderEvent"> | Date | string
@@ -577,11 +519,6 @@ export type ReminderEventOrderByWithAggregationInput = {
   feederDeviceIdSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
   feederDeviceCodeSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
   feederDeviceNameSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
-  feedItemIdSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
-  feedItemNameSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
-  feedItemUnitSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
-  throwCountSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
-  doseGramsSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
   reason?: Prisma.SortOrder
   occurredAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -620,11 +557,6 @@ export type ReminderEventScalarWhereWithAggregatesInput = {
   feederDeviceIdSnapshot?: Prisma.StringNullableWithAggregatesFilter<"ReminderEvent"> | string | null
   feederDeviceCodeSnapshot?: Prisma.StringNullableWithAggregatesFilter<"ReminderEvent"> | string | null
   feederDeviceNameSnapshot?: Prisma.StringNullableWithAggregatesFilter<"ReminderEvent"> | string | null
-  feedItemIdSnapshot?: Prisma.StringNullableWithAggregatesFilter<"ReminderEvent"> | string | null
-  feedItemNameSnapshot?: Prisma.StringNullableWithAggregatesFilter<"ReminderEvent"> | string | null
-  feedItemUnitSnapshot?: Prisma.StringNullableWithAggregatesFilter<"ReminderEvent"> | string | null
-  throwCountSnapshot?: Prisma.IntNullableWithAggregatesFilter<"ReminderEvent"> | number | null
-  doseGramsSnapshot?: Prisma.DecimalNullableWithAggregatesFilter<"ReminderEvent"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason?: Prisma.StringWithAggregatesFilter<"ReminderEvent"> | string
   occurredAt?: Prisma.DateTimeWithAggregatesFilter<"ReminderEvent"> | Date | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ReminderEvent"> | Date | string
@@ -650,11 +582,6 @@ export type ReminderEventCreateInput = {
   feederDeviceIdSnapshot?: string | null
   feederDeviceCodeSnapshot?: string | null
   feederDeviceNameSnapshot?: string | null
-  feedItemIdSnapshot?: string | null
-  feedItemNameSnapshot?: string | null
-  feedItemUnitSnapshot?: string | null
-  throwCountSnapshot?: number | null
-  doseGramsSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason: string
   occurredAt: Date | string
   createdAt?: Date | string
@@ -693,11 +620,6 @@ export type ReminderEventUncheckedCreateInput = {
   feederDeviceIdSnapshot?: string | null
   feederDeviceCodeSnapshot?: string | null
   feederDeviceNameSnapshot?: string | null
-  feedItemIdSnapshot?: string | null
-  feedItemNameSnapshot?: string | null
-  feedItemUnitSnapshot?: string | null
-  throwCountSnapshot?: number | null
-  doseGramsSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason: string
   occurredAt: Date | string
   createdAt?: Date | string
@@ -726,11 +648,6 @@ export type ReminderEventUpdateInput = {
   feederDeviceIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceCodeSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemUnitSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  throwCountSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  doseGramsSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -769,11 +686,6 @@ export type ReminderEventUncheckedUpdateInput = {
   feederDeviceIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceCodeSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemUnitSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  throwCountSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  doseGramsSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -807,11 +719,6 @@ export type ReminderEventCreateManyInput = {
   feederDeviceIdSnapshot?: string | null
   feederDeviceCodeSnapshot?: string | null
   feederDeviceNameSnapshot?: string | null
-  feedItemIdSnapshot?: string | null
-  feedItemNameSnapshot?: string | null
-  feedItemUnitSnapshot?: string | null
-  throwCountSnapshot?: number | null
-  doseGramsSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason: string
   occurredAt: Date | string
   createdAt?: Date | string
@@ -837,11 +744,6 @@ export type ReminderEventUpdateManyMutationInput = {
   feederDeviceIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceCodeSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemUnitSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  throwCountSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  doseGramsSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -872,11 +774,6 @@ export type ReminderEventUncheckedUpdateManyInput = {
   feederDeviceIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceCodeSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemUnitSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  throwCountSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  doseGramsSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -923,11 +820,6 @@ export type ReminderEventCountOrderByAggregateInput = {
   feederDeviceIdSnapshot?: Prisma.SortOrder
   feederDeviceCodeSnapshot?: Prisma.SortOrder
   feederDeviceNameSnapshot?: Prisma.SortOrder
-  feedItemIdSnapshot?: Prisma.SortOrder
-  feedItemNameSnapshot?: Prisma.SortOrder
-  feedItemUnitSnapshot?: Prisma.SortOrder
-  throwCountSnapshot?: Prisma.SortOrder
-  doseGramsSnapshot?: Prisma.SortOrder
   reason?: Prisma.SortOrder
   occurredAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -939,8 +831,6 @@ export type ReminderEventAvgOrderByAggregateInput = {
   maximumValueSnapshot?: Prisma.SortOrder
   inventoryStockSnapshot?: Prisma.SortOrder
   inventoryMinimumSnapshot?: Prisma.SortOrder
-  throwCountSnapshot?: Prisma.SortOrder
-  doseGramsSnapshot?: Prisma.SortOrder
 }
 
 export type ReminderEventMaxOrderByAggregateInput = {
@@ -967,11 +857,6 @@ export type ReminderEventMaxOrderByAggregateInput = {
   feederDeviceIdSnapshot?: Prisma.SortOrder
   feederDeviceCodeSnapshot?: Prisma.SortOrder
   feederDeviceNameSnapshot?: Prisma.SortOrder
-  feedItemIdSnapshot?: Prisma.SortOrder
-  feedItemNameSnapshot?: Prisma.SortOrder
-  feedItemUnitSnapshot?: Prisma.SortOrder
-  throwCountSnapshot?: Prisma.SortOrder
-  doseGramsSnapshot?: Prisma.SortOrder
   reason?: Prisma.SortOrder
   occurredAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -1001,11 +886,6 @@ export type ReminderEventMinOrderByAggregateInput = {
   feederDeviceIdSnapshot?: Prisma.SortOrder
   feederDeviceCodeSnapshot?: Prisma.SortOrder
   feederDeviceNameSnapshot?: Prisma.SortOrder
-  feedItemIdSnapshot?: Prisma.SortOrder
-  feedItemNameSnapshot?: Prisma.SortOrder
-  feedItemUnitSnapshot?: Prisma.SortOrder
-  throwCountSnapshot?: Prisma.SortOrder
-  doseGramsSnapshot?: Prisma.SortOrder
   reason?: Prisma.SortOrder
   occurredAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -1017,8 +897,6 @@ export type ReminderEventSumOrderByAggregateInput = {
   maximumValueSnapshot?: Prisma.SortOrder
   inventoryStockSnapshot?: Prisma.SortOrder
   inventoryMinimumSnapshot?: Prisma.SortOrder
-  throwCountSnapshot?: Prisma.SortOrder
-  doseGramsSnapshot?: Prisma.SortOrder
 }
 
 export type ReminderEventScalarRelationFilter = {
@@ -1307,11 +1185,6 @@ export type ReminderEventCreateWithoutPondInput = {
   feederDeviceIdSnapshot?: string | null
   feederDeviceCodeSnapshot?: string | null
   feederDeviceNameSnapshot?: string | null
-  feedItemIdSnapshot?: string | null
-  feedItemNameSnapshot?: string | null
-  feedItemUnitSnapshot?: string | null
-  throwCountSnapshot?: number | null
-  doseGramsSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason: string
   occurredAt: Date | string
   createdAt?: Date | string
@@ -1348,11 +1221,6 @@ export type ReminderEventUncheckedCreateWithoutPondInput = {
   feederDeviceIdSnapshot?: string | null
   feederDeviceCodeSnapshot?: string | null
   feederDeviceNameSnapshot?: string | null
-  feedItemIdSnapshot?: string | null
-  feedItemNameSnapshot?: string | null
-  feedItemUnitSnapshot?: string | null
-  throwCountSnapshot?: number | null
-  doseGramsSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason: string
   occurredAt: Date | string
   createdAt?: Date | string
@@ -1415,11 +1283,6 @@ export type ReminderEventScalarWhereInput = {
   feederDeviceIdSnapshot?: Prisma.StringNullableFilter<"ReminderEvent"> | string | null
   feederDeviceCodeSnapshot?: Prisma.StringNullableFilter<"ReminderEvent"> | string | null
   feederDeviceNameSnapshot?: Prisma.StringNullableFilter<"ReminderEvent"> | string | null
-  feedItemIdSnapshot?: Prisma.StringNullableFilter<"ReminderEvent"> | string | null
-  feedItemNameSnapshot?: Prisma.StringNullableFilter<"ReminderEvent"> | string | null
-  feedItemUnitSnapshot?: Prisma.StringNullableFilter<"ReminderEvent"> | string | null
-  throwCountSnapshot?: Prisma.IntNullableFilter<"ReminderEvent"> | number | null
-  doseGramsSnapshot?: Prisma.DecimalNullableFilter<"ReminderEvent"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason?: Prisma.StringFilter<"ReminderEvent"> | string
   occurredAt?: Prisma.DateTimeFilter<"ReminderEvent"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"ReminderEvent"> | Date | string
@@ -1445,11 +1308,6 @@ export type ReminderEventCreateWithoutSourceWaterReadingInput = {
   feederDeviceIdSnapshot?: string | null
   feederDeviceCodeSnapshot?: string | null
   feederDeviceNameSnapshot?: string | null
-  feedItemIdSnapshot?: string | null
-  feedItemNameSnapshot?: string | null
-  feedItemUnitSnapshot?: string | null
-  throwCountSnapshot?: number | null
-  doseGramsSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason: string
   occurredAt: Date | string
   createdAt?: Date | string
@@ -1486,11 +1344,6 @@ export type ReminderEventUncheckedCreateWithoutSourceWaterReadingInput = {
   feederDeviceIdSnapshot?: string | null
   feederDeviceCodeSnapshot?: string | null
   feederDeviceNameSnapshot?: string | null
-  feedItemIdSnapshot?: string | null
-  feedItemNameSnapshot?: string | null
-  feedItemUnitSnapshot?: string | null
-  throwCountSnapshot?: number | null
-  doseGramsSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason: string
   occurredAt: Date | string
   createdAt?: Date | string
@@ -1545,11 +1398,6 @@ export type ReminderEventCreateWithoutSourceDeviceMetricReadingInput = {
   feederDeviceIdSnapshot?: string | null
   feederDeviceCodeSnapshot?: string | null
   feederDeviceNameSnapshot?: string | null
-  feedItemIdSnapshot?: string | null
-  feedItemNameSnapshot?: string | null
-  feedItemUnitSnapshot?: string | null
-  throwCountSnapshot?: number | null
-  doseGramsSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason: string
   occurredAt: Date | string
   createdAt?: Date | string
@@ -1586,11 +1434,6 @@ export type ReminderEventUncheckedCreateWithoutSourceDeviceMetricReadingInput = 
   feederDeviceIdSnapshot?: string | null
   feederDeviceCodeSnapshot?: string | null
   feederDeviceNameSnapshot?: string | null
-  feedItemIdSnapshot?: string | null
-  feedItemNameSnapshot?: string | null
-  feedItemUnitSnapshot?: string | null
-  throwCountSnapshot?: number | null
-  doseGramsSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason: string
   occurredAt: Date | string
   createdAt?: Date | string
@@ -1645,11 +1488,6 @@ export type ReminderEventCreateWithoutTriggerItemInput = {
   feederDeviceIdSnapshot?: string | null
   feederDeviceCodeSnapshot?: string | null
   feederDeviceNameSnapshot?: string | null
-  feedItemIdSnapshot?: string | null
-  feedItemNameSnapshot?: string | null
-  feedItemUnitSnapshot?: string | null
-  throwCountSnapshot?: number | null
-  doseGramsSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason: string
   occurredAt: Date | string
   createdAt?: Date | string
@@ -1686,11 +1524,6 @@ export type ReminderEventUncheckedCreateWithoutTriggerItemInput = {
   feederDeviceIdSnapshot?: string | null
   feederDeviceCodeSnapshot?: string | null
   feederDeviceNameSnapshot?: string | null
-  feedItemIdSnapshot?: string | null
-  feedItemNameSnapshot?: string | null
-  feedItemUnitSnapshot?: string | null
-  throwCountSnapshot?: number | null
-  doseGramsSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason: string
   occurredAt: Date | string
   createdAt?: Date | string
@@ -1745,11 +1578,6 @@ export type ReminderEventCreateWithoutRuleInput = {
   feederDeviceIdSnapshot?: string | null
   feederDeviceCodeSnapshot?: string | null
   feederDeviceNameSnapshot?: string | null
-  feedItemIdSnapshot?: string | null
-  feedItemNameSnapshot?: string | null
-  feedItemUnitSnapshot?: string | null
-  throwCountSnapshot?: number | null
-  doseGramsSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason: string
   occurredAt: Date | string
   createdAt?: Date | string
@@ -1786,11 +1614,6 @@ export type ReminderEventUncheckedCreateWithoutRuleInput = {
   feederDeviceIdSnapshot?: string | null
   feederDeviceCodeSnapshot?: string | null
   feederDeviceNameSnapshot?: string | null
-  feedItemIdSnapshot?: string | null
-  feedItemNameSnapshot?: string | null
-  feedItemUnitSnapshot?: string | null
-  throwCountSnapshot?: number | null
-  doseGramsSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason: string
   occurredAt: Date | string
   createdAt?: Date | string
@@ -1845,11 +1668,6 @@ export type ReminderEventCreateWithoutRecipientsInput = {
   feederDeviceIdSnapshot?: string | null
   feederDeviceCodeSnapshot?: string | null
   feederDeviceNameSnapshot?: string | null
-  feedItemIdSnapshot?: string | null
-  feedItemNameSnapshot?: string | null
-  feedItemUnitSnapshot?: string | null
-  throwCountSnapshot?: number | null
-  doseGramsSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason: string
   occurredAt: Date | string
   createdAt?: Date | string
@@ -1887,11 +1705,6 @@ export type ReminderEventUncheckedCreateWithoutRecipientsInput = {
   feederDeviceIdSnapshot?: string | null
   feederDeviceCodeSnapshot?: string | null
   feederDeviceNameSnapshot?: string | null
-  feedItemIdSnapshot?: string | null
-  feedItemNameSnapshot?: string | null
-  feedItemUnitSnapshot?: string | null
-  throwCountSnapshot?: number | null
-  doseGramsSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason: string
   occurredAt: Date | string
   createdAt?: Date | string
@@ -1935,11 +1748,6 @@ export type ReminderEventUpdateWithoutRecipientsInput = {
   feederDeviceIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceCodeSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemUnitSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  throwCountSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  doseGramsSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1977,11 +1785,6 @@ export type ReminderEventUncheckedUpdateWithoutRecipientsInput = {
   feederDeviceIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceCodeSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemUnitSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  throwCountSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  doseGramsSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2009,11 +1812,6 @@ export type ReminderEventCreateWithoutActivityInput = {
   feederDeviceIdSnapshot?: string | null
   feederDeviceCodeSnapshot?: string | null
   feederDeviceNameSnapshot?: string | null
-  feedItemIdSnapshot?: string | null
-  feedItemNameSnapshot?: string | null
-  feedItemUnitSnapshot?: string | null
-  throwCountSnapshot?: number | null
-  doseGramsSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason: string
   occurredAt: Date | string
   createdAt?: Date | string
@@ -2051,11 +1849,6 @@ export type ReminderEventUncheckedCreateWithoutActivityInput = {
   feederDeviceIdSnapshot?: string | null
   feederDeviceCodeSnapshot?: string | null
   feederDeviceNameSnapshot?: string | null
-  feedItemIdSnapshot?: string | null
-  feedItemNameSnapshot?: string | null
-  feedItemUnitSnapshot?: string | null
-  throwCountSnapshot?: number | null
-  doseGramsSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason: string
   occurredAt: Date | string
   createdAt?: Date | string
@@ -2099,11 +1892,6 @@ export type ReminderEventUpdateWithoutActivityInput = {
   feederDeviceIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceCodeSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemUnitSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  throwCountSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  doseGramsSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2141,11 +1929,6 @@ export type ReminderEventUncheckedUpdateWithoutActivityInput = {
   feederDeviceIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceCodeSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemUnitSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  throwCountSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  doseGramsSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2173,11 +1956,6 @@ export type ReminderEventCreateWithoutFeederExecutionInput = {
   feederDeviceIdSnapshot?: string | null
   feederDeviceCodeSnapshot?: string | null
   feederDeviceNameSnapshot?: string | null
-  feedItemIdSnapshot?: string | null
-  feedItemNameSnapshot?: string | null
-  feedItemUnitSnapshot?: string | null
-  throwCountSnapshot?: number | null
-  doseGramsSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason: string
   occurredAt: Date | string
   createdAt?: Date | string
@@ -2215,11 +1993,6 @@ export type ReminderEventUncheckedCreateWithoutFeederExecutionInput = {
   feederDeviceIdSnapshot?: string | null
   feederDeviceCodeSnapshot?: string | null
   feederDeviceNameSnapshot?: string | null
-  feedItemIdSnapshot?: string | null
-  feedItemNameSnapshot?: string | null
-  feedItemUnitSnapshot?: string | null
-  throwCountSnapshot?: number | null
-  doseGramsSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason: string
   occurredAt: Date | string
   createdAt?: Date | string
@@ -2263,11 +2036,6 @@ export type ReminderEventUpdateWithoutFeederExecutionInput = {
   feederDeviceIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceCodeSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemUnitSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  throwCountSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  doseGramsSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2305,11 +2073,6 @@ export type ReminderEventUncheckedUpdateWithoutFeederExecutionInput = {
   feederDeviceIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceCodeSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemUnitSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  throwCountSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  doseGramsSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2341,11 +2104,6 @@ export type ReminderEventCreateManyPondInput = {
   feederDeviceIdSnapshot?: string | null
   feederDeviceCodeSnapshot?: string | null
   feederDeviceNameSnapshot?: string | null
-  feedItemIdSnapshot?: string | null
-  feedItemNameSnapshot?: string | null
-  feedItemUnitSnapshot?: string | null
-  throwCountSnapshot?: number | null
-  doseGramsSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason: string
   occurredAt: Date | string
   createdAt?: Date | string
@@ -2371,11 +2129,6 @@ export type ReminderEventUpdateWithoutPondInput = {
   feederDeviceIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceCodeSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemUnitSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  throwCountSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  doseGramsSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2412,11 +2165,6 @@ export type ReminderEventUncheckedUpdateWithoutPondInput = {
   feederDeviceIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceCodeSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemUnitSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  throwCountSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  doseGramsSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2449,11 +2197,6 @@ export type ReminderEventUncheckedUpdateManyWithoutPondInput = {
   feederDeviceIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceCodeSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemUnitSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  throwCountSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  doseGramsSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2483,11 +2226,6 @@ export type ReminderEventCreateManySourceWaterReadingInput = {
   feederDeviceIdSnapshot?: string | null
   feederDeviceCodeSnapshot?: string | null
   feederDeviceNameSnapshot?: string | null
-  feedItemIdSnapshot?: string | null
-  feedItemNameSnapshot?: string | null
-  feedItemUnitSnapshot?: string | null
-  throwCountSnapshot?: number | null
-  doseGramsSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason: string
   occurredAt: Date | string
   createdAt?: Date | string
@@ -2513,11 +2251,6 @@ export type ReminderEventUpdateWithoutSourceWaterReadingInput = {
   feederDeviceIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceCodeSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemUnitSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  throwCountSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  doseGramsSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2554,11 +2287,6 @@ export type ReminderEventUncheckedUpdateWithoutSourceWaterReadingInput = {
   feederDeviceIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceCodeSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemUnitSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  throwCountSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  doseGramsSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2591,11 +2319,6 @@ export type ReminderEventUncheckedUpdateManyWithoutSourceWaterReadingInput = {
   feederDeviceIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceCodeSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemUnitSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  throwCountSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  doseGramsSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2625,11 +2348,6 @@ export type ReminderEventCreateManySourceDeviceMetricReadingInput = {
   feederDeviceIdSnapshot?: string | null
   feederDeviceCodeSnapshot?: string | null
   feederDeviceNameSnapshot?: string | null
-  feedItemIdSnapshot?: string | null
-  feedItemNameSnapshot?: string | null
-  feedItemUnitSnapshot?: string | null
-  throwCountSnapshot?: number | null
-  doseGramsSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason: string
   occurredAt: Date | string
   createdAt?: Date | string
@@ -2655,11 +2373,6 @@ export type ReminderEventUpdateWithoutSourceDeviceMetricReadingInput = {
   feederDeviceIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceCodeSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemUnitSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  throwCountSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  doseGramsSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2696,11 +2409,6 @@ export type ReminderEventUncheckedUpdateWithoutSourceDeviceMetricReadingInput = 
   feederDeviceIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceCodeSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemUnitSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  throwCountSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  doseGramsSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2733,11 +2441,6 @@ export type ReminderEventUncheckedUpdateManyWithoutSourceDeviceMetricReadingInpu
   feederDeviceIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceCodeSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemUnitSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  throwCountSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  doseGramsSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2767,11 +2470,6 @@ export type ReminderEventCreateManyTriggerItemInput = {
   feederDeviceIdSnapshot?: string | null
   feederDeviceCodeSnapshot?: string | null
   feederDeviceNameSnapshot?: string | null
-  feedItemIdSnapshot?: string | null
-  feedItemNameSnapshot?: string | null
-  feedItemUnitSnapshot?: string | null
-  throwCountSnapshot?: number | null
-  doseGramsSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason: string
   occurredAt: Date | string
   createdAt?: Date | string
@@ -2797,11 +2495,6 @@ export type ReminderEventUpdateWithoutTriggerItemInput = {
   feederDeviceIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceCodeSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemUnitSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  throwCountSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  doseGramsSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2838,11 +2531,6 @@ export type ReminderEventUncheckedUpdateWithoutTriggerItemInput = {
   feederDeviceIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceCodeSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemUnitSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  throwCountSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  doseGramsSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2875,11 +2563,6 @@ export type ReminderEventUncheckedUpdateManyWithoutTriggerItemInput = {
   feederDeviceIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceCodeSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemUnitSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  throwCountSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  doseGramsSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2909,11 +2592,6 @@ export type ReminderEventCreateManyRuleInput = {
   feederDeviceIdSnapshot?: string | null
   feederDeviceCodeSnapshot?: string | null
   feederDeviceNameSnapshot?: string | null
-  feedItemIdSnapshot?: string | null
-  feedItemNameSnapshot?: string | null
-  feedItemUnitSnapshot?: string | null
-  throwCountSnapshot?: number | null
-  doseGramsSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason: string
   occurredAt: Date | string
   createdAt?: Date | string
@@ -2939,11 +2617,6 @@ export type ReminderEventUpdateWithoutRuleInput = {
   feederDeviceIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceCodeSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemUnitSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  throwCountSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  doseGramsSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2980,11 +2653,6 @@ export type ReminderEventUncheckedUpdateWithoutRuleInput = {
   feederDeviceIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceCodeSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemUnitSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  throwCountSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  doseGramsSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3017,11 +2685,6 @@ export type ReminderEventUncheckedUpdateManyWithoutRuleInput = {
   feederDeviceIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceCodeSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   feederDeviceNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemIdSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemUnitSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  throwCountSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  doseGramsSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3083,11 +2746,6 @@ export type ReminderEventSelect<ExtArgs extends runtime.Types.Extensions.Interna
   feederDeviceIdSnapshot?: boolean
   feederDeviceCodeSnapshot?: boolean
   feederDeviceNameSnapshot?: boolean
-  feedItemIdSnapshot?: boolean
-  feedItemNameSnapshot?: boolean
-  feedItemUnitSnapshot?: boolean
-  throwCountSnapshot?: boolean
-  doseGramsSnapshot?: boolean
   reason?: boolean
   occurredAt?: boolean
   createdAt?: boolean
@@ -3129,17 +2787,12 @@ export type ReminderEventSelectScalar = {
   feederDeviceIdSnapshot?: boolean
   feederDeviceCodeSnapshot?: boolean
   feederDeviceNameSnapshot?: boolean
-  feedItemIdSnapshot?: boolean
-  feedItemNameSnapshot?: boolean
-  feedItemUnitSnapshot?: boolean
-  throwCountSnapshot?: boolean
-  doseGramsSnapshot?: boolean
   reason?: boolean
   occurredAt?: boolean
   createdAt?: boolean
 }
 
-export type ReminderEventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "eventKey" | "ruleId" | "triggerType" | "pondId" | "sourceWaterReadingId" | "sourceDeviceMetricReadingId" | "triggerItemId" | "triggerItemNameSnapshot" | "parameter" | "observedValue" | "minimumValueSnapshot" | "maximumValueSnapshot" | "inventoryStockSnapshot" | "inventoryMinimumSnapshot" | "inventoryUnitSnapshot" | "maintenanceTaskSnapshot" | "triggerConditionSnapshot" | "actionModeSnapshot" | "instructionSnapshot" | "assignedToNameSnapshot" | "feederDeviceIdSnapshot" | "feederDeviceCodeSnapshot" | "feederDeviceNameSnapshot" | "feedItemIdSnapshot" | "feedItemNameSnapshot" | "feedItemUnitSnapshot" | "throwCountSnapshot" | "doseGramsSnapshot" | "reason" | "occurredAt" | "createdAt", ExtArgs["result"]["reminderEvent"]>
+export type ReminderEventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "eventKey" | "ruleId" | "triggerType" | "pondId" | "sourceWaterReadingId" | "sourceDeviceMetricReadingId" | "triggerItemId" | "triggerItemNameSnapshot" | "parameter" | "observedValue" | "minimumValueSnapshot" | "maximumValueSnapshot" | "inventoryStockSnapshot" | "inventoryMinimumSnapshot" | "inventoryUnitSnapshot" | "maintenanceTaskSnapshot" | "triggerConditionSnapshot" | "actionModeSnapshot" | "instructionSnapshot" | "assignedToNameSnapshot" | "feederDeviceIdSnapshot" | "feederDeviceCodeSnapshot" | "feederDeviceNameSnapshot" | "reason" | "occurredAt" | "createdAt", ExtArgs["result"]["reminderEvent"]>
 export type ReminderEventInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   rule?: boolean | Prisma.ReminderRuleDefaultArgs<ExtArgs>
   pond?: boolean | Prisma.ReminderEvent$pondArgs<ExtArgs>
@@ -3189,11 +2842,6 @@ export type $ReminderEventPayload<ExtArgs extends runtime.Types.Extensions.Inter
     feederDeviceIdSnapshot: string | null
     feederDeviceCodeSnapshot: string | null
     feederDeviceNameSnapshot: string | null
-    feedItemIdSnapshot: string | null
-    feedItemNameSnapshot: string | null
-    feedItemUnitSnapshot: string | null
-    throwCountSnapshot: number | null
-    doseGramsSnapshot: runtime.Decimal | null
     reason: string
     occurredAt: Date
     createdAt: Date
@@ -3598,11 +3246,6 @@ export interface ReminderEventFieldRefs {
   readonly feederDeviceIdSnapshot: Prisma.FieldRef<"ReminderEvent", 'String'>
   readonly feederDeviceCodeSnapshot: Prisma.FieldRef<"ReminderEvent", 'String'>
   readonly feederDeviceNameSnapshot: Prisma.FieldRef<"ReminderEvent", 'String'>
-  readonly feedItemIdSnapshot: Prisma.FieldRef<"ReminderEvent", 'String'>
-  readonly feedItemNameSnapshot: Prisma.FieldRef<"ReminderEvent", 'String'>
-  readonly feedItemUnitSnapshot: Prisma.FieldRef<"ReminderEvent", 'String'>
-  readonly throwCountSnapshot: Prisma.FieldRef<"ReminderEvent", 'Int'>
-  readonly doseGramsSnapshot: Prisma.FieldRef<"ReminderEvent", 'Decimal'>
   readonly reason: Prisma.FieldRef<"ReminderEvent", 'String'>
   readonly occurredAt: Prisma.FieldRef<"ReminderEvent", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"ReminderEvent", 'DateTime'>

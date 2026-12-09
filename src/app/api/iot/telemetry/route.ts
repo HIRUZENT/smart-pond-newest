@@ -372,6 +372,8 @@ export async function POST(request: NextRequest) {
 
                 pondId: assignedPondId,
 
+                deviceId: device.id,
+
                 parameter: savedReading.parameter,
 
                 value: Number(savedReading.value),

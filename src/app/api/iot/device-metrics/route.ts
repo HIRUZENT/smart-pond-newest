@@ -14,7 +14,7 @@ import { sendPushToUsers } from "@/lib/web-push";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const ALLOWED_METRICS = new Set(["HOPPER_REMAINING_PERCENT", "HOPPER_REMAINING_KG"]);
+const ALLOWED_METRICS = new Set(["HOPPER_REMAINING_PERCENT"]);
 
 type MetricInput = {
   metricKey: string;
@@ -31,7 +31,6 @@ type MetricInput = {
  * {
  *   deviceCode,
  *   readings: [{ metricKey: "HOPPER_REMAINING_PERCENT", value: 35, unit: "%", measuredAt, externalEventId }]
- * Legacy HOPPER_REMAINING_KG is accepted for devices that still use the old contract.
  * }
  */
 export async function POST(request: NextRequest) {
@@ -75,7 +74,7 @@ export async function POST(request: NextRequest) {
       const item = raw as Record<string, unknown>;
       const metricKey = String(item.metricKey ?? "").toUpperCase();
       const value = Number(item.value);
-      const expectedUnit = metricKey === "HOPPER_REMAINING_PERCENT" ? "%" : "kg";
+      const expectedUnit = "%";
       const unit = String(item.unit ?? expectedUnit).trim();
       const measuredAt = item.measuredAt ? new Date(String(item.measuredAt)) : new Date();
 

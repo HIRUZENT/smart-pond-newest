@@ -36,27 +36,21 @@ export async function GET(request: NextRequest) {
     request.nextUrl.searchParams.get("active");
 
   const where = {
+    deletedAt: null,
+
     ...(search
       ? {
-          OR: [
-            {
-              name: {
-                contains: search,
-              },
-            },
-            {
-              description: {
-                contains: search,
-              },
-            },
-          ],
-        }
+        OR: [
+          { name: { contains: search } },
+          { description: { contains: search } },
+        ],
+      }
       : {}),
 
     ...(active === "true" || active === "false"
       ? {
-          isActive: active === "true",
-        }
+        isActive: active === "true",
+      }
       : {}),
   };
 

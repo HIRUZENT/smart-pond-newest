@@ -255,10 +255,8 @@ export type InventoryItemWhereInput = {
   createdBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   movements?: Prisma.InventoryMovementListRelationFilter
   triggerRules?: Prisma.ReminderRuleListRelationFilter
-  feedRules?: Prisma.ReminderRuleListRelationFilter
   reminderRuleActions?: Prisma.ReminderRuleInventoryActionListRelationFilter
   reminderEvents?: Prisma.ReminderEventListRelationFilter
-  feederExecutions?: Prisma.FeederExecutionListRelationFilter
 }
 
 export type InventoryItemOrderByWithRelationInput = {
@@ -274,10 +272,8 @@ export type InventoryItemOrderByWithRelationInput = {
   createdBy?: Prisma.UserOrderByWithRelationInput
   movements?: Prisma.InventoryMovementOrderByRelationAggregateInput
   triggerRules?: Prisma.ReminderRuleOrderByRelationAggregateInput
-  feedRules?: Prisma.ReminderRuleOrderByRelationAggregateInput
   reminderRuleActions?: Prisma.ReminderRuleInventoryActionOrderByRelationAggregateInput
   reminderEvents?: Prisma.ReminderEventOrderByRelationAggregateInput
-  feederExecutions?: Prisma.FeederExecutionOrderByRelationAggregateInput
   _relevance?: Prisma.InventoryItemOrderByRelevanceInput
 }
 
@@ -297,10 +293,8 @@ export type InventoryItemWhereUniqueInput = Prisma.AtLeast<{
   createdBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   movements?: Prisma.InventoryMovementListRelationFilter
   triggerRules?: Prisma.ReminderRuleListRelationFilter
-  feedRules?: Prisma.ReminderRuleListRelationFilter
   reminderRuleActions?: Prisma.ReminderRuleInventoryActionListRelationFilter
   reminderEvents?: Prisma.ReminderEventListRelationFilter
-  feederExecutions?: Prisma.FeederExecutionListRelationFilter
 }, "id" | "name">
 
 export type InventoryItemOrderByWithAggregationInput = {
@@ -347,10 +341,8 @@ export type InventoryItemCreateInput = {
   createdBy?: Prisma.UserCreateNestedOneWithoutInventoryItemsCreatedInput
   movements?: Prisma.InventoryMovementCreateNestedManyWithoutItemInput
   triggerRules?: Prisma.ReminderRuleCreateNestedManyWithoutTriggerItemInput
-  feedRules?: Prisma.ReminderRuleCreateNestedManyWithoutFeedItemInput
   reminderRuleActions?: Prisma.ReminderRuleInventoryActionCreateNestedManyWithoutItemInput
   reminderEvents?: Prisma.ReminderEventCreateNestedManyWithoutTriggerItemInput
-  feederExecutions?: Prisma.FeederExecutionCreateNestedManyWithoutFeedItemInput
 }
 
 export type InventoryItemUncheckedCreateInput = {
@@ -365,10 +357,8 @@ export type InventoryItemUncheckedCreateInput = {
   updatedAt?: Date | string
   movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutItemInput
   triggerRules?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutTriggerItemInput
-  feedRules?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutFeedItemInput
   reminderRuleActions?: Prisma.ReminderRuleInventoryActionUncheckedCreateNestedManyWithoutItemInput
   reminderEvents?: Prisma.ReminderEventUncheckedCreateNestedManyWithoutTriggerItemInput
-  feederExecutions?: Prisma.FeederExecutionUncheckedCreateNestedManyWithoutFeedItemInput
 }
 
 export type InventoryItemUpdateInput = {
@@ -383,10 +373,8 @@ export type InventoryItemUpdateInput = {
   createdBy?: Prisma.UserUpdateOneWithoutInventoryItemsCreatedNestedInput
   movements?: Prisma.InventoryMovementUpdateManyWithoutItemNestedInput
   triggerRules?: Prisma.ReminderRuleUpdateManyWithoutTriggerItemNestedInput
-  feedRules?: Prisma.ReminderRuleUpdateManyWithoutFeedItemNestedInput
   reminderRuleActions?: Prisma.ReminderRuleInventoryActionUpdateManyWithoutItemNestedInput
   reminderEvents?: Prisma.ReminderEventUpdateManyWithoutTriggerItemNestedInput
-  feederExecutions?: Prisma.FeederExecutionUpdateManyWithoutFeedItemNestedInput
 }
 
 export type InventoryItemUncheckedUpdateInput = {
@@ -401,10 +389,8 @@ export type InventoryItemUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutItemNestedInput
   triggerRules?: Prisma.ReminderRuleUncheckedUpdateManyWithoutTriggerItemNestedInput
-  feedRules?: Prisma.ReminderRuleUncheckedUpdateManyWithoutFeedItemNestedInput
   reminderRuleActions?: Prisma.ReminderRuleInventoryActionUncheckedUpdateManyWithoutItemNestedInput
   reminderEvents?: Prisma.ReminderEventUncheckedUpdateManyWithoutTriggerItemNestedInput
-  feederExecutions?: Prisma.FeederExecutionUncheckedUpdateManyWithoutFeedItemNestedInput
 }
 
 export type InventoryItemCreateManyInput = {
@@ -562,12 +548,6 @@ export type InventoryItemCreateNestedOneWithoutTriggerRulesInput = {
   connect?: Prisma.InventoryItemWhereUniqueInput
 }
 
-export type InventoryItemCreateNestedOneWithoutFeedRulesInput = {
-  create?: Prisma.XOR<Prisma.InventoryItemCreateWithoutFeedRulesInput, Prisma.InventoryItemUncheckedCreateWithoutFeedRulesInput>
-  connectOrCreate?: Prisma.InventoryItemCreateOrConnectWithoutFeedRulesInput
-  connect?: Prisma.InventoryItemWhereUniqueInput
-}
-
 export type InventoryItemUpdateOneWithoutTriggerRulesNestedInput = {
   create?: Prisma.XOR<Prisma.InventoryItemCreateWithoutTriggerRulesInput, Prisma.InventoryItemUncheckedCreateWithoutTriggerRulesInput>
   connectOrCreate?: Prisma.InventoryItemCreateOrConnectWithoutTriggerRulesInput
@@ -576,16 +556,6 @@ export type InventoryItemUpdateOneWithoutTriggerRulesNestedInput = {
   delete?: Prisma.InventoryItemWhereInput | boolean
   connect?: Prisma.InventoryItemWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.InventoryItemUpdateToOneWithWhereWithoutTriggerRulesInput, Prisma.InventoryItemUpdateWithoutTriggerRulesInput>, Prisma.InventoryItemUncheckedUpdateWithoutTriggerRulesInput>
-}
-
-export type InventoryItemUpdateOneWithoutFeedRulesNestedInput = {
-  create?: Prisma.XOR<Prisma.InventoryItemCreateWithoutFeedRulesInput, Prisma.InventoryItemUncheckedCreateWithoutFeedRulesInput>
-  connectOrCreate?: Prisma.InventoryItemCreateOrConnectWithoutFeedRulesInput
-  upsert?: Prisma.InventoryItemUpsertWithoutFeedRulesInput
-  disconnect?: Prisma.InventoryItemWhereInput | boolean
-  delete?: Prisma.InventoryItemWhereInput | boolean
-  connect?: Prisma.InventoryItemWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.InventoryItemUpdateToOneWithWhereWithoutFeedRulesInput, Prisma.InventoryItemUpdateWithoutFeedRulesInput>, Prisma.InventoryItemUncheckedUpdateWithoutFeedRulesInput>
 }
 
 export type InventoryItemCreateNestedOneWithoutReminderRuleActionsInput = {
@@ -632,22 +602,6 @@ export type InventoryItemUpdateOneRequiredWithoutMovementsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.InventoryItemUpdateToOneWithWhereWithoutMovementsInput, Prisma.InventoryItemUpdateWithoutMovementsInput>, Prisma.InventoryItemUncheckedUpdateWithoutMovementsInput>
 }
 
-export type InventoryItemCreateNestedOneWithoutFeederExecutionsInput = {
-  create?: Prisma.XOR<Prisma.InventoryItemCreateWithoutFeederExecutionsInput, Prisma.InventoryItemUncheckedCreateWithoutFeederExecutionsInput>
-  connectOrCreate?: Prisma.InventoryItemCreateOrConnectWithoutFeederExecutionsInput
-  connect?: Prisma.InventoryItemWhereUniqueInput
-}
-
-export type InventoryItemUpdateOneWithoutFeederExecutionsNestedInput = {
-  create?: Prisma.XOR<Prisma.InventoryItemCreateWithoutFeederExecutionsInput, Prisma.InventoryItemUncheckedCreateWithoutFeederExecutionsInput>
-  connectOrCreate?: Prisma.InventoryItemCreateOrConnectWithoutFeederExecutionsInput
-  upsert?: Prisma.InventoryItemUpsertWithoutFeederExecutionsInput
-  disconnect?: Prisma.InventoryItemWhereInput | boolean
-  delete?: Prisma.InventoryItemWhereInput | boolean
-  connect?: Prisma.InventoryItemWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.InventoryItemUpdateToOneWithWhereWithoutFeederExecutionsInput, Prisma.InventoryItemUpdateWithoutFeederExecutionsInput>, Prisma.InventoryItemUncheckedUpdateWithoutFeederExecutionsInput>
-}
-
 export type InventoryItemCreateWithoutCreatedByInput = {
   id?: string
   name: string
@@ -659,10 +613,8 @@ export type InventoryItemCreateWithoutCreatedByInput = {
   updatedAt?: Date | string
   movements?: Prisma.InventoryMovementCreateNestedManyWithoutItemInput
   triggerRules?: Prisma.ReminderRuleCreateNestedManyWithoutTriggerItemInput
-  feedRules?: Prisma.ReminderRuleCreateNestedManyWithoutFeedItemInput
   reminderRuleActions?: Prisma.ReminderRuleInventoryActionCreateNestedManyWithoutItemInput
   reminderEvents?: Prisma.ReminderEventCreateNestedManyWithoutTriggerItemInput
-  feederExecutions?: Prisma.FeederExecutionCreateNestedManyWithoutFeedItemInput
 }
 
 export type InventoryItemUncheckedCreateWithoutCreatedByInput = {
@@ -676,10 +628,8 @@ export type InventoryItemUncheckedCreateWithoutCreatedByInput = {
   updatedAt?: Date | string
   movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutItemInput
   triggerRules?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutTriggerItemInput
-  feedRules?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutFeedItemInput
   reminderRuleActions?: Prisma.ReminderRuleInventoryActionUncheckedCreateNestedManyWithoutItemInput
   reminderEvents?: Prisma.ReminderEventUncheckedCreateNestedManyWithoutTriggerItemInput
-  feederExecutions?: Prisma.FeederExecutionUncheckedCreateNestedManyWithoutFeedItemInput
 }
 
 export type InventoryItemCreateOrConnectWithoutCreatedByInput = {
@@ -734,10 +684,8 @@ export type InventoryItemCreateWithoutTriggerRulesInput = {
   updatedAt?: Date | string
   createdBy?: Prisma.UserCreateNestedOneWithoutInventoryItemsCreatedInput
   movements?: Prisma.InventoryMovementCreateNestedManyWithoutItemInput
-  feedRules?: Prisma.ReminderRuleCreateNestedManyWithoutFeedItemInput
   reminderRuleActions?: Prisma.ReminderRuleInventoryActionCreateNestedManyWithoutItemInput
   reminderEvents?: Prisma.ReminderEventCreateNestedManyWithoutTriggerItemInput
-  feederExecutions?: Prisma.FeederExecutionCreateNestedManyWithoutFeedItemInput
 }
 
 export type InventoryItemUncheckedCreateWithoutTriggerRulesInput = {
@@ -751,54 +699,13 @@ export type InventoryItemUncheckedCreateWithoutTriggerRulesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutItemInput
-  feedRules?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutFeedItemInput
   reminderRuleActions?: Prisma.ReminderRuleInventoryActionUncheckedCreateNestedManyWithoutItemInput
   reminderEvents?: Prisma.ReminderEventUncheckedCreateNestedManyWithoutTriggerItemInput
-  feederExecutions?: Prisma.FeederExecutionUncheckedCreateNestedManyWithoutFeedItemInput
 }
 
 export type InventoryItemCreateOrConnectWithoutTriggerRulesInput = {
   where: Prisma.InventoryItemWhereUniqueInput
   create: Prisma.XOR<Prisma.InventoryItemCreateWithoutTriggerRulesInput, Prisma.InventoryItemUncheckedCreateWithoutTriggerRulesInput>
-}
-
-export type InventoryItemCreateWithoutFeedRulesInput = {
-  id?: string
-  name: string
-  unit: string
-  currentStock?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  minimumStock?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  isActive?: boolean
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  createdBy?: Prisma.UserCreateNestedOneWithoutInventoryItemsCreatedInput
-  movements?: Prisma.InventoryMovementCreateNestedManyWithoutItemInput
-  triggerRules?: Prisma.ReminderRuleCreateNestedManyWithoutTriggerItemInput
-  reminderRuleActions?: Prisma.ReminderRuleInventoryActionCreateNestedManyWithoutItemInput
-  reminderEvents?: Prisma.ReminderEventCreateNestedManyWithoutTriggerItemInput
-  feederExecutions?: Prisma.FeederExecutionCreateNestedManyWithoutFeedItemInput
-}
-
-export type InventoryItemUncheckedCreateWithoutFeedRulesInput = {
-  id?: string
-  name: string
-  unit: string
-  currentStock?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  minimumStock?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  isActive?: boolean
-  createdById?: string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutItemInput
-  triggerRules?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutTriggerItemInput
-  reminderRuleActions?: Prisma.ReminderRuleInventoryActionUncheckedCreateNestedManyWithoutItemInput
-  reminderEvents?: Prisma.ReminderEventUncheckedCreateNestedManyWithoutTriggerItemInput
-  feederExecutions?: Prisma.FeederExecutionUncheckedCreateNestedManyWithoutFeedItemInput
-}
-
-export type InventoryItemCreateOrConnectWithoutFeedRulesInput = {
-  where: Prisma.InventoryItemWhereUniqueInput
-  create: Prisma.XOR<Prisma.InventoryItemCreateWithoutFeedRulesInput, Prisma.InventoryItemUncheckedCreateWithoutFeedRulesInput>
 }
 
 export type InventoryItemUpsertWithoutTriggerRulesInput = {
@@ -823,10 +730,8 @@ export type InventoryItemUpdateWithoutTriggerRulesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.UserUpdateOneWithoutInventoryItemsCreatedNestedInput
   movements?: Prisma.InventoryMovementUpdateManyWithoutItemNestedInput
-  feedRules?: Prisma.ReminderRuleUpdateManyWithoutFeedItemNestedInput
   reminderRuleActions?: Prisma.ReminderRuleInventoryActionUpdateManyWithoutItemNestedInput
   reminderEvents?: Prisma.ReminderEventUpdateManyWithoutTriggerItemNestedInput
-  feederExecutions?: Prisma.FeederExecutionUpdateManyWithoutFeedItemNestedInput
 }
 
 export type InventoryItemUncheckedUpdateWithoutTriggerRulesInput = {
@@ -840,55 +745,8 @@ export type InventoryItemUncheckedUpdateWithoutTriggerRulesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutItemNestedInput
-  feedRules?: Prisma.ReminderRuleUncheckedUpdateManyWithoutFeedItemNestedInput
   reminderRuleActions?: Prisma.ReminderRuleInventoryActionUncheckedUpdateManyWithoutItemNestedInput
   reminderEvents?: Prisma.ReminderEventUncheckedUpdateManyWithoutTriggerItemNestedInput
-  feederExecutions?: Prisma.FeederExecutionUncheckedUpdateManyWithoutFeedItemNestedInput
-}
-
-export type InventoryItemUpsertWithoutFeedRulesInput = {
-  update: Prisma.XOR<Prisma.InventoryItemUpdateWithoutFeedRulesInput, Prisma.InventoryItemUncheckedUpdateWithoutFeedRulesInput>
-  create: Prisma.XOR<Prisma.InventoryItemCreateWithoutFeedRulesInput, Prisma.InventoryItemUncheckedCreateWithoutFeedRulesInput>
-  where?: Prisma.InventoryItemWhereInput
-}
-
-export type InventoryItemUpdateToOneWithWhereWithoutFeedRulesInput = {
-  where?: Prisma.InventoryItemWhereInput
-  data: Prisma.XOR<Prisma.InventoryItemUpdateWithoutFeedRulesInput, Prisma.InventoryItemUncheckedUpdateWithoutFeedRulesInput>
-}
-
-export type InventoryItemUpdateWithoutFeedRulesInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  unit?: Prisma.StringFieldUpdateOperationsInput | string
-  currentStock?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  minimumStock?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  createdBy?: Prisma.UserUpdateOneWithoutInventoryItemsCreatedNestedInput
-  movements?: Prisma.InventoryMovementUpdateManyWithoutItemNestedInput
-  triggerRules?: Prisma.ReminderRuleUpdateManyWithoutTriggerItemNestedInput
-  reminderRuleActions?: Prisma.ReminderRuleInventoryActionUpdateManyWithoutItemNestedInput
-  reminderEvents?: Prisma.ReminderEventUpdateManyWithoutTriggerItemNestedInput
-  feederExecutions?: Prisma.FeederExecutionUpdateManyWithoutFeedItemNestedInput
-}
-
-export type InventoryItemUncheckedUpdateWithoutFeedRulesInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  unit?: Prisma.StringFieldUpdateOperationsInput | string
-  currentStock?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  minimumStock?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutItemNestedInput
-  triggerRules?: Prisma.ReminderRuleUncheckedUpdateManyWithoutTriggerItemNestedInput
-  reminderRuleActions?: Prisma.ReminderRuleInventoryActionUncheckedUpdateManyWithoutItemNestedInput
-  reminderEvents?: Prisma.ReminderEventUncheckedUpdateManyWithoutTriggerItemNestedInput
-  feederExecutions?: Prisma.FeederExecutionUncheckedUpdateManyWithoutFeedItemNestedInput
 }
 
 export type InventoryItemCreateWithoutReminderRuleActionsInput = {
@@ -903,9 +761,7 @@ export type InventoryItemCreateWithoutReminderRuleActionsInput = {
   createdBy?: Prisma.UserCreateNestedOneWithoutInventoryItemsCreatedInput
   movements?: Prisma.InventoryMovementCreateNestedManyWithoutItemInput
   triggerRules?: Prisma.ReminderRuleCreateNestedManyWithoutTriggerItemInput
-  feedRules?: Prisma.ReminderRuleCreateNestedManyWithoutFeedItemInput
   reminderEvents?: Prisma.ReminderEventCreateNestedManyWithoutTriggerItemInput
-  feederExecutions?: Prisma.FeederExecutionCreateNestedManyWithoutFeedItemInput
 }
 
 export type InventoryItemUncheckedCreateWithoutReminderRuleActionsInput = {
@@ -920,9 +776,7 @@ export type InventoryItemUncheckedCreateWithoutReminderRuleActionsInput = {
   updatedAt?: Date | string
   movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutItemInput
   triggerRules?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutTriggerItemInput
-  feedRules?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutFeedItemInput
   reminderEvents?: Prisma.ReminderEventUncheckedCreateNestedManyWithoutTriggerItemInput
-  feederExecutions?: Prisma.FeederExecutionUncheckedCreateNestedManyWithoutFeedItemInput
 }
 
 export type InventoryItemCreateOrConnectWithoutReminderRuleActionsInput = {
@@ -953,9 +807,7 @@ export type InventoryItemUpdateWithoutReminderRuleActionsInput = {
   createdBy?: Prisma.UserUpdateOneWithoutInventoryItemsCreatedNestedInput
   movements?: Prisma.InventoryMovementUpdateManyWithoutItemNestedInput
   triggerRules?: Prisma.ReminderRuleUpdateManyWithoutTriggerItemNestedInput
-  feedRules?: Prisma.ReminderRuleUpdateManyWithoutFeedItemNestedInput
   reminderEvents?: Prisma.ReminderEventUpdateManyWithoutTriggerItemNestedInput
-  feederExecutions?: Prisma.FeederExecutionUpdateManyWithoutFeedItemNestedInput
 }
 
 export type InventoryItemUncheckedUpdateWithoutReminderRuleActionsInput = {
@@ -970,9 +822,7 @@ export type InventoryItemUncheckedUpdateWithoutReminderRuleActionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutItemNestedInput
   triggerRules?: Prisma.ReminderRuleUncheckedUpdateManyWithoutTriggerItemNestedInput
-  feedRules?: Prisma.ReminderRuleUncheckedUpdateManyWithoutFeedItemNestedInput
   reminderEvents?: Prisma.ReminderEventUncheckedUpdateManyWithoutTriggerItemNestedInput
-  feederExecutions?: Prisma.FeederExecutionUncheckedUpdateManyWithoutFeedItemNestedInput
 }
 
 export type InventoryItemCreateWithoutReminderEventsInput = {
@@ -987,9 +837,7 @@ export type InventoryItemCreateWithoutReminderEventsInput = {
   createdBy?: Prisma.UserCreateNestedOneWithoutInventoryItemsCreatedInput
   movements?: Prisma.InventoryMovementCreateNestedManyWithoutItemInput
   triggerRules?: Prisma.ReminderRuleCreateNestedManyWithoutTriggerItemInput
-  feedRules?: Prisma.ReminderRuleCreateNestedManyWithoutFeedItemInput
   reminderRuleActions?: Prisma.ReminderRuleInventoryActionCreateNestedManyWithoutItemInput
-  feederExecutions?: Prisma.FeederExecutionCreateNestedManyWithoutFeedItemInput
 }
 
 export type InventoryItemUncheckedCreateWithoutReminderEventsInput = {
@@ -1004,9 +852,7 @@ export type InventoryItemUncheckedCreateWithoutReminderEventsInput = {
   updatedAt?: Date | string
   movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutItemInput
   triggerRules?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutTriggerItemInput
-  feedRules?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutFeedItemInput
   reminderRuleActions?: Prisma.ReminderRuleInventoryActionUncheckedCreateNestedManyWithoutItemInput
-  feederExecutions?: Prisma.FeederExecutionUncheckedCreateNestedManyWithoutFeedItemInput
 }
 
 export type InventoryItemCreateOrConnectWithoutReminderEventsInput = {
@@ -1037,9 +883,7 @@ export type InventoryItemUpdateWithoutReminderEventsInput = {
   createdBy?: Prisma.UserUpdateOneWithoutInventoryItemsCreatedNestedInput
   movements?: Prisma.InventoryMovementUpdateManyWithoutItemNestedInput
   triggerRules?: Prisma.ReminderRuleUpdateManyWithoutTriggerItemNestedInput
-  feedRules?: Prisma.ReminderRuleUpdateManyWithoutFeedItemNestedInput
   reminderRuleActions?: Prisma.ReminderRuleInventoryActionUpdateManyWithoutItemNestedInput
-  feederExecutions?: Prisma.FeederExecutionUpdateManyWithoutFeedItemNestedInput
 }
 
 export type InventoryItemUncheckedUpdateWithoutReminderEventsInput = {
@@ -1054,9 +898,7 @@ export type InventoryItemUncheckedUpdateWithoutReminderEventsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutItemNestedInput
   triggerRules?: Prisma.ReminderRuleUncheckedUpdateManyWithoutTriggerItemNestedInput
-  feedRules?: Prisma.ReminderRuleUncheckedUpdateManyWithoutFeedItemNestedInput
   reminderRuleActions?: Prisma.ReminderRuleInventoryActionUncheckedUpdateManyWithoutItemNestedInput
-  feederExecutions?: Prisma.FeederExecutionUncheckedUpdateManyWithoutFeedItemNestedInput
 }
 
 export type InventoryItemCreateWithoutMovementsInput = {
@@ -1070,10 +912,8 @@ export type InventoryItemCreateWithoutMovementsInput = {
   updatedAt?: Date | string
   createdBy?: Prisma.UserCreateNestedOneWithoutInventoryItemsCreatedInput
   triggerRules?: Prisma.ReminderRuleCreateNestedManyWithoutTriggerItemInput
-  feedRules?: Prisma.ReminderRuleCreateNestedManyWithoutFeedItemInput
   reminderRuleActions?: Prisma.ReminderRuleInventoryActionCreateNestedManyWithoutItemInput
   reminderEvents?: Prisma.ReminderEventCreateNestedManyWithoutTriggerItemInput
-  feederExecutions?: Prisma.FeederExecutionCreateNestedManyWithoutFeedItemInput
 }
 
 export type InventoryItemUncheckedCreateWithoutMovementsInput = {
@@ -1087,10 +927,8 @@ export type InventoryItemUncheckedCreateWithoutMovementsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   triggerRules?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutTriggerItemInput
-  feedRules?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutFeedItemInput
   reminderRuleActions?: Prisma.ReminderRuleInventoryActionUncheckedCreateNestedManyWithoutItemInput
   reminderEvents?: Prisma.ReminderEventUncheckedCreateNestedManyWithoutTriggerItemInput
-  feederExecutions?: Prisma.FeederExecutionUncheckedCreateNestedManyWithoutFeedItemInput
 }
 
 export type InventoryItemCreateOrConnectWithoutMovementsInput = {
@@ -1120,10 +958,8 @@ export type InventoryItemUpdateWithoutMovementsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.UserUpdateOneWithoutInventoryItemsCreatedNestedInput
   triggerRules?: Prisma.ReminderRuleUpdateManyWithoutTriggerItemNestedInput
-  feedRules?: Prisma.ReminderRuleUpdateManyWithoutFeedItemNestedInput
   reminderRuleActions?: Prisma.ReminderRuleInventoryActionUpdateManyWithoutItemNestedInput
   reminderEvents?: Prisma.ReminderEventUpdateManyWithoutTriggerItemNestedInput
-  feederExecutions?: Prisma.FeederExecutionUpdateManyWithoutFeedItemNestedInput
 }
 
 export type InventoryItemUncheckedUpdateWithoutMovementsInput = {
@@ -1137,92 +973,6 @@ export type InventoryItemUncheckedUpdateWithoutMovementsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   triggerRules?: Prisma.ReminderRuleUncheckedUpdateManyWithoutTriggerItemNestedInput
-  feedRules?: Prisma.ReminderRuleUncheckedUpdateManyWithoutFeedItemNestedInput
-  reminderRuleActions?: Prisma.ReminderRuleInventoryActionUncheckedUpdateManyWithoutItemNestedInput
-  reminderEvents?: Prisma.ReminderEventUncheckedUpdateManyWithoutTriggerItemNestedInput
-  feederExecutions?: Prisma.FeederExecutionUncheckedUpdateManyWithoutFeedItemNestedInput
-}
-
-export type InventoryItemCreateWithoutFeederExecutionsInput = {
-  id?: string
-  name: string
-  unit: string
-  currentStock?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  minimumStock?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  isActive?: boolean
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  createdBy?: Prisma.UserCreateNestedOneWithoutInventoryItemsCreatedInput
-  movements?: Prisma.InventoryMovementCreateNestedManyWithoutItemInput
-  triggerRules?: Prisma.ReminderRuleCreateNestedManyWithoutTriggerItemInput
-  feedRules?: Prisma.ReminderRuleCreateNestedManyWithoutFeedItemInput
-  reminderRuleActions?: Prisma.ReminderRuleInventoryActionCreateNestedManyWithoutItemInput
-  reminderEvents?: Prisma.ReminderEventCreateNestedManyWithoutTriggerItemInput
-}
-
-export type InventoryItemUncheckedCreateWithoutFeederExecutionsInput = {
-  id?: string
-  name: string
-  unit: string
-  currentStock?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  minimumStock?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  isActive?: boolean
-  createdById?: string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutItemInput
-  triggerRules?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutTriggerItemInput
-  feedRules?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutFeedItemInput
-  reminderRuleActions?: Prisma.ReminderRuleInventoryActionUncheckedCreateNestedManyWithoutItemInput
-  reminderEvents?: Prisma.ReminderEventUncheckedCreateNestedManyWithoutTriggerItemInput
-}
-
-export type InventoryItemCreateOrConnectWithoutFeederExecutionsInput = {
-  where: Prisma.InventoryItemWhereUniqueInput
-  create: Prisma.XOR<Prisma.InventoryItemCreateWithoutFeederExecutionsInput, Prisma.InventoryItemUncheckedCreateWithoutFeederExecutionsInput>
-}
-
-export type InventoryItemUpsertWithoutFeederExecutionsInput = {
-  update: Prisma.XOR<Prisma.InventoryItemUpdateWithoutFeederExecutionsInput, Prisma.InventoryItemUncheckedUpdateWithoutFeederExecutionsInput>
-  create: Prisma.XOR<Prisma.InventoryItemCreateWithoutFeederExecutionsInput, Prisma.InventoryItemUncheckedCreateWithoutFeederExecutionsInput>
-  where?: Prisma.InventoryItemWhereInput
-}
-
-export type InventoryItemUpdateToOneWithWhereWithoutFeederExecutionsInput = {
-  where?: Prisma.InventoryItemWhereInput
-  data: Prisma.XOR<Prisma.InventoryItemUpdateWithoutFeederExecutionsInput, Prisma.InventoryItemUncheckedUpdateWithoutFeederExecutionsInput>
-}
-
-export type InventoryItemUpdateWithoutFeederExecutionsInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  unit?: Prisma.StringFieldUpdateOperationsInput | string
-  currentStock?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  minimumStock?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  createdBy?: Prisma.UserUpdateOneWithoutInventoryItemsCreatedNestedInput
-  movements?: Prisma.InventoryMovementUpdateManyWithoutItemNestedInput
-  triggerRules?: Prisma.ReminderRuleUpdateManyWithoutTriggerItemNestedInput
-  feedRules?: Prisma.ReminderRuleUpdateManyWithoutFeedItemNestedInput
-  reminderRuleActions?: Prisma.ReminderRuleInventoryActionUpdateManyWithoutItemNestedInput
-  reminderEvents?: Prisma.ReminderEventUpdateManyWithoutTriggerItemNestedInput
-}
-
-export type InventoryItemUncheckedUpdateWithoutFeederExecutionsInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  unit?: Prisma.StringFieldUpdateOperationsInput | string
-  currentStock?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  minimumStock?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutItemNestedInput
-  triggerRules?: Prisma.ReminderRuleUncheckedUpdateManyWithoutTriggerItemNestedInput
-  feedRules?: Prisma.ReminderRuleUncheckedUpdateManyWithoutFeedItemNestedInput
   reminderRuleActions?: Prisma.ReminderRuleInventoryActionUncheckedUpdateManyWithoutItemNestedInput
   reminderEvents?: Prisma.ReminderEventUncheckedUpdateManyWithoutTriggerItemNestedInput
 }
@@ -1249,10 +999,8 @@ export type InventoryItemUpdateWithoutCreatedByInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   movements?: Prisma.InventoryMovementUpdateManyWithoutItemNestedInput
   triggerRules?: Prisma.ReminderRuleUpdateManyWithoutTriggerItemNestedInput
-  feedRules?: Prisma.ReminderRuleUpdateManyWithoutFeedItemNestedInput
   reminderRuleActions?: Prisma.ReminderRuleInventoryActionUpdateManyWithoutItemNestedInput
   reminderEvents?: Prisma.ReminderEventUpdateManyWithoutTriggerItemNestedInput
-  feederExecutions?: Prisma.FeederExecutionUpdateManyWithoutFeedItemNestedInput
 }
 
 export type InventoryItemUncheckedUpdateWithoutCreatedByInput = {
@@ -1266,10 +1014,8 @@ export type InventoryItemUncheckedUpdateWithoutCreatedByInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutItemNestedInput
   triggerRules?: Prisma.ReminderRuleUncheckedUpdateManyWithoutTriggerItemNestedInput
-  feedRules?: Prisma.ReminderRuleUncheckedUpdateManyWithoutFeedItemNestedInput
   reminderRuleActions?: Prisma.ReminderRuleInventoryActionUncheckedUpdateManyWithoutItemNestedInput
   reminderEvents?: Prisma.ReminderEventUncheckedUpdateManyWithoutTriggerItemNestedInput
-  feederExecutions?: Prisma.FeederExecutionUncheckedUpdateManyWithoutFeedItemNestedInput
 }
 
 export type InventoryItemUncheckedUpdateManyWithoutCreatedByInput = {
@@ -1291,19 +1037,15 @@ export type InventoryItemUncheckedUpdateManyWithoutCreatedByInput = {
 export type InventoryItemCountOutputType = {
   movements: number
   triggerRules: number
-  feedRules: number
   reminderRuleActions: number
   reminderEvents: number
-  feederExecutions: number
 }
 
 export type InventoryItemCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   movements?: boolean | InventoryItemCountOutputTypeCountMovementsArgs
   triggerRules?: boolean | InventoryItemCountOutputTypeCountTriggerRulesArgs
-  feedRules?: boolean | InventoryItemCountOutputTypeCountFeedRulesArgs
   reminderRuleActions?: boolean | InventoryItemCountOutputTypeCountReminderRuleActionsArgs
   reminderEvents?: boolean | InventoryItemCountOutputTypeCountReminderEventsArgs
-  feederExecutions?: boolean | InventoryItemCountOutputTypeCountFeederExecutionsArgs
 }
 
 /**
@@ -1333,13 +1075,6 @@ export type InventoryItemCountOutputTypeCountTriggerRulesArgs<ExtArgs extends ru
 /**
  * InventoryItemCountOutputType without action
  */
-export type InventoryItemCountOutputTypeCountFeedRulesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.ReminderRuleWhereInput
-}
-
-/**
- * InventoryItemCountOutputType without action
- */
 export type InventoryItemCountOutputTypeCountReminderRuleActionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ReminderRuleInventoryActionWhereInput
 }
@@ -1349,13 +1084,6 @@ export type InventoryItemCountOutputTypeCountReminderRuleActionsArgs<ExtArgs ext
  */
 export type InventoryItemCountOutputTypeCountReminderEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ReminderEventWhereInput
-}
-
-/**
- * InventoryItemCountOutputType without action
- */
-export type InventoryItemCountOutputTypeCountFeederExecutionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.FeederExecutionWhereInput
 }
 
 
@@ -1372,10 +1100,8 @@ export type InventoryItemSelect<ExtArgs extends runtime.Types.Extensions.Interna
   createdBy?: boolean | Prisma.InventoryItem$createdByArgs<ExtArgs>
   movements?: boolean | Prisma.InventoryItem$movementsArgs<ExtArgs>
   triggerRules?: boolean | Prisma.InventoryItem$triggerRulesArgs<ExtArgs>
-  feedRules?: boolean | Prisma.InventoryItem$feedRulesArgs<ExtArgs>
   reminderRuleActions?: boolean | Prisma.InventoryItem$reminderRuleActionsArgs<ExtArgs>
   reminderEvents?: boolean | Prisma.InventoryItem$reminderEventsArgs<ExtArgs>
-  feederExecutions?: boolean | Prisma.InventoryItem$feederExecutionsArgs<ExtArgs>
   _count?: boolean | Prisma.InventoryItemCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["inventoryItem"]>
 
@@ -1398,10 +1124,8 @@ export type InventoryItemInclude<ExtArgs extends runtime.Types.Extensions.Intern
   createdBy?: boolean | Prisma.InventoryItem$createdByArgs<ExtArgs>
   movements?: boolean | Prisma.InventoryItem$movementsArgs<ExtArgs>
   triggerRules?: boolean | Prisma.InventoryItem$triggerRulesArgs<ExtArgs>
-  feedRules?: boolean | Prisma.InventoryItem$feedRulesArgs<ExtArgs>
   reminderRuleActions?: boolean | Prisma.InventoryItem$reminderRuleActionsArgs<ExtArgs>
   reminderEvents?: boolean | Prisma.InventoryItem$reminderEventsArgs<ExtArgs>
-  feederExecutions?: boolean | Prisma.InventoryItem$feederExecutionsArgs<ExtArgs>
   _count?: boolean | Prisma.InventoryItemCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -1411,10 +1135,8 @@ export type $InventoryItemPayload<ExtArgs extends runtime.Types.Extensions.Inter
     createdBy: Prisma.$UserPayload<ExtArgs> | null
     movements: Prisma.$InventoryMovementPayload<ExtArgs>[]
     triggerRules: Prisma.$ReminderRulePayload<ExtArgs>[]
-    feedRules: Prisma.$ReminderRulePayload<ExtArgs>[]
     reminderRuleActions: Prisma.$ReminderRuleInventoryActionPayload<ExtArgs>[]
     reminderEvents: Prisma.$ReminderEventPayload<ExtArgs>[]
-    feederExecutions: Prisma.$FeederExecutionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1769,10 +1491,8 @@ export interface Prisma__InventoryItemClient<T, Null = never, ExtArgs extends ru
   createdBy<T extends Prisma.InventoryItem$createdByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryItem$createdByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   movements<T extends Prisma.InventoryItem$movementsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryItem$movementsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryMovementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   triggerRules<T extends Prisma.InventoryItem$triggerRulesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryItem$triggerRulesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReminderRulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  feedRules<T extends Prisma.InventoryItem$feedRulesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryItem$feedRulesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReminderRulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reminderRuleActions<T extends Prisma.InventoryItem$reminderRuleActionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryItem$reminderRuleActionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReminderRuleInventoryActionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reminderEvents<T extends Prisma.InventoryItem$reminderEventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryItem$reminderEventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReminderEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  feederExecutions<T extends Prisma.InventoryItem$feederExecutionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryItem$feederExecutionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FeederExecutionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2226,30 +1946,6 @@ export type InventoryItem$triggerRulesArgs<ExtArgs extends runtime.Types.Extensi
 }
 
 /**
- * InventoryItem.feedRules
- */
-export type InventoryItem$feedRulesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the ReminderRule
-   */
-  select?: Prisma.ReminderRuleSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the ReminderRule
-   */
-  omit?: Prisma.ReminderRuleOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.ReminderRuleInclude<ExtArgs> | null
-  where?: Prisma.ReminderRuleWhereInput
-  orderBy?: Prisma.ReminderRuleOrderByWithRelationInput | Prisma.ReminderRuleOrderByWithRelationInput[]
-  cursor?: Prisma.ReminderRuleWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.ReminderRuleScalarFieldEnum | Prisma.ReminderRuleScalarFieldEnum[]
-}
-
-/**
  * InventoryItem.reminderRuleActions
  */
 export type InventoryItem$reminderRuleActionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2295,30 +1991,6 @@ export type InventoryItem$reminderEventsArgs<ExtArgs extends runtime.Types.Exten
   take?: number
   skip?: number
   distinct?: Prisma.ReminderEventScalarFieldEnum | Prisma.ReminderEventScalarFieldEnum[]
-}
-
-/**
- * InventoryItem.feederExecutions
- */
-export type InventoryItem$feederExecutionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the FeederExecution
-   */
-  select?: Prisma.FeederExecutionSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the FeederExecution
-   */
-  omit?: Prisma.FeederExecutionOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.FeederExecutionInclude<ExtArgs> | null
-  where?: Prisma.FeederExecutionWhereInput
-  orderBy?: Prisma.FeederExecutionOrderByWithRelationInput | Prisma.FeederExecutionOrderByWithRelationInput[]
-  cursor?: Prisma.FeederExecutionWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.FeederExecutionScalarFieldEnum | Prisma.FeederExecutionScalarFieldEnum[]
 }
 
 /**

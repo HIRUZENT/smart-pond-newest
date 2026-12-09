@@ -14,6 +14,7 @@ import {
   Search,
   Droplets,
   RefreshCw,
+  Gauge,
 } from "lucide-react";
 
 // ======================================================
@@ -73,6 +74,16 @@ type PondSummary = {
     lastSeenAt: string | null;
   }[];
 
+  feeder: {
+    deviceId: string | null;
+    deviceCode: string | null;
+    deviceName: string | null;
+    value: number | null;
+    unit: string;
+    measuredAt: string | null;
+    state: "EMPTY" | "FILLED" | "FULL" | "STALE" | "NO_DATA";
+  };
+
   history: {
     id: string;
     parameter: string;
@@ -97,19 +108,19 @@ const parameters: {
   key: Parameter;
   label: string;
 }[] = [
-  {
-    key: "PH",
-    label: "pH Air",
-  },
-  {
-    key: "TEMPERATURE",
-    label: "Suhu",
-  },
-  {
-    key: "TDS",
-    label: "TDS Air",
-  },
-];
+    {
+      key: "PH",
+      label: "pH Air",
+    },
+    {
+      key: "TEMPERATURE",
+      label: "Suhu",
+    },
+    {
+      key: "TDS",
+      label: "TDS Air",
+    },
+  ];
 
 // ======================================================
 // FORMAT FUNCTIONS
@@ -309,7 +320,7 @@ export default function MonitoringDashboard() {
       if (!response.ok || !json.success) {
         throw new Error(
           json.message ||
-            "Gagal mengambil data monitoring."
+          "Gagal mengambil data monitoring."
         );
       }
 
@@ -321,7 +332,7 @@ export default function MonitoringDashboard() {
   );
 
   // ====================================================
-  // AUTOMATIC REFRESH EVERY 10 SECONDS
+  // AUTOMATIC REFRESH EVERY 5 SECONDS
   // ====================================================
 
   useEffect(() => {
@@ -369,7 +380,7 @@ export default function MonitoringDashboard() {
           // Refresh setelah request selesai.
           timer = setTimeout(() => {
             void refreshMonitoring();
-          }, 10000);
+          }, 5000);
         }
       }
     }
@@ -481,10 +492,9 @@ export default function MonitoringDashboard() {
             h-[29px] rounded-lg px-3
             text-[11px] font-semibold
             transition
-            ${
-              filter === "ALL"
-                ? "bg-[#0866f5] text-white"
-                : "border border-slate-200 text-slate-600 hover:bg-slate-50"
+            ${filter === "ALL"
+              ? "bg-[#0866f5] text-white"
+              : "border border-slate-200 text-slate-600 hover:bg-slate-50"
             }
           `}
         >
@@ -502,10 +512,9 @@ export default function MonitoringDashboard() {
             items-center gap-2 rounded-lg
             border px-3 text-[11px]
             font-medium transition
-            ${
-              filter === "NORMAL"
-                ? "border-green-600 bg-green-600 text-white"
-                : "border-green-100 bg-green-50/30 text-green-700 hover:bg-green-50"
+            ${filter === "NORMAL"
+              ? "border-green-600 bg-green-600 text-white"
+              : "border-green-100 bg-green-50/30 text-green-700 hover:bg-green-50"
             }
           `}
         >
@@ -532,10 +541,9 @@ export default function MonitoringDashboard() {
             items-center gap-2 rounded-lg
             border px-3 text-[11px]
             font-medium transition
-            ${
-              filter === "ATTENTION"
-                ? "border-red-600 bg-red-600 text-white"
-                : "border-red-100 bg-red-50/30 text-red-600 hover:bg-red-50"
+            ${filter === "ATTENTION"
+              ? "border-red-600 bg-red-600 text-white"
+              : "border-red-100 bg-red-50/30 text-red-600 hover:bg-red-50"
             }
           `}
         >
@@ -644,7 +652,7 @@ export default function MonitoringDashboard() {
             <div
               key={index}
               className="
-                h-[174px] animate-pulse
+                h-[204px] animate-pulse
                 rounded-xl border border-slate-200
                 bg-slate-50 p-4
               "
@@ -716,10 +724,9 @@ export default function MonitoringDashboard() {
                       className={`
                         truncate text-[14px]
                         font-bold
-                        ${
-                          hasAttention
-                            ? "text-red-600"
-                            : "text-[#282828]"
+                        ${hasAttention
+                          ? "text-red-600"
+                          : "text-[#282828]"
                         }
                       `}
                     >
@@ -731,12 +738,10 @@ export default function MonitoringDashboard() {
 
                   <div
                     className={`
-                      grid grid-cols-3
-                      divide-x rounded-lg border
-                      ${
-                        allAttention
-                          ? "divide-red-100 border-red-300 bg-red-50/20"
-                          : "divide-slate-100 border-slate-100 bg-[#fdfcfc]"
+                      grid grid-cols-3 divide-x rounded-lg border
+                      ${allAttention
+                        ? "divide-red-100 border-red-300 bg-red-50/20"
+                        : "divide-slate-100 border-slate-100 bg-[#fdfcfc]"
                       }
                     `}
                   >
@@ -766,10 +771,9 @@ export default function MonitoringDashboard() {
                               className={`
                                 truncate text-[10px]
                                 font-medium
-                                ${
-                                  status === "NEEDS_ATTENTION"
-                                    ? "text-red-600"
-                                    : "text-slate-600"
+                                ${status === "NEEDS_ATTENTION"
+                                  ? "text-red-600"
+                                  : "text-slate-600"
                                 }
                               `}
                             >
@@ -783,10 +787,9 @@ export default function MonitoringDashboard() {
                                 mt-1 whitespace-nowrap
                                 text-[15px] font-bold
                                 leading-tight
-                                ${
-                                  status === "NEEDS_ATTENTION"
-                                    ? "text-red-600"
-                                    : "text-[#292929]"
+                                ${status === "NEEDS_ATTENTION"
+                                  ? "text-red-600"
+                                  : "text-[#292929]"
                                 }
                               `}
                             >
@@ -819,8 +822,8 @@ export default function MonitoringDashboard() {
                             ">
                               {reading
                                 ? formatMeasuredAt(
-                                    reading.measuredAt
-                                  )
+                                  reading.measuredAt
+                                )
                                 : "Menunggu sensor"}
                             </p>
 
@@ -829,6 +832,47 @@ export default function MonitoringDashboard() {
                       }
                     )}
                   </div>
+
+
+
+                  {/* FEEDER STATUS STRIP */}
+                  <div className="
+  mt-3 flex min-h-[42px] items-center
+  justify-between gap-3 rounded-lg
+  border border-slate-100
+  bg-[#fdfcfc] px-3 py-2
+">
+                    <span className="
+    truncate text-[11px] font-medium
+    text-slate-600
+  ">
+                      Auto Feeder
+                    </span>
+
+                    <div className="flex shrink-0 items-center gap-3">
+                      <span className="text-[10px] text-slate-600">
+                        {pond.feeder?.measuredAt
+                          ? formatMeasuredAt(pond.feeder.measuredAt)
+                          : "Belum ada data"}
+                      </span>
+
+                      <span className={`text-[10px] font-semibold ${pond.feeder?.value === null ||
+                          pond.feeder?.value === undefined
+                          ? "text-slate-400"
+                          : pond.feeder.value <= 0
+                            ? "text-red-600"
+                            : "text-green-600"
+                        }`}>
+                        {pond.feeder?.value === null ||
+                          pond.feeder?.value === undefined
+                          ? "Belum ada data"
+                          : pond.feeder.value <= 0
+                            ? "Kosong"
+                            : "Terisi"}
+                      </span>
+                    </div>
+                  </div>
+
                 </Link>
               );
             })}

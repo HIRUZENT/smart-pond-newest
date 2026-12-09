@@ -10,6 +10,7 @@ import {
 } from "react";
 
 import Link from "next/link";
+import { notifyApp } from "@/lib/app-toast";
 
 import {
   Plus,
@@ -47,13 +48,6 @@ type PondOption = {
   id: string;
   name: string;
   description: string | null;
-};
-
-type UserOption = {
-  id: string;
-  name: string;
-  email: string;
-  role: string;
 };
 
 type InventoryOption = {
@@ -116,14 +110,6 @@ type ReminderRule = {
     minimumStock: string | number;
   } | null;
 
-  assignedToId: string | null;
-
-  assignedTo: {
-    id: string;
-    name: string;
-    email: string;
-  } | null;
-
   actionMode: ActionMode;
   instruction: string | null;
   logicBetweenGroups: "AND" | "OR";
@@ -135,15 +121,6 @@ type ReminderRule = {
     isActive: boolean;
   } | null;
 
-  feedItem: {
-    id: string;
-    name: string;
-    unit: string;
-    currentStock: string | number;
-  } | null;
-
-  throwCount: number | null;
-
   isActive: boolean;
 
   conditionGroups: {
@@ -151,7 +128,6 @@ type ReminderRule = {
     label: string | null;
     groupOrder: number;
     logicOperator: "AND" | "OR";
-    logicToNext: "AND" | "OR" | null;
     conditions: ReminderCondition[];
   }[];
 
@@ -174,7 +150,6 @@ type ReminderRule = {
 
 type Props = {
   ponds: PondOption[];
-  users: UserOption[];
   inventoryItems: InventoryOption[];
   feederDevices: FeederOption[];
 };
@@ -198,8 +173,6 @@ type FormState = {
   instruction: string;
 
   feederDeviceId: string;
-  feedItemId: string;
-  throwCount: string;
 };
 
 const INITIAL_FORM: FormState = {
@@ -221,8 +194,6 @@ const INITIAL_FORM: FormState = {
   instruction: "",
 
   feederDeviceId: "",
-  feedItemId: "",
-  throwCount: "1",
 };
 
 const PAGE_SIZE = 6;
@@ -401,7 +372,7 @@ function getTriggerSummary(rule: ReminderRule) {
 
       const metric = condition.parameter
         ? getParameterLabel(condition.parameter)
-        : condition.metricKey === "TIME_OF_DAY" ? "Jam" : condition.metricKey === "DAY_OF_WEEK" ? "Hari" : condition.metricKey === "HOPPER_REMAINING_PERCENT" ? "Sisa Pakan Feeder (%)" : condition.metricKey === "HOPPER_REMAINING_KG" ? "Sisa Pakan Feeder (Legacy)" : condition.metricKey;
+        : condition.metricKey === "TIME_OF_DAY" ? "Jam" : condition.metricKey === "DAY_OF_WEEK" ? "Hari" : condition.metricKey === "HOPPER_REMAINING_PERCENT" ? "Persentase Sisa Pakan Feeder" : condition.metricKey;
       const operator = operators[condition.operator] ?? condition.operator;
       const unitSuffix = condition.metricKey.startsWith("HOPPER_REMAINING") && condition.unit
         ? ` ${condition.unit}`
@@ -411,11 +382,7 @@ function getTriggerSummary(rule: ReminderRule) {
     });
     return conditionSummaries.join(group.logicOperator === "AND" ? " DAN " : " ATAU ");
   });
-  return groupSummaries.reduce((summary, current, index) => {
-    if (index === 0) return current;
-    const connector = rule.conditionGroups[index - 1]?.logicToNext ?? rule.logicBetweenGroups;
-    return `${summary}${connector === "AND" ? " · DAN · " : " · ATAU · "}${current}`;
-  }, "");
+  return groupSummaries.join(rule.logicBetweenGroups === "AND" ? " · DAN · " : " · ATAU · ");
 }
 
 // ======================================================
@@ -427,8 +394,8 @@ function getActivitySummary(rule: ReminderRule) {
     return rule.maintenanceTask;
   }
 
-  if (rule.feedItem) {
-    return `Beri Pakan ${rule.feedItem.name}`;
+  if (rule.actionMode !== "MANUAL") {
+    return "Jalankan Auto-Feeder";
   }
 
   if (rule.triggerType === "INVENTORY_LOW") {
@@ -534,6 +501,7 @@ export default function RemindersClient({
 
   const [selectedRule, setSelectedRule] =
     useState<ReminderRule | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<ReminderRule | null>(null);
 
   // ====================================================
   // LOAD RULES
@@ -903,19 +871,10 @@ export default function RemindersClient({
       // ----------------------------------------------
 
       if (form.actionMode !== "MANUAL") {
-        if (
-          !form.feederDeviceId ||
-          !form.feedItemId ||
-          !form.throwCount
-        ) {
-          throw new Error(
-            "Perangkat feeder, pakan, dan jumlah lemparan wajib diisi untuk tindakan otomatis."
-          );
+        if (!form.feederDeviceId) {
+          throw new Error("Pilih perangkat Auto-Feeder untuk menjalankan perintah throw.");
         }
-
         payload.feederDeviceId = form.feederDeviceId;
-        payload.feedItemId = form.feedItemId;
-        payload.throwCount = Number(form.throwCount);
       }
 
       const response = await fetch("/api/reminders", {
@@ -939,15 +898,18 @@ export default function RemindersClient({
       setPage(1);
 
       setNotice("Pengingat berhasil ditambahkan.");
+      notifyApp({
+        type: "success",
+        title: "Pengingat berhasil dibuat",
+        message: "Jadwal dan konfigurasi trigger berhasil disimpan.",
+      });
 
       await load();
 
     } catch (err) {
-      setFormError(
-        err instanceof Error
-          ? err.message
-          : "Gagal menyimpan pengingat."
-      );
+      const message = err instanceof Error ? err.message : "Gagal menyimpan pengingat.";
+      setFormError(message);
+      notifyApp({ type: "error", title: "Pengingat gagal disimpan", message });
     } finally {
       setSaving(false);
     }
@@ -993,18 +955,20 @@ export default function RemindersClient({
         )
       );
 
-      setNotice(
-        !rule.isActive
-          ? "Pengingat berhasil diaktifkan."
-          : "Pengingat berhasil dinonaktifkan."
-      );
+      const statusMessage = !rule.isActive
+        ? "Pengingat berhasil diaktifkan."
+        : "Pengingat berhasil dinonaktifkan.";
+      setNotice(statusMessage);
+      notifyApp({
+        type: "success",
+        title: "Status pengingat diperbarui",
+        message: statusMessage,
+      });
 
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Gagal mengubah status."
-      );
+      const message = err instanceof Error ? err.message : "Gagal mengubah status.";
+      setError(message);
+      notifyApp({ type: "error", title: "Status pengingat gagal diubah", message });
     } finally {
       setPendingId(null);
     }
@@ -1014,13 +978,13 @@ export default function RemindersClient({
   // DELETE / ARCHIVE
   // ====================================================
 
-  async function deleteRule(rule: ReminderRule) {
-    const confirmed = window.confirm(
-      `Hapus pengingat "${rule.name}"?\n\nJika sudah memiliki riwayat notifikasi, aturan akan dinonaktifkan agar histori tetap tersimpan.`
-    );
+  function deleteRule(rule: ReminderRule) {
+    setDeleteTarget(rule);
+  }
 
-    if (!confirmed) return;
-
+  async function confirmDeleteRule() {
+    if (!deleteTarget) return;
+    const rule = deleteTarget;
     setPendingId(rule.id);
     setError("");
 
@@ -1031,29 +995,24 @@ export default function RemindersClient({
           method: "DELETE",
         }
       );
-
       const result = await response.json();
 
       if (!response.ok || !result.success) {
-        throw new Error(
-          result.message || "Gagal menghapus pengingat."
-        );
+        throw new Error(result.message || "Gagal menghapus pengingat.");
       }
 
-      setNotice(
-        result.archived
-          ? "Pengingat memiliki histori dan berhasil dinonaktifkan."
-          : "Pengingat berhasil dihapus."
-      );
-
-      await load();
-
+      setRows((current) => current.filter((item) => item.id !== rule.id));
+      setDeleteTarget(null);
+      setSelectedRule((current) => current?.id === rule.id ? null : current);
+      notifyApp({
+        type: "success",
+        title: "Pengingat berhasil dihapus",
+        message: `Pengingat "${rule.name}" dan riwayat notifikasinya telah dihapus permanen.`,
+      });
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Gagal menghapus pengingat."
-      );
+      const message = err instanceof Error ? err.message : "Gagal menghapus pengingat.";
+      setError(message);
+      notifyApp({ type: "error", title: "Pengingat gagal dihapus", message });
     } finally {
       setPendingId(null);
     }
@@ -1225,8 +1184,6 @@ export default function RemindersClient({
           <option value="ACTIVE">Aktif</option>
           <option value="INACTIVE">Nonaktif</option>
         </select>
-
-
 
       </section>
 
@@ -1505,17 +1462,6 @@ export default function RemindersClient({
                         {getActivitySummary(rule)}
                       </div>
 
-                      {rule.assignedTo && (
-                        <p
-                          className="
-                      mt-1 break-words
-                      text-[10px]
-                      text-slate-400
-                    "
-                        >
-                          {rule.assignedTo.name}
-                        </p>
-                      )}
                     </td>
 
                     {/* ====================================== */}
@@ -2211,11 +2157,9 @@ export default function RemindersClient({
                   />
                 </label>
 
-
-
                 <label className="block space-y-1.5">
                   <span className="text-xs font-semibold">
-                    Mode Tindakan
+                    Pelaksana Tugas / Dikerjakan Oleh
                   </span>
 
                   <select
@@ -2275,54 +2219,9 @@ export default function RemindersClient({
                       </select>
                     </label>
 
-                    <label className="space-y-1.5">
-                      <span className="text-xs font-semibold">
-                        Jenis Pakan *
-                      </span>
-
-                      <select
-                        required
-                        value={form.feedItemId}
-                        onChange={(e) =>
-                          updateForm("feedItemId", e.target.value)
-                        }
-                        className="
-                          h-10 w-full rounded-lg
-                          border border-slate-300
-                          bg-white px-2 text-xs
-                        "
-                      >
-                        <option value="">Pilih Pakan</option>
-
-                        {inventoryItems.map((item) => (
-                          <option key={item.id} value={item.id}>
-                            {item.name} ({item.unit})
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-
-                    <label className="space-y-1.5 sm:col-span-2">
-                      <span className="text-xs font-semibold">
-                        Jumlah Lemparan *
-                      </span>
-
-                      <input
-                        type="number"
-                        min="1"
-                        required
-                        value={form.throwCount}
-                        onChange={(e) =>
-                          updateForm("throwCount", e.target.value)
-                        }
-                        className="
-                          h-10 w-full rounded-lg
-                          border border-slate-300
-                          bg-white px-3 text-sm
-                        "
-                      />
-                    </label>
-
+                    <p className="text-xs leading-relaxed text-blue-800 sm:col-span-2">
+                      Sistem mengirim satu instruksi throw ke motor Auto-Feeder. Sebelum eksekusi, sisa pakan harus lebih dari 10% dan telemetry harus terbaru. Tidak ada pengurangan stok persediaan otomatis.
+                    </p>
                   </div>
                 )}
 
@@ -2493,14 +2392,12 @@ export default function RemindersClient({
                   </p>
                 </div>
 
-
-
                 <div>
                   <p className="text-[11px] text-slate-500">
-                    Mode Tindakan
+                    Pelaksana Tugas / Dikerjakan Oleh
                   </p>
                   <p className="mt-1 text-sm font-medium">
-                    {selectedRule.actionMode}
+                    {selectedRule.actionMode === "AUTOMATIC" ? "Auto-Feeder (Otomatis)" : "Pengelola Tambak"}
                   </p>
                 </div>
 
@@ -2535,19 +2432,6 @@ export default function RemindersClient({
                 </div>
               )}
 
-              {selectedRule.feedItem && (
-                <div>
-                  <p className="text-[11px] text-slate-500">
-                    Barang Pakan
-                  </p>
-                  <p className="mt-1 text-sm font-medium">
-                    {selectedRule.feedItem.name}
-                  </p>
-                  <p className="text-xs text-slate-500">
-                    {selectedRule.throwCount ?? 0} lemparan
-                  </p>
-                </div>
-              )}
 
               <div className="
                 rounded-lg border border-blue-100
@@ -2585,6 +2469,54 @@ export default function RemindersClient({
 
           </div>
 
+        </div>
+      )}
+
+      {deleteTarget && (
+        <div
+          className="fixed inset-0 z-[130] flex items-center justify-center bg-slate-950/45 p-4"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && pendingId !== deleteTarget.id) {
+              setDeleteTarget(null);
+            }
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-reminder-title"
+            className="w-full max-w-[440px] rounded-2xl bg-white p-6 shadow-2xl"
+          >
+            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-red-50 text-red-600">
+              <AlertCircle size={22} />
+            </div>
+            <h2 id="delete-reminder-title" className="text-lg font-bold text-slate-900">
+              Hapus pengingat?
+            </h2>
+            <p className="mt-2 text-sm leading-6 text-slate-600">
+              Pengingat <strong>{deleteTarget.name}</strong> dan riwayat notifikasinya akan dihapus permanen.
+              Catatan aktivitas operasional serta hasil eksekusi perangkat yang sudah tercatat tetap disimpan.
+            </p>
+            <div className="mt-6 flex justify-end gap-2">
+              <button
+                type="button"
+                disabled={pendingId === deleteTarget.id}
+                onClick={() => setDeleteTarget(null)}
+                className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm text-slate-600 hover:bg-slate-50 disabled:opacity-50"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                disabled={pendingId === deleteTarget.id}
+                onClick={() => void confirmDeleteRule()}
+                className="inline-flex items-center gap-2 rounded-lg bg-red-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-800 disabled:opacity-50"
+              >
+                <Trash2 size={15} />
+                {pendingId === deleteTarget.id ? "Menghapus..." : "Ya, Hapus Pengingat"}
+              </button>
+            </div>
+          </section>
         </div>
       )}
 

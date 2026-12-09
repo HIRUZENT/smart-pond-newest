@@ -18,7 +18,7 @@ Contoh body:
 }
 ```
 
-Untuk feeder gunakan `type: "FEEDER"` dan sertakan `feederDoseGramsPerThrow` dalam gram jika takaran statis sudah dikalibrasi. Token perangkat hanya dikembalikan satu kali; firmware menyimpannya di NVS. Setelah registrasi, ADMIN menghubungkan perangkat ke kolam melalui menu Kolam & Perangkat.
+Untuk feeder gunakan `type: "FEEDER"`. Tidak ada konfigurasi jenis pakan atau takaran gram per lemparan pada registrasi perangkat. Token perangkat hanya dikembalikan satu kali; firmware menyimpannya di NVS. Setelah registrasi, ADMIN menghubungkan perangkat ke kolam melalui menu Kolam & Perangkat.
 
 ## 2. Telemetry kualitas air
 
@@ -37,7 +37,7 @@ Dipakai oleh `SENSOR-KOLAM-01`. Endpoint menerima 1–20 pembacaan dan menyimpan
 }
 ```
 
-Kirim data sesuai pembacaan aktual; jangan mengirim `0` untuk sensor yang belum tersedia atau gagal membaca. `externalEventId` sebaiknya stabil saat retry agar tidak membuat histori ganda. Interval pada firmware v2.3.0 adalah 60 detik.
+Kirim data sesuai pembacaan aktual; jangan mengirim `0` untuk sensor yang belum tersedia atau gagal membaca. `externalEventId` sebaiknya stabil saat retry agar tidak membuat histori ganda. Kebutuhan integrasi SMART-POND terbaru: perangkat mengirim telemetry kualitas air setiap 5 detik. Firmware perlu menerapkan interval ini agar pembaruan monitoring dan evaluasi kondisi berjalan sesuai kebutuhan sistem.
 
 ## 3. Heartbeat perangkat
 
@@ -47,9 +47,9 @@ Kirim data sesuai pembacaan aktual; jangan mengirim `0` untuk sensor yang belum 
 { "deviceCode": "FEEDER-KOLAM-01", "status": true }
 ```
 
-Heartbeat dikirim sekitar setiap 60 detik. Konfigurasi default website memakai timeout 70 detik dan pemeriksaan watchdog setiap 10 detik (dapat diubah melalui environment variable). Status administratif `isActive` di MySQL berbeda dari status koneksi `isOnline` yang berasal dari presence Firebase. Watchdog website menandai perangkat offline jika heartbeat melewati timeout.
+Heartbeat dapat tetap dikirim sekitar setiap 60 detik. Konfigurasi default website memakai timeout 70 detik dan pemeriksaan watchdog setiap 10 detik (dapat diubah melalui environment variable). Status administratif `isActive` di MySQL berbeda dari status koneksi `isOnline` yang berasal dari presence Firebase. Watchdog website menandai perangkat offline jika heartbeat melewati timeout.
 
-## 4. Telemetry sisa pakan hopper (opsional, diperlukan untuk trigger hopper kosong)
+## 4. Telemetry sisa pakan hopper (wajib untuk Auto-Feeder)
 
 Dokumentasi perangkat menyebut HC-SR04 menghasilkan persentase stok pakan. Agar skenario flowchart “pakan perlu diisi ulang” dapat dipicu dari sensor hopper, firmware perlu mengirim data tambahan ke:
 
@@ -70,7 +70,7 @@ Dokumentasi perangkat menyebut HC-SR04 menghasilkan persentase stok pakan. Agar 
 }
 ```
 
-Nilai harus berada pada rentang 0–100. Gunakan kondisi pengingat seperti `HOPPER_REMAINING_PERCENT <= 15` sesuai hasil kalibrasi fisik hopper. Ambang 15% di sini hanya contoh payload, bukan nilai default aplikasi. Endpoint masih menerima `HOPPER_REMAINING_KG` dengan satuan `kg` untuk kompatibilitas aturan lama; metric baru yang disarankan adalah persentase karena itulah keluaran yang dijelaskan dokumentasi HC-SR04.
+Nilai harus berada pada rentang 0–100 dan dikirim setiap 5 detik. Website menggunakan batas minimum tetap 10%: nilai di atas 10% mengizinkan perintah throw, sedangkan nilai 10% atau kurang menolak eksekusi. Data juga harus berumur maksimal 15 detik saat validasi. Metric yang didukung hanya `HOPPER_REMAINING_PERCENT` dengan satuan `%`.
 
 **Catatan penting:** dokumentasi firmware v2.3.0 yang diserahkan belum menyatakan bahwa request `/api/iot/device-metrics` sudah dikirim oleh firmware. Endpoint website telah disiapkan, tetapi fungsi trigger hopper tidak akan berjalan otomatis sampai firmware menambahkan pengiriman metric tersebut.
 
@@ -78,7 +78,9 @@ Nilai harus berada pada rentang 0–100. Gunakan kondisi pengingat seperti `HOPP
 
 `GET /api/iot/feeder/commands?deviceCode=FEEDER-KOLAM-01`
 
-Polling dilakukan setiap 5 detik oleh feeder. Response berisi `executionId`, `idempotencyKey`, `command: "FEED"`, `throwCount`, `feedItemId`, dan `doseGramsPerThrow`. Firmware wajib menyimpan/menangani `executionId` secara idempotent sebelum mengaktifkan motor agar retry/reboot tidak menjalankan perintah yang sama dua kali.
+Polling dilakukan setiap 5 detik oleh feeder. Response berisi `executionId`, `idempotencyKey`, `command: "THROW"`. Setiap event pengingat hanya meminta satu siklus throw motor. Website tidak mengirim `feedItemId`, `doseGramsPerThrow`, atau jumlah lemparan dan tidak menghitung konsumsi persediaan. Firmware wajib menangani `executionId` secara idempotent sebelum mengaktifkan motor agar retry/reboot tidak menjalankan perintah yang sama dua kali.
+
+Sebelum perintah dikirim, website memeriksa `HOPPER_REMAINING_PERCENT` terbaru dari perangkat. Perintah hanya dikirim jika persentase lebih dari 10% dan data telemetry berumur maksimal 15 detik. Jika persentase 10% atau kurang, data tidak tersedia, atau data kedaluwarsa, perintah tidak dikirim dan alasan kegagalan dicatat pada aktivitas operasional.
 
 ## 6. Callback hasil eksekusi feeder
 
@@ -89,18 +91,11 @@ Polling dilakukan setiap 5 detik oleh feeder. Response berisi `executionId`, `id
   "deviceCode": "FEEDER-KOLAM-01",
   "executionId": "ID_DARI_PERINTAH",
   "status": "SUCCEEDED",
-  "confirmedSuccessfulThrows": 4,
   "externalExecutionId": "device-exec-0001"
 }
 ```
 
-Status yang diterima: `SUCCEEDED`, `PARTIAL`, `FAILED`, atau `UNKNOWN`. `confirmedSuccessfulThrows` harus berupa jumlah lemparan yang benar-benar terkonfirmasi berhasil dan tidak boleh melebihi jumlah yang diminta. Jika perangkat tidak dapat memastikan jumlah yang berhasil, kirim `status: "UNKNOWN"` dan `confirmedSuccessfulThrows: null`; website tidak akan menebak pemakaian stok.
-
-Stok pakan hanya dikurangi sebesar:
-
-`jumlah lemparan berhasil terkonfirmasi × takaran gram statis per lemparan`
-
-Identitas eksekusi mencegah callback yang sama mengurangi stok dua kali. Eksekusi gagal/sebagian/tidak diketahui tetap tercatat sebagai aktivitas yang perlu ditinjau.
+Status yang diterima: `SUCCEEDED`, `PARTIAL`, `FAILED`, atau `UNKNOWN`. Callback hanya memperbarui status eksekusi dan aktivitas operasional. Tidak ada pengurangan stok, `InventoryMovement`, atau perhitungan gram dari hasil feeder.
 
 ## 7. Alur data
 
@@ -117,7 +112,7 @@ FEEDER-KOLAM-01
   ├─ GET /api/iot/feeder/commands (polling 5 detik)
   └─ POST /api/iot/feeder/executions/result (callback)
        ├─ MySQL: feeder_executions dan operational_activities
-       └─ MySQL: inventory_movements + inventory_items (hasil terkonfirmasi)
+       └─ Tidak ada mutasi stok otomatis
 ```
 
 ## 8. Pemeriksaan sebelum pemasangan
@@ -126,8 +121,8 @@ FEEDER-KOLAM-01
 2. Pastikan ADMIN sudah menghubungkan sensor dan feeder ke kolam yang benar.
 3. Uji telemetry sensor dan periksa nilai serta waktu pembaruan pada halaman monitoring.
 4. Uji heartbeat feeder dan pastikan label online/offline berubah sesuai presence.
-5. Uji satu perintah feeder tanpa pakan, lalu uji jumlah lemparan dengan menimbang hasil aktual.
-6. Uji callback `SUCCEEDED`, `PARTIAL`, `FAILED`, dan `UNKNOWN` serta pastikan ledger stok tidak berkurang ganda.
+5. Uji perintah `THROW` dan pastikan motor hanya menjalankan satu siklus sesuai konfigurasi lokal perangkat.
+6. Uji callback `SUCCEEDED`, `PARTIAL`, `FAILED`, dan `UNKNOWN`; pastikan callback hanya memperbarui status eksekusi dan tidak mengubah stok.
 7. Jika menggunakan trigger hopper kosong, tambahkan dan uji pengiriman `HOPPER_REMAINING_PERCENT` dari firmware.
 8. Uji koneksi terputus, retry, reboot, dan idempotensi sebelum alat dipasang di kolam.
 

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import type { Prisma } from "@/generated/prisma/client";
 import { authorizeApi } from "@/lib/auth/authorization";
 import { apiError, isPrismaUniqueError } from "@/lib/api-response";
 import { isDevicePresenceOnline, readDevicePresence } from "@/lib/iot/firebase-admin";
@@ -23,9 +24,10 @@ export async function GET(
 
   const { id } = await params;
 
-  const data = await prisma.pond.findUnique({
+  const data = await prisma.pond.findFirst({
     where: {
       id,
+      deletedAt: null,
     },
 
     include: {
@@ -47,7 +49,6 @@ export async function GET(
           isOnline: true,
           lastSeenAt: true,
           metadata: true,
-          feederDoseGramsPerThrow: true,
           createdAt: true,
           updatedAt: true,
         },
@@ -103,9 +104,14 @@ export async function PATCH(request: NextRequest, { params }: Ctx) {
   if (!auth.ok) return auth.response;
   const { id } = await params;
   const body = await request.json().catch(() => null);
-  if (!body || typeof body !== "object") return apiError("Payload tidak valid.");
+  if (!body || typeof body !== "object" || Array.isArray(body)) return apiError("Payload tidak valid.");
 
-  const existing = await prisma.pond.findUnique({ where: { id } });
+  const existing = await prisma.pond.findFirst({
+  where: {
+    id,
+    deletedAt: null,
+  },
+});
   if (!existing) return apiError("Kolam tidak ditemukan.", 404);
 
   const name = body.name === undefined ? undefined : String(body.name).trim();
@@ -116,22 +122,14 @@ export async function PATCH(request: NextRequest, { params }: Ctx) {
     return apiError("Deskripsi kolam maksimal 2.000 karakter.");
   }
 
-  let thresholdUpdates: {
-    phMinimum?: number;
-    phMaximum?: number;
-    temperatureMinimum?: number;
-    temperatureMaximum?: number;
-    tdsMinimum?: number;
-    tdsMaximum?: number;
-  } = {};
-
+  const thresholdData: Record<string, number> = {};
   if (body.waterQualityThresholds !== undefined) {
-    const input = body.waterQualityThresholds;
-    if (!input || typeof input !== "object" || Array.isArray(input)) {
-      return apiError("Data ambang batas kualitas air tidak valid.");
+    const rawThresholds = body.waterQualityThresholds;
+    if (!rawThresholds || typeof rawThresholds !== "object" || Array.isArray(rawThresholds)) {
+      return apiError("Konfigurasi ambang batas kualitas air tidak valid.");
     }
 
-    const keys = [
+    const thresholdKeys = [
       "phMinimum",
       "phMaximum",
       "temperatureMinimum",
@@ -140,37 +138,32 @@ export async function PATCH(request: NextRequest, { params }: Ctx) {
       "tdsMaximum",
     ] as const;
 
-    const parsed = {} as Record<(typeof keys)[number], number>;
-    for (const key of keys) {
-      const raw = input[key];
-      if ((typeof raw !== "number" && typeof raw !== "string") || String(raw).trim() === "") {
-        return apiError(`Nilai ${key} wajib diisi dengan angka yang valid.`);
+    for (const key of thresholdKeys) {
+      const rawValue = (rawThresholds as Record<string, unknown>)[key];
+      const value = Number(rawValue);
+      const decimals = String(rawValue).split(".")[1]?.length ?? 0;
+      if (rawValue === undefined || rawValue === null || String(rawValue).trim() === "" || !Number.isFinite(value) || decimals > 2) {
+        return apiError(`Nilai ${key} harus berupa angka valid maksimal dua angka desimal.`);
       }
-      const value = Number(raw);
-      if (!Number.isFinite(value) || Math.abs(value * 100 - Math.round(value * 100)) > 0.000001) {
-        return apiError(`Nilai ${key} harus berupa angka maksimal dua desimal.`);
-      }
-      parsed[key] = value;
+      thresholdData[key] = value;
     }
 
-    if (parsed.phMinimum < 0 || parsed.phMaximum > 14 || parsed.phMinimum >= parsed.phMaximum) {
-      return apiError("Rentang pH harus berada pada 0–14 dan batas minimum harus lebih kecil dari maksimum.");
-    }
-    if (parsed.temperatureMinimum < 0 || parsed.temperatureMaximum > 100 || parsed.temperatureMinimum >= parsed.temperatureMaximum) {
-      return apiError("Rentang suhu harus berada pada 0–100 °C dan batas minimum harus lebih kecil dari maksimum.");
-    }
-    if (parsed.tdsMinimum < 0 || parsed.tdsMaximum > 999.99 || parsed.tdsMinimum >= parsed.tdsMaximum) {
-      return apiError("Rentang TDS harus berada pada 0–999,99 mg/L dan batas minimum harus lebih kecil dari maksimum.");
+    if (
+      thresholdData.phMinimum < 0 ||
+      thresholdData.phMaximum > 14 ||
+      thresholdData.phMinimum > thresholdData.phMaximum
+    ) {
+      return apiError("Rentang pH harus berada pada 0–14 dan nilai minimum tidak boleh melebihi maksimum.");
     }
 
-    thresholdUpdates = {
-      phMinimum: parsed.phMinimum,
-      phMaximum: parsed.phMaximum,
-      temperatureMinimum: parsed.temperatureMinimum,
-      temperatureMaximum: parsed.temperatureMaximum,
-      tdsMinimum: parsed.tdsMinimum,
-      tdsMaximum: parsed.tdsMaximum,
-    };
+    if (
+      thresholdData.temperatureMinimum < 0 ||
+      thresholdData.tdsMinimum < 0 ||
+      thresholdData.temperatureMinimum > thresholdData.temperatureMaximum ||
+      thresholdData.tdsMinimum > thresholdData.tdsMaximum
+    ) {
+      return apiError("Nilai minimum suhu dan TDS tidak boleh negatif atau melebihi nilai maksimum.");
+    }
   }
 
   try {
@@ -182,7 +175,7 @@ export async function PATCH(request: NextRequest, { params }: Ctx) {
           ...(description !== undefined ? { description: description || null } : {}),
           ...(body.isActive === true || body.isActive === "true" ? { isActive: true } : {}),
           ...(body.isActive === false || body.isActive === "false" ? { isActive: false } : {}),
-          ...thresholdUpdates,
+          ...(thresholdData as Prisma.PondUpdateInput),
         },
       });
       await tx.auditLog.create({
@@ -195,45 +188,73 @@ export async function PATCH(request: NextRequest, { params }: Ctx) {
             name: existing.name,
             description: existing.description,
             isActive: existing.isActive,
-            phMinimum: Number(existing.phMinimum),
-            phMaximum: Number(existing.phMaximum),
-            temperatureMinimum: Number(existing.temperatureMinimum),
-            temperatureMaximum: Number(existing.temperatureMaximum),
-            tdsMinimum: Number(existing.tdsMinimum),
-            tdsMaximum: Number(existing.tdsMaximum),
+            phMinimum: existing.phMinimum.toString(),
+            phMaximum: existing.phMaximum.toString(),
+            temperatureMinimum: existing.temperatureMinimum.toString(),
+            temperatureMaximum: existing.temperatureMaximum.toString(),
+            tdsMinimum: existing.tdsMinimum.toString(),
+            tdsMaximum: existing.tdsMaximum.toString(),
           },
           afterData: {
             name: updated.name,
             description: updated.description,
             isActive: updated.isActive,
-            phMinimum: Number(updated.phMinimum),
-            phMaximum: Number(updated.phMaximum),
-            temperatureMinimum: Number(updated.temperatureMinimum),
-            temperatureMaximum: Number(updated.temperatureMaximum),
-            tdsMinimum: Number(updated.tdsMinimum),
-            tdsMaximum: Number(updated.tdsMaximum),
+            phMinimum: updated.phMinimum.toString(),
+            phMaximum: updated.phMaximum.toString(),
+            temperatureMinimum: updated.temperatureMinimum.toString(),
+            temperatureMaximum: updated.temperatureMaximum.toString(),
+            tdsMinimum: updated.tdsMinimum.toString(),
+            tdsMaximum: updated.tdsMaximum.toString(),
           },
         },
       });
       return updated;
     });
-    return NextResponse.json({
-      success: true,
-      data: {
-        ...data,
-        waterQualityThresholds: {
-          phMinimum: Number(data.phMinimum),
-          phMaximum: Number(data.phMaximum),
-          temperatureMinimum: Number(data.temperatureMinimum),
-          temperatureMaximum: Number(data.temperatureMaximum),
-          tdsMinimum: Number(data.tdsMinimum),
-          tdsMaximum: Number(data.tdsMaximum),
-        },
-      },
-    });
+    return NextResponse.json({ success: true, data });
   } catch (error) {
     if (isPrismaUniqueError(error)) return apiError("Nama kolam sudah digunakan.", 409);
     console.error("UPDATE_POND", error);
     return apiError("Gagal memperbarui kolam.", 500);
+  }
+}
+
+
+export async function DELETE(_request: NextRequest, { params }: Ctx) {
+  const auth = await authorizeApi(["ADMIN"]);
+  if (!auth.ok) return auth.response;
+
+  const { id } = await params;
+  const existing = await prisma.pond.findFirst({
+    where: { id, deletedAt: null },
+    select: { id: true, name: true, isActive: true },
+  });
+  if (!existing) return apiError("Kolam tidak ditemukan.", 404);
+
+  try {
+    const deletedAt = new Date();
+    await prisma.$transaction(async (tx) => {
+      await tx.pond.update({
+        where: { id },
+        data: { deletedAt, isActive: false },
+      });
+      await tx.auditLog.create({
+        data: {
+          actorId: auth.context.user.id,
+          action: "SOFT_DELETE_POND",
+          entityType: "POND",
+          entityId: id,
+          beforeData: { name: existing.name, isActive: existing.isActive },
+          afterData: { deletedAt: deletedAt.toISOString(), isActive: false },
+        },
+      });
+    });
+
+    return NextResponse.json({
+      success: true,
+      message: `Kolam "${existing.name}" berhasil dihapus dari tampilan website. Data database dan riwayatnya tetap disimpan.`,
+    });
+  } catch (error) {
+    console.error("SOFT_DELETE_POND", error);
+    return apiError("Gagal menghapus kolam dari tampilan website.", 500);
   }
 }

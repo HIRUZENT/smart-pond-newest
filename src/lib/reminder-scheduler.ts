@@ -73,8 +73,7 @@ export async function runReminderScheduler(now = new Date()) {
     include: {
       assignedTo: { select: { id: true, name: true } },
       pond: { select: { id: true, name: true } },
-      feederDevice: { select: { id: true, name: true, deviceCode: true, feederDoseGramsPerThrow: true, type: true, isActive: true } },
-      feedItem: { select: { id: true, name: true, unit: true, currentStock: true } },
+      feederDevice: { select: { id: true, name: true, deviceCode: true, type: true, isActive: true } },
     },
   });
 
@@ -124,11 +123,6 @@ export async function runReminderScheduler(now = new Date()) {
           feederDeviceIdSnapshot: rule.feederDevice?.id ?? null,
           feederDeviceCodeSnapshot: rule.feederDevice?.deviceCode ?? null,
           feederDeviceNameSnapshot: rule.feederDevice?.name ?? null,
-          feedItemIdSnapshot: rule.feedItem?.id ?? null,
-          feedItemNameSnapshot: rule.feedItem?.name ?? null,
-          feedItemUnitSnapshot: rule.feedItem?.unit ?? null,
-          throwCountSnapshot: rule.throwCount,
-          doseGramsSnapshot: rule.feederDevice?.feederDoseGramsPerThrow ?? null,
           reason,
           occurredAt: scheduledAt,
         },
@@ -138,6 +132,7 @@ export async function runReminderScheduler(now = new Date()) {
       const recipientIds = await createReminderRecipients(tx, event.id, {
         assignedToId: rule.assignedToId,
         createdById: rule.createdById,
+        actionMode: rule.actionMode,
       });
 
       const automaticExecution = await createAutomaticFeederExecution(tx, {

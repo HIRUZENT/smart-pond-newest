@@ -18,6 +18,9 @@ export default async function PondsPage() {
   if (auth.user.role !== "ADMIN") redirect("/monitoring");
 
   const ponds = await prisma.pond.findMany({
+    where: {
+      deletedAt: null,
+    },
     orderBy: {
       name: "asc",
     },

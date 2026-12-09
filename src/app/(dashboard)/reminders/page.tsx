@@ -38,7 +38,6 @@ export default async function RemindersPage() {
 
   const [
     ponds,
-    users,
     inventoryItems,
     feederDevices,
   ] = await Promise.all([
@@ -46,30 +45,13 @@ export default async function RemindersPage() {
     prisma.pond.findMany({
       where: {
         isActive: true,
+        deletedAt: null,
       },
 
       select: {
         id: true,
         name: true,
         description: true,
-      },
-
-      orderBy: {
-        name: "asc",
-      },
-    }),
-
-    // Daftar petugas aktif
-    prisma.user.findMany({
-      where: {
-        isActive: true,
-      },
-
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        role: true,
       },
 
       orderBy: {
@@ -103,6 +85,7 @@ export default async function RemindersPage() {
 
         pond: {
           isActive: true,
+          deletedAt: null,
         },
       },
 
@@ -145,7 +128,6 @@ export default async function RemindersPage() {
   return (
     <RemindersClient
       ponds={ponds}
-      users={users}
       inventoryItems={serializedInventoryItems}
       feederDevices={feederDevices}
     />

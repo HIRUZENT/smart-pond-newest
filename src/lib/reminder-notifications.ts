@@ -3,34 +3,52 @@ import type { Prisma } from "@/generated/prisma/client";
 type ReminderAssignment = {
   assignedToId: string | null;
   createdById: string | null;
+  actionMode: "MANUAL" | "AUTOMATIC" | "BOTH";
 };
 
-/** Recipient for an ordinary reminder: assigned Pengelola first, creator as fallback. */
+/**
+ * Manual reminders without a named assignee are visible to every active
+ * Pengelola. The creator is also included when the creator is an Admin.
+ * Automatic reminders are sent to their creator; legacy explicit assignees
+ * continue to receive their own notifications.
+ */
 export async function createReminderRecipients(
   tx: Prisma.TransactionClient,
   eventId: string,
   rule: ReminderAssignment,
 ): Promise<string[]> {
-  const candidateIds = [...new Set([rule.assignedToId, rule.createdById].filter((id): id is string => Boolean(id)))];
-  if (!candidateIds.length) return [];
+  if (rule.assignedToId) {
+    const assignee = await tx.user.findFirst({
+      where: { id: rule.assignedToId, isActive: true },
+      select: { id: true },
+    });
+    if (!assignee) return [];
+    const created = await tx.reminderRecipient.createMany({
+      data: [{ eventId, userId: assignee.id }],
+      skipDuplicates: true,
+    });
+    return created.count > 0 ? [assignee.id] : [];
+  }
 
-  const activeUsers = await tx.user.findMany({
-    where: { id: { in: candidateIds }, isActive: true },
+  const candidateUsers = await tx.user.findMany({
+    where: {
+      isActive: true,
+      OR: [
+        ...(rule.actionMode === "MANUAL" || rule.actionMode === "BOTH"
+          ? [{ role: "PENGELOLA" as const }]
+          : []),
+        ...(rule.createdById ? [{ id: rule.createdById }] : []),
+      ],
+    },
     select: { id: true },
   });
-  const activeIds = new Set(activeUsers.map((user) => user.id));
-  const recipientId = rule.assignedToId && activeIds.has(rule.assignedToId)
-    ? rule.assignedToId
-    : rule.createdById && activeIds.has(rule.createdById)
-      ? rule.createdById
-      : null;
-  if (!recipientId) return [];
+  if (!candidateUsers.length) return [];
 
   const created = await tx.reminderRecipient.createMany({
-    data: [{ eventId, userId: recipientId }],
+    data: candidateUsers.map((user) => ({ eventId, userId: user.id })),
     skipDuplicates: true,
   });
-  return created.count > 0 ? [recipientId] : [];
+  return created.count > 0 ? candidateUsers.map((user) => user.id) : [];
 }
 
 /** Stock-low events must be delivered to every active Pengelola account. */

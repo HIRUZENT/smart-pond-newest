@@ -16,8 +16,8 @@ Dokumen ini menjelaskan bagaimana dua flowchart yang dilampirkan dipetakan ke fi
 
 Flowchart menunjukkan pakan pada kolam/hopper perlu diisi ulang, lalu pengguna mencatat pengeluaran pakan dari persediaan pusat. Ini berbeda dari pemicu `INVENTORY_LOW` yang memantau saldo persediaan pusat.
 
-1. ADMIN sudah menghubungkan perangkat feeder ke kolam dan takaran gram per lemparan telah dikalibrasi jika feeder otomatis juga digunakan.
-2. Firmware membaca sensor HC-SR04 pada hopper dan mengirim persentase sisa pakan ke `/api/iot/device-metrics` sebagai `HOPPER_REMAINING_PERCENT` dengan satuan `%`.
+1. ADMIN sudah menghubungkan perangkat feeder ke kolam. Tidak ada pengaturan takaran gram atau jumlah lemparan pada aplikasi.
+2. Firmware membaca sensor HC-SR04 pada hopper dan mengirim persentase sisa pakan setiap 5 detik ke `/api/iot/device-metrics` sebagai `HOPPER_REMAINING_PERCENT` dengan satuan `%`.
 3. PENGELOLA membuat aturan pengingat, misalnya `Isi ulang pakan Kolam 2`, dengan kondisi persentase hopper berada pada atau di bawah batas yang sudah dikalibrasi.
 4. Untuk tindakan manual, pilih `MANUAL` dan tambahkan template mutasi persediaan: barang `Pakan`, arah `OUT`, jumlah misalnya `250`, satuan harus sama dengan master barang (contoh `g`).
 5. Ketika persentase hopper memenuhi kondisi, website membuat pengingat. Pengguna membuka pengingat lalu memilih pencatatan aktivitas.
@@ -32,4 +32,4 @@ Pemicu `INVENTORY_LOW` tetap dipakai untuk kasus saldo barang pada persediaan pu
 
 ## Skenario Auto-Feeder
 
-Jika aturan menggunakan `AUTOMATIC` atau `BOTH`, website membuat eksekusi feeder. Perangkat mengambil perintah, menjalankan jumlah lemparan yang diminta, lalu mengirim callback hasil. Website hanya mengurangi stok berdasarkan jumlah lemparan yang dikonfirmasi berhasil dikalikan takaran gram statis per lemparan. Hasil `UNKNOWN` tidak boleh dianggap sukses maupun nol pemakaian.
+Jika aturan menggunakan `AUTOMATIC` atau `BOTH`, website memeriksa persentase sisa pakan terbaru. Jika nilainya lebih dari 10% dan data berumur maksimal 15 detik, website mengirim perintah `THROW`. Perangkat menjalankan satu siklus motor lalu mengirim callback status. Jika nilai 10% atau kurang, data tidak ada, atau data kedaluwarsa, perintah tidak dikirim. Tidak ada pengurangan stok otomatis.

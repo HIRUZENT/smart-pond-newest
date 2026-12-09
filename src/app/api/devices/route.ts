@@ -10,7 +10,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
-  const auth = await authorizeApi(["ADMIN"]);
+  const auth = await authorizeApi(["ADMIN", "PENGELOLA"]);
   if (!auth.ok) return auth.response;
 
   const pondId = request.nextUrl.searchParams.get("pondId");
@@ -38,7 +38,6 @@ export async function GET(request: NextRequest) {
       isOnline: true,
       lastSeenAt: true,
       metadata: true,
-      feederDoseGramsPerThrow: true,
       pond: { select: { id: true, name: true } },
       createdAt: true,
     },
@@ -58,7 +57,6 @@ export async function GET(request: NextRequest) {
           lastSeenAt: presence.lastSeenAt > 0
             ? new Date(presence.lastSeenAt).toISOString()
             : null,
-          feederDoseGramsPerThrow: device.feederDoseGramsPerThrow?.toString() ?? null,
         };
       })
     );

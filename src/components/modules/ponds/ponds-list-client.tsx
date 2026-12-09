@@ -28,6 +28,7 @@ import {
     Info,
 } from "lucide-react";
 import Link from "next/link";
+import { notifyApp } from "@/lib/app-toast";
 
 // ======================================================
 // TYPES
@@ -487,9 +488,8 @@ export default function PondsListClient({
                     )
                 );
 
-                setSuccessMessage(
-                    "Data kolam berhasil diperbarui."
-                );
+                setSuccessMessage("Data kolam berhasil diperbarui.");
+                notifyApp({ type: "success", title: "Kolam berhasil diperbarui", message: "Identitas kolam telah disimpan." });
             } else {
                 const newPond: Pond = {
                     ...json.data,
@@ -501,9 +501,8 @@ export default function PondsListClient({
                     ...current,
                 ]);
 
-                setSuccessMessage(
-                    "Kolam berhasil ditambahkan."
-                );
+                setSuccessMessage("Kolam berhasil ditambahkan.");
+                notifyApp({ type: "success", title: "Kolam berhasil ditambahkan", message: "Data kolam baru telah disimpan." });
 
                 setSearch("");
                 setPondFilter("ALL");
@@ -515,11 +514,9 @@ export default function PondsListClient({
             setPage(1);
             closeForm();
         } catch (error) {
-            setFormError(
-                error instanceof Error
-                    ? error.message
-                    : "Terjadi kesalahan."
-            );
+            const message = error instanceof Error ? error.message : "Terjadi kesalahan.";
+            setFormError(message);
+            notifyApp({ type: "error", title: "Kolam gagal disimpan", message });
         } finally {
             setSaving(false);
         }
@@ -532,42 +529,19 @@ export default function PondsListClient({
     async function togglePondStatus(pond: Pond) {
         const nextStatus = !pond.isActive;
 
-        const confirmation = window.confirm(
-            nextStatus
-                ? `Aktifkan kembali ${pond.name}?`
-                : `Nonaktifkan ${pond.name}? Histori kolam dan perangkat tetap disimpan.`
-        );
-
-        if (!confirmation) {
-            return;
-        }
-
         setUpdatingStatus(true);
         setPageError("");
 
         try {
-            const response = await fetch(
-                `/api/ponds/${pond.id}`,
-                {
-                    method: "PATCH",
-
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
-
-                    body: JSON.stringify({
-                        isActive: nextStatus,
-                    }),
-                }
-            );
+            const response = await fetch(`/api/ponds/${pond.id}`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ isActive: nextStatus }),
+            });
 
             const json = await response.json();
-
             if (!response.ok || !json.success) {
-                throw new Error(
-                    json.message ||
-                    "Gagal memperbarui status kolam."
-                );
+                throw new Error(json.message || "Gagal memperbarui status kolam.");
             }
 
             const updatedPond: Pond = {
@@ -577,26 +551,23 @@ export default function PondsListClient({
             };
 
             setPonds((current) =>
-                current.map((item) =>
-                    item.id === pond.id
-                        ? updatedPond
-                        : item
-                )
+                current.map((item) => item.id === pond.id ? updatedPond : item)
             );
-
             setSelectedPond(updatedPond);
 
-            setSuccessMessage(
-                nextStatus
-                    ? "Kolam berhasil diaktifkan."
-                    : "Kolam berhasil dinonaktifkan."
-            );
+            const message = nextStatus
+                ? "Kolam berhasil diaktifkan."
+                : "Kolam berhasil dinonaktifkan.";
+            setSuccessMessage(message);
+            notifyApp({
+                type: "success",
+                title: "Status kolam diperbarui",
+                message,
+            });
         } catch (error) {
-            setPageError(
-                error instanceof Error
-                    ? error.message
-                    : "Terjadi kesalahan."
-            );
+            const message = error instanceof Error ? error.message : "Terjadi kesalahan.";
+            setPageError(message);
+            notifyApp({ type: "error", title: "Status kolam gagal diperbarui", message });
         } finally {
             setUpdatingStatus(false);
         }

@@ -20,8 +20,8 @@ export async function POST(request: NextRequest, { params }: Ctx) {
 
   if (!deviceId) return apiError("Pilih perangkat yang sudah terdaftar.", 400);
 
-  const pond = await prisma.pond.findUnique({
-    where: { id: pondId },
+  const pond = await prisma.pond.findFirst({
+    where: { id: pondId, deletedAt: null },
     select: { id: true, name: true, isActive: true },
   });
   if (!pond || !pond.isActive) return apiError("Kolam tidak ditemukan atau tidak aktif.", 404);
@@ -65,7 +65,6 @@ export async function POST(request: NextRequest, { params }: Ctx) {
           isActive: true,
           isOnline: true,
           lastSeenAt: true,
-          feederDoseGramsPerThrow: true,
         },
       });
     });
@@ -80,7 +79,6 @@ export async function POST(request: NextRequest, { params }: Ctx) {
         lastSeenAt: presence?.lastSeenAt
           ? new Date(presence.lastSeenAt).toISOString()
           : null,
-        feederDoseGramsPerThrow: updated.feederDoseGramsPerThrow?.toString() ?? null,
       },
     }, { status: 201 });
   } catch (error) {

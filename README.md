@@ -43,3 +43,7 @@ Baca `docs/IOT_INTEGRATION_CONTRACT.md` sebelum menghubungkan ESP32. Firmware v2
 ## Batasan pengujian
 
 Kode ini perlu diuji di lingkungan MySQL/Firebase milik pengguna dan diuji end-to-end dengan ESP32 serta motor feeder sebenarnya. Build yang berhasil tidak membuktikan wiring, kalibrasi sensor, relay, atau mekanik feeder sudah aman.
+
+## Auto-Feeder THROW-only integration
+
+Lihat `PATCH-INSTRUCTIONS-AUTOFEEDER.md` untuk perubahan alur feeder terbaru, migrasi database, batas minimum hopper 10%, format telemetry 5 detik, kontrak command `THROW`, dan callback firmware.

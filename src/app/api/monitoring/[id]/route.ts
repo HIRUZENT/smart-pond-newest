@@ -7,6 +7,7 @@ import {
   readDevicePresence,
 } from "@/lib/iot/firebase-admin";
 import { readPondRealtimeWaterReadings } from "@/lib/iot/monitoring-readings";
+import { readFeederMetricReadings, readLatestFeederMetric, getFeederFillState } from "@/lib/iot/feeder-metrics";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -82,21 +83,22 @@ export async function GET(
     const endDate = new Date(startDate.getTime() + 24 * 60 * 60 * 1000);
 
     // MySQL supplies pond and device identity; telemetry values are read from RTDB.
-    const pond = await prisma.pond.findUnique({
-      where: { id },
+    const pond = await prisma.pond.findFirst({
+      where: { id, deletedAt: null },
       select: {
         id: true,
         name: true,
         description: true,
         isActive: true,
         devices: {
-          where: { type: "SENSOR" },
+          where: { type: { in: ["SENSOR", "FEEDER"] }, isActive: true },
           orderBy: { createdAt: "asc" },
           select: {
             id: true,
             name: true,
             deviceCode: true,
             isActive: true,
+            type: true,
           },
         },
       },
@@ -111,16 +113,18 @@ export async function GET(
 
     // Query a one-day margin around the selected date because an IoT batch can
     // contain readings whose individual measuredAt values differ slightly.
-    const [allRealtimeReadings, devicePresence, configuredThresholds] =
+    const sensorDevices = pond.devices.filter((device) => device.type === "SENSOR");
+    const feederDevices = pond.devices.filter((device) => device.type === "FEEDER");
+    const [allRealtimeReadings, devicePresence, configuredThresholds, feederReadings, latestFeeder] =
       await Promise.all([
         readPondRealtimeWaterReadings(
-          pond.devices,
+          sensorDevices,
           startDate.getTime() - 24 * 60 * 60 * 1000,
           endDate.getTime() + 24 * 60 * 60 * 1000,
           20_000
         ),
         Promise.all(
-          pond.devices.map(async (device) => {
+          sensorDevices.map(async (device) => {
             const presence = await readDevicePresence(device.deviceCode);
             return {
               id: device.id,
@@ -135,6 +139,8 @@ export async function GET(
           })
         ),
         getPondWaterQualityThresholds(id),
+        readFeederMetricReadings(feederDevices, startDate.getTime(), endDate.getTime() - 1, 20_000),
+        readLatestFeederMetric(feederDevices),
       ]);
 
     const readings = allRealtimeReadings
@@ -228,6 +234,19 @@ export async function GET(
           selectedDate,
           latest,
           readings,
+          feeder: latestFeeder ? {
+            ...latestFeeder,
+            state: getFeederFillState(latestFeeder.value, latestFeeder.measuredAt),
+          } : {
+            deviceId: null,
+            deviceCode: null,
+            deviceName: null,
+            value: null,
+            unit: "%",
+            measuredAt: null,
+            state: "NO_DATA",
+          },
+          feederReadings,
           thresholds,
           status,
         },

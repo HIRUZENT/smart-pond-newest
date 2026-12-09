@@ -3,8 +3,8 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Save } from "lucide-react";
+import { notifyApp } from "@/lib/app-toast";
 
-type UserOption = { id: string; name: string; role: string };
 type DeviceOption = { id: string; name: string; deviceCode: string; type: string; pondId: string | null; isOnline: boolean };
 type InventoryOption = { id: string; name: string; unit: string; currentStock: string; minimumStock: string };
 type InitialRule = {
@@ -16,10 +16,7 @@ type InitialRule = {
   parameter: string | null;
   instruction: string;
   actionMode: "MANUAL" | "AUTOMATIC" | "BOTH";
-  assignedToId: string;
   feederDeviceId: string;
-  feedItemId: string;
-  throwCount: number;
   minimumValue: string;
   maximumValue: string;
   scheduledAt: string;
@@ -28,7 +25,7 @@ type InitialRule = {
   triggerItemId: string;
 };
 
-type Props = { initialRule: InitialRule; users: UserOption[]; devices: DeviceOption[]; inventoryItems: InventoryOption[] };
+type Props = { initialRule: InitialRule; devices: DeviceOption[]; inventoryItems: InventoryOption[] };
 
 function toLocalDateTime(value: string) {
   if (!value) return "";
@@ -44,8 +41,6 @@ export default function LegacyReminderEditClient({ initialRule, devices, invento
   const [instruction, setInstruction] = useState(initialRule.instruction);
   const [actionMode, setActionMode] = useState<"MANUAL" | "AUTOMATIC">(initialRule.actionMode === "AUTOMATIC" ? "AUTOMATIC" : "MANUAL");
   const [feederDeviceId, setFeederDeviceId] = useState(initialRule.feederDeviceId);
-  const [feedItemId, setFeedItemId] = useState(initialRule.feedItemId);
-  const [throwCount, setThrowCount] = useState(String(initialRule.throwCount || 1));
   const [minimumValue, setMinimumValue] = useState(initialRule.minimumValue);
   const [maximumValue, setMaximumValue] = useState(initialRule.maximumValue);
   const [scheduledAt, setScheduledAt] = useState(toLocalDateTime(initialRule.scheduledAt));
@@ -73,8 +68,6 @@ export default function LegacyReminderEditClient({ initialRule, devices, invento
       };
       if (actionMode === "AUTOMATIC") {
         payload.feederDeviceId = feederDeviceId;
-        payload.feedItemId = feedItemId;
-        payload.throwCount = Number(throwCount);
       }
       if (initialRule.triggerType === "WATER_QUALITY") {
         payload.minimumValue = minimumValue.trim() ? Number(minimumValue) : null;
@@ -97,10 +90,13 @@ export default function LegacyReminderEditClient({ initialRule, devices, invento
       const json = await response.json() as { success?: boolean; message?: string };
       if (!response.ok || !json.success) throw new Error(json.message || "Gagal menyimpan perubahan pengingat.");
       setSuccess("Perubahan pengingat berhasil disimpan.");
+      notifyApp({ type: "success", title: "Pengingat berhasil diperbarui", message: "Konfigurasi pengingat telah disimpan." });
       router.push("/reminders");
       router.refresh();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Terjadi kesalahan saat menyimpan pengingat.");
+      const message = cause instanceof Error ? cause.message : "Terjadi kesalahan saat menyimpan pengingat.";
+      setError(message);
+      notifyApp({ type: "error", title: "Pengingat gagal diperbarui", message });
     } finally {
       setSaving(false);
     }
@@ -147,14 +143,13 @@ export default function LegacyReminderEditClient({ initialRule, devices, invento
         )}
 
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="block"><span className={labelClass}>Mode Pelaksanaan *</span><select className={inputClass} value={actionMode} onChange={(event) => setActionMode(event.target.value as "MANUAL" | "AUTOMATIC")} disabled={initialRule.triggerType === "INVENTORY_LOW"}><option value="MANUAL">Pengelola Tambak</option><option value="AUTOMATIC">Auto-Feeder (Otomatis)</option></select></label>
+          <label className="block"><span className={labelClass}>Pelaksana Tugas / Dikerjakan Oleh *</span><select className={inputClass} value={actionMode} onChange={(event) => setActionMode(event.target.value as "MANUAL" | "AUTOMATIC")} disabled={initialRule.triggerType === "INVENTORY_LOW"}><option value="MANUAL">Pengelola Tambak</option><option value="AUTOMATIC">Auto-Feeder (Otomatis)</option></select></label>
         </div>
 
         {actionMode === "AUTOMATIC" && (
           <div className="grid gap-3 rounded-xl border border-blue-200 bg-blue-50 p-3 sm:grid-cols-2">
             <label className="block"><span className={labelClass}>Auto-Feeder *</span><select className={inputClass} value={feederDeviceId} onChange={(event) => setFeederDeviceId(event.target.value)} required><option value="">Pilih perangkat online</option>{availableFeeders.map((device) => <option key={device.id} value={device.id}>{device.name} ({device.deviceCode})</option>)}</select></label>
-            <label className="block"><span className={labelClass}>Pakan (satuan gram) *</span><select className={inputClass} value={feedItemId} onChange={(event) => setFeedItemId(event.target.value)} required><option value="">Pilih pakan</option>{gramItems.map((item) => <option key={item.id} value={item.id}>{item.name} · {item.currentStock} {item.unit}</option>)}</select></label>
-            <label className="block sm:col-span-2"><span className={labelClass}>Jumlah Lemparan *</span><input type="number" min="1" step="1" className={inputClass} value={throwCount} onChange={(event) => setThrowCount(event.target.value)} required /></label>
+
           </div>
         )}
 

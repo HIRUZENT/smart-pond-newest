@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { notifyApp } from "@/lib/app-toast";
 import {
   useCallback,
   useEffect,
@@ -35,7 +36,7 @@ import {
 
 type PondOption = { id: string; name: string };
 type UserOption = { id: string; name: string; role: string };
-type DeviceOption = { id: string; name: string; type: string; pondId: string };
+type DeviceOption = { id: string; name: string; type: string; pondId: string | null };
 type InventoryOption = {
   id: string;
   name: string;
@@ -155,9 +156,6 @@ export type ActivityRow = {
     status: string;
     deviceCodeSnapshot: string;
     deviceNameSnapshot: string;
-    targetThrowCount: number;
-    confirmedSuccessfulThrows: number | null;
-    doseGramsPerThrow: string | number | null;
     errorCode: string | null;
     errorMessage: string | null;
   } | null;
@@ -839,7 +837,13 @@ export default function ActivitiesWorkspace({
       } else {
         closeForm();
         setExpenseRows([]);
-        setSuccess(status === "TODO" ? "Arahan aktivitas berhasil disimpan." : "Catatan aktivitas berhasil disimpan.");
+        const successMessage = status === "TODO" ? "Arahan aktivitas berhasil disimpan." : "Catatan aktivitas berhasil disimpan.";
+        setSuccess(successMessage);
+        notifyApp({
+          type: "success",
+          title: status === "TODO" ? "Arahan aktivitas tersimpan" : "Aktivitas berhasil disimpan",
+          message: successMessage,
+        });
       }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Gagal menyimpan aktivitas.");
@@ -1474,9 +1478,7 @@ function ActivityDetail({
               <div className="grid gap-3 text-sm sm:grid-cols-2">
                 <DetailItem label="Perangkat" value={`${activity.feederExecution.deviceNameSnapshot} (${activity.feederExecution.deviceCodeSnapshot})`} />
                 <DetailItem label="Status Eksekusi" value={activity.feederExecution.status} />
-                <DetailItem label="Target Lemparan" value={String(activity.feederExecution.targetThrowCount)} />
-                <DetailItem label="Lemparan Berhasil Terkonfirmasi" value={activity.feederExecution.confirmedSuccessfulThrows === null ? "Belum terkonfirmasi" : String(activity.feederExecution.confirmedSuccessfulThrows)} />
-                <DetailItem label="Takaran per Lemparan" value={activity.feederExecution.doseGramsPerThrow === null ? "—" : `${activity.feederExecution.doseGramsPerThrow} gram`} />
+                <DetailItem label="Perintah" value="Satu kali throw motor feeder" />
                 <DetailItem label="Kode Error" value={activity.feederExecution.errorCode ?? "—"} />
               </div>
               {activity.feederExecution.errorMessage && <p className="mt-2 text-sm text-violet-900">{activity.feederExecution.errorMessage}</p>}

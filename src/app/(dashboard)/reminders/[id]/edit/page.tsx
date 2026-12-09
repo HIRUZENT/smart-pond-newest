@@ -26,7 +26,6 @@ export default async function EditReminderPage({ params }: PageProps) {
       pond: { select: { id: true, name: true } },
       assignedTo: { select: { id: true, name: true } },
       feederDevice: { select: { id: true, name: true, deviceCode: true } },
-      feedItem: { select: { id: true, name: true, unit: true } },
       triggerItem: { select: { id: true, name: true, unit: true } },
       conditionGroups: {
         include: { conditions: { orderBy: { createdAt: "asc" } } },
@@ -56,8 +55,8 @@ export default async function EditReminderPage({ params }: PageProps) {
       orderBy: { name: "asc" },
     }),
     prisma.user.findMany({
-      where: { isActive: true },
-      select: { id: true, name: true, role: true },
+      where: { isActive: true, role: "PENGELOLA" },
+      select: { id: true, name: true, email: true, role: true },
       orderBy: { name: "asc" },
     }),
     prisma.device.findMany({
@@ -91,7 +90,7 @@ export default async function EditReminderPage({ params }: PageProps) {
     }
   }));
 
-  const usersForForm = users.filter((user) => user.role === "ADMIN" || user.role === "PENGELOLA");
+  const usersForForm = users.filter((user) => user.role === "PENGELOLA");
   const devicesForForm = devicesWithRealtimePresence
     .filter((device) => device.pondId !== null)
     .map((device) => ({ ...device, pondId: device.pondId as string }));
@@ -116,8 +115,6 @@ export default async function EditReminderPage({ params }: PageProps) {
             actionMode: rule.actionMode,
             assignedToId: rule.assignedToId ?? "",
             feederDeviceId: rule.feederDeviceId ?? "",
-            feedItemId: rule.feedItemId ?? "",
-            throwCount: rule.throwCount ?? 1,
             minimumValue: rule.minimumValue?.toString() ?? "",
             maximumValue: rule.maximumValue?.toString() ?? "",
             scheduledAt: rule.scheduledAt?.toISOString() ?? "",
@@ -144,14 +141,11 @@ export default async function EditReminderPage({ params }: PageProps) {
     assignedToId: rule.assignedToId ?? "",
     actionMode: rule.actionMode === "BOTH" ? "BOTH" : rule.actionMode === "AUTOMATIC" ? "AUTOMATIC" : "MANUAL",
     feederDeviceId: rule.feederDeviceId ?? "",
-    feedItemId: rule.feedItemId ?? "",
-    throwCount: rule.throwCount ?? 1,
     plannedIterationCount: rule.plannedIterationCount,
     logicBetweenGroups: rule.logicBetweenGroups === "OR" ? "OR" : "AND",
     conditionGroups: rule.conditionGroups.map((group) => ({
       label: group.label,
       logicOperator: group.logicOperator === "OR" ? "OR" : "AND",
-      logicToNext: group.logicToNext === "OR" ? "OR" : group.logicToNext === "AND" ? "AND" : null,
       conditions: group.conditions.map((condition) => ({
         source: condition.source,
         parameter: condition.parameter,

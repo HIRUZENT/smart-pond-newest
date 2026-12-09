@@ -20,8 +20,8 @@ Pemisahan U-1 dan U-2 pada dokumen requirements tetap digunakan sebagai pembagia
 7. Pengingat kondisi kualitas air menyimpan nama aturan sebagai snapshot tindakan. Form aktivitas dari pengingat dapat menggunakan nama tindakan yang sama, misalnya `Ganti air`.
 8. Petugas pelaksana otomatis terisi ke pengguna yang sedang login apabila pengingat tidak menetapkan petugas tertentu.
 9. Label pemicu pada catatan aktivitas membedakan pengingat kualitas air dari telemetri feeder.
-10. Metric stok hopper diselaraskan dengan keluaran HC-SR04 yang didokumentasikan sebagai persentase (`HOPPER_REMAINING_PERCENT`, `%`). Metric lama `HOPPER_REMAINING_KG` tetap diterima untuk kompatibilitas.
-11. Validasi metric hopper membatasi persentase pada 0–100 dan memeriksa satuan.
+10. Metric hopper menggunakan persentase HC-SR04 (`HOPPER_REMAINING_PERCENT`, `%`) yang dikirim setiap 5 detik. Auto-Feeder hanya boleh dieksekusi jika data berumur maksimal 15 detik dan nilainya lebih dari 10%.
+11. Validasi metric hopper membatasi persentase pada 0–100 dan memeriksa satuan `%`.
 12. Indikator `Hari` yang berdiri sendiri tidak ditampilkan untuk aturan baru. Pengulangan mingguan tetap tersedia melalui pengaturan jadwal pada indikator `Waktu`; indikator hari lama hanya ditampilkan ketika mengedit aturan legacy.
 13. `.env` tidak disertakan dalam paket. `.env.example`, `.gitignore`, README, kebijakan role, dan kontrak integrasi IoT ditambahkan.
 
@@ -31,12 +31,12 @@ Pemisahan U-1 dan U-2 pada dokumen requirements tetap digunakan sebagai pembagia
 - Website menyimpan histori pembacaan di MySQL dan nilai live/history di Firebase RTDB.
 - Pengingat membuka konteks pencatatan aktivitas; membuka atau membaca notifikasi tidak mengubah status aktivitas menjadi selesai.
 - Mutasi persediaan manual dicatat melalui aktivitas operasional.
-- Auto-feeder mengambil perintah dari `/api/iot/feeder/commands` dan mengirim callback ke `/api/iot/feeder/executions/result`.
-- Stok pakan otomatis hanya berkurang berdasarkan jumlah lemparan yang dikonfirmasi berhasil dikalikan takaran gram statis per lemparan. Callback duplikat tidak boleh mengurangi stok dua kali.
+- Auto-feeder mengambil perintah `THROW` dari `/api/iot/feeder/commands` dan mengirim callback ke `/api/iot/feeder/executions/result`.
+- Eksekusi feeder hanya mengirim instruksi satu siklus motor. Tidak ada `feedItemId`, takaran gram, jumlah lemparan dari pengguna, atau pengurangan stok otomatis.
 
 ## Integrasi firmware yang masih perlu dikerjakan
 
-Dokumentasi firmware v2.3.0 menjelaskan sensor HC-SR04 menghasilkan persentase stok hopper, tetapi daftar endpoint firmware yang diserahkan belum menyebut pengiriman metric hopper ke website. Endpoint website sudah menerima `HOPPER_REMAINING_PERCENT`, tetapi firmware perlu menambahkan POST ke `/api/iot/device-metrics` jika pengingat “hopper kosong/perlu diisi ulang” ingin dipicu otomatis dari HC-SR04.
+Dokumentasi firmware v2.3.0 menjelaskan sensor HC-SR04 menghasilkan persentase stok hopper, tetapi daftar endpoint firmware yang diserahkan belum menyebut pengiriman metric hopper ke website. Firmware perlu menambahkan POST setiap 5 detik ke `/api/iot/device-metrics` dengan `HOPPER_REMAINING_PERCENT`. Firmware juga perlu memperbarui pembacaan antrean agar mengenali `command: "THROW"` dan callback hasil tidak lagi mengirim jumlah lemparan atau takaran pakan.
 
 ## Pemeriksaan
 
@@ -45,12 +45,3 @@ Dokumentasi firmware v2.3.0 menjelaskan sensor HC-SR04 menghasilkan persentase s
 - Prisma Client yang ada di arsip sumber sebelumnya tampak belum sepenuhnya sinkron dengan `prisma/schema.prisma` pada nilai default ambang kualitas air. Karena itu, regenerasi Prisma Client wajib dilakukan sebelum pengujian database.
 - Ambang default suhu dan TDS pada schema saat ini adalah 6,5–7,5 dan 6,5–8,3, sedangkan mockup FR-1 menampilkan suhu sekitar 29–30,5 °C dan TDS sekitar 3,8–5,6 mg/L dengan status normal. Requirements tidak menetapkan angka ambang tersebut secara eksplisit. Nilai ini sengaja tidak saya ubah; mohon konfirmasi ambang suhu/TDS yang benar sebelum deployment agar status monitoring tidak salah.
 - Paket ini belum membuktikan integrasi perangkat fisik. Lakukan pengujian end-to-end sensor, relay, motor, callback feeder, dan mutasi stok sebelum dipasang di kolam.
-
-## Update 8 Desember 2026 — Ambang batas kualitas air per kolam
-
-- Mengubah panel `Ambang Batas Kualitas Air Default` di halaman detail kolam dari tampilan baca-saja menjadi formulir input minimum/maksimum pH, suhu, dan TDS.
-- Menambahkan penyimpanan melalui `PATCH /api/ponds/[id]` beserta validasi rentang dan audit log.
-- Menjadikan enam kolom ambang batas pada model `Pond` sebagai sumber nilai FR-1. Kedua endpoint monitoring memakai helper yang sama, sehingga daftar monitoring dan detail monitoring membaca nilai tersimpan yang sama.
-- Mempertahankan integrasi FR-2: pembuatan/pembaruan aturan kualitas air tetap memperbarui nilai ambang pada record kolam.
-- Tidak ada migrasi baru untuk fitur ini karena enam kolom ambang sudah ada pada schema dan migrasi sebelumnya.
-- Menambahkan kembali file migrasi clock recurrence yang sebelumnya hilang agar paket lengkap dapat menjalankan `prisma migrate deploy`.
