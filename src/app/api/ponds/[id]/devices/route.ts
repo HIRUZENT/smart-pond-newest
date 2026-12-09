@@ -31,7 +31,6 @@ export async function POST(request: NextRequest, { params }: Ctx) {
     select: { id: true, name: true, deviceCode: true, type: true, pondId: true, isActive: true, isOnline: true },
   });
   if (!device) return apiError("Perangkat tidak ditemukan.", 404);
-  if (!device.isActive) return apiError("Perangkat sedang dinonaktifkan.", 409);
   if (device.pondId) return apiError("Perangkat sudah terhubung dengan kolam lain.", 409);
 
   try {
@@ -72,7 +71,9 @@ export async function POST(request: NextRequest, { params }: Ctx) {
     const presence = await readDevicePresence(updated.deviceCode).catch(() => null);
     return NextResponse.json({
       success: true,
-      message: "Perangkat berhasil dihubungkan ke kolam.",
+      message: device.isActive
+        ? "Perangkat berhasil dihubungkan ke kolam."
+        : "Perangkat tidak aktif berhasil dihubungkan ke kolam. Aktifkan perangkat dari daftar perangkat jika sudah siap digunakan.",
       data: {
         ...updated,
         isOnline: presence ? isDevicePresenceOnline(presence) : false,

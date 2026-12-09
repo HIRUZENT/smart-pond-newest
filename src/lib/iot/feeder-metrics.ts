@@ -1,5 +1,7 @@
 import { getFirebaseDatabase, readDeviceTelemetryEvents } from "@/lib/iot/firebase-admin";
-
+import {
+  FEEDER_TELEMETRY_MAX_AGE_MS
+} from "@/lib/iot/config";
 export type FeederMetricDevice = {
   id: string;
   name: string;
@@ -82,7 +84,11 @@ export async function readLatestFeederMetric(
 export function getFeederFillState(value: number | null, measuredAt: string | null, now = Date.now()) {
   if (value === null || !measuredAt) return "NO_DATA" as const;
   const timestamp = new Date(measuredAt).getTime();
-  if (!Number.isFinite(timestamp) || now - timestamp > 15_000 || timestamp > now + 60_000) return "STALE" as const;
+  if (
+    !Number.isFinite(timestamp) ||
+    now - timestamp > FEEDER_TELEMETRY_MAX_AGE_MS ||
+    timestamp > now + 60_000
+  ) return "STALE" as const;
   if (value <= 0) return "EMPTY" as const;
   if (value >= 100) return "FULL" as const;
   return "FILLED" as const;

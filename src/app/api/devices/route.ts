@@ -21,7 +21,7 @@ export async function GET(request: NextRequest) {
   }
 
   const where = unassigned
-    ? { pondId: null, isActive: true }
+    ? { pondId: null }
     : pondId
       ? { pondId }
       : { pondId: { not: null } };

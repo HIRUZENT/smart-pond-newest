@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: [
     "starving-flint-upfront.ngrok-free.dev",
   ],
+  images: {
+    unoptimized: true, // wajib jika memakai next/image pada static export
+  },
 
   // Konfigurasi Turbopack tetap dipertahankan
   turbopack: {
