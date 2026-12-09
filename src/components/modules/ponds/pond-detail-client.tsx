@@ -3,17 +3,20 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { notifyApp } from "@/lib/app-toast";
 import {
   ArrowLeft,
+  AlertTriangle,
   CheckCircle2,
   ChevronDown,
   Cpu,
   RefreshCw,
   Save,
+  Trash2,
   Wifi,
   WifiOff,
   Unlink,
-  Trash2,
+  Power,
 } from "lucide-react";
 
 type DeviceType = "SENSOR" | "FEEDER";
@@ -27,7 +30,6 @@ type PondDevice = {
   isActive: boolean;
   isOnline: boolean;
   lastSeenAt: string | null;
-  feederDoseGramsPerThrow: string | null;
 };
 
 type Thresholds = {
@@ -71,15 +73,23 @@ export default function PondDetailClient({
   const [pondName, setPondName] = useState(initialPond.name);
   const [pondDescription, setPondDescription] = useState(initialPond.description ?? "");
   const [pondActive, setPondActive] = useState(initialPond.isActive);
+  const [thresholds, setThresholds] = useState<Thresholds>(initialPond.waterQualityThresholds);
   const [devices, setDevices] = useState<PondDevice[]>(initialPond.devices);
   const [availableDevices, setAvailableDevices] = useState<PondDevice[]>([]);
   const [selectedDeviceId, setSelectedDeviceId] = useState("");
   const [loadingDevices, setLoadingDevices] = useState(false);
   const [savingPond, setSavingPond] = useState(false);
   const [attaching, setAttaching] = useState(false);
-  const [deletingDeviceId, setDeletingDeviceId] = useState<string | null>(null);
+  const [updatingDeviceId, setUpdatingDeviceId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [confirmation, setConfirmation] = useState<{
+    title: string;
+    message: string;
+    confirmLabel: string;
+    onConfirm: () => void;
+  } | null>(null);
+  const [deletingPond, setDeletingPond] = useState(false);
 
   const refreshDeviceLists = useCallback(async () => {
     setLoadingDevices(true);
@@ -112,16 +122,44 @@ export default function PondDetailClient({
 
   useEffect(() => {
     void refreshDeviceLists();
-    // Status online diperbarui setiap 10 detik dengan membaca presence dari Firebase RTDB.
-    const timer = window.setInterval(() => void refreshDeviceLists(), 10_000);
+    // Status perangkat diperbarui setiap 5 detik dari Firebase RTDB.
+    const timer = window.setInterval(() => void refreshDeviceLists(), 5_000);
     return () => window.clearInterval(timer);
   }, [refreshDeviceLists]);
+
+  function updateThreshold<K extends keyof Thresholds>(key: K, value: string) {
+    setThresholds((current) => ({
+      ...current,
+      [key]: value.trim() === "" ? Number.NaN : Number(value),
+    }));
+  }
 
   async function savePond() {
     setSavingPond(true);
     setError("");
     setMessage("");
+
     try {
+      const thresholdValues = Object.values(thresholds);
+      if (thresholdValues.some((value) => !Number.isFinite(value))) {
+        throw new Error("Semua nilai ambang batas kualitas air wajib diisi dengan angka yang valid.");
+      }
+      if (
+        thresholds.phMinimum < 0 ||
+        thresholds.phMaximum > 14 ||
+        thresholds.phMinimum > thresholds.phMaximum
+      ) {
+        throw new Error("Rentang pH harus berada pada 0–14 dan nilai minimum tidak boleh melebihi maksimum.");
+      }
+      if (
+        thresholds.temperatureMinimum < 0 ||
+        thresholds.tdsMinimum < 0 ||
+        thresholds.temperatureMinimum > thresholds.temperatureMaximum ||
+        thresholds.tdsMinimum > thresholds.tdsMaximum
+      ) {
+        throw new Error("Nilai minimum suhu dan TDS tidak boleh negatif atau melebihi nilai maksimum.");
+      }
+
       const response = await fetch(`/api/ponds/${initialPond.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
@@ -129,18 +167,54 @@ export default function PondDetailClient({
           name: pondName.trim(),
           description: pondDescription.trim(),
           isActive: pondActive,
+          waterQualityThresholds: thresholds,
         }),
       });
       const json = await response.json();
       if (!response.ok || !json.success) {
-        throw new Error(json.message || "Gagal menyimpan identitas kolam.");
+        throw new Error(json.message || "Gagal menyimpan konfigurasi kolam.");
       }
-      setMessage("Identitas kolam berhasil disimpan.");
+
+      setMessage("Seluruh konfigurasi kolam berhasil disimpan.");
+      notifyApp({
+        type: "success",
+        title: "Kolam berhasil disimpan",
+        message: "Identitas, status, dan ambang batas kualitas air telah diperbarui.",
+      });
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Terjadi kesalahan.");
+      const message = err instanceof Error ? err.message : "Terjadi kesalahan.";
+      setError(message);
+      notifyApp({ type: "error", title: "Kolam gagal disimpan", message });
     } finally {
       setSavingPond(false);
+    }
+  }
+
+  async function deletePond() {
+    setDeletingPond(true);
+    setError("");
+    try {
+      const response = await fetch(`/api/ponds/${initialPond.id}`, {
+        method: "DELETE",
+      });
+      const json = await response.json();
+      if (!response.ok || !json.success) {
+        throw new Error(json.message || "Gagal menghapus kolam.");
+      }
+      notifyApp({
+        type: "success",
+        title: "Kolam berhasil dihapus",
+        message: "Kolam disembunyikan dari website. Data database dan riwayatnya tetap tersimpan.",
+      });
+      router.push("/ponds");
+      router.refresh();
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Gagal menghapus kolam.";
+      setError(message);
+      notifyApp({ type: "error", title: "Kolam gagal dihapus", message });
+    } finally {
+      setDeletingPond(false);
     }
   }
 
@@ -163,18 +237,20 @@ export default function PondDetailClient({
         throw new Error(json.message || "Gagal menghubungkan perangkat.");
       }
       setMessage("Perangkat berhasil dihubungkan ke kolam.");
+      notifyApp({ type: "success", title: "Perangkat berhasil dihubungkan", message: "Perangkat telah terhubung ke kolam ini." });
       setSelectedDeviceId("");
       await refreshDeviceLists();
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Terjadi kesalahan.");
+      const message = err instanceof Error ? err.message : "Terjadi kesalahan.";
+      setError(message);
+      notifyApp({ type: "error", title: "Perangkat gagal dihubungkan", message });
     } finally {
       setAttaching(false);
     }
   }
 
   async function detachDevice(device: PondDevice) {
-    if (!window.confirm(`Lepaskan perangkat ${device.deviceCode} dari kolam ini? Data registrasi perangkat tidak akan dihapus.`)) return;
     setError("");
     setMessage("");
     try {
@@ -187,44 +263,49 @@ export default function PondDetailClient({
         throw new Error(json.message || "Gagal melepaskan perangkat.");
       }
       setMessage("Perangkat berhasil dilepaskan. Perangkat kembali tersedia untuk dihubungkan ke kolam lain.");
+      notifyApp({ type: "success", title: "Perangkat berhasil dilepaskan", message: "Perangkat kini tersedia untuk dihubungkan ke kolam lain." });
       await refreshDeviceLists();
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Terjadi kesalahan.");
+      const message = err instanceof Error ? err.message : "Terjadi kesalahan.";
+      setError(message);
+      notifyApp({ type: "error", title: "Perangkat gagal dilepaskan", message });
     }
   }
 
-  async function deleteDevice(device: PondDevice) {
-    const confirmed = window.confirm(
-      `Hapus perangkat ${device.deviceCode}? Perangkat akan dikeluarkan dari daftar perangkat aktif dan token API-nya dinonaktifkan. Riwayat telemetry dan aktivitas tetap dipertahankan.`
-    );
-    if (!confirmed) return;
+  async function toggleDeviceStatus(device: PondDevice) {
+    const nextStatus = !device.isActive;
+    const action = nextStatus ? "mengaktifkan" : "menonaktifkan";
 
-    setDeletingDeviceId(device.id);
+    setUpdatingDeviceId(device.id);
     setError("");
     setMessage("");
     try {
-      const response = await fetch(`/api/devices/${encodeURIComponent(device.id)}`, {
-        method: "DELETE",
+      const response = await fetch(`/api/ponds/${initialPond.id}/devices/${device.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isActive: nextStatus }),
       });
       const json = await response.json();
       if (!response.ok || !json.success) {
-        throw new Error(json.message || "Gagal menghapus perangkat.");
+        throw new Error(json.message || `Gagal ${action} perangkat.`);
       }
-      setMessage(json.message || "Perangkat berhasil dihapus dari daftar aktif. Riwayat tetap dipertahankan.");
+      const message = nextStatus ? "Perangkat berhasil diaktifkan." : "Perangkat berhasil dinonaktifkan. Riwayat tetap dipertahankan.";
+      setMessage(message);
+      notifyApp({ type: "success", title: "Status perangkat diperbarui", message });
       await refreshDeviceLists();
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Terjadi kesalahan.");
+      const message = err instanceof Error ? err.message : "Terjadi kesalahan.";
+      setError(message);
+      notifyApp({ type: "error", title: "Status perangkat gagal diperbarui", message });
     } finally {
-      setDeletingDeviceId(null);
+      setUpdatingDeviceId(null);
     }
   }
 
-  const thresholds = initialPond.waterQualityThresholds;
-
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 pb-28">
       <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
         <Link href="/ponds" className="mb-4 inline-flex items-center gap-2 text-sm text-slate-500 hover:text-blue-600">
           <ArrowLeft size={17} /> Kembali ke Daftar Kolam
@@ -280,12 +361,6 @@ export default function PondDetailClient({
             {pondActive ? "Aktif" : "Tidak Aktif"}
             <input type="checkbox" checked={pondActive} onChange={(event) => setPondActive(event.target.checked)} className="h-5 w-5 accent-green-600" />
           </label>
-        </div>
-        <div className="flex justify-end border-t border-slate-100 pt-4">
-          <button type="button" onClick={() => void savePond()} disabled={savingPond || !pondName.trim()} className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50">
-            {savingPond ? <RefreshCw size={15} className="animate-spin" /> : <Save size={15} />}
-            {savingPond ? "Menyimpan..." : "Simpan Identitas Kolam"}
-          </button>
         </div>
       </section>
 
@@ -365,30 +440,37 @@ export default function PondDetailClient({
               </div>
               <div className="mt-3 grid gap-2 text-xs text-slate-500 sm:grid-cols-2">
                 <p>Terakhir menerima API: {formatDate(device.lastSeenAt)}</p>
-                {device.type === "FEEDER" && device.feederDoseGramsPerThrow && (
-                  <p>Takaran per lemparan: {device.feederDoseGramsPerThrow} gram</p>
-                )}
               </div>
               <div className="mt-3 flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-3">
                 <button
                   type="button"
-                  onClick={() => void detachDevice(device)}
+                  onClick={() => setConfirmation({
+                    title: "Lepaskan perangkat dari kolam?",
+                    message: `Perangkat ${device.deviceCode} akan dilepaskan dari kolam ini. Data registrasi perangkat dan riwayatnya tetap tersimpan.`,
+                    confirmLabel: "Ya, Lepaskan",
+                    onConfirm: () => void detachDevice(device),
+                  })}
                   className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
                 >
                   <Unlink size={14} /> Lepaskan dari Kolam
                 </button>
                 <button
                   type="button"
-                  onClick={() => void deleteDevice(device)}
-                  disabled={deletingDeviceId === device.id}
-                  className="inline-flex items-center gap-2 rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  onClick={() => setConfirmation({
+                    title: device.isActive ? "Nonaktifkan perangkat?" : "Aktifkan perangkat?",
+                    message: `Perangkat ${device.deviceCode} akan ${device.isActive ? "dinonaktifkan" : "diaktifkan"}. Riwayat telemetry dan aktivitas tetap disimpan.`,
+                    confirmLabel: device.isActive ? "Ya, Nonaktifkan" : "Ya, Aktifkan",
+                    onConfirm: () => void toggleDeviceStatus(device),
+                  })}
+                  disabled={updatingDeviceId === device.id}
+                  className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${device.isActive ? "border-amber-200 text-amber-700 hover:bg-amber-50" : "border-emerald-200 text-emerald-700 hover:bg-emerald-50"}`}
                 >
-                  {deletingDeviceId === device.id ? (
+                  {updatingDeviceId === device.id ? (
                     <RefreshCw size={14} className="animate-spin" />
                   ) : (
-                    <Trash2 size={14} />
+                    <Power size={14} />
                   )}
-                  {deletingDeviceId === device.id ? "Menghapus..." : "Hapus Perangkat"}
+                  {updatingDeviceId === device.id ? "Memproses..." : device.isActive ? "Nonaktifkan Perangkat" : "Aktifkan Perangkat"}
                 </button>
               </div>
             </div>
@@ -402,26 +484,123 @@ export default function PondDetailClient({
       </section>
 
       <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 className="font-semibold text-slate-800">Ambang Batas Kualitas Air Default</h2>
-        <p className="mt-1 text-xs text-slate-500">Nilai awal yang otomatis berlaku untuk setiap kolam dan digunakan FR-1 sebagai acuan monitoring.</p>
-        <div className="mt-4 grid gap-3 sm:grid-cols-3">
-          {[
-            { label: "pH Air", min: thresholds.phMinimum, max: thresholds.phMaximum, unit: "" },
-            { label: "Suhu", min: thresholds.temperatureMinimum, max: thresholds.temperatureMaximum, unit: "°C" },
-            { label: "TDS", min: thresholds.tdsMinimum, max: thresholds.tdsMaximum, unit: "mg/L" },
-          ].map((item) => (
-            <div key={item.label} className="rounded-lg bg-slate-50 p-4">
-              <p className="text-xs text-slate-500">{item.label}</p>
-              <p className="mt-1 text-lg font-bold text-slate-800">{item.min} – {item.max} {item.unit}</p>
+        <div className="flex items-center gap-3">
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-100 text-xs font-bold text-blue-700">3</span>
+          <h2 className="font-semibold text-slate-800">Ambang Batas Kualitas Air Default</h2>
+        </div>
+        <p className="mt-2 text-xs leading-5 text-slate-500">
+          Atur batas minimum dan maksimum pH, suhu, serta TDS untuk kolam ini. Nilai akan digunakan sebagai acuan status pada Monitoring Kualitas Air (FR-1).
+        </p>
+        <div className="mt-4 grid gap-3 lg:grid-cols-3">
+          <div className="rounded-xl border border-slate-200 p-4">
+            <h3 className="mb-3 text-sm font-semibold text-slate-800">pH Air</h3>
+            <div className="grid grid-cols-2 gap-2">
+              <label className="text-xs text-slate-600">
+                Minimum (pH)
+                <input type="number" min="0" max="14" step="0.01" value={Number.isFinite(thresholds.phMinimum) ? thresholds.phMinimum : ""} onChange={(event) => updateThreshold("phMinimum", event.target.value)} className="mt-1 h-10 w-full rounded-lg border border-slate-300 px-3 text-sm text-slate-800 outline-none focus:border-blue-500" />
+              </label>
+              <label className="text-xs text-slate-600">
+                Maksimum (pH)
+                <input type="number" min="0" max="14" step="0.01" value={Number.isFinite(thresholds.phMaximum) ? thresholds.phMaximum : ""} onChange={(event) => updateThreshold("phMaximum", event.target.value)} className="mt-1 h-10 w-full rounded-lg border border-slate-300 px-3 text-sm text-slate-800 outline-none focus:border-blue-500" />
+              </label>
             </div>
-          ))}
+            <p className="mt-2 text-[11px] text-slate-400">Rentang yang diperbolehkan: 0–14.</p>
+          </div>
+          <div className="rounded-xl border border-slate-200 p-4">
+            <h3 className="mb-3 text-sm font-semibold text-slate-800">Suhu Air</h3>
+            <div className="grid grid-cols-2 gap-2">
+              <label className="text-xs text-slate-600">
+                Minimum (°C)
+                <input type="number" min="0" step="0.01" value={Number.isFinite(thresholds.temperatureMinimum) ? thresholds.temperatureMinimum : ""} onChange={(event) => updateThreshold("temperatureMinimum", event.target.value)} className="mt-1 h-10 w-full rounded-lg border border-slate-300 px-3 text-sm text-slate-800 outline-none focus:border-blue-500" />
+              </label>
+              <label className="text-xs text-slate-600">
+                Maksimum (°C)
+                <input type="number" min="0" step="0.01" value={Number.isFinite(thresholds.temperatureMaximum) ? thresholds.temperatureMaximum : ""} onChange={(event) => updateThreshold("temperatureMaximum", event.target.value)} className="mt-1 h-10 w-full rounded-lg border border-slate-300 px-3 text-sm text-slate-800 outline-none focus:border-blue-500" />
+              </label>
+            </div>
+            <p className="mt-2 text-[11px] text-slate-400">Masukkan batas suhu dalam derajat Celsius.</p>
+          </div>
+          <div className="rounded-xl border border-slate-200 p-4">
+            <h3 className="mb-3 text-sm font-semibold text-slate-800">TDS Air</h3>
+            <div className="grid grid-cols-2 gap-2">
+              <label className="text-xs text-slate-600">
+                Minimum (mg/L)
+                <input type="number" min="0" step="0.01" value={Number.isFinite(thresholds.tdsMinimum) ? thresholds.tdsMinimum : ""} onChange={(event) => updateThreshold("tdsMinimum", event.target.value)} className="mt-1 h-10 w-full rounded-lg border border-slate-300 px-3 text-sm text-slate-800 outline-none focus:border-blue-500" />
+              </label>
+              <label className="text-xs text-slate-600">
+                Maksimum (mg/L)
+                <input type="number" min="0" step="0.01" value={Number.isFinite(thresholds.tdsMaximum) ? thresholds.tdsMaximum : ""} onChange={(event) => updateThreshold("tdsMaximum", event.target.value)} className="mt-1 h-10 w-full rounded-lg border border-slate-300 px-3 text-sm text-slate-800 outline-none focus:border-blue-500" />
+              </label>
+            </div>
+            <p className="mt-2 text-[11px] text-slate-400">Nilai disimpan hingga dua angka desimal.</p>
+          </div>
         </div>
       </section>
 
       <div className="flex items-start gap-2 rounded-lg border border-blue-100 bg-blue-50/50 px-4 py-3 text-xs leading-relaxed text-slate-600">
         <Wifi size={16} className="mt-0.5 shrink-0 text-blue-600" />
-        <p>Status Online/Offline dibaca dari Firebase Realtime Database. Perangkat mengirim heartbeat setiap 60 detik; sistem menandainya Offline jika tidak ada heartbeat lebih dari 70 detik dan mengirim notifikasi browser kepada Pengelola Tambak.</p>
+        <p>Status Online/Offline dibaca dari Firebase Realtime Database. Perangkat mengirim heartbeat setiap 60 detik; sistem menandainya Offline jika tidak ada heartbeat lebih dari 70 detik dan mengirim notifikasi kepada Pengelola Tambak.</p>
       </div>
+
+      <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-slate-200 bg-white/95 px-4 py-3 shadow-[0_-4px_14px_rgba(15,23,42,0.06)] backdrop-blur lg:left-[264px] sm:px-6">
+        <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-3">
+          <Link href="/ponds" className="inline-flex items-center gap-2 rounded-lg px-2 py-2 text-sm text-slate-500 hover:bg-slate-100">
+            <ArrowLeft size={16} /> Batal
+          </Link>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setConfirmation({
+                title: "Hapus kolam?",
+                message: `Kolam ${initialPond.name} akan disembunyikan dari website. Data kolam di database, perangkat, dan riwayat operasional tetap disimpan.`,
+                confirmLabel: "Ya, Hapus Kolam",
+                onConfirm: () => void deletePond(),
+              })}
+              disabled={deletingPond || savingPond}
+              className="inline-flex h-10 items-center gap-2 rounded-lg bg-red-600 px-4 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+            >
+              <Trash2 size={16} /> {deletingPond ? "Menghapus..." : "Hapus Kolam"}
+            </button>
+            <button
+              type="button"
+              onClick={() => void savePond()}
+              disabled={savingPond || deletingPond || !pondName.trim()}
+              className="inline-flex h-10 items-center gap-2 rounded-lg bg-blue-600 px-5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+            >
+              {savingPond ? <RefreshCw size={15} className="animate-spin" /> : <Save size={15} />}
+              {savingPond ? "Menyimpan..." : "Simpan Kolam"}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {confirmation && (
+        <div className="fixed inset-0 z-[130] flex items-center justify-center bg-slate-950/45 p-4">
+          <section role="dialog" aria-modal="true" aria-labelledby="pond-confirm-title" className="w-full max-w-[440px] rounded-2xl bg-white p-6 shadow-2xl">
+            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-red-50 text-red-600">
+              <AlertTriangle size={22} />
+            </div>
+            <h2 id="pond-confirm-title" className="text-lg font-bold text-slate-900">{confirmation.title}</h2>
+            <p className="mt-2 text-sm leading-6 text-slate-600">{confirmation.message}</p>
+            <div className="mt-6 flex justify-end gap-2">
+              <button type="button" disabled={deletingPond} onClick={() => setConfirmation(null)} className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm text-slate-600 hover:bg-slate-50 disabled:opacity-50">Batal</button>
+              <button
+                type="button"
+                disabled={deletingPond}
+                onClick={() => {
+                  if (!confirmation) return;
+                  const action = confirmation.onConfirm;
+                  setConfirmation(null);
+                  action();
+                }}
+                className="inline-flex items-center gap-2 rounded-lg bg-red-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-800 disabled:opacity-50"
+              >
+                <Trash2 size={15} /> {confirmation.confirmLabel}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
     </div>
   );
 }

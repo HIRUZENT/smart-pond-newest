@@ -37,9 +37,10 @@ export default async function PondMonitoringDetailPage({
   const { id } = await params;
 
   // Ambil data kolam
-  const pond = await prisma.pond.findUnique({
+  const pond = await prisma.pond.findFirst({
     where: {
       id,
+      deletedAt: null,
     },
     select: {
       id: true,

@@ -24,17 +24,10 @@ export async function POST(request: NextRequest) {
   const deviceCode = typeof parsed.deviceCode === "string" ? parsed.deviceCode.trim() : "";
   const executionId = typeof parsed.executionId === "string" ? parsed.executionId.trim() : "";
   const rawStatus = typeof parsed.status === "string" ? parsed.status.toUpperCase() : "";
-  const rawCount = parsed.confirmedSuccessfulThrows ?? parsed.successfulThrows;
-  const confirmedSuccessfulThrows = rawCount === null || rawCount === undefined || rawCount === ""
-    ? null
-    : Number(rawCount);
 
   if (!deviceCode || !executionId) return apiError("deviceCode dan executionId wajib diisi.", 400);
   if (!["SUCCEEDED", "SUCCESS", "PARTIAL", "FAILED", "ERROR", "UNKNOWN"].includes(rawStatus)) {
     return apiError("status hasil eksekusi tidak valid.", 400);
-  }
-  if (confirmedSuccessfulThrows !== null && (!Number.isInteger(confirmedSuccessfulThrows) || confirmedSuccessfulThrows < 0)) {
-    return apiError("confirmedSuccessfulThrows harus berupa bilangan bulat >= 0.", 400);
   }
 
   const device = await prisma.device.findUnique({
@@ -70,7 +63,6 @@ export async function POST(request: NextRequest) {
       executionId,
       deviceId: device.id,
       status,
-      confirmedSuccessfulThrows,
       externalExecutionId,
       errorCode,
       errorMessage,
@@ -83,7 +75,6 @@ export async function POST(request: NextRequest) {
       result.status === "SUCCEEDED" ? "ACKNOWLEDGED" : result.status,
       {
         duplicate: result.duplicate,
-        confirmedSuccessfulThrows,
         externalExecutionId,
         errorCode,
         errorMessage,
@@ -107,7 +98,6 @@ export async function POST(request: NextRequest) {
     if (message === "EXECUTION_NOT_FOUND") return apiError("Eksekusi feeder tidak ditemukan.", 404);
     if (message === "DEVICE_MISMATCH") return apiError("Eksekusi ini bukan milik perangkat yang mengirim callback.", 403);
     if (message === "EXECUTION_ALREADY_FINALIZED") return apiError("Eksekusi sudah memiliki hasil final yang berbeda.", 409);
-    if (message === "INVALID_CONFIRMED_THROWS") return apiError("Jumlah lemparan berhasil tidak boleh melebihi jumlah yang diminta.", 400);
     console.error("FEEDER_EXECUTION_RESULT_ERROR", error);
     return apiError("Gagal menyimpan hasil eksekusi Auto-Feeder.", 500);
   }

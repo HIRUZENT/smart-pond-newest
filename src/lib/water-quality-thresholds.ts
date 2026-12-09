@@ -30,8 +30,8 @@ export const DEFAULT_POND_WATER_THRESHOLDS: Record<WaterParameterKey, ThresholdB
 export async function getPondWaterQualityThresholds(
   pondId: string,
 ): Promise<WaterThresholdMap> {
-  const pond = await prisma.pond.findUnique({
-    where: { id: pondId },
+  const pond = await prisma.pond.findFirst({
+    where: { id: pondId, deletedAt: null },
     select: {
       phMinimum: true,
       phMaximum: true,

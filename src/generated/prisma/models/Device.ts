@@ -20,18 +20,8 @@ export type DeviceModel = runtime.Types.Result.DefaultSelection<Prisma.$DevicePa
 
 export type AggregateDevice = {
   _count: DeviceCountAggregateOutputType | null
-  _avg: DeviceAvgAggregateOutputType | null
-  _sum: DeviceSumAggregateOutputType | null
   _min: DeviceMinAggregateOutputType | null
   _max: DeviceMaxAggregateOutputType | null
-}
-
-export type DeviceAvgAggregateOutputType = {
-  feederDoseGramsPerThrow: runtime.Decimal | null
-}
-
-export type DeviceSumAggregateOutputType = {
-  feederDoseGramsPerThrow: runtime.Decimal | null
 }
 
 export type DeviceMinAggregateOutputType = {
@@ -47,7 +37,6 @@ export type DeviceMinAggregateOutputType = {
   isActive: boolean | null
   isOnline: boolean | null
   lastSeenAt: Date | null
-  feederDoseGramsPerThrow: runtime.Decimal | null
   createdById: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -66,7 +55,6 @@ export type DeviceMaxAggregateOutputType = {
   isActive: boolean | null
   isOnline: boolean | null
   lastSeenAt: Date | null
-  feederDoseGramsPerThrow: runtime.Decimal | null
   createdById: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -86,21 +74,12 @@ export type DeviceCountAggregateOutputType = {
   isActive: number
   isOnline: number
   lastSeenAt: number
-  feederDoseGramsPerThrow: number
   createdById: number
   createdAt: number
   updatedAt: number
   _all: number
 }
 
-
-export type DeviceAvgAggregateInputType = {
-  feederDoseGramsPerThrow?: true
-}
-
-export type DeviceSumAggregateInputType = {
-  feederDoseGramsPerThrow?: true
-}
 
 export type DeviceMinAggregateInputType = {
   id?: true
@@ -115,7 +94,6 @@ export type DeviceMinAggregateInputType = {
   isActive?: true
   isOnline?: true
   lastSeenAt?: true
-  feederDoseGramsPerThrow?: true
   createdById?: true
   createdAt?: true
   updatedAt?: true
@@ -134,7 +112,6 @@ export type DeviceMaxAggregateInputType = {
   isActive?: true
   isOnline?: true
   lastSeenAt?: true
-  feederDoseGramsPerThrow?: true
   createdById?: true
   createdAt?: true
   updatedAt?: true
@@ -154,7 +131,6 @@ export type DeviceCountAggregateInputType = {
   isActive?: true
   isOnline?: true
   lastSeenAt?: true
-  feederDoseGramsPerThrow?: true
   createdById?: true
   createdAt?: true
   updatedAt?: true
@@ -199,18 +175,6 @@ export type DeviceAggregateArgs<ExtArgs extends runtime.Types.Extensions.Interna
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
-   * Select which fields to average
-  **/
-  _avg?: DeviceAvgAggregateInputType
-  /**
-   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-   * 
-   * Select which fields to sum
-  **/
-  _sum?: DeviceSumAggregateInputType
-  /**
-   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-   * 
    * Select which fields to find the minimum value
   **/
   _min?: DeviceMinAggregateInputType
@@ -241,8 +205,6 @@ export type DeviceGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   take?: number
   skip?: number
   _count?: DeviceCountAggregateInputType | true
-  _avg?: DeviceAvgAggregateInputType
-  _sum?: DeviceSumAggregateInputType
   _min?: DeviceMinAggregateInputType
   _max?: DeviceMaxAggregateInputType
 }
@@ -261,13 +223,10 @@ export type DeviceGroupByOutputType = {
   isActive: boolean
   isOnline: boolean
   lastSeenAt: Date | null
-  feederDoseGramsPerThrow: runtime.Decimal | null
   createdById: string | null
   createdAt: Date
   updatedAt: Date
   _count: DeviceCountAggregateOutputType | null
-  _avg: DeviceAvgAggregateOutputType | null
-  _sum: DeviceSumAggregateOutputType | null
   _min: DeviceMinAggregateOutputType | null
   _max: DeviceMaxAggregateOutputType | null
 }
@@ -304,7 +263,6 @@ export type DeviceWhereInput = {
   isActive?: Prisma.BoolFilter<"Device"> | boolean
   isOnline?: Prisma.BoolFilter<"Device"> | boolean
   lastSeenAt?: Prisma.DateTimeNullableFilter<"Device"> | Date | string | null
-  feederDoseGramsPerThrow?: Prisma.DecimalNullableFilter<"Device"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: Prisma.StringNullableFilter<"Device"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Device"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Device"> | Date | string
@@ -332,7 +290,6 @@ export type DeviceOrderByWithRelationInput = {
   isActive?: Prisma.SortOrder
   isOnline?: Prisma.SortOrder
   lastSeenAt?: Prisma.SortOrderInput | Prisma.SortOrder
-  feederDoseGramsPerThrow?: Prisma.SortOrderInput | Prisma.SortOrder
   createdById?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -364,7 +321,6 @@ export type DeviceWhereUniqueInput = Prisma.AtLeast<{
   isActive?: Prisma.BoolFilter<"Device"> | boolean
   isOnline?: Prisma.BoolFilter<"Device"> | boolean
   lastSeenAt?: Prisma.DateTimeNullableFilter<"Device"> | Date | string | null
-  feederDoseGramsPerThrow?: Prisma.DecimalNullableFilter<"Device"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: Prisma.StringNullableFilter<"Device"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Device"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Device"> | Date | string
@@ -392,15 +348,12 @@ export type DeviceOrderByWithAggregationInput = {
   isActive?: Prisma.SortOrder
   isOnline?: Prisma.SortOrder
   lastSeenAt?: Prisma.SortOrderInput | Prisma.SortOrder
-  feederDoseGramsPerThrow?: Prisma.SortOrderInput | Prisma.SortOrder
   createdById?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.DeviceCountOrderByAggregateInput
-  _avg?: Prisma.DeviceAvgOrderByAggregateInput
   _max?: Prisma.DeviceMaxOrderByAggregateInput
   _min?: Prisma.DeviceMinOrderByAggregateInput
-  _sum?: Prisma.DeviceSumOrderByAggregateInput
 }
 
 export type DeviceScalarWhereWithAggregatesInput = {
@@ -420,7 +373,6 @@ export type DeviceScalarWhereWithAggregatesInput = {
   isActive?: Prisma.BoolWithAggregatesFilter<"Device"> | boolean
   isOnline?: Prisma.BoolWithAggregatesFilter<"Device"> | boolean
   lastSeenAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Device"> | Date | string | null
-  feederDoseGramsPerThrow?: Prisma.DecimalNullableWithAggregatesFilter<"Device"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: Prisma.StringNullableWithAggregatesFilter<"Device"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Device"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Device"> | Date | string
@@ -439,7 +391,6 @@ export type DeviceCreateInput = {
   isActive?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
-  feederDoseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   pond?: Prisma.PondCreateNestedOneWithoutDevicesInput
@@ -466,7 +417,6 @@ export type DeviceUncheckedCreateInput = {
   isActive?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
-  feederDoseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -491,7 +441,6 @@ export type DeviceUpdateInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  feederDoseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pond?: Prisma.PondUpdateOneWithoutDevicesNestedInput
@@ -518,7 +467,6 @@ export type DeviceUncheckedUpdateInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  feederDoseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -544,7 +492,6 @@ export type DeviceCreateManyInput = {
   isActive?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
-  feederDoseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -563,7 +510,6 @@ export type DeviceUpdateManyMutationInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  feederDoseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -582,7 +528,6 @@ export type DeviceUncheckedUpdateManyInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  feederDoseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -618,14 +563,9 @@ export type DeviceCountOrderByAggregateInput = {
   isActive?: Prisma.SortOrder
   isOnline?: Prisma.SortOrder
   lastSeenAt?: Prisma.SortOrder
-  feederDoseGramsPerThrow?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-}
-
-export type DeviceAvgOrderByAggregateInput = {
-  feederDoseGramsPerThrow?: Prisma.SortOrder
 }
 
 export type DeviceMaxOrderByAggregateInput = {
@@ -641,7 +581,6 @@ export type DeviceMaxOrderByAggregateInput = {
   isActive?: Prisma.SortOrder
   isOnline?: Prisma.SortOrder
   lastSeenAt?: Prisma.SortOrder
-  feederDoseGramsPerThrow?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -660,14 +599,9 @@ export type DeviceMinOrderByAggregateInput = {
   isActive?: Prisma.SortOrder
   isOnline?: Prisma.SortOrder
   lastSeenAt?: Prisma.SortOrder
-  feederDoseGramsPerThrow?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-}
-
-export type DeviceSumOrderByAggregateInput = {
-  feederDoseGramsPerThrow?: Prisma.SortOrder
 }
 
 export type DeviceNullableScalarRelationFilter = {
@@ -766,14 +700,6 @@ export type DeviceUncheckedUpdateManyWithoutPondNestedInput = {
 
 export type EnumDeviceTypeFieldUpdateOperationsInput = {
   set?: $Enums.DeviceType
-}
-
-export type NullableDecimalFieldUpdateOperationsInput = {
-  set?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  increment?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  decrement?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  multiply?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
 export type DeviceCreateNestedOneWithoutReadingsInput = {
@@ -881,7 +807,6 @@ export type DeviceCreateWithoutCreatedByInput = {
   isActive?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
-  feederDoseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   pond?: Prisma.PondCreateNestedOneWithoutDevicesInput
@@ -907,7 +832,6 @@ export type DeviceUncheckedCreateWithoutCreatedByInput = {
   isActive?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
-  feederDoseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   readings?: Prisma.WaterQualityReadingUncheckedCreateNestedManyWithoutDeviceInput
@@ -961,7 +885,6 @@ export type DeviceScalarWhereInput = {
   isActive?: Prisma.BoolFilter<"Device"> | boolean
   isOnline?: Prisma.BoolFilter<"Device"> | boolean
   lastSeenAt?: Prisma.DateTimeNullableFilter<"Device"> | Date | string | null
-  feederDoseGramsPerThrow?: Prisma.DecimalNullableFilter<"Device"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: Prisma.StringNullableFilter<"Device"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Device"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Device"> | Date | string
@@ -980,7 +903,6 @@ export type DeviceCreateWithoutPondInput = {
   isActive?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
-  feederDoseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   createdBy?: Prisma.UserCreateNestedOneWithoutDevicesCreatedInput
@@ -1005,7 +927,6 @@ export type DeviceUncheckedCreateWithoutPondInput = {
   isActive?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
-  feederDoseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1056,7 +977,6 @@ export type DeviceCreateWithoutReadingsInput = {
   isActive?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
-  feederDoseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   pond?: Prisma.PondCreateNestedOneWithoutDevicesInput
@@ -1082,7 +1002,6 @@ export type DeviceUncheckedCreateWithoutReadingsInput = {
   isActive?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
-  feederDoseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1122,7 +1041,6 @@ export type DeviceUpdateWithoutReadingsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  feederDoseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pond?: Prisma.PondUpdateOneWithoutDevicesNestedInput
@@ -1148,7 +1066,6 @@ export type DeviceUncheckedUpdateWithoutReadingsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  feederDoseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1172,7 +1089,6 @@ export type DeviceCreateWithoutMetricReadingsInput = {
   isActive?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
-  feederDoseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   pond?: Prisma.PondCreateNestedOneWithoutDevicesInput
@@ -1198,7 +1114,6 @@ export type DeviceUncheckedCreateWithoutMetricReadingsInput = {
   isActive?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
-  feederDoseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1238,7 +1153,6 @@ export type DeviceUpdateWithoutMetricReadingsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  feederDoseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pond?: Prisma.PondUpdateOneWithoutDevicesNestedInput
@@ -1264,7 +1178,6 @@ export type DeviceUncheckedUpdateWithoutMetricReadingsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  feederDoseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1288,7 +1201,6 @@ export type DeviceCreateWithoutReminderRulesInput = {
   isActive?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
-  feederDoseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   pond?: Prisma.PondCreateNestedOneWithoutDevicesInput
@@ -1314,7 +1226,6 @@ export type DeviceUncheckedCreateWithoutReminderRulesInput = {
   isActive?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
-  feederDoseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1354,7 +1265,6 @@ export type DeviceUpdateWithoutReminderRulesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  feederDoseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pond?: Prisma.PondUpdateOneWithoutDevicesNestedInput
@@ -1380,7 +1290,6 @@ export type DeviceUncheckedUpdateWithoutReminderRulesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  feederDoseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1404,7 +1313,6 @@ export type DeviceCreateWithoutConditionsInput = {
   isActive?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
-  feederDoseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   pond?: Prisma.PondCreateNestedOneWithoutDevicesInput
@@ -1430,7 +1338,6 @@ export type DeviceUncheckedCreateWithoutConditionsInput = {
   isActive?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
-  feederDoseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1470,7 +1377,6 @@ export type DeviceUpdateWithoutConditionsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  feederDoseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pond?: Prisma.PondUpdateOneWithoutDevicesNestedInput
@@ -1496,7 +1402,6 @@ export type DeviceUncheckedUpdateWithoutConditionsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  feederDoseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1520,7 +1425,6 @@ export type DeviceCreateWithoutOperationalActivitiesInput = {
   isActive?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
-  feederDoseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   pond?: Prisma.PondCreateNestedOneWithoutDevicesInput
@@ -1546,7 +1450,6 @@ export type DeviceUncheckedCreateWithoutOperationalActivitiesInput = {
   isActive?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
-  feederDoseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1586,7 +1489,6 @@ export type DeviceUpdateWithoutOperationalActivitiesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  feederDoseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pond?: Prisma.PondUpdateOneWithoutDevicesNestedInput
@@ -1612,7 +1514,6 @@ export type DeviceUncheckedUpdateWithoutOperationalActivitiesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  feederDoseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1636,7 +1537,6 @@ export type DeviceCreateWithoutFeederExecutionsInput = {
   isActive?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
-  feederDoseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   pond?: Prisma.PondCreateNestedOneWithoutDevicesInput
@@ -1662,7 +1562,6 @@ export type DeviceUncheckedCreateWithoutFeederExecutionsInput = {
   isActive?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
-  feederDoseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1702,7 +1601,6 @@ export type DeviceUpdateWithoutFeederExecutionsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  feederDoseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pond?: Prisma.PondUpdateOneWithoutDevicesNestedInput
@@ -1728,7 +1626,6 @@ export type DeviceUncheckedUpdateWithoutFeederExecutionsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  feederDoseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1753,7 +1650,6 @@ export type DeviceCreateManyCreatedByInput = {
   isActive?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
-  feederDoseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1771,7 +1667,6 @@ export type DeviceUpdateWithoutCreatedByInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  feederDoseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pond?: Prisma.PondUpdateOneWithoutDevicesNestedInput
@@ -1797,7 +1692,6 @@ export type DeviceUncheckedUpdateWithoutCreatedByInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  feederDoseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   readings?: Prisma.WaterQualityReadingUncheckedUpdateManyWithoutDeviceNestedInput
@@ -1822,7 +1716,6 @@ export type DeviceUncheckedUpdateManyWithoutCreatedByInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  feederDoseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1840,7 +1733,6 @@ export type DeviceCreateManyPondInput = {
   isActive?: boolean
   isOnline?: boolean
   lastSeenAt?: Date | string | null
-  feederDoseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1859,7 +1751,6 @@ export type DeviceUpdateWithoutPondInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  feederDoseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.UserUpdateOneWithoutDevicesCreatedNestedInput
@@ -1884,7 +1775,6 @@ export type DeviceUncheckedUpdateWithoutPondInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  feederDoseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1909,7 +1799,6 @@ export type DeviceUncheckedUpdateManyWithoutPondInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  feederDoseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2005,7 +1894,6 @@ export type DeviceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   isActive?: boolean
   isOnline?: boolean
   lastSeenAt?: boolean
-  feederDoseGramsPerThrow?: boolean
   createdById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -2036,13 +1924,12 @@ export type DeviceSelectScalar = {
   isActive?: boolean
   isOnline?: boolean
   lastSeenAt?: boolean
-  feederDoseGramsPerThrow?: boolean
   createdById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type DeviceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "pondId" | "name" | "deviceCode" | "type" | "topic" | "endpoint" | "tokenId" | "apiTokenHash" | "metadata" | "isActive" | "isOnline" | "lastSeenAt" | "feederDoseGramsPerThrow" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["device"]>
+export type DeviceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "pondId" | "name" | "deviceCode" | "type" | "topic" | "endpoint" | "tokenId" | "apiTokenHash" | "metadata" | "isActive" | "isOnline" | "lastSeenAt" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["device"]>
 export type DeviceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   pond?: boolean | Prisma.Device$pondArgs<ExtArgs>
   createdBy?: boolean | Prisma.Device$createdByArgs<ExtArgs>
@@ -2081,7 +1968,6 @@ export type $DevicePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     isActive: boolean
     isOnline: boolean
     lastSeenAt: Date | null
-    feederDoseGramsPerThrow: runtime.Decimal | null
     createdById: string | null
     createdAt: Date
     updatedAt: Date
@@ -2475,7 +2361,6 @@ export interface DeviceFieldRefs {
   readonly isActive: Prisma.FieldRef<"Device", 'Boolean'>
   readonly isOnline: Prisma.FieldRef<"Device", 'Boolean'>
   readonly lastSeenAt: Prisma.FieldRef<"Device", 'DateTime'>
-  readonly feederDoseGramsPerThrow: Prisma.FieldRef<"Device", 'Decimal'>
   readonly createdById: Prisma.FieldRef<"Device", 'String'>
   readonly createdAt: Prisma.FieldRef<"Device", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Device", 'DateTime'>

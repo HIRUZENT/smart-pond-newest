@@ -26,9 +26,9 @@ import {
     Circle,
     Power,
     Info,
-    Trash2,
 } from "lucide-react";
 import Link from "next/link";
+import { notifyApp } from "@/lib/app-toast";
 
 // ======================================================
 // TYPES
@@ -187,8 +187,6 @@ export default function PondsListClient({
 
     const [successMessage, setSuccessMessage] =
         useState("");
-    const [deletingPondId, setDeletingPondId] =
-        useState<string | null>(null);
     // Keep device presence and last-seen timestamps fresh from Firebase RTDB.
     useEffect(() => {
         let active = true;
@@ -490,9 +488,8 @@ export default function PondsListClient({
                     )
                 );
 
-                setSuccessMessage(
-                    "Data kolam berhasil diperbarui."
-                );
+                setSuccessMessage("Data kolam berhasil diperbarui.");
+                notifyApp({ type: "success", title: "Kolam berhasil diperbarui", message: "Identitas kolam telah disimpan." });
             } else {
                 const newPond: Pond = {
                     ...json.data,
@@ -504,9 +501,8 @@ export default function PondsListClient({
                     ...current,
                 ]);
 
-                setSuccessMessage(
-                    "Kolam berhasil ditambahkan."
-                );
+                setSuccessMessage("Kolam berhasil ditambahkan.");
+                notifyApp({ type: "success", title: "Kolam berhasil ditambahkan", message: "Data kolam baru telah disimpan." });
 
                 setSearch("");
                 setPondFilter("ALL");
@@ -518,11 +514,9 @@ export default function PondsListClient({
             setPage(1);
             closeForm();
         } catch (error) {
-            setFormError(
-                error instanceof Error
-                    ? error.message
-                    : "Terjadi kesalahan."
-            );
+            const message = error instanceof Error ? error.message : "Terjadi kesalahan.";
+            setFormError(message);
+            notifyApp({ type: "error", title: "Kolam gagal disimpan", message });
         } finally {
             setSaving(false);
         }
@@ -535,42 +529,19 @@ export default function PondsListClient({
     async function togglePondStatus(pond: Pond) {
         const nextStatus = !pond.isActive;
 
-        const confirmation = window.confirm(
-            nextStatus
-                ? `Aktifkan kembali ${pond.name}?`
-                : `Nonaktifkan ${pond.name}? Histori kolam dan perangkat tetap disimpan.`
-        );
-
-        if (!confirmation) {
-            return;
-        }
-
         setUpdatingStatus(true);
         setPageError("");
 
         try {
-            const response = await fetch(
-                `/api/ponds/${pond.id}`,
-                {
-                    method: "PATCH",
-
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
-
-                    body: JSON.stringify({
-                        isActive: nextStatus,
-                    }),
-                }
-            );
+            const response = await fetch(`/api/ponds/${pond.id}`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ isActive: nextStatus }),
+            });
 
             const json = await response.json();
-
             if (!response.ok || !json.success) {
-                throw new Error(
-                    json.message ||
-                    "Gagal memperbarui status kolam."
-                );
+                throw new Error(json.message || "Gagal memperbarui status kolam.");
             }
 
             const updatedPond: Pond = {
@@ -580,99 +551,25 @@ export default function PondsListClient({
             };
 
             setPonds((current) =>
-                current.map((item) =>
-                    item.id === pond.id
-                        ? updatedPond
-                        : item
-                )
+                current.map((item) => item.id === pond.id ? updatedPond : item)
             );
-
             setSelectedPond(updatedPond);
 
-            setSuccessMessage(
-                nextStatus
-                    ? "Kolam berhasil diaktifkan."
-                    : "Kolam berhasil dinonaktifkan."
-            );
+            const message = nextStatus
+                ? "Kolam berhasil diaktifkan."
+                : "Kolam berhasil dinonaktifkan.";
+            setSuccessMessage(message);
+            notifyApp({
+                type: "success",
+                title: "Status kolam diperbarui",
+                message,
+            });
         } catch (error) {
-            setPageError(
-                error instanceof Error
-                    ? error.message
-                    : "Terjadi kesalahan."
-            );
+            const message = error instanceof Error ? error.message : "Terjadi kesalahan.";
+            setPageError(message);
+            notifyApp({ type: "error", title: "Status kolam gagal diperbarui", message });
         } finally {
             setUpdatingStatus(false);
-        }
-    }
-
-    async function deletePond(pond: Pond) {
-        if (deletingPondId) return;
-
-        const confirmation = window.confirm(
-            `PERINGATAN: HAPUS PERMANEN KOLAM "${pond.name}"?\n\n` +
-            "Seluruh data kolam, perangkat, pembacaan sensor, " +
-            "pengingat, aktivitas operasional, dan eksekusi feeder " +
-            "yang terkait akan dihapus permanen.\n\n" +
-            "Data master barang dan ledger persediaan global " +
-            "tidak ikut dihapus.\n\n" +
-            "Tindakan ini tidak dapat dibatalkan."
-        );
-
-        if (!confirmation) return;
-
-        setDeletingPondId(pond.id);
-        setPageError("");
-        setSuccessMessage("");
-
-        try {
-            const response = await fetch(
-                `/api/ponds/${pond.id}`,
-                {
-                    method: "DELETE",
-                    credentials: "same-origin",
-                    cache: "no-store",
-                }
-            );
-
-            const json = await response.json();
-
-            if (!response.ok || !json.success) {
-                throw new Error(
-                    json.message || "Gagal menghapus kolam."
-                );
-            }
-
-            // Hapus kolam dari tampilan tanpa reload.
-            setPonds((current) =>
-                current.filter((item) => item.id !== pond.id)
-            );
-
-            // Reset filter apabila kolam yang dihapus
-            // sedang dipilih.
-            if (pondFilter === pond.id) {
-                setPondFilter("ALL");
-            }
-
-            // Tutup detail apabila sedang terbuka.
-            setSelectedPond((current) =>
-                current?.id === pond.id ? null : current
-            );
-
-            // Kembali ke halaman pertama.
-            setPage(1);
-
-            setSuccessMessage(
-                `Kolam ${pond.name} berhasil dihapus permanen.`
-            );
-
-        } catch (error) {
-            setPageError(
-                error instanceof Error
-                    ? error.message
-                    : "Terjadi kesalahan saat menghapus kolam."
-            );
-        } finally {
-            setDeletingPondId(null);
         }
     }
 
@@ -1072,35 +969,7 @@ export default function PondsListClient({
                                                         <ArrowRight size={19} />
                                                     </Link>
 
-                                                    {/* HAPUS PERMANEN */}
-                                                    <button
-                                                        type="button"
-                                                        title={`Hapus permanen ${pond.name}`}
-                                                        aria-label={`Hapus permanen ${pond.name}`}
-                                                        disabled={deletingPondId !== null}
-                                                        onClick={() => void deletePond(pond)}
-                                                        className="
-                inline-flex h-9 w-9 shrink-0
-                items-center justify-center
-                rounded-lg border border-red-200
-                bg-white text-red-500
-                transition-all duration-200
-                hover:border-red-300
-                hover:bg-red-50
-                hover:text-red-700
-                disabled:cursor-not-allowed
-                disabled:opacity-40
-            "
-                                                    >
-                                                        {deletingPondId === pond.id ? (
-                                                            <RefreshCw
-                                                                size={17}
-                                                                className="animate-spin"
-                                                            />
-                                                        ) : (
-                                                            <Trash2 size={17} />
-                                                        )}
-                                                    </button>
+
 
                                                 </div>
                                             </td>

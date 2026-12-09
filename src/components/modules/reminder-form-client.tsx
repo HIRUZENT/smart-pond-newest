@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useMemo, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { notifyApp } from "@/lib/app-toast";
 import Select, { type StylesConfig } from "react-select";
 import {
   ArrowLeft,
@@ -27,7 +28,7 @@ type PondOption = {
   tdsMaximum: string;
 };
 
-type UserOption = { id: string; name: string; role: string };
+type UserOption = { id: string; name: string; email: string; role: string };
 
 type DeviceOption = {
   id: string;
@@ -74,8 +75,6 @@ export type ReminderFormInitialRule = {
   assignedToId: string;
   actionMode: "MANUAL" | "AUTOMATIC" | "BOTH";
   feederDeviceId: string;
-  feedItemId: string;
-  throwCount: number;
   plannedIterationCount: number;
   logicBetweenGroups: "AND" | "OR";
   conditionGroups: Array<{
@@ -111,6 +110,7 @@ type ScheduleType = "INTERVAL_DAYS" | "WEEKLY" | "DAILY" | "MONTHLY";
 type ConditionDraft = {
   id: string;
   indicator: IndicatorKey;
+  deviceId: string;
   operator: Operator;
   value: string;
   upperValue: string;
@@ -356,7 +356,7 @@ function defaultConditionValues(
   }
 
   if (indicator === "TIME_OF_DAY") {
-    return { operator: "EQ", value: "07:00", upperValue: "", scheduleType: "DAILY" };
+    return { operator: "EQ", value: "07:00", upperValue: "" };
   }
 
   if (indicator === "DAY_OF_WEEK") {
@@ -373,6 +373,7 @@ function newCondition(
   return {
     id: createId(),
     indicator,
+    deviceId: option?.source === "WATER_QUALITY" ? "" : option?.deviceId ?? "",
     ...defaultConditionValues(indicator, option),
   };
 }
@@ -411,7 +412,9 @@ function initialIndicator(
     condition.metricKey === "SCHEDULE_MONTHLY"
   ) return "TIME_OF_DAY";
   if (condition.metricKey === "DAY_OF_WEEK") return "DAY_OF_WEEK";
-  if (condition.deviceId) return `FEEDER_REMAINING:${condition.deviceId}`;
+  if (condition.deviceId) {
+    return `FEEDER_REMAINING:${condition.deviceId}`;
+  }
   return "TIME_OF_DAY";
 }
 
@@ -436,6 +439,7 @@ function initialConditionGroups(initialRule?: ReminderFormInitialRule): Conditio
       return {
         id: createId(),
         indicator,
+        deviceId: condition.deviceId ?? "",
         operator: isTime ? "EQ" : condition.operator,
         value: isTime ? minutesToTime(condition.value) : condition.value,
         upperValue: isTime
@@ -443,7 +447,7 @@ function initialConditionGroups(initialRule?: ReminderFormInitialRule): Conditio
             ? condition.upperValue
             : ""
           : condition.upperValue ?? "",
-        ...(isTime ? { scheduleType: scheduleTypeFromMetricKey(condition.metricKey) } : {}),
+        ...(isNewSchedule ? { scheduleType: scheduleTypeFromMetricKey(condition.metricKey) } : {}),
       };
     }),
   }));
@@ -477,10 +481,10 @@ export default function ReminderFormClient({
   const [liveDevices, setLiveDevices] = useState<DeviceOption[]>(devices);
   const [instruction, setInstruction] = useState(initialRule?.instruction ?? "");
   const [assignedToId, setAssignedToId] = useState(initialRule?.assignedToId ?? "");
-  const [actionMode, setActionMode] = useState<"MANUAL" | "AUTOMATIC" | "BOTH">(initialRule?.actionMode ?? "MANUAL");
+  const [actionMode, setActionMode] = useState<"MANUAL" | "AUTOMATIC">(
+    initialRule?.actionMode === "AUTOMATIC" ? "AUTOMATIC" : "MANUAL"
+  );
   const [feederDeviceId, setFeederDeviceId] = useState(initialRule?.feederDeviceId ?? "");
-  const [feedItemId, setFeedItemId] = useState(initialRule?.feedItemId ?? "");
-  const [throwCount, setThrowCount] = useState(String(initialRule?.throwCount ?? 1));
   const [plannedIterationCount, setPlannedIterationCount] = useState(String(initialRule?.plannedIterationCount ?? 1));
   const [groups, setGroups] = useState<ConditionGroupDraft[]>(() => initialConditionGroups(initialRule));
   const [logicBetweenGroups, setLogicBetweenGroups] = useState<"AND" | "OR">(initialRule?.logicBetweenGroups ?? "AND");
@@ -529,7 +533,7 @@ export default function ReminderFormClient({
         }
       } finally {
         if (!cancelled) {
-          timer = window.setTimeout(() => void refreshDevices(), 10_000);
+          timer = window.setTimeout(() => void refreshDevices(), 5_000);
         }
       }
     }
@@ -553,13 +557,11 @@ export default function ReminderFormClient({
   );
   const activeSensors = pondDevices.filter((device) => device.type === "SENSOR");
   const activeFeeders = pondDevices.filter((device) => device.type === "FEEDER");
-  const gramFeedItems = inventoryItems.filter((item) => ["g", "gr", "gram", "grams"].includes(item.unit.trim().toLowerCase()));
   const hasActiveDevices = activeSensors.length > 0 || activeFeeders.length > 0;
   const hasOnlineActiveDevices = pondDevices.some((device) => device.isOnline);
   const hasOfflineActiveDevices = pondDevices.some((device) => !device.isOnline);
-
   const assignableUsers = useMemo(
-    () => users.filter((user) => user.role === "PENGELOLA" || user.role === "ADMIN"),
+    () => users.filter((user) => user.role === "PENGELOLA"),
     [users]
   );
 
@@ -607,15 +609,16 @@ export default function ReminderFormClient({
       );
     }
 
-    // Waktu adalah indikator virtual dan selalu tersedia tanpa perangkat.
+    // Jam dan Hari merupakan indikator virtual dan selalu tersedia tanpa perangkat.
+    // Keduanya dipilih secara terpisah agar dapat digabungkan dengan AND/OR.
     options.push({
       value: "TIME_OF_DAY",
-      label: "Waktu",
+      label: "Jam",
       unit: "WIB",
       kind: "time",
       source: "DEVICE_TELEMETRY",
       metricKey: "TIME_OF_DAY",
-      hint: "Waktu menggunakan zona Asia/Jakarta dan dievaluasi scheduler setiap menit.",
+      hint: "Jam menggunakan zona Asia/Jakarta dan dievaluasi scheduler setiap menit. Contoh: Jam = 07:00.",
     });
     options.push({
       value: "DAY_OF_WEEK",
@@ -624,25 +627,27 @@ export default function ReminderFormClient({
       kind: "day",
       source: "DEVICE_TELEMETRY",
       metricKey: "DAY_OF_WEEK",
-      hint: "Hari menggunakan zona Asia/Jakarta. Senin = 1 sampai Minggu = 7.",
+      hint: "Pilih hari Senin sampai Minggu. Untuk jadwal mingguan, gabungkan indikator Hari dan Jam menggunakan logika DAN.",
     });
 
     // Setiap feeder yang aktif pada kolam terpilih menjadi indikator tersendiri.
     for (const feeder of activeFeeders) {
       options.push({
         value: `FEEDER_REMAINING:${feeder.id}`,
-        label: `Jumlah Sisa Pakan Feeder (${feeder.name || feeder.deviceCode})`,
-        unit: "kg",
+        label: `Persentase Sisa Pakan Feeder (${feeder.name || feeder.deviceCode})`,
+        unit: "%",
         kind: "number",
         source: "DEVICE_TELEMETRY",
         deviceId: feeder.id,
-        metricKey: "HOPPER_REMAINING_KG",
-        hint: `Data berasal dari ${feeder.deviceCode}. Perangkat harus mengirim telemetry HOPPER_REMAINING_KG dengan satuan kg.`,
+        metricKey: "HOPPER_REMAINING_PERCENT",
+        hint: `Data berasal dari sensor HC-SR04 pada ${feeder.deviceCode}. Perangkat perlu mengirim HOPPER_REMAINING_PERCENT dalam rentang 0–100%.`,
       });
+
+
     }
 
     return options;
-  }, [activeSensors.length, activeFeeders, pond]);
+  }, [activeSensors.length, activeFeeders, pond, initialRule]);
 
   function optionFor(key: IndicatorKey) {
     return indicatorOptions.find((option) => option.value === key);
@@ -683,6 +688,7 @@ export default function ReminderFormClient({
     const option = optionFor(nextIndicator);
     updateCondition(groupId, condition.id, {
       indicator: nextIndicator,
+      deviceId: option?.source === "WATER_QUALITY" ? "" : option?.deviceId ?? "",
       ...defaultConditionValues(nextIndicator, option),
     });
   }
@@ -727,34 +733,33 @@ export default function ReminderFormClient({
     setGroups((current) =>
       current.map((group) => {
         if (group.id !== groupId) return group;
-        const used = new Set(current.flatMap((item) => item.conditions.map((condition) => condition.indicator)));
-        const nextOption = indicatorOptions.find((option) => !used.has(option.value));
-        if (!nextOption) return group;
+        const preferredIndicator =
+          group.conditions[group.conditions.length - 1]?.indicator ??
+          indicatorOptions[0]?.value;
+        if (!preferredIndicator) return group;
+        const option = optionFor(preferredIndicator);
         return {
           ...group,
-          conditions: [...group.conditions, newCondition(nextOption.value, nextOption)],
+          conditions: [
+            ...group.conditions,
+            newCondition(preferredIndicator, option),
+          ],
         };
       })
     );
   }
 
   function addGroup() {
-    const used = new Set(
-      groups.flatMap((group) =>
-        group.conditions.map((condition) => condition.indicator)
-      )
-    );
-    const nextOption = indicatorOptions.find((option) => !used.has(option.value));
-
-    // Jangan membuat grup baru dengan indikator duplikat jika semua pilihan
-    // yang tersedia sudah dipakai.
-    if (!nextOption) return;
+    const preferredIndicator =
+      groups[groups.length - 1]?.conditions[0]?.indicator ??
+      indicatorOptions[0]?.value;
+    if (!preferredIndicator) return;
 
     const group = {
       id: createId(),
       label: "",
       logicOperator: "AND" as const,
-      conditions: [newCondition(nextOption.value, nextOption)],
+      conditions: [newCondition(preferredIndicator, optionFor(preferredIndicator))],
     };
     setGroups((current) => [...current, group]);
   }
@@ -765,9 +770,7 @@ export default function ReminderFormClient({
     // remain attached to a different pond.
     setGroups([newGroup()]);
     setFeederDeviceId("");
-    setFeedItemId("");
     setActionMode("MANUAL");
-    setAssignedToId("");
   }
 
   function makeConditionPayload(condition: ConditionDraft) {
@@ -781,17 +784,35 @@ export default function ReminderFormClient({
     if (!condition.value.trim()) {
       throw new Error(`Nilai indikator ${option.label} wajib diisi.`);
     }
+    if (option.source === "WATER_QUALITY" && !condition.deviceId) {
+      throw new Error(`Pilih perangkat sensor untuk indikator ${option.label}.`);
+    }
 
-    // Waktu disimpan sebagai indikator jadwal virtual. Jenis jadwal dan
-    // parameter pengulangannya dikodekan pada metricKey + upperValue agar
-    // tidak memerlukan perubahan struktur tabel database.
+    // Jam dan Hari disimpan sebagai indikator virtual. Aturan baru memakai
+    // TIME_OF_DAY dan DAY_OF_WEEK secara terpisah tanpa perangkat IoT.
     if (condition.indicator === "TIME_OF_DAY") {
       const timeValue = timeToMinutes(condition.value);
       if (!Number.isInteger(timeValue) || timeValue < 0 || timeValue > 1439) {
         throw new Error("Jam harus berada pada rentang 00:00 sampai 23:59.");
       }
 
-      const scheduleType = condition.scheduleType ?? "DAILY";
+      // Trigger baru memakai Jam secara langsung. Hari disimpan sebagai
+      // indikator DAY_OF_WEEK terpisah dan digabungkan melalui AND/OR.
+      if (!condition.scheduleType) {
+        return {
+          source: "DEVICE_TELEMETRY",
+          parameter: null,
+          deviceId: null,
+          metricKey: "TIME_OF_DAY",
+          operator: "EQ",
+          value: timeValue,
+          upperValue: null,
+          unit: "WIB",
+        };
+      }
+
+      // Pertahankan kompatibilitas aturan lama yang tersimpan sebagai SCHEDULE_*.
+      const scheduleType = condition.scheduleType;
       let metricKey: string;
       let upperValue: number | null = null;
 
@@ -840,6 +861,9 @@ export default function ReminderFormClient({
     if (!Number.isFinite(value)) {
       throw new Error(`Nilai indikator ${option.label} belum valid.`);
     }
+    if (option.metricKey === "HOPPER_REMAINING_PERCENT" && (value < 0 || value > 100)) {
+      throw new Error("Persentase sisa pakan harus berada pada rentang 0 sampai 100%.");
+    }
 
     if (option.kind === "time" && (!Number.isInteger(value) || value < 0 || value > 1439)) {
       throw new Error("Jam harus berada pada rentang 00:00 sampai 23:59.");
@@ -855,6 +879,9 @@ export default function ReminderFormClient({
       upperValue = option.kind === "time" ? timeToMinutes(condition.upperValue) : Number(condition.upperValue);
       if (!Number.isFinite(upperValue)) {
         throw new Error(`Nilai batas kedua ${option.label} belum valid.`);
+      }
+      if (option.metricKey === "HOPPER_REMAINING_PERCENT" && (upperValue < 0 || upperValue > 100)) {
+        throw new Error("Batas persentase sisa pakan harus berada pada rentang 0 sampai 100%.");
       }
       if (value >= upperValue) {
         throw new Error(
@@ -879,7 +906,7 @@ export default function ReminderFormClient({
     return {
       source: option.source,
       parameter: option.parameter ?? null,
-      deviceId: option.deviceId ?? null,
+      deviceId: option.source === "WATER_QUALITY" ? condition.deviceId : option.deviceId ?? null,
       metricKey: option.metricKey,
       operator: condition.operator,
       value,
@@ -907,14 +934,11 @@ export default function ReminderFormClient({
       if (!Number.isInteger(iterationCount) || iterationCount < 1) {
         throw new Error("Jumlah iterasi minimal 1.");
       }
-      if ((actionMode === "MANUAL" || actionMode === "BOTH") && !assignedToId) {
-        throw new Error("Pilih Pengelola yang bertanggung jawab untuk tindak lanjut manual.");
+      if (actionMode === "MANUAL" && !assignedToId) {
+        throw new Error("Pilih akun Pengelola Tambak yang akan menerima tugas dan notifikasi.");
       }
-      if (
-        (actionMode === "AUTOMATIC" || actionMode === "BOTH") &&
-        (!feederDeviceId || !feedItemId || !Number.isInteger(Number(throwCount)) || Number(throwCount) < 1)
-      ) {
-        throw new Error("Pilih Auto-Feeder, jenis pakan, dan jumlah lemparan yang valid.");
+      if (actionMode === "AUTOMATIC" && !feederDeviceId) {
+        throw new Error("Pilih perangkat Auto-Feeder yang akan menjalankan perintah throw.");
       }
 
       const containsClockIndicator = groups.some((group) =>
@@ -922,11 +946,10 @@ export default function ReminderFormClient({
           (condition) => condition.indicator === "TIME_OF_DAY" || condition.indicator === "DAY_OF_WEEK"
         )
       );
-      if ((actionMode === "AUTOMATIC" || actionMode === "BOTH") && !containsClockIndicator) {
+      if (actionMode === "AUTOMATIC" && !containsClockIndicator) {
         throw new Error("Auto-Feeder harus memiliki indikator Hari dan/atau Waktu sebagai jadwal pemicu.");
       }
 
-      const seenWaterParameters = new Set<string>();
       const conditionGroups = groups.map((group, groupIndex) => ({
         label: group.label.trim() || `Grup ${groupIndex + 1}`,
         groupOrder: groupIndex + 1,
@@ -935,12 +958,6 @@ export default function ReminderFormClient({
           const option = optionFor(condition.indicator);
           if (!option) {
             throw new Error("Salah satu indikator sudah tidak tersedia. Periksa status perangkat pada FR-7.");
-          }
-          if (option.source === "WATER_QUALITY") {
-            if (seenWaterParameters.has(option.metricKey)) {
-              throw new Error(`${option.label} hanya boleh dipakai satu kali dalam satu aturan.`);
-            }
-            seenWaterParameters.add(option.metricKey);
           }
           return makeConditionPayload(condition);
         }),
@@ -963,10 +980,8 @@ export default function ReminderFormClient({
         triggerType: "DEVICE_METRIC",
         pondId,
         actionMode,
-        assignedToId: actionMode === "MANUAL" || actionMode === "BOTH" ? assignedToId : null,
+        assignedToId: actionMode === "MANUAL" ? assignedToId : null,
         feederDeviceId: actionMode === "MANUAL" ? null : feederDeviceId,
-        feedItemId: actionMode === "MANUAL" ? null : feedItemId,
-        throwCount: actionMode === "MANUAL" ? null : Number(throwCount),
         instruction: instruction.trim(),
         plannedIterationCount: iterationCount,
         logicBetweenGroups,
@@ -989,10 +1004,17 @@ export default function ReminderFormClient({
         throw new Error(json.message || "Gagal menyimpan jadwal dan pengingat.");
       }
 
+      notifyApp({
+        type: "success",
+        title: initialRule ? "Pengingat berhasil diperbarui" : "Pengingat berhasil dibuat",
+        message: "Konfigurasi jadwal dan trigger berhasil disimpan.",
+      });
       router.push("/reminders");
       router.refresh();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Gagal menyimpan jadwal dan pengingat.");
+      const message = cause instanceof Error ? cause.message : "Gagal menyimpan jadwal dan pengingat.";
+      setError(message);
+      notifyApp({ type: "error", title: "Pengingat gagal disimpan", message });
     } finally {
       setSaving(false);
     }
@@ -1067,7 +1089,7 @@ export default function ReminderFormClient({
                     ? hasOfflineActiveDevices
                       ? "Perangkat aktif · ada yang offline"
                       : "Perangkat aktif & online"
-                    : "Waktu tersedia · belum ada perangkat aktif"}
+                    : "Jam dan Hari tersedia · belum ada perangkat aktif"}
                 </span>
               </div>
 
@@ -1076,13 +1098,15 @@ export default function ReminderFormClient({
                   const option = optionFor(condition.indicator);
                   const isClockSchedule = condition.indicator === "TIME_OF_DAY";
                   const scheduleType = condition.scheduleType ?? "DAILY";
+                  const isLegacyClockSchedule = isClockSchedule && Boolean(condition.scheduleType);
                   const rangeOperator = !isClockSchedule && (condition.operator === "BETWEEN" || condition.operator === "OUTSIDE_RANGE");
+                  const isWaterQuality = option?.source === "WATER_QUALITY";
                   const valueLabel = option?.value.startsWith("FEEDER_REMAINING:") ? "Batas Sisa Pakan" : "Nilai Ambang Batas";
                   const numberStep = option?.source === "WATER_QUALITY" ? "0.01" : "0.001";
 
                   return (
                     <div key={condition.id} className="rounded-lg border border-slate-300 bg-white p-3">
-                      <div className={`grid gap-3 ${isClockSchedule ? "md:grid-cols-[1.25fr_1fr_1fr_1fr_auto]" : "md:grid-cols-[1.35fr_1fr_1fr_auto]"} md:items-end`}>
+                      <div className={`grid gap-3 ${isLegacyClockSchedule ? "md:grid-cols-[1.1fr_1fr_1fr_1fr_1fr_auto]" : isWaterQuality ? "md:grid-cols-[1.2fr_1.2fr_1fr_1fr_auto]" : "md:grid-cols-[1.35fr_1fr_1fr_auto]"} md:items-end`}>
                         <label>
                           <span className={labelClass}>Indikator Parameter <span className="text-red-500">*</span></span>
                           <SmartDropdown
@@ -1090,28 +1114,37 @@ export default function ReminderFormClient({
                             onChange={(value) =>
                               changeIndicator(group.id, condition, value as IndicatorKey)
                             }
-                            options={indicatorOptions.map((item) => {
-                              const usedElsewhere = groups.some((otherGroup) =>
-                                otherGroup.conditions.some(
-                                  (otherCondition) =>
-                                    otherCondition.id !== condition.id &&
-                                    otherCondition.indicator === item.value
-                                )
-                              );
-
-                              return {
-                                value: item.value,
-                                label: `${item.label}${usedElsewhere ? " (sudah digunakan)" : ""}`,
-                                isDisabled: usedElsewhere,
-                              };
-                            })}
+                            options={indicatorOptions.map((item) => ({
+                              value: item.value,
+                              label: item.label,
+                            }))}
                             placeholder="Pilih indikator"
                             required
                             ariaLabel="Indikator parameter"
                           />
                         </label>
 
-                        {isClockSchedule ? (
+                        {isWaterQuality && (
+                          <label>
+                            <span className={labelClass}>Perangkat Sensor <span className="text-red-500">*</span></span>
+                            <SmartDropdown
+                              value={condition.deviceId}
+                              onChange={(value) => updateCondition(group.id, condition.id, { deviceId: value })}
+                              options={activeSensors.map((device) => ({
+                                value: device.id,
+                                label: `${device.name} (${device.deviceCode})${device.isOnline ? " · Online" : " · Offline"}`,
+                              }))}
+                              placeholder="Pilih sensor kolam"
+                              required
+                              ariaLabel={`Perangkat sensor untuk ${option?.label ?? "parameter"}`}
+                            />
+                            {activeSensors.length === 0 && (
+                              <span className="mt-1 block text-[10px] text-amber-700">Tidak ada sensor aktif pada kolam ini.</span>
+                            )}
+                          </label>
+                        )}
+
+                        {isLegacyClockSchedule ? (
                           <>
                             <label>
                               <span className={labelClass}>Jenis Jadwal <span className="text-red-500">*</span></span>
@@ -1216,6 +1249,29 @@ export default function ReminderFormClient({
                               />
                             </label>
                           </>
+                        ) : isClockSchedule ? (
+                          <>
+                            <label>
+                              <span className={labelClass}>Operator <span className="text-red-500">*</span></span>
+                              <SmartDropdown
+                                value="EQ"
+                                onChange={() => undefined}
+                                options={[{ value: "EQ", label: "= (Sama dengan)" }]}
+                                ariaLabel="Operator jam"
+                              />
+                            </label>
+                            <label>
+                              <span className={labelClass}>Jam (WIB) <span className="text-red-500">*</span></span>
+                              <input
+                                type="time"
+                                step={60}
+                                value={condition.value}
+                                onChange={(event) => updateCondition(group.id, condition.id, { value: event.target.value })}
+                                className={inputClass}
+                                required
+                              />
+                            </label>
+                          </>
                         ) : (
                           <>
                             <label>
@@ -1235,7 +1291,7 @@ export default function ReminderFormClient({
                             </label>
 
                             <label>
-                              <span className={labelClass}>{valueLabel} <span className="text-red-500">*</span></span>
+                              <span className={labelClass}>{option?.kind === "day" ? "Hari" : valueLabel} <span className="text-red-500">*</span></span>
                               {option?.kind === "day" ? (
                                 <SmartDropdown
                                   value={condition.value}
@@ -1324,10 +1380,11 @@ export default function ReminderFormClient({
                           <Info size={12} className="mt-0.5 shrink-0 text-blue-600" />
                           <span>
                             {option.hint}
-                            {isClockSchedule && scheduleType === "INTERVAL_DAYS" ? ` Jadwal berulang setiap ${condition.upperValue || "3"} hari, dihitung sejak tanggal jadwal dibuat, pada pukul ${condition.value} WIB.` : ""}
-                            {isClockSchedule && scheduleType === "WEEKLY" ? ` Jadwal berjalan setiap hari ${["", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"][Number(condition.upperValue || "1")]} pukul ${condition.value} WIB.` : ""}
-                            {isClockSchedule && scheduleType === "DAILY" ? ` Jadwal berjalan setiap hari pukul ${condition.value} WIB.` : ""}
-                            {isClockSchedule && scheduleType === "MONTHLY" ? ` Jadwal berjalan setiap tanggal ${condition.upperValue || "1"} setiap bulan pukul ${condition.value} WIB. Jika tanggal tersebut tidak ada pada suatu bulan, jadwal dilewati pada bulan itu.` : ""}
+                            {isClockSchedule && !condition.scheduleType ? ` Pemicu berjalan setiap hari pada pukul ${condition.value} WIB. Untuk hari tertentu, tambahkan indikator Hari dan hubungkan dengan DAN.` : ""}
+                            {isLegacyClockSchedule && scheduleType === "INTERVAL_DAYS" ? ` Jadwal berulang setiap ${condition.upperValue || "3"} hari, dihitung sejak tanggal jadwal dibuat, pada pukul ${condition.value} WIB.` : ""}
+                            {isLegacyClockSchedule && scheduleType === "WEEKLY" ? ` Jadwal berjalan setiap hari ${["", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"][Number(condition.upperValue || "1")]} pukul ${condition.value} WIB.` : ""}
+                            {isLegacyClockSchedule && scheduleType === "DAILY" ? ` Jadwal berjalan setiap hari pukul ${condition.value} WIB.` : ""}
+                            {isLegacyClockSchedule && scheduleType === "MONTHLY" ? ` Jadwal berjalan setiap tanggal ${condition.upperValue || "1"} setiap bulan pukul ${condition.value} WIB. Jika tanggal tersebut tidak ada pada suatu bulan, jadwal dilewati pada bulan itu.` : ""}
                             {option.kind === "day" ? " Contoh: Hari = Senin berarti pemicu diperiksa pada hari Senin." : ""}
                           </span>
                         </p>
@@ -1341,7 +1398,7 @@ export default function ReminderFormClient({
                 <button
                   type="button"
                   onClick={() => addCondition(group.id)}
-                  disabled={indicatorOptions.length === 0 || indicatorOptions.every((option) => groups.some((otherGroup) => otherGroup.conditions.some((item) => item.indicator === option.value)))}
+                  disabled={indicatorOptions.length === 0}
                   className="inline-flex items-center gap-1 rounded-md border border-blue-200 bg-white px-3 py-2 text-[11px] font-semibold text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <Plus size={13} /> Tambah Indikator
@@ -1394,7 +1451,7 @@ export default function ReminderFormClient({
             <button
               type="button"
               onClick={addGroup}
-              disabled={groups.length >= 10 || indicatorOptions.every((option) => groups.some((group) => group.conditions.some((item) => item.indicator === option.value)))}
+              disabled={groups.length >= 10 || indicatorOptions.length === 0}
               className="inline-flex items-center gap-1 rounded-md border border-dashed border-blue-400 bg-white px-3 py-2 text-[11px] font-semibold text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ListPlus size={14} /> Tambah Grup Parameter
@@ -1444,19 +1501,18 @@ export default function ReminderFormClient({
         <section className="space-y-3">
           <div className="grid gap-3 md:grid-cols-2">
             <label>
-              <span className={labelClass}>Mode Pelaksanaan <span className="text-red-500">*</span></span>
+              <span className={labelClass}>Pelaksana Tugas / Dikerjakan Oleh <span className="text-red-500">*</span></span>
               <SmartDropdown
                 value={actionMode}
                 onChange={(value) =>
-                  setActionMode(value as "MANUAL" | "AUTOMATIC" | "BOTH")
+                  setActionMode(value as "MANUAL" | "AUTOMATIC")
                 }
                 options={[
-                  { value: "MANUAL", label: "Manual oleh Pengelola" },
-                  { value: "AUTOMATIC", label: "Otomatis oleh Auto-Feeder" },
-                  { value: "BOTH", label: "Manual dan Otomatis" },
+                  { value: "MANUAL", label: "Pengelola Tambak" },
+                  { value: "AUTOMATIC", label: "Auto-Feeder (Otomatis)" },
                 ]}
-                placeholder="Pilih mode pelaksanaan"
-                ariaLabel="Mode pelaksanaan"
+                placeholder="Pilih pelaksana tugas"
+                ariaLabel="Pelaksana tugas"
               />
             </label>
 
@@ -1477,26 +1533,36 @@ export default function ReminderFormClient({
             </label>
           </div>
 
-          {(actionMode === "MANUAL" || actionMode === "BOTH") && (
-            <label className="block">
-              <span className={labelClass}>Pengelola Penanggung Jawab <span className="text-red-500">*</span></span>
-              <SmartDropdown
-                value={assignedToId}
-                onChange={setAssignedToId}
-                options={assignableUsers.map((user) => ({
-                  value: user.id,
-                  label: `${user.name} (${user.role === "ADMIN" ? "Admin" : "Pengelola"})`,
-                }))}
-                placeholder="Pilih Pengelola"
-                required
-                ariaLabel="Pengelola penanggung jawab"
-              />
-            </label>
+          {actionMode === "MANUAL" && (
+            <div className="rounded-lg border border-blue-200 bg-blue-50 p-3">
+              <label className="block">
+                <span className={labelClass}>Akun Pengelola yang Ditugaskan <span className="text-red-500">*</span></span>
+                <SmartDropdown
+                  value={assignedToId}
+                  onChange={setAssignedToId}
+                  options={assignableUsers.map((user) => ({
+                    value: user.id,
+                    label: `${user.name} (${user.email})`,
+                  }))}
+                  placeholder="Pilih akun Pengelola Tambak"
+                  required
+                  ariaLabel="Akun Pengelola yang ditugaskan"
+                />
+                <span className="mt-1 block text-[10px] leading-relaxed text-slate-600">
+                  Notifikasi pengingat akan dikirim ke akun Pengelola yang dipilih ketika kondisi pemicu terpenuhi.
+                </span>
+              </label>
+              {assignableUsers.length === 0 && (
+                <p className="mt-2 text-[11px] text-amber-700">
+                  Belum ada akun Pengelola yang aktif. Buat atau aktifkan akun melalui FR-5 terlebih dahulu.
+                </p>
+              )}
+            </div>
           )}
 
-          {(actionMode === "AUTOMATIC" || actionMode === "BOTH") && (
+          {actionMode === "AUTOMATIC" && (
             <div className="grid gap-3 rounded-lg border border-blue-200 bg-blue-50 p-3 md:grid-cols-2">
-              <label>
+              <label className="md:col-span-2">
                 <span className={labelClass}>Perangkat Auto-Feeder <span className="text-red-500">*</span></span>
                 <SmartDropdown
                   value={feederDeviceId}
@@ -1510,28 +1576,9 @@ export default function ReminderFormClient({
                   ariaLabel="Perangkat Auto-Feeder"
                 />
               </label>
-              <label>
-                <span className={labelClass}>Jenis Pakan <span className="text-red-500">*</span></span>
-                <SmartDropdown
-                  value={feedItemId}
-                  onChange={setFeedItemId}
-                  options={gramFeedItems.map((item) => ({
-                    value: item.id,
-                    label: `${item.name} · stok ${item.currentStock} ${item.unit}`,
-                  }))}
-                  placeholder="Pilih pakan (satuan gram)"
-                  required
-                  ariaLabel="Jenis pakan"
-                />
-              </label>
-              <label className="md:col-span-2">
-                <span className={labelClass}>Jumlah Lemparan <span className="text-red-500">*</span></span>
-                <input type="number" min="1" step="1" value={throwCount} onChange={(event) => setThrowCount(event.target.value)} className={inputClass} required />
-              </label>
-              <p className="md:col-span-2 text-[11px] text-blue-800">
-                Perangkat harus aktif dan online ketika perintah dijalankan. Sistem mengirim perintah melalui antrean Firebase dan menunggu konfirmasi hasil perangkat. Stok hanya berkurang berdasarkan jumlah lemparan yang berhasil dikonfirmasi.
+              <p className="md:col-span-2 text-[11px] leading-relaxed text-blue-800">
+                Sistem hanya mengirim satu instruksi throw kepada motor feeder. Sebelum perintah dikirim, sistem memeriksa telemetry persentase sisa pakan. Perintah hanya dijalankan jika data terbaru menunjukkan sisa pakan lebih dari 10%. Tidak ada pengurangan stok persediaan otomatis.
               </p>
-              {gramFeedItems.length === 0 && <p className="md:col-span-2 text-[11px] text-amber-800">Belum ada master pakan dengan satuan gram (g). Atur satuan barang melalui IF-13 sebelum membuat jadwal Auto-Feeder.</p>}
             </div>
           )}
         </section>
@@ -1639,7 +1686,7 @@ export default function ReminderFormClient({
               <Plus size={13} /> Tambah Barang
             </button>
             <p className="mt-2 text-[10px] text-slate-500">
-              Nama barang dan satuannya diambil dari master persediaan FR-6. Satuan terisi otomatis dan tidak dapat diubah. Stok tidak berubah ketika aturan dibuat; mutasi dicatat saat aktivitas benar-benar dilakukan. Untuk Auto-Feeder, perubahan stok hanya dicatat dari jumlah pakan yang benar-benar berhasil dikeluarkan dan dikonfirmasi perangkat.
+              Nama barang dan satuannya diambil dari master persediaan FR-6. Stok tidak berubah ketika aturan dibuat. Auto-Feeder hanya menerima instruksi satu kali throw setelah persentase sisa pakan tervalidasi lebih dari 10%; tidak ada pengurangan stok otomatis.
             </p>
             {inventoryItems.length === 0 && (
               <p className="mt-2 text-[11px] text-amber-700">Belum ada barang aktif pada FR-6. Tambahkan master barang terlebih dahulu.</p>

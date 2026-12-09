@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 type Ctx = { params: Promise<{ id: string; deviceId: string }> };
 
 export async function PATCH(request: NextRequest, { params }: Ctx) {
-  const auth = await authorizeApi(["ADMIN", "PENGELOLA"]);
+  const auth = await authorizeApi(["ADMIN"]);
   if (!auth.ok) return auth.response;
 
   const { id: pondId, deviceId } = await params;
@@ -71,7 +71,7 @@ export async function PATCH(request: NextRequest, { params }: Ctx) {
 }
 
 export async function DELETE(request: NextRequest, { params }: Ctx) {
-  const auth = await authorizeApi(["ADMIN", "PENGELOLA"]);
+  const auth = await authorizeApi(["ADMIN"]);
   if (!auth.ok) return auth.response;
 
   const { id: pondId, deviceId } = await params;

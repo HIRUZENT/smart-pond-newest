@@ -20,22 +20,8 @@ export type FeederExecutionModel = runtime.Types.Result.DefaultSelection<Prisma.
 
 export type AggregateFeederExecution = {
   _count: FeederExecutionCountAggregateOutputType | null
-  _avg: FeederExecutionAvgAggregateOutputType | null
-  _sum: FeederExecutionSumAggregateOutputType | null
   _min: FeederExecutionMinAggregateOutputType | null
   _max: FeederExecutionMaxAggregateOutputType | null
-}
-
-export type FeederExecutionAvgAggregateOutputType = {
-  targetThrowCount: number | null
-  confirmedSuccessfulThrows: number | null
-  doseGramsPerThrow: runtime.Decimal | null
-}
-
-export type FeederExecutionSumAggregateOutputType = {
-  targetThrowCount: number | null
-  confirmedSuccessfulThrows: number | null
-  doseGramsPerThrow: runtime.Decimal | null
 }
 
 export type FeederExecutionMinAggregateOutputType = {
@@ -44,16 +30,10 @@ export type FeederExecutionMinAggregateOutputType = {
   activityId: string | null
   pondId: string | null
   deviceId: string | null
-  feedItemId: string | null
   deviceCodeSnapshot: string | null
   deviceNameSnapshot: string | null
-  feedItemNameSnapshot: string | null
-  feedItemUnitSnapshot: string | null
   idempotencyKey: string | null
   externalExecutionId: string | null
-  targetThrowCount: number | null
-  confirmedSuccessfulThrows: number | null
-  doseGramsPerThrow: runtime.Decimal | null
   status: $Enums.FeederExecutionStatus | null
   errorCode: string | null
   errorMessage: string | null
@@ -70,16 +50,10 @@ export type FeederExecutionMaxAggregateOutputType = {
   activityId: string | null
   pondId: string | null
   deviceId: string | null
-  feedItemId: string | null
   deviceCodeSnapshot: string | null
   deviceNameSnapshot: string | null
-  feedItemNameSnapshot: string | null
-  feedItemUnitSnapshot: string | null
   idempotencyKey: string | null
   externalExecutionId: string | null
-  targetThrowCount: number | null
-  confirmedSuccessfulThrows: number | null
-  doseGramsPerThrow: runtime.Decimal | null
   status: $Enums.FeederExecutionStatus | null
   errorCode: string | null
   errorMessage: string | null
@@ -96,16 +70,10 @@ export type FeederExecutionCountAggregateOutputType = {
   activityId: number
   pondId: number
   deviceId: number
-  feedItemId: number
   deviceCodeSnapshot: number
   deviceNameSnapshot: number
-  feedItemNameSnapshot: number
-  feedItemUnitSnapshot: number
   idempotencyKey: number
   externalExecutionId: number
-  targetThrowCount: number
-  confirmedSuccessfulThrows: number
-  doseGramsPerThrow: number
   status: number
   errorCode: number
   errorMessage: number
@@ -120,34 +88,16 @@ export type FeederExecutionCountAggregateOutputType = {
 }
 
 
-export type FeederExecutionAvgAggregateInputType = {
-  targetThrowCount?: true
-  confirmedSuccessfulThrows?: true
-  doseGramsPerThrow?: true
-}
-
-export type FeederExecutionSumAggregateInputType = {
-  targetThrowCount?: true
-  confirmedSuccessfulThrows?: true
-  doseGramsPerThrow?: true
-}
-
 export type FeederExecutionMinAggregateInputType = {
   id?: true
   reminderEventId?: true
   activityId?: true
   pondId?: true
   deviceId?: true
-  feedItemId?: true
   deviceCodeSnapshot?: true
   deviceNameSnapshot?: true
-  feedItemNameSnapshot?: true
-  feedItemUnitSnapshot?: true
   idempotencyKey?: true
   externalExecutionId?: true
-  targetThrowCount?: true
-  confirmedSuccessfulThrows?: true
-  doseGramsPerThrow?: true
   status?: true
   errorCode?: true
   errorMessage?: true
@@ -164,16 +114,10 @@ export type FeederExecutionMaxAggregateInputType = {
   activityId?: true
   pondId?: true
   deviceId?: true
-  feedItemId?: true
   deviceCodeSnapshot?: true
   deviceNameSnapshot?: true
-  feedItemNameSnapshot?: true
-  feedItemUnitSnapshot?: true
   idempotencyKey?: true
   externalExecutionId?: true
-  targetThrowCount?: true
-  confirmedSuccessfulThrows?: true
-  doseGramsPerThrow?: true
   status?: true
   errorCode?: true
   errorMessage?: true
@@ -190,16 +134,10 @@ export type FeederExecutionCountAggregateInputType = {
   activityId?: true
   pondId?: true
   deviceId?: true
-  feedItemId?: true
   deviceCodeSnapshot?: true
   deviceNameSnapshot?: true
-  feedItemNameSnapshot?: true
-  feedItemUnitSnapshot?: true
   idempotencyKey?: true
   externalExecutionId?: true
-  targetThrowCount?: true
-  confirmedSuccessfulThrows?: true
-  doseGramsPerThrow?: true
   status?: true
   errorCode?: true
   errorMessage?: true
@@ -251,18 +189,6 @@ export type FeederExecutionAggregateArgs<ExtArgs extends runtime.Types.Extension
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
-   * Select which fields to average
-  **/
-  _avg?: FeederExecutionAvgAggregateInputType
-  /**
-   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-   * 
-   * Select which fields to sum
-  **/
-  _sum?: FeederExecutionSumAggregateInputType
-  /**
-   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-   * 
    * Select which fields to find the minimum value
   **/
   _min?: FeederExecutionMinAggregateInputType
@@ -293,8 +219,6 @@ export type FeederExecutionGroupByArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   _count?: FeederExecutionCountAggregateInputType | true
-  _avg?: FeederExecutionAvgAggregateInputType
-  _sum?: FeederExecutionSumAggregateInputType
   _min?: FeederExecutionMinAggregateInputType
   _max?: FeederExecutionMaxAggregateInputType
 }
@@ -305,16 +229,10 @@ export type FeederExecutionGroupByOutputType = {
   activityId: string | null
   pondId: string
   deviceId: string
-  feedItemId: string | null
   deviceCodeSnapshot: string
   deviceNameSnapshot: string
-  feedItemNameSnapshot: string | null
-  feedItemUnitSnapshot: string | null
   idempotencyKey: string
   externalExecutionId: string | null
-  targetThrowCount: number
-  confirmedSuccessfulThrows: number | null
-  doseGramsPerThrow: runtime.Decimal | null
   status: $Enums.FeederExecutionStatus
   errorCode: string | null
   errorMessage: string | null
@@ -326,8 +244,6 @@ export type FeederExecutionGroupByOutputType = {
   createdAt: Date
   updatedAt: Date
   _count: FeederExecutionCountAggregateOutputType | null
-  _avg: FeederExecutionAvgAggregateOutputType | null
-  _sum: FeederExecutionSumAggregateOutputType | null
   _min: FeederExecutionMinAggregateOutputType | null
   _max: FeederExecutionMaxAggregateOutputType | null
 }
@@ -356,16 +272,10 @@ export type FeederExecutionWhereInput = {
   activityId?: Prisma.StringNullableFilter<"FeederExecution"> | string | null
   pondId?: Prisma.StringFilter<"FeederExecution"> | string
   deviceId?: Prisma.StringFilter<"FeederExecution"> | string
-  feedItemId?: Prisma.StringNullableFilter<"FeederExecution"> | string | null
   deviceCodeSnapshot?: Prisma.StringFilter<"FeederExecution"> | string
   deviceNameSnapshot?: Prisma.StringFilter<"FeederExecution"> | string
-  feedItemNameSnapshot?: Prisma.StringNullableFilter<"FeederExecution"> | string | null
-  feedItemUnitSnapshot?: Prisma.StringNullableFilter<"FeederExecution"> | string | null
   idempotencyKey?: Prisma.StringFilter<"FeederExecution"> | string
   externalExecutionId?: Prisma.StringNullableFilter<"FeederExecution"> | string | null
-  targetThrowCount?: Prisma.IntFilter<"FeederExecution"> | number
-  confirmedSuccessfulThrows?: Prisma.IntNullableFilter<"FeederExecution"> | number | null
-  doseGramsPerThrow?: Prisma.DecimalNullableFilter<"FeederExecution"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumFeederExecutionStatusFilter<"FeederExecution"> | $Enums.FeederExecutionStatus
   errorCode?: Prisma.StringNullableFilter<"FeederExecution"> | string | null
   errorMessage?: Prisma.StringNullableFilter<"FeederExecution"> | string | null
@@ -380,7 +290,6 @@ export type FeederExecutionWhereInput = {
   activity?: Prisma.XOR<Prisma.OperationalActivityNullableScalarRelationFilter, Prisma.OperationalActivityWhereInput> | null
   pond?: Prisma.XOR<Prisma.PondScalarRelationFilter, Prisma.PondWhereInput>
   device?: Prisma.XOR<Prisma.DeviceScalarRelationFilter, Prisma.DeviceWhereInput>
-  feedItem?: Prisma.XOR<Prisma.InventoryItemNullableScalarRelationFilter, Prisma.InventoryItemWhereInput> | null
   inventoryMovement?: Prisma.XOR<Prisma.InventoryMovementNullableScalarRelationFilter, Prisma.InventoryMovementWhereInput> | null
 }
 
@@ -390,16 +299,10 @@ export type FeederExecutionOrderByWithRelationInput = {
   activityId?: Prisma.SortOrderInput | Prisma.SortOrder
   pondId?: Prisma.SortOrder
   deviceId?: Prisma.SortOrder
-  feedItemId?: Prisma.SortOrderInput | Prisma.SortOrder
   deviceCodeSnapshot?: Prisma.SortOrder
   deviceNameSnapshot?: Prisma.SortOrder
-  feedItemNameSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
-  feedItemUnitSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
   idempotencyKey?: Prisma.SortOrder
   externalExecutionId?: Prisma.SortOrderInput | Prisma.SortOrder
-  targetThrowCount?: Prisma.SortOrder
-  confirmedSuccessfulThrows?: Prisma.SortOrderInput | Prisma.SortOrder
-  doseGramsPerThrow?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   errorCode?: Prisma.SortOrderInput | Prisma.SortOrder
   errorMessage?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -414,7 +317,6 @@ export type FeederExecutionOrderByWithRelationInput = {
   activity?: Prisma.OperationalActivityOrderByWithRelationInput
   pond?: Prisma.PondOrderByWithRelationInput
   device?: Prisma.DeviceOrderByWithRelationInput
-  feedItem?: Prisma.InventoryItemOrderByWithRelationInput
   inventoryMovement?: Prisma.InventoryMovementOrderByWithRelationInput
   _relevance?: Prisma.FeederExecutionOrderByRelevanceInput
 }
@@ -430,14 +332,8 @@ export type FeederExecutionWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.FeederExecutionWhereInput | Prisma.FeederExecutionWhereInput[]
   pondId?: Prisma.StringFilter<"FeederExecution"> | string
   deviceId?: Prisma.StringFilter<"FeederExecution"> | string
-  feedItemId?: Prisma.StringNullableFilter<"FeederExecution"> | string | null
   deviceCodeSnapshot?: Prisma.StringFilter<"FeederExecution"> | string
   deviceNameSnapshot?: Prisma.StringFilter<"FeederExecution"> | string
-  feedItemNameSnapshot?: Prisma.StringNullableFilter<"FeederExecution"> | string | null
-  feedItemUnitSnapshot?: Prisma.StringNullableFilter<"FeederExecution"> | string | null
-  targetThrowCount?: Prisma.IntFilter<"FeederExecution"> | number
-  confirmedSuccessfulThrows?: Prisma.IntNullableFilter<"FeederExecution"> | number | null
-  doseGramsPerThrow?: Prisma.DecimalNullableFilter<"FeederExecution"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumFeederExecutionStatusFilter<"FeederExecution"> | $Enums.FeederExecutionStatus
   errorCode?: Prisma.StringNullableFilter<"FeederExecution"> | string | null
   errorMessage?: Prisma.StringNullableFilter<"FeederExecution"> | string | null
@@ -452,7 +348,6 @@ export type FeederExecutionWhereUniqueInput = Prisma.AtLeast<{
   activity?: Prisma.XOR<Prisma.OperationalActivityNullableScalarRelationFilter, Prisma.OperationalActivityWhereInput> | null
   pond?: Prisma.XOR<Prisma.PondScalarRelationFilter, Prisma.PondWhereInput>
   device?: Prisma.XOR<Prisma.DeviceScalarRelationFilter, Prisma.DeviceWhereInput>
-  feedItem?: Prisma.XOR<Prisma.InventoryItemNullableScalarRelationFilter, Prisma.InventoryItemWhereInput> | null
   inventoryMovement?: Prisma.XOR<Prisma.InventoryMovementNullableScalarRelationFilter, Prisma.InventoryMovementWhereInput> | null
 }, "id" | "reminderEventId" | "activityId" | "idempotencyKey" | "externalExecutionId">
 
@@ -462,16 +357,10 @@ export type FeederExecutionOrderByWithAggregationInput = {
   activityId?: Prisma.SortOrderInput | Prisma.SortOrder
   pondId?: Prisma.SortOrder
   deviceId?: Prisma.SortOrder
-  feedItemId?: Prisma.SortOrderInput | Prisma.SortOrder
   deviceCodeSnapshot?: Prisma.SortOrder
   deviceNameSnapshot?: Prisma.SortOrder
-  feedItemNameSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
-  feedItemUnitSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
   idempotencyKey?: Prisma.SortOrder
   externalExecutionId?: Prisma.SortOrderInput | Prisma.SortOrder
-  targetThrowCount?: Prisma.SortOrder
-  confirmedSuccessfulThrows?: Prisma.SortOrderInput | Prisma.SortOrder
-  doseGramsPerThrow?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   errorCode?: Prisma.SortOrderInput | Prisma.SortOrder
   errorMessage?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -483,10 +372,8 @@ export type FeederExecutionOrderByWithAggregationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.FeederExecutionCountOrderByAggregateInput
-  _avg?: Prisma.FeederExecutionAvgOrderByAggregateInput
   _max?: Prisma.FeederExecutionMaxOrderByAggregateInput
   _min?: Prisma.FeederExecutionMinOrderByAggregateInput
-  _sum?: Prisma.FeederExecutionSumOrderByAggregateInput
 }
 
 export type FeederExecutionScalarWhereWithAggregatesInput = {
@@ -498,16 +385,10 @@ export type FeederExecutionScalarWhereWithAggregatesInput = {
   activityId?: Prisma.StringNullableWithAggregatesFilter<"FeederExecution"> | string | null
   pondId?: Prisma.StringWithAggregatesFilter<"FeederExecution"> | string
   deviceId?: Prisma.StringWithAggregatesFilter<"FeederExecution"> | string
-  feedItemId?: Prisma.StringNullableWithAggregatesFilter<"FeederExecution"> | string | null
   deviceCodeSnapshot?: Prisma.StringWithAggregatesFilter<"FeederExecution"> | string
   deviceNameSnapshot?: Prisma.StringWithAggregatesFilter<"FeederExecution"> | string
-  feedItemNameSnapshot?: Prisma.StringNullableWithAggregatesFilter<"FeederExecution"> | string | null
-  feedItemUnitSnapshot?: Prisma.StringNullableWithAggregatesFilter<"FeederExecution"> | string | null
   idempotencyKey?: Prisma.StringWithAggregatesFilter<"FeederExecution"> | string
   externalExecutionId?: Prisma.StringNullableWithAggregatesFilter<"FeederExecution"> | string | null
-  targetThrowCount?: Prisma.IntWithAggregatesFilter<"FeederExecution"> | number
-  confirmedSuccessfulThrows?: Prisma.IntNullableWithAggregatesFilter<"FeederExecution"> | number | null
-  doseGramsPerThrow?: Prisma.DecimalNullableWithAggregatesFilter<"FeederExecution"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumFeederExecutionStatusWithAggregatesFilter<"FeederExecution"> | $Enums.FeederExecutionStatus
   errorCode?: Prisma.StringNullableWithAggregatesFilter<"FeederExecution"> | string | null
   errorMessage?: Prisma.StringNullableWithAggregatesFilter<"FeederExecution"> | string | null
@@ -524,13 +405,8 @@ export type FeederExecutionCreateInput = {
   id?: string
   deviceCodeSnapshot: string
   deviceNameSnapshot: string
-  feedItemNameSnapshot?: string | null
-  feedItemUnitSnapshot?: string | null
   idempotencyKey: string
   externalExecutionId?: string | null
-  targetThrowCount: number
-  confirmedSuccessfulThrows?: number | null
-  doseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.FeederExecutionStatus
   errorCode?: string | null
   errorMessage?: string | null
@@ -545,7 +421,6 @@ export type FeederExecutionCreateInput = {
   activity?: Prisma.OperationalActivityCreateNestedOneWithoutFeederExecutionInput
   pond: Prisma.PondCreateNestedOneWithoutFeederExecutionsInput
   device: Prisma.DeviceCreateNestedOneWithoutFeederExecutionsInput
-  feedItem?: Prisma.InventoryItemCreateNestedOneWithoutFeederExecutionsInput
   inventoryMovement?: Prisma.InventoryMovementCreateNestedOneWithoutFeederExecutionInput
 }
 
@@ -555,16 +430,10 @@ export type FeederExecutionUncheckedCreateInput = {
   activityId?: string | null
   pondId: string
   deviceId: string
-  feedItemId?: string | null
   deviceCodeSnapshot: string
   deviceNameSnapshot: string
-  feedItemNameSnapshot?: string | null
-  feedItemUnitSnapshot?: string | null
   idempotencyKey: string
   externalExecutionId?: string | null
-  targetThrowCount: number
-  confirmedSuccessfulThrows?: number | null
-  doseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.FeederExecutionStatus
   errorCode?: string | null
   errorMessage?: string | null
@@ -582,13 +451,8 @@ export type FeederExecutionUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   deviceCodeSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
   deviceNameSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
-  feedItemNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemUnitSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
   externalExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  targetThrowCount?: Prisma.IntFieldUpdateOperationsInput | number
-  confirmedSuccessfulThrows?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  doseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumFeederExecutionStatusFieldUpdateOperationsInput | $Enums.FeederExecutionStatus
   errorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -603,7 +467,6 @@ export type FeederExecutionUpdateInput = {
   activity?: Prisma.OperationalActivityUpdateOneWithoutFeederExecutionNestedInput
   pond?: Prisma.PondUpdateOneRequiredWithoutFeederExecutionsNestedInput
   device?: Prisma.DeviceUpdateOneRequiredWithoutFeederExecutionsNestedInput
-  feedItem?: Prisma.InventoryItemUpdateOneWithoutFeederExecutionsNestedInput
   inventoryMovement?: Prisma.InventoryMovementUpdateOneWithoutFeederExecutionNestedInput
 }
 
@@ -613,16 +476,10 @@ export type FeederExecutionUncheckedUpdateInput = {
   activityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pondId?: Prisma.StringFieldUpdateOperationsInput | string
   deviceId?: Prisma.StringFieldUpdateOperationsInput | string
-  feedItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deviceCodeSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
   deviceNameSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
-  feedItemNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemUnitSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
   externalExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  targetThrowCount?: Prisma.IntFieldUpdateOperationsInput | number
-  confirmedSuccessfulThrows?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  doseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumFeederExecutionStatusFieldUpdateOperationsInput | $Enums.FeederExecutionStatus
   errorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -642,16 +499,10 @@ export type FeederExecutionCreateManyInput = {
   activityId?: string | null
   pondId: string
   deviceId: string
-  feedItemId?: string | null
   deviceCodeSnapshot: string
   deviceNameSnapshot: string
-  feedItemNameSnapshot?: string | null
-  feedItemUnitSnapshot?: string | null
   idempotencyKey: string
   externalExecutionId?: string | null
-  targetThrowCount: number
-  confirmedSuccessfulThrows?: number | null
-  doseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.FeederExecutionStatus
   errorCode?: string | null
   errorMessage?: string | null
@@ -668,13 +519,8 @@ export type FeederExecutionUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   deviceCodeSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
   deviceNameSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
-  feedItemNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemUnitSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
   externalExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  targetThrowCount?: Prisma.IntFieldUpdateOperationsInput | number
-  confirmedSuccessfulThrows?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  doseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumFeederExecutionStatusFieldUpdateOperationsInput | $Enums.FeederExecutionStatus
   errorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -693,16 +539,10 @@ export type FeederExecutionUncheckedUpdateManyInput = {
   activityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pondId?: Prisma.StringFieldUpdateOperationsInput | string
   deviceId?: Prisma.StringFieldUpdateOperationsInput | string
-  feedItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deviceCodeSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
   deviceNameSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
-  feedItemNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemUnitSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
   externalExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  targetThrowCount?: Prisma.IntFieldUpdateOperationsInput | number
-  confirmedSuccessfulThrows?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  doseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumFeederExecutionStatusFieldUpdateOperationsInput | $Enums.FeederExecutionStatus
   errorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -742,16 +582,10 @@ export type FeederExecutionCountOrderByAggregateInput = {
   activityId?: Prisma.SortOrder
   pondId?: Prisma.SortOrder
   deviceId?: Prisma.SortOrder
-  feedItemId?: Prisma.SortOrder
   deviceCodeSnapshot?: Prisma.SortOrder
   deviceNameSnapshot?: Prisma.SortOrder
-  feedItemNameSnapshot?: Prisma.SortOrder
-  feedItemUnitSnapshot?: Prisma.SortOrder
   idempotencyKey?: Prisma.SortOrder
   externalExecutionId?: Prisma.SortOrder
-  targetThrowCount?: Prisma.SortOrder
-  confirmedSuccessfulThrows?: Prisma.SortOrder
-  doseGramsPerThrow?: Prisma.SortOrder
   status?: Prisma.SortOrder
   errorCode?: Prisma.SortOrder
   errorMessage?: Prisma.SortOrder
@@ -764,28 +598,16 @@ export type FeederExecutionCountOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
 }
 
-export type FeederExecutionAvgOrderByAggregateInput = {
-  targetThrowCount?: Prisma.SortOrder
-  confirmedSuccessfulThrows?: Prisma.SortOrder
-  doseGramsPerThrow?: Prisma.SortOrder
-}
-
 export type FeederExecutionMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   reminderEventId?: Prisma.SortOrder
   activityId?: Prisma.SortOrder
   pondId?: Prisma.SortOrder
   deviceId?: Prisma.SortOrder
-  feedItemId?: Prisma.SortOrder
   deviceCodeSnapshot?: Prisma.SortOrder
   deviceNameSnapshot?: Prisma.SortOrder
-  feedItemNameSnapshot?: Prisma.SortOrder
-  feedItemUnitSnapshot?: Prisma.SortOrder
   idempotencyKey?: Prisma.SortOrder
   externalExecutionId?: Prisma.SortOrder
-  targetThrowCount?: Prisma.SortOrder
-  confirmedSuccessfulThrows?: Prisma.SortOrder
-  doseGramsPerThrow?: Prisma.SortOrder
   status?: Prisma.SortOrder
   errorCode?: Prisma.SortOrder
   errorMessage?: Prisma.SortOrder
@@ -802,16 +624,10 @@ export type FeederExecutionMinOrderByAggregateInput = {
   activityId?: Prisma.SortOrder
   pondId?: Prisma.SortOrder
   deviceId?: Prisma.SortOrder
-  feedItemId?: Prisma.SortOrder
   deviceCodeSnapshot?: Prisma.SortOrder
   deviceNameSnapshot?: Prisma.SortOrder
-  feedItemNameSnapshot?: Prisma.SortOrder
-  feedItemUnitSnapshot?: Prisma.SortOrder
   idempotencyKey?: Prisma.SortOrder
   externalExecutionId?: Prisma.SortOrder
-  targetThrowCount?: Prisma.SortOrder
-  confirmedSuccessfulThrows?: Prisma.SortOrder
-  doseGramsPerThrow?: Prisma.SortOrder
   status?: Prisma.SortOrder
   errorCode?: Prisma.SortOrder
   errorMessage?: Prisma.SortOrder
@@ -820,12 +636,6 @@ export type FeederExecutionMinOrderByAggregateInput = {
   completedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-}
-
-export type FeederExecutionSumOrderByAggregateInput = {
-  targetThrowCount?: Prisma.SortOrder
-  confirmedSuccessfulThrows?: Prisma.SortOrder
-  doseGramsPerThrow?: Prisma.SortOrder
 }
 
 export type FeederExecutionCreateNestedManyWithoutPondInput = {
@@ -909,48 +719,6 @@ export type FeederExecutionUncheckedUpdateManyWithoutDeviceNestedInput = {
   connect?: Prisma.FeederExecutionWhereUniqueInput | Prisma.FeederExecutionWhereUniqueInput[]
   update?: Prisma.FeederExecutionUpdateWithWhereUniqueWithoutDeviceInput | Prisma.FeederExecutionUpdateWithWhereUniqueWithoutDeviceInput[]
   updateMany?: Prisma.FeederExecutionUpdateManyWithWhereWithoutDeviceInput | Prisma.FeederExecutionUpdateManyWithWhereWithoutDeviceInput[]
-  deleteMany?: Prisma.FeederExecutionScalarWhereInput | Prisma.FeederExecutionScalarWhereInput[]
-}
-
-export type FeederExecutionCreateNestedManyWithoutFeedItemInput = {
-  create?: Prisma.XOR<Prisma.FeederExecutionCreateWithoutFeedItemInput, Prisma.FeederExecutionUncheckedCreateWithoutFeedItemInput> | Prisma.FeederExecutionCreateWithoutFeedItemInput[] | Prisma.FeederExecutionUncheckedCreateWithoutFeedItemInput[]
-  connectOrCreate?: Prisma.FeederExecutionCreateOrConnectWithoutFeedItemInput | Prisma.FeederExecutionCreateOrConnectWithoutFeedItemInput[]
-  createMany?: Prisma.FeederExecutionCreateManyFeedItemInputEnvelope
-  connect?: Prisma.FeederExecutionWhereUniqueInput | Prisma.FeederExecutionWhereUniqueInput[]
-}
-
-export type FeederExecutionUncheckedCreateNestedManyWithoutFeedItemInput = {
-  create?: Prisma.XOR<Prisma.FeederExecutionCreateWithoutFeedItemInput, Prisma.FeederExecutionUncheckedCreateWithoutFeedItemInput> | Prisma.FeederExecutionCreateWithoutFeedItemInput[] | Prisma.FeederExecutionUncheckedCreateWithoutFeedItemInput[]
-  connectOrCreate?: Prisma.FeederExecutionCreateOrConnectWithoutFeedItemInput | Prisma.FeederExecutionCreateOrConnectWithoutFeedItemInput[]
-  createMany?: Prisma.FeederExecutionCreateManyFeedItemInputEnvelope
-  connect?: Prisma.FeederExecutionWhereUniqueInput | Prisma.FeederExecutionWhereUniqueInput[]
-}
-
-export type FeederExecutionUpdateManyWithoutFeedItemNestedInput = {
-  create?: Prisma.XOR<Prisma.FeederExecutionCreateWithoutFeedItemInput, Prisma.FeederExecutionUncheckedCreateWithoutFeedItemInput> | Prisma.FeederExecutionCreateWithoutFeedItemInput[] | Prisma.FeederExecutionUncheckedCreateWithoutFeedItemInput[]
-  connectOrCreate?: Prisma.FeederExecutionCreateOrConnectWithoutFeedItemInput | Prisma.FeederExecutionCreateOrConnectWithoutFeedItemInput[]
-  upsert?: Prisma.FeederExecutionUpsertWithWhereUniqueWithoutFeedItemInput | Prisma.FeederExecutionUpsertWithWhereUniqueWithoutFeedItemInput[]
-  createMany?: Prisma.FeederExecutionCreateManyFeedItemInputEnvelope
-  set?: Prisma.FeederExecutionWhereUniqueInput | Prisma.FeederExecutionWhereUniqueInput[]
-  disconnect?: Prisma.FeederExecutionWhereUniqueInput | Prisma.FeederExecutionWhereUniqueInput[]
-  delete?: Prisma.FeederExecutionWhereUniqueInput | Prisma.FeederExecutionWhereUniqueInput[]
-  connect?: Prisma.FeederExecutionWhereUniqueInput | Prisma.FeederExecutionWhereUniqueInput[]
-  update?: Prisma.FeederExecutionUpdateWithWhereUniqueWithoutFeedItemInput | Prisma.FeederExecutionUpdateWithWhereUniqueWithoutFeedItemInput[]
-  updateMany?: Prisma.FeederExecutionUpdateManyWithWhereWithoutFeedItemInput | Prisma.FeederExecutionUpdateManyWithWhereWithoutFeedItemInput[]
-  deleteMany?: Prisma.FeederExecutionScalarWhereInput | Prisma.FeederExecutionScalarWhereInput[]
-}
-
-export type FeederExecutionUncheckedUpdateManyWithoutFeedItemNestedInput = {
-  create?: Prisma.XOR<Prisma.FeederExecutionCreateWithoutFeedItemInput, Prisma.FeederExecutionUncheckedCreateWithoutFeedItemInput> | Prisma.FeederExecutionCreateWithoutFeedItemInput[] | Prisma.FeederExecutionUncheckedCreateWithoutFeedItemInput[]
-  connectOrCreate?: Prisma.FeederExecutionCreateOrConnectWithoutFeedItemInput | Prisma.FeederExecutionCreateOrConnectWithoutFeedItemInput[]
-  upsert?: Prisma.FeederExecutionUpsertWithWhereUniqueWithoutFeedItemInput | Prisma.FeederExecutionUpsertWithWhereUniqueWithoutFeedItemInput[]
-  createMany?: Prisma.FeederExecutionCreateManyFeedItemInputEnvelope
-  set?: Prisma.FeederExecutionWhereUniqueInput | Prisma.FeederExecutionWhereUniqueInput[]
-  disconnect?: Prisma.FeederExecutionWhereUniqueInput | Prisma.FeederExecutionWhereUniqueInput[]
-  delete?: Prisma.FeederExecutionWhereUniqueInput | Prisma.FeederExecutionWhereUniqueInput[]
-  connect?: Prisma.FeederExecutionWhereUniqueInput | Prisma.FeederExecutionWhereUniqueInput[]
-  update?: Prisma.FeederExecutionUpdateWithWhereUniqueWithoutFeedItemInput | Prisma.FeederExecutionUpdateWithWhereUniqueWithoutFeedItemInput[]
-  updateMany?: Prisma.FeederExecutionUpdateManyWithWhereWithoutFeedItemInput | Prisma.FeederExecutionUpdateManyWithWhereWithoutFeedItemInput[]
   deleteMany?: Prisma.FeederExecutionScalarWhereInput | Prisma.FeederExecutionScalarWhereInput[]
 }
 
@@ -1042,13 +810,8 @@ export type FeederExecutionCreateWithoutPondInput = {
   id?: string
   deviceCodeSnapshot: string
   deviceNameSnapshot: string
-  feedItemNameSnapshot?: string | null
-  feedItemUnitSnapshot?: string | null
   idempotencyKey: string
   externalExecutionId?: string | null
-  targetThrowCount: number
-  confirmedSuccessfulThrows?: number | null
-  doseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.FeederExecutionStatus
   errorCode?: string | null
   errorMessage?: string | null
@@ -1062,7 +825,6 @@ export type FeederExecutionCreateWithoutPondInput = {
   reminderEvent?: Prisma.ReminderEventCreateNestedOneWithoutFeederExecutionInput
   activity?: Prisma.OperationalActivityCreateNestedOneWithoutFeederExecutionInput
   device: Prisma.DeviceCreateNestedOneWithoutFeederExecutionsInput
-  feedItem?: Prisma.InventoryItemCreateNestedOneWithoutFeederExecutionsInput
   inventoryMovement?: Prisma.InventoryMovementCreateNestedOneWithoutFeederExecutionInput
 }
 
@@ -1071,16 +833,10 @@ export type FeederExecutionUncheckedCreateWithoutPondInput = {
   reminderEventId?: string | null
   activityId?: string | null
   deviceId: string
-  feedItemId?: string | null
   deviceCodeSnapshot: string
   deviceNameSnapshot: string
-  feedItemNameSnapshot?: string | null
-  feedItemUnitSnapshot?: string | null
   idempotencyKey: string
   externalExecutionId?: string | null
-  targetThrowCount: number
-  confirmedSuccessfulThrows?: number | null
-  doseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.FeederExecutionStatus
   errorCode?: string | null
   errorMessage?: string | null
@@ -1129,16 +885,10 @@ export type FeederExecutionScalarWhereInput = {
   activityId?: Prisma.StringNullableFilter<"FeederExecution"> | string | null
   pondId?: Prisma.StringFilter<"FeederExecution"> | string
   deviceId?: Prisma.StringFilter<"FeederExecution"> | string
-  feedItemId?: Prisma.StringNullableFilter<"FeederExecution"> | string | null
   deviceCodeSnapshot?: Prisma.StringFilter<"FeederExecution"> | string
   deviceNameSnapshot?: Prisma.StringFilter<"FeederExecution"> | string
-  feedItemNameSnapshot?: Prisma.StringNullableFilter<"FeederExecution"> | string | null
-  feedItemUnitSnapshot?: Prisma.StringNullableFilter<"FeederExecution"> | string | null
   idempotencyKey?: Prisma.StringFilter<"FeederExecution"> | string
   externalExecutionId?: Prisma.StringNullableFilter<"FeederExecution"> | string | null
-  targetThrowCount?: Prisma.IntFilter<"FeederExecution"> | number
-  confirmedSuccessfulThrows?: Prisma.IntNullableFilter<"FeederExecution"> | number | null
-  doseGramsPerThrow?: Prisma.DecimalNullableFilter<"FeederExecution"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumFeederExecutionStatusFilter<"FeederExecution"> | $Enums.FeederExecutionStatus
   errorCode?: Prisma.StringNullableFilter<"FeederExecution"> | string | null
   errorMessage?: Prisma.StringNullableFilter<"FeederExecution"> | string | null
@@ -1155,13 +905,8 @@ export type FeederExecutionCreateWithoutDeviceInput = {
   id?: string
   deviceCodeSnapshot: string
   deviceNameSnapshot: string
-  feedItemNameSnapshot?: string | null
-  feedItemUnitSnapshot?: string | null
   idempotencyKey: string
   externalExecutionId?: string | null
-  targetThrowCount: number
-  confirmedSuccessfulThrows?: number | null
-  doseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.FeederExecutionStatus
   errorCode?: string | null
   errorMessage?: string | null
@@ -1175,7 +920,6 @@ export type FeederExecutionCreateWithoutDeviceInput = {
   reminderEvent?: Prisma.ReminderEventCreateNestedOneWithoutFeederExecutionInput
   activity?: Prisma.OperationalActivityCreateNestedOneWithoutFeederExecutionInput
   pond: Prisma.PondCreateNestedOneWithoutFeederExecutionsInput
-  feedItem?: Prisma.InventoryItemCreateNestedOneWithoutFeederExecutionsInput
   inventoryMovement?: Prisma.InventoryMovementCreateNestedOneWithoutFeederExecutionInput
 }
 
@@ -1184,16 +928,10 @@ export type FeederExecutionUncheckedCreateWithoutDeviceInput = {
   reminderEventId?: string | null
   activityId?: string | null
   pondId: string
-  feedItemId?: string | null
   deviceCodeSnapshot: string
   deviceNameSnapshot: string
-  feedItemNameSnapshot?: string | null
-  feedItemUnitSnapshot?: string | null
   idempotencyKey: string
   externalExecutionId?: string | null
-  targetThrowCount: number
-  confirmedSuccessfulThrows?: number | null
-  doseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.FeederExecutionStatus
   errorCode?: string | null
   errorMessage?: string | null
@@ -1233,99 +971,12 @@ export type FeederExecutionUpdateManyWithWhereWithoutDeviceInput = {
   data: Prisma.XOR<Prisma.FeederExecutionUpdateManyMutationInput, Prisma.FeederExecutionUncheckedUpdateManyWithoutDeviceInput>
 }
 
-export type FeederExecutionCreateWithoutFeedItemInput = {
-  id?: string
-  deviceCodeSnapshot: string
-  deviceNameSnapshot: string
-  feedItemNameSnapshot?: string | null
-  feedItemUnitSnapshot?: string | null
-  idempotencyKey: string
-  externalExecutionId?: string | null
-  targetThrowCount: number
-  confirmedSuccessfulThrows?: number | null
-  doseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  status?: $Enums.FeederExecutionStatus
-  errorCode?: string | null
-  errorMessage?: string | null
-  requestPayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  responsePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  requestedAt?: Date | string
-  commandSentAt?: Date | string | null
-  completedAt?: Date | string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  reminderEvent?: Prisma.ReminderEventCreateNestedOneWithoutFeederExecutionInput
-  activity?: Prisma.OperationalActivityCreateNestedOneWithoutFeederExecutionInput
-  pond: Prisma.PondCreateNestedOneWithoutFeederExecutionsInput
-  device: Prisma.DeviceCreateNestedOneWithoutFeederExecutionsInput
-  inventoryMovement?: Prisma.InventoryMovementCreateNestedOneWithoutFeederExecutionInput
-}
-
-export type FeederExecutionUncheckedCreateWithoutFeedItemInput = {
-  id?: string
-  reminderEventId?: string | null
-  activityId?: string | null
-  pondId: string
-  deviceId: string
-  deviceCodeSnapshot: string
-  deviceNameSnapshot: string
-  feedItemNameSnapshot?: string | null
-  feedItemUnitSnapshot?: string | null
-  idempotencyKey: string
-  externalExecutionId?: string | null
-  targetThrowCount: number
-  confirmedSuccessfulThrows?: number | null
-  doseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  status?: $Enums.FeederExecutionStatus
-  errorCode?: string | null
-  errorMessage?: string | null
-  requestPayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  responsePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  requestedAt?: Date | string
-  commandSentAt?: Date | string | null
-  completedAt?: Date | string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  inventoryMovement?: Prisma.InventoryMovementUncheckedCreateNestedOneWithoutFeederExecutionInput
-}
-
-export type FeederExecutionCreateOrConnectWithoutFeedItemInput = {
-  where: Prisma.FeederExecutionWhereUniqueInput
-  create: Prisma.XOR<Prisma.FeederExecutionCreateWithoutFeedItemInput, Prisma.FeederExecutionUncheckedCreateWithoutFeedItemInput>
-}
-
-export type FeederExecutionCreateManyFeedItemInputEnvelope = {
-  data: Prisma.FeederExecutionCreateManyFeedItemInput | Prisma.FeederExecutionCreateManyFeedItemInput[]
-  skipDuplicates?: boolean
-}
-
-export type FeederExecutionUpsertWithWhereUniqueWithoutFeedItemInput = {
-  where: Prisma.FeederExecutionWhereUniqueInput
-  update: Prisma.XOR<Prisma.FeederExecutionUpdateWithoutFeedItemInput, Prisma.FeederExecutionUncheckedUpdateWithoutFeedItemInput>
-  create: Prisma.XOR<Prisma.FeederExecutionCreateWithoutFeedItemInput, Prisma.FeederExecutionUncheckedCreateWithoutFeedItemInput>
-}
-
-export type FeederExecutionUpdateWithWhereUniqueWithoutFeedItemInput = {
-  where: Prisma.FeederExecutionWhereUniqueInput
-  data: Prisma.XOR<Prisma.FeederExecutionUpdateWithoutFeedItemInput, Prisma.FeederExecutionUncheckedUpdateWithoutFeedItemInput>
-}
-
-export type FeederExecutionUpdateManyWithWhereWithoutFeedItemInput = {
-  where: Prisma.FeederExecutionScalarWhereInput
-  data: Prisma.XOR<Prisma.FeederExecutionUpdateManyMutationInput, Prisma.FeederExecutionUncheckedUpdateManyWithoutFeedItemInput>
-}
-
 export type FeederExecutionCreateWithoutReminderEventInput = {
   id?: string
   deviceCodeSnapshot: string
   deviceNameSnapshot: string
-  feedItemNameSnapshot?: string | null
-  feedItemUnitSnapshot?: string | null
   idempotencyKey: string
   externalExecutionId?: string | null
-  targetThrowCount: number
-  confirmedSuccessfulThrows?: number | null
-  doseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.FeederExecutionStatus
   errorCode?: string | null
   errorMessage?: string | null
@@ -1339,7 +990,6 @@ export type FeederExecutionCreateWithoutReminderEventInput = {
   activity?: Prisma.OperationalActivityCreateNestedOneWithoutFeederExecutionInput
   pond: Prisma.PondCreateNestedOneWithoutFeederExecutionsInput
   device: Prisma.DeviceCreateNestedOneWithoutFeederExecutionsInput
-  feedItem?: Prisma.InventoryItemCreateNestedOneWithoutFeederExecutionsInput
   inventoryMovement?: Prisma.InventoryMovementCreateNestedOneWithoutFeederExecutionInput
 }
 
@@ -1348,16 +998,10 @@ export type FeederExecutionUncheckedCreateWithoutReminderEventInput = {
   activityId?: string | null
   pondId: string
   deviceId: string
-  feedItemId?: string | null
   deviceCodeSnapshot: string
   deviceNameSnapshot: string
-  feedItemNameSnapshot?: string | null
-  feedItemUnitSnapshot?: string | null
   idempotencyKey: string
   externalExecutionId?: string | null
-  targetThrowCount: number
-  confirmedSuccessfulThrows?: number | null
-  doseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.FeederExecutionStatus
   errorCode?: string | null
   errorMessage?: string | null
@@ -1391,13 +1035,8 @@ export type FeederExecutionUpdateWithoutReminderEventInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   deviceCodeSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
   deviceNameSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
-  feedItemNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemUnitSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
   externalExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  targetThrowCount?: Prisma.IntFieldUpdateOperationsInput | number
-  confirmedSuccessfulThrows?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  doseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumFeederExecutionStatusFieldUpdateOperationsInput | $Enums.FeederExecutionStatus
   errorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1411,7 +1050,6 @@ export type FeederExecutionUpdateWithoutReminderEventInput = {
   activity?: Prisma.OperationalActivityUpdateOneWithoutFeederExecutionNestedInput
   pond?: Prisma.PondUpdateOneRequiredWithoutFeederExecutionsNestedInput
   device?: Prisma.DeviceUpdateOneRequiredWithoutFeederExecutionsNestedInput
-  feedItem?: Prisma.InventoryItemUpdateOneWithoutFeederExecutionsNestedInput
   inventoryMovement?: Prisma.InventoryMovementUpdateOneWithoutFeederExecutionNestedInput
 }
 
@@ -1420,16 +1058,10 @@ export type FeederExecutionUncheckedUpdateWithoutReminderEventInput = {
   activityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pondId?: Prisma.StringFieldUpdateOperationsInput | string
   deviceId?: Prisma.StringFieldUpdateOperationsInput | string
-  feedItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deviceCodeSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
   deviceNameSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
-  feedItemNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemUnitSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
   externalExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  targetThrowCount?: Prisma.IntFieldUpdateOperationsInput | number
-  confirmedSuccessfulThrows?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  doseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumFeederExecutionStatusFieldUpdateOperationsInput | $Enums.FeederExecutionStatus
   errorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1447,13 +1079,8 @@ export type FeederExecutionCreateWithoutActivityInput = {
   id?: string
   deviceCodeSnapshot: string
   deviceNameSnapshot: string
-  feedItemNameSnapshot?: string | null
-  feedItemUnitSnapshot?: string | null
   idempotencyKey: string
   externalExecutionId?: string | null
-  targetThrowCount: number
-  confirmedSuccessfulThrows?: number | null
-  doseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.FeederExecutionStatus
   errorCode?: string | null
   errorMessage?: string | null
@@ -1467,7 +1094,6 @@ export type FeederExecutionCreateWithoutActivityInput = {
   reminderEvent?: Prisma.ReminderEventCreateNestedOneWithoutFeederExecutionInput
   pond: Prisma.PondCreateNestedOneWithoutFeederExecutionsInput
   device: Prisma.DeviceCreateNestedOneWithoutFeederExecutionsInput
-  feedItem?: Prisma.InventoryItemCreateNestedOneWithoutFeederExecutionsInput
   inventoryMovement?: Prisma.InventoryMovementCreateNestedOneWithoutFeederExecutionInput
 }
 
@@ -1476,16 +1102,10 @@ export type FeederExecutionUncheckedCreateWithoutActivityInput = {
   reminderEventId?: string | null
   pondId: string
   deviceId: string
-  feedItemId?: string | null
   deviceCodeSnapshot: string
   deviceNameSnapshot: string
-  feedItemNameSnapshot?: string | null
-  feedItemUnitSnapshot?: string | null
   idempotencyKey: string
   externalExecutionId?: string | null
-  targetThrowCount: number
-  confirmedSuccessfulThrows?: number | null
-  doseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.FeederExecutionStatus
   errorCode?: string | null
   errorMessage?: string | null
@@ -1519,13 +1139,8 @@ export type FeederExecutionUpdateWithoutActivityInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   deviceCodeSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
   deviceNameSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
-  feedItemNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemUnitSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
   externalExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  targetThrowCount?: Prisma.IntFieldUpdateOperationsInput | number
-  confirmedSuccessfulThrows?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  doseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumFeederExecutionStatusFieldUpdateOperationsInput | $Enums.FeederExecutionStatus
   errorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1539,7 +1154,6 @@ export type FeederExecutionUpdateWithoutActivityInput = {
   reminderEvent?: Prisma.ReminderEventUpdateOneWithoutFeederExecutionNestedInput
   pond?: Prisma.PondUpdateOneRequiredWithoutFeederExecutionsNestedInput
   device?: Prisma.DeviceUpdateOneRequiredWithoutFeederExecutionsNestedInput
-  feedItem?: Prisma.InventoryItemUpdateOneWithoutFeederExecutionsNestedInput
   inventoryMovement?: Prisma.InventoryMovementUpdateOneWithoutFeederExecutionNestedInput
 }
 
@@ -1548,16 +1162,10 @@ export type FeederExecutionUncheckedUpdateWithoutActivityInput = {
   reminderEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pondId?: Prisma.StringFieldUpdateOperationsInput | string
   deviceId?: Prisma.StringFieldUpdateOperationsInput | string
-  feedItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deviceCodeSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
   deviceNameSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
-  feedItemNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemUnitSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
   externalExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  targetThrowCount?: Prisma.IntFieldUpdateOperationsInput | number
-  confirmedSuccessfulThrows?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  doseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumFeederExecutionStatusFieldUpdateOperationsInput | $Enums.FeederExecutionStatus
   errorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1575,13 +1183,8 @@ export type FeederExecutionCreateWithoutInventoryMovementInput = {
   id?: string
   deviceCodeSnapshot: string
   deviceNameSnapshot: string
-  feedItemNameSnapshot?: string | null
-  feedItemUnitSnapshot?: string | null
   idempotencyKey: string
   externalExecutionId?: string | null
-  targetThrowCount: number
-  confirmedSuccessfulThrows?: number | null
-  doseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.FeederExecutionStatus
   errorCode?: string | null
   errorMessage?: string | null
@@ -1596,7 +1199,6 @@ export type FeederExecutionCreateWithoutInventoryMovementInput = {
   activity?: Prisma.OperationalActivityCreateNestedOneWithoutFeederExecutionInput
   pond: Prisma.PondCreateNestedOneWithoutFeederExecutionsInput
   device: Prisma.DeviceCreateNestedOneWithoutFeederExecutionsInput
-  feedItem?: Prisma.InventoryItemCreateNestedOneWithoutFeederExecutionsInput
 }
 
 export type FeederExecutionUncheckedCreateWithoutInventoryMovementInput = {
@@ -1605,16 +1207,10 @@ export type FeederExecutionUncheckedCreateWithoutInventoryMovementInput = {
   activityId?: string | null
   pondId: string
   deviceId: string
-  feedItemId?: string | null
   deviceCodeSnapshot: string
   deviceNameSnapshot: string
-  feedItemNameSnapshot?: string | null
-  feedItemUnitSnapshot?: string | null
   idempotencyKey: string
   externalExecutionId?: string | null
-  targetThrowCount: number
-  confirmedSuccessfulThrows?: number | null
-  doseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.FeederExecutionStatus
   errorCode?: string | null
   errorMessage?: string | null
@@ -1647,13 +1243,8 @@ export type FeederExecutionUpdateWithoutInventoryMovementInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   deviceCodeSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
   deviceNameSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
-  feedItemNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemUnitSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
   externalExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  targetThrowCount?: Prisma.IntFieldUpdateOperationsInput | number
-  confirmedSuccessfulThrows?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  doseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumFeederExecutionStatusFieldUpdateOperationsInput | $Enums.FeederExecutionStatus
   errorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1668,7 +1259,6 @@ export type FeederExecutionUpdateWithoutInventoryMovementInput = {
   activity?: Prisma.OperationalActivityUpdateOneWithoutFeederExecutionNestedInput
   pond?: Prisma.PondUpdateOneRequiredWithoutFeederExecutionsNestedInput
   device?: Prisma.DeviceUpdateOneRequiredWithoutFeederExecutionsNestedInput
-  feedItem?: Prisma.InventoryItemUpdateOneWithoutFeederExecutionsNestedInput
 }
 
 export type FeederExecutionUncheckedUpdateWithoutInventoryMovementInput = {
@@ -1677,16 +1267,10 @@ export type FeederExecutionUncheckedUpdateWithoutInventoryMovementInput = {
   activityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pondId?: Prisma.StringFieldUpdateOperationsInput | string
   deviceId?: Prisma.StringFieldUpdateOperationsInput | string
-  feedItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deviceCodeSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
   deviceNameSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
-  feedItemNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemUnitSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
   externalExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  targetThrowCount?: Prisma.IntFieldUpdateOperationsInput | number
-  confirmedSuccessfulThrows?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  doseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumFeederExecutionStatusFieldUpdateOperationsInput | $Enums.FeederExecutionStatus
   errorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1704,16 +1288,10 @@ export type FeederExecutionCreateManyPondInput = {
   reminderEventId?: string | null
   activityId?: string | null
   deviceId: string
-  feedItemId?: string | null
   deviceCodeSnapshot: string
   deviceNameSnapshot: string
-  feedItemNameSnapshot?: string | null
-  feedItemUnitSnapshot?: string | null
   idempotencyKey: string
   externalExecutionId?: string | null
-  targetThrowCount: number
-  confirmedSuccessfulThrows?: number | null
-  doseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.FeederExecutionStatus
   errorCode?: string | null
   errorMessage?: string | null
@@ -1730,13 +1308,8 @@ export type FeederExecutionUpdateWithoutPondInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   deviceCodeSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
   deviceNameSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
-  feedItemNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemUnitSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
   externalExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  targetThrowCount?: Prisma.IntFieldUpdateOperationsInput | number
-  confirmedSuccessfulThrows?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  doseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumFeederExecutionStatusFieldUpdateOperationsInput | $Enums.FeederExecutionStatus
   errorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1750,7 +1323,6 @@ export type FeederExecutionUpdateWithoutPondInput = {
   reminderEvent?: Prisma.ReminderEventUpdateOneWithoutFeederExecutionNestedInput
   activity?: Prisma.OperationalActivityUpdateOneWithoutFeederExecutionNestedInput
   device?: Prisma.DeviceUpdateOneRequiredWithoutFeederExecutionsNestedInput
-  feedItem?: Prisma.InventoryItemUpdateOneWithoutFeederExecutionsNestedInput
   inventoryMovement?: Prisma.InventoryMovementUpdateOneWithoutFeederExecutionNestedInput
 }
 
@@ -1759,16 +1331,10 @@ export type FeederExecutionUncheckedUpdateWithoutPondInput = {
   reminderEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deviceId?: Prisma.StringFieldUpdateOperationsInput | string
-  feedItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deviceCodeSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
   deviceNameSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
-  feedItemNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemUnitSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
   externalExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  targetThrowCount?: Prisma.IntFieldUpdateOperationsInput | number
-  confirmedSuccessfulThrows?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  doseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumFeederExecutionStatusFieldUpdateOperationsInput | $Enums.FeederExecutionStatus
   errorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1787,16 +1353,10 @@ export type FeederExecutionUncheckedUpdateManyWithoutPondInput = {
   reminderEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deviceId?: Prisma.StringFieldUpdateOperationsInput | string
-  feedItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deviceCodeSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
   deviceNameSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
-  feedItemNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemUnitSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
   externalExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  targetThrowCount?: Prisma.IntFieldUpdateOperationsInput | number
-  confirmedSuccessfulThrows?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  doseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumFeederExecutionStatusFieldUpdateOperationsInput | $Enums.FeederExecutionStatus
   errorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1814,16 +1374,10 @@ export type FeederExecutionCreateManyDeviceInput = {
   reminderEventId?: string | null
   activityId?: string | null
   pondId: string
-  feedItemId?: string | null
   deviceCodeSnapshot: string
   deviceNameSnapshot: string
-  feedItemNameSnapshot?: string | null
-  feedItemUnitSnapshot?: string | null
   idempotencyKey: string
   externalExecutionId?: string | null
-  targetThrowCount: number
-  confirmedSuccessfulThrows?: number | null
-  doseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.FeederExecutionStatus
   errorCode?: string | null
   errorMessage?: string | null
@@ -1840,13 +1394,8 @@ export type FeederExecutionUpdateWithoutDeviceInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   deviceCodeSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
   deviceNameSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
-  feedItemNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemUnitSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
   externalExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  targetThrowCount?: Prisma.IntFieldUpdateOperationsInput | number
-  confirmedSuccessfulThrows?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  doseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumFeederExecutionStatusFieldUpdateOperationsInput | $Enums.FeederExecutionStatus
   errorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1860,7 +1409,6 @@ export type FeederExecutionUpdateWithoutDeviceInput = {
   reminderEvent?: Prisma.ReminderEventUpdateOneWithoutFeederExecutionNestedInput
   activity?: Prisma.OperationalActivityUpdateOneWithoutFeederExecutionNestedInput
   pond?: Prisma.PondUpdateOneRequiredWithoutFeederExecutionsNestedInput
-  feedItem?: Prisma.InventoryItemUpdateOneWithoutFeederExecutionsNestedInput
   inventoryMovement?: Prisma.InventoryMovementUpdateOneWithoutFeederExecutionNestedInput
 }
 
@@ -1869,16 +1417,10 @@ export type FeederExecutionUncheckedUpdateWithoutDeviceInput = {
   reminderEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pondId?: Prisma.StringFieldUpdateOperationsInput | string
-  feedItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deviceCodeSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
   deviceNameSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
-  feedItemNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemUnitSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
   externalExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  targetThrowCount?: Prisma.IntFieldUpdateOperationsInput | number
-  confirmedSuccessfulThrows?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  doseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumFeederExecutionStatusFieldUpdateOperationsInput | $Enums.FeederExecutionStatus
   errorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1897,126 +1439,10 @@ export type FeederExecutionUncheckedUpdateManyWithoutDeviceInput = {
   reminderEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pondId?: Prisma.StringFieldUpdateOperationsInput | string
-  feedItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deviceCodeSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
   deviceNameSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
-  feedItemNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemUnitSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
   externalExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  targetThrowCount?: Prisma.IntFieldUpdateOperationsInput | number
-  confirmedSuccessfulThrows?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  doseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  status?: Prisma.EnumFeederExecutionStatusFieldUpdateOperationsInput | $Enums.FeederExecutionStatus
-  errorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  requestPayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  responsePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  requestedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  commandSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-}
-
-export type FeederExecutionCreateManyFeedItemInput = {
-  id?: string
-  reminderEventId?: string | null
-  activityId?: string | null
-  pondId: string
-  deviceId: string
-  deviceCodeSnapshot: string
-  deviceNameSnapshot: string
-  feedItemNameSnapshot?: string | null
-  feedItemUnitSnapshot?: string | null
-  idempotencyKey: string
-  externalExecutionId?: string | null
-  targetThrowCount: number
-  confirmedSuccessfulThrows?: number | null
-  doseGramsPerThrow?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  status?: $Enums.FeederExecutionStatus
-  errorCode?: string | null
-  errorMessage?: string | null
-  requestPayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  responsePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  requestedAt?: Date | string
-  commandSentAt?: Date | string | null
-  completedAt?: Date | string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-}
-
-export type FeederExecutionUpdateWithoutFeedItemInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  deviceCodeSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
-  deviceNameSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
-  feedItemNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemUnitSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
-  externalExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  targetThrowCount?: Prisma.IntFieldUpdateOperationsInput | number
-  confirmedSuccessfulThrows?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  doseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  status?: Prisma.EnumFeederExecutionStatusFieldUpdateOperationsInput | $Enums.FeederExecutionStatus
-  errorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  requestPayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  responsePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  requestedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  commandSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  reminderEvent?: Prisma.ReminderEventUpdateOneWithoutFeederExecutionNestedInput
-  activity?: Prisma.OperationalActivityUpdateOneWithoutFeederExecutionNestedInput
-  pond?: Prisma.PondUpdateOneRequiredWithoutFeederExecutionsNestedInput
-  device?: Prisma.DeviceUpdateOneRequiredWithoutFeederExecutionsNestedInput
-  inventoryMovement?: Prisma.InventoryMovementUpdateOneWithoutFeederExecutionNestedInput
-}
-
-export type FeederExecutionUncheckedUpdateWithoutFeedItemInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  reminderEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  activityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  pondId?: Prisma.StringFieldUpdateOperationsInput | string
-  deviceId?: Prisma.StringFieldUpdateOperationsInput | string
-  deviceCodeSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
-  deviceNameSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
-  feedItemNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemUnitSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
-  externalExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  targetThrowCount?: Prisma.IntFieldUpdateOperationsInput | number
-  confirmedSuccessfulThrows?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  doseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  status?: Prisma.EnumFeederExecutionStatusFieldUpdateOperationsInput | $Enums.FeederExecutionStatus
-  errorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  requestPayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  responsePayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  requestedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  commandSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  inventoryMovement?: Prisma.InventoryMovementUncheckedUpdateOneWithoutFeederExecutionNestedInput
-}
-
-export type FeederExecutionUncheckedUpdateManyWithoutFeedItemInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  reminderEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  activityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  pondId?: Prisma.StringFieldUpdateOperationsInput | string
-  deviceId?: Prisma.StringFieldUpdateOperationsInput | string
-  deviceCodeSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
-  deviceNameSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
-  feedItemNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  feedItemUnitSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
-  externalExecutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  targetThrowCount?: Prisma.IntFieldUpdateOperationsInput | number
-  confirmedSuccessfulThrows?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  doseGramsPerThrow?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumFeederExecutionStatusFieldUpdateOperationsInput | $Enums.FeederExecutionStatus
   errorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2037,16 +1463,10 @@ export type FeederExecutionSelect<ExtArgs extends runtime.Types.Extensions.Inter
   activityId?: boolean
   pondId?: boolean
   deviceId?: boolean
-  feedItemId?: boolean
   deviceCodeSnapshot?: boolean
   deviceNameSnapshot?: boolean
-  feedItemNameSnapshot?: boolean
-  feedItemUnitSnapshot?: boolean
   idempotencyKey?: boolean
   externalExecutionId?: boolean
-  targetThrowCount?: boolean
-  confirmedSuccessfulThrows?: boolean
-  doseGramsPerThrow?: boolean
   status?: boolean
   errorCode?: boolean
   errorMessage?: boolean
@@ -2061,7 +1481,6 @@ export type FeederExecutionSelect<ExtArgs extends runtime.Types.Extensions.Inter
   activity?: boolean | Prisma.FeederExecution$activityArgs<ExtArgs>
   pond?: boolean | Prisma.PondDefaultArgs<ExtArgs>
   device?: boolean | Prisma.DeviceDefaultArgs<ExtArgs>
-  feedItem?: boolean | Prisma.FeederExecution$feedItemArgs<ExtArgs>
   inventoryMovement?: boolean | Prisma.FeederExecution$inventoryMovementArgs<ExtArgs>
 }, ExtArgs["result"]["feederExecution"]>
 
@@ -2073,16 +1492,10 @@ export type FeederExecutionSelectScalar = {
   activityId?: boolean
   pondId?: boolean
   deviceId?: boolean
-  feedItemId?: boolean
   deviceCodeSnapshot?: boolean
   deviceNameSnapshot?: boolean
-  feedItemNameSnapshot?: boolean
-  feedItemUnitSnapshot?: boolean
   idempotencyKey?: boolean
   externalExecutionId?: boolean
-  targetThrowCount?: boolean
-  confirmedSuccessfulThrows?: boolean
-  doseGramsPerThrow?: boolean
   status?: boolean
   errorCode?: boolean
   errorMessage?: boolean
@@ -2095,13 +1508,12 @@ export type FeederExecutionSelectScalar = {
   updatedAt?: boolean
 }
 
-export type FeederExecutionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "reminderEventId" | "activityId" | "pondId" | "deviceId" | "feedItemId" | "deviceCodeSnapshot" | "deviceNameSnapshot" | "feedItemNameSnapshot" | "feedItemUnitSnapshot" | "idempotencyKey" | "externalExecutionId" | "targetThrowCount" | "confirmedSuccessfulThrows" | "doseGramsPerThrow" | "status" | "errorCode" | "errorMessage" | "requestPayload" | "responsePayload" | "requestedAt" | "commandSentAt" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["feederExecution"]>
+export type FeederExecutionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "reminderEventId" | "activityId" | "pondId" | "deviceId" | "deviceCodeSnapshot" | "deviceNameSnapshot" | "idempotencyKey" | "externalExecutionId" | "status" | "errorCode" | "errorMessage" | "requestPayload" | "responsePayload" | "requestedAt" | "commandSentAt" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["feederExecution"]>
 export type FeederExecutionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   reminderEvent?: boolean | Prisma.FeederExecution$reminderEventArgs<ExtArgs>
   activity?: boolean | Prisma.FeederExecution$activityArgs<ExtArgs>
   pond?: boolean | Prisma.PondDefaultArgs<ExtArgs>
   device?: boolean | Prisma.DeviceDefaultArgs<ExtArgs>
-  feedItem?: boolean | Prisma.FeederExecution$feedItemArgs<ExtArgs>
   inventoryMovement?: boolean | Prisma.FeederExecution$inventoryMovementArgs<ExtArgs>
 }
 
@@ -2112,7 +1524,6 @@ export type $FeederExecutionPayload<ExtArgs extends runtime.Types.Extensions.Int
     activity: Prisma.$OperationalActivityPayload<ExtArgs> | null
     pond: Prisma.$PondPayload<ExtArgs>
     device: Prisma.$DevicePayload<ExtArgs>
-    feedItem: Prisma.$InventoryItemPayload<ExtArgs> | null
     inventoryMovement: Prisma.$InventoryMovementPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -2121,16 +1532,10 @@ export type $FeederExecutionPayload<ExtArgs extends runtime.Types.Extensions.Int
     activityId: string | null
     pondId: string
     deviceId: string
-    feedItemId: string | null
     deviceCodeSnapshot: string
     deviceNameSnapshot: string
-    feedItemNameSnapshot: string | null
-    feedItemUnitSnapshot: string | null
     idempotencyKey: string
     externalExecutionId: string | null
-    targetThrowCount: number
-    confirmedSuccessfulThrows: number | null
-    doseGramsPerThrow: runtime.Decimal | null
     status: $Enums.FeederExecutionStatus
     errorCode: string | null
     errorMessage: string | null
@@ -2485,7 +1890,6 @@ export interface Prisma__FeederExecutionClient<T, Null = never, ExtArgs extends 
   activity<T extends Prisma.FeederExecution$activityArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FeederExecution$activityArgs<ExtArgs>>): Prisma.Prisma__OperationalActivityClient<runtime.Types.Result.GetResult<Prisma.$OperationalActivityPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   pond<T extends Prisma.PondDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PondDefaultArgs<ExtArgs>>): Prisma.Prisma__PondClient<runtime.Types.Result.GetResult<Prisma.$PondPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   device<T extends Prisma.DeviceDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DeviceDefaultArgs<ExtArgs>>): Prisma.Prisma__DeviceClient<runtime.Types.Result.GetResult<Prisma.$DevicePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  feedItem<T extends Prisma.FeederExecution$feedItemArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FeederExecution$feedItemArgs<ExtArgs>>): Prisma.Prisma__InventoryItemClient<runtime.Types.Result.GetResult<Prisma.$InventoryItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   inventoryMovement<T extends Prisma.FeederExecution$inventoryMovementArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FeederExecution$inventoryMovementArgs<ExtArgs>>): Prisma.Prisma__InventoryMovementClient<runtime.Types.Result.GetResult<Prisma.$InventoryMovementPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -2521,16 +1925,10 @@ export interface FeederExecutionFieldRefs {
   readonly activityId: Prisma.FieldRef<"FeederExecution", 'String'>
   readonly pondId: Prisma.FieldRef<"FeederExecution", 'String'>
   readonly deviceId: Prisma.FieldRef<"FeederExecution", 'String'>
-  readonly feedItemId: Prisma.FieldRef<"FeederExecution", 'String'>
   readonly deviceCodeSnapshot: Prisma.FieldRef<"FeederExecution", 'String'>
   readonly deviceNameSnapshot: Prisma.FieldRef<"FeederExecution", 'String'>
-  readonly feedItemNameSnapshot: Prisma.FieldRef<"FeederExecution", 'String'>
-  readonly feedItemUnitSnapshot: Prisma.FieldRef<"FeederExecution", 'String'>
   readonly idempotencyKey: Prisma.FieldRef<"FeederExecution", 'String'>
   readonly externalExecutionId: Prisma.FieldRef<"FeederExecution", 'String'>
-  readonly targetThrowCount: Prisma.FieldRef<"FeederExecution", 'Int'>
-  readonly confirmedSuccessfulThrows: Prisma.FieldRef<"FeederExecution", 'Int'>
-  readonly doseGramsPerThrow: Prisma.FieldRef<"FeederExecution", 'Decimal'>
   readonly status: Prisma.FieldRef<"FeederExecution", 'FeederExecutionStatus'>
   readonly errorCode: Prisma.FieldRef<"FeederExecution", 'String'>
   readonly errorMessage: Prisma.FieldRef<"FeederExecution", 'String'>
@@ -2924,25 +2322,6 @@ export type FeederExecution$activityArgs<ExtArgs extends runtime.Types.Extension
    */
   include?: Prisma.OperationalActivityInclude<ExtArgs> | null
   where?: Prisma.OperationalActivityWhereInput
-}
-
-/**
- * FeederExecution.feedItem
- */
-export type FeederExecution$feedItemArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the InventoryItem
-   */
-  select?: Prisma.InventoryItemSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the InventoryItem
-   */
-  omit?: Prisma.InventoryItemOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.InventoryItemInclude<ExtArgs> | null
-  where?: Prisma.InventoryItemWhereInput
 }
 
 /**

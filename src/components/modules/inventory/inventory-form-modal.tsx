@@ -2,7 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { AlertCircle, Check, Info, X } from "lucide-react";
+import { AlertCircle, AlertTriangle, Check, Info, X } from "lucide-react";
+import { notifyApp } from "@/lib/app-toast";
 
 export type InventoryFormItem = {
   id: string;
@@ -33,34 +34,15 @@ export default function InventoryFormModal({ item, onClose, onSaved }: Props) {
   );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [confirmUnitChangeOpen, setConfirmUnitChangeOpen] = useState(false);
 
-
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setError("");
-
+  async function saveItem(confirmUnitChange: boolean) {
     const trimmedName = name.trim();
     const trimmedUnit = unit.trim();
     const minimum = Number(minimumStock);
 
-    if (!trimmedName || !trimmedUnit) {
-      setError("Nama barang dan satuan wajib diisi.");
-      return;
-    }
-    if (!Number.isFinite(minimum) || minimum < 0) {
-      setError("Batas minimum harus berupa angka nol atau lebih.");
-      return;
-    }
-
-    let confirmUnitChange = false;
-    if (item && trimmedUnit !== item.unit && (item.movementCount > 0 || item.currentStock > 0)) {
-      confirmUnitChange = window.confirm(
-        "Barang ini sudah memiliki riwayat mutasi. Perubahan satuan tidak mengonversi angka saldo maupun histori secara otomatis. Pastikan penyesuaian sudah dilakukan melalui Pencatatan Aktivitas. Lanjutkan perubahan satuan?",
-      );
-      if (!confirmUnitChange) return;
-    }
-
     setSaving(true);
+    setError("");
     try {
       const response = await fetch(
         item ? `/api/inventory/${item.id}` : "/api/inventory",
@@ -79,14 +61,44 @@ export default function InventoryFormModal({ item, onClose, onSaved }: Props) {
       if (!response.ok || !json.success) {
         throw new Error(json.message || "Gagal menyimpan barang.");
       }
+      notifyApp({
+        type: "success",
+        title: item ? "Barang berhasil diperbarui" : "Barang berhasil ditambahkan",
+        message: `Data ${trimmedName} berhasil disimpan.`,
+      });
       onSaved(trimmedName);
     } catch (caught) {
-      setError(
-        caught instanceof Error ? caught.message : "Gagal menyimpan barang.",
-      );
+      const message = caught instanceof Error ? caught.message : "Gagal menyimpan barang.";
+      setError(message);
+      notifyApp({ type: "error", title: "Barang gagal disimpan", message });
     } finally {
       setSaving(false);
     }
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+
+    const trimmedName = name.trim();
+    const trimmedUnit = unit.trim();
+    const minimum = Number(minimumStock);
+
+    if (!trimmedName || !trimmedUnit) {
+      setError("Nama barang dan satuan wajib diisi.");
+      return;
+    }
+    if (!Number.isFinite(minimum) || minimum < 0) {
+      setError("Batas minimum harus berupa angka nol atau lebih.");
+      return;
+    }
+
+    if (item && trimmedUnit !== item.unit && (item.movementCount > 0 || item.currentStock > 0)) {
+      setConfirmUnitChangeOpen(true);
+      return;
+    }
+
+    await saveItem(false);
   }
 
   return (
@@ -224,6 +236,26 @@ export default function InventoryFormModal({ item, onClose, onSaved }: Props) {
           </button>
         </div>
       </form>
+
+      {confirmUnitChangeOpen && (
+        <div className="fixed inset-0 z-[140] flex items-center justify-center bg-slate-950/45 p-4">
+          <section role="dialog" aria-modal="true" aria-labelledby="inventory-unit-confirm-title" className="w-full max-w-[440px] rounded-2xl bg-white p-6 shadow-2xl">
+            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-amber-50 text-amber-600">
+              <AlertTriangle size={22} />
+            </div>
+            <h2 id="inventory-unit-confirm-title" className="text-lg font-bold text-slate-900">Konfirmasi perubahan satuan</h2>
+            <p className="mt-2 text-sm leading-6 text-slate-600">
+              Barang ini sudah memiliki riwayat mutasi. Perubahan satuan tidak mengonversi angka saldo maupun histori secara otomatis. Pastikan penyesuaian sudah dilakukan melalui Pencatatan Aktivitas. Lanjutkan perubahan satuan?
+            </p>
+            <div className="mt-6 flex justify-end gap-2">
+              <button type="button" disabled={saving} onClick={() => setConfirmUnitChangeOpen(false)} className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm text-slate-600 hover:bg-slate-50 disabled:opacity-50">Batal</button>
+              <button type="button" disabled={saving} onClick={() => { setConfirmUnitChangeOpen(false); void saveItem(true); }} className="rounded-lg bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-amber-700 disabled:opacity-50">
+                {saving ? "Menyimpan..." : "Ya, Lanjutkan"}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
     </div>
   );
 }

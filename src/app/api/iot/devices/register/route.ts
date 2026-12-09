@@ -58,20 +58,6 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const feederDose =
-    body.feederDoseGramsPerThrow === undefined || body.feederDoseGramsPerThrow === null
-      ? null
-      : Number(body.feederDoseGramsPerThrow);
-
-  if (
-    feederDose !== null &&
-    (!Number.isFinite(feederDose) || feederDose <= 0 || feederDose > 1_000_000)
-  ) {
-    return apiError("feederDoseGramsPerThrow harus berupa angka positif yang valid.", 400);
-  }
-  if (type === "SENSOR" && feederDose !== null) {
-    return apiError("Sensor tidak boleh mengirim feederDoseGramsPerThrow.", 400);
-  }
 
   const deviceToken = createDeviceApiToken();
   const tokenHash = hashDeviceApiToken(deviceToken);
@@ -96,7 +82,6 @@ export async function POST(request: NextRequest) {
         deviceCode,
         type,
         apiTokenHash: tokenHash,
-        feederDoseGramsPerThrow: feederDose,
         isActive: true,
         isOnline: false,
         metadata:

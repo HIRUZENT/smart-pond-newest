@@ -230,8 +230,8 @@ export async function POST(request: NextRequest) {
         afterStock: number;
         transitionId: string;
       }>();
-      const pond = await tx.pond.findUnique({
-        where: { id: pondId },
+      const pond = await tx.pond.findFirst({
+        where: { id: pondId, deletedAt: null },
         select: { id: true, isActive: true },
       });
       if (!pond || !pond.isActive) throw new Error("POND_NOT_FOUND");

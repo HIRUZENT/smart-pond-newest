@@ -90,7 +90,7 @@ const DEFAULT_TELEMETRY_UNITS: Record<string, string> = {
   PH: "pH",
   TEMPERATURE: "°C",
   TDS: "mg/L",
-  HOPPER_REMAINING_KG: "kg",
+  HOPPER_REMAINING_PERCENT: "%",
 };
 
 export async function readDevicePresence(
@@ -442,11 +442,8 @@ export async function recordDeviceHeartbeat(
 export type FeederCommand = {
   executionId: string;
   idempotencyKey: string;
-  command: "FEED";
-  throwCount: number;
-  feedItemId: string | null;
-  feedItemName: string | null;
-  doseGramsPerThrow: number | null;
+  command: "THROW";
+  hopperRemainingPercent: number;
   issuedAt: number;
   status: "PENDING";
 };

@@ -27,7 +27,7 @@ export default async function ActivitiesPage({
 
   const [ponds, users, inventoryItems, devices, auth] = await Promise.all([
     prisma.pond.findMany({
-      where: { isActive: true },
+      where: { isActive: true, deletedAt: null },
       select: { id: true, name: true },
       orderBy: { name: "asc" },
     }),
@@ -48,7 +48,7 @@ export default async function ActivitiesPage({
       orderBy: { name: "asc" },
     }),
     prisma.device.findMany({
-      where: { isActive: true },
+      where: { isActive: true, pond: { is: { deletedAt: null } } },
       select: { id: true, name: true, type: true, pondId: true },
       orderBy: { name: "asc" },
     }),

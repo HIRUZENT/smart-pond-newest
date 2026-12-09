@@ -1979,6 +1979,7 @@ export const PondScalarFieldEnum = {
   name: 'name',
   description: 'description',
   isActive: 'isActive',
+  deletedAt: 'deletedAt',
   phMinimum: 'phMinimum',
   phMaximum: 'phMaximum',
   temperatureMinimum: 'temperatureMinimum',
@@ -2007,7 +2008,6 @@ export const DeviceScalarFieldEnum = {
   isActive: 'isActive',
   isOnline: 'isOnline',
   lastSeenAt: 'lastSeenAt',
-  feederDoseGramsPerThrow: 'feederDoseGramsPerThrow',
   createdById: 'createdById',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -2086,8 +2086,6 @@ export const ReminderRuleScalarFieldEnum = {
   assignedToId: 'assignedToId',
   plannedIterationCount: 'plannedIterationCount',
   feederDeviceId: 'feederDeviceId',
-  feedItemId: 'feedItemId',
-  throwCount: 'throwCount',
   isActive: 'isActive',
   createdById: 'createdById',
   createdAt: 'createdAt',
@@ -2103,6 +2101,7 @@ export const ReminderConditionGroupScalarFieldEnum = {
   label: 'label',
   groupOrder: 'groupOrder',
   logicOperator: 'logicOperator',
+  logicToNext: 'logicToNext',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -2168,11 +2167,6 @@ export const ReminderEventScalarFieldEnum = {
   feederDeviceIdSnapshot: 'feederDeviceIdSnapshot',
   feederDeviceCodeSnapshot: 'feederDeviceCodeSnapshot',
   feederDeviceNameSnapshot: 'feederDeviceNameSnapshot',
-  feedItemIdSnapshot: 'feedItemIdSnapshot',
-  feedItemNameSnapshot: 'feedItemNameSnapshot',
-  feedItemUnitSnapshot: 'feedItemUnitSnapshot',
-  throwCountSnapshot: 'throwCountSnapshot',
-  doseGramsSnapshot: 'doseGramsSnapshot',
   reason: 'reason',
   occurredAt: 'occurredAt',
   createdAt: 'createdAt'
@@ -2293,16 +2287,10 @@ export const FeederExecutionScalarFieldEnum = {
   activityId: 'activityId',
   pondId: 'pondId',
   deviceId: 'deviceId',
-  feedItemId: 'feedItemId',
   deviceCodeSnapshot: 'deviceCodeSnapshot',
   deviceNameSnapshot: 'deviceNameSnapshot',
-  feedItemNameSnapshot: 'feedItemNameSnapshot',
-  feedItemUnitSnapshot: 'feedItemUnitSnapshot',
   idempotencyKey: 'idempotencyKey',
   externalExecutionId: 'externalExecutionId',
-  targetThrowCount: 'targetThrowCount',
-  confirmedSuccessfulThrows: 'confirmedSuccessfulThrows',
-  doseGramsPerThrow: 'doseGramsPerThrow',
   status: 'status',
   errorCode: 'errorCode',
   errorMessage: 'errorMessage',
@@ -2490,7 +2478,6 @@ export const ReminderRuleOrderByRelevanceFieldEnum = {
   instruction: 'instruction',
   assignedToId: 'assignedToId',
   feederDeviceId: 'feederDeviceId',
-  feedItemId: 'feedItemId',
   createdById: 'createdById'
 } as const
 
@@ -2544,9 +2531,6 @@ export const ReminderEventOrderByRelevanceFieldEnum = {
   feederDeviceIdSnapshot: 'feederDeviceIdSnapshot',
   feederDeviceCodeSnapshot: 'feederDeviceCodeSnapshot',
   feederDeviceNameSnapshot: 'feederDeviceNameSnapshot',
-  feedItemIdSnapshot: 'feedItemIdSnapshot',
-  feedItemNameSnapshot: 'feedItemNameSnapshot',
-  feedItemUnitSnapshot: 'feedItemUnitSnapshot',
   reason: 'reason'
 } as const
 
@@ -2636,11 +2620,8 @@ export const FeederExecutionOrderByRelevanceFieldEnum = {
   activityId: 'activityId',
   pondId: 'pondId',
   deviceId: 'deviceId',
-  feedItemId: 'feedItemId',
   deviceCodeSnapshot: 'deviceCodeSnapshot',
   deviceNameSnapshot: 'deviceNameSnapshot',
-  feedItemNameSnapshot: 'feedItemNameSnapshot',
-  feedItemUnitSnapshot: 'feedItemUnitSnapshot',
   idempotencyKey: 'idempotencyKey',
   externalExecutionId: 'externalExecutionId',
   errorCode: 'errorCode',

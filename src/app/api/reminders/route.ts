@@ -8,7 +8,7 @@ import {
 } from "@/lib/reminder-condition-evaluator";
 import { sendPushToUsers } from "@/lib/web-push";
 import { isDevicePresenceOnline, readDevicePresence } from "@/lib/iot/firebase-admin";
-import { dispatchPendingFeederExecutions, isGramInventoryUnit } from "@/lib/iot/feeder-executions";
+import { dispatchPendingFeederExecutions } from "@/lib/iot/feeder-executions";
 import type { Prisma } from "@/generated/prisma/client";
 
 
@@ -21,7 +21,7 @@ const EXPENSE_DIRECTIONS = ["IN", "OUT"] as const;
 const WEEKLY_MINUTES = 7 * 24 * 60;
 const TIME_ZONE = "Asia/Jakarta";
 const VIRTUAL_METRICS = ["TIME_OF_DAY", "DAY_OF_WEEK", "SCHEDULE_INTERVAL_DAYS", "SCHEDULE_WEEKLY", "SCHEDULE_DAILY", "SCHEDULE_MONTHLY"] as const;
-const FEEDER_METRICS = ["HOPPER_REMAINING_KG"] as const;
+const FEEDER_METRICS = ["HOPPER_REMAINING_PERCENT"] as const;
 
 type JsonObject = Record<string, unknown>;
 type WaterParameter = (typeof WATER_PARAMETERS)[number];
@@ -113,12 +113,15 @@ function validateConditionGroups(raw: unknown): { groups: ConditionGroupInput[];
       const unit = typeof rawCondition.unit === "string" ? rawCondition.unit : null;
       if (source === "WATER_QUALITY") {
         if (!WATER_PARAMETERS.includes(parameter as WaterParameter) || metricKey !== parameter) return { error: `${prefix}: indikator kualitas air hanya pH, suhu, atau TDS.` };
+        if (!deviceId) return { error: `${prefix}: pilih perangkat sensor untuk parameter kualitas air.` };
         const valueDecimals = String(rawCondition.value).split(".")[1]?.length ?? 0;
         const upperDecimals = rawCondition.upperValue == null ? 0 : String(rawCondition.upperValue).split(".")[1]?.length ?? 0;
         if (valueDecimals > 2 || upperDecimals > 2) return { error: `${prefix}: ambang batas sensor maksimal dua angka di belakang koma agar sama dengan konfigurasi FR-7.` };
         if (seenWater.has(parameter as string)) return { error: `${prefix}: parameter kualitas air yang sama hanya boleh dipakai sekali dalam satu aturan.` };
         seenWater.add(parameter as string);
-        waterConditions.push({ source, parameter: parameter as WaterParameter, deviceId: null, metricKey, operator, value, upperValue, unit });
+        const condition = { source, parameter: parameter as WaterParameter, deviceId, metricKey, operator, value, upperValue, unit };
+        conditions.push(condition);
+        waterConditions.push(condition);
       } else {
         if (VIRTUAL_METRICS.includes(metricKey as (typeof VIRTUAL_METRICS)[number])) {
           if (deviceId) return { error: `${prefix}: indikator waktu/hari tidak boleh terikat ke perangkat.` };
@@ -135,6 +138,7 @@ function validateConditionGroups(raw: unknown): { groups: ConditionGroupInput[];
           conditions.push({ source, parameter: null, deviceId: null, metricKey, operator, value, upperValue, unit });
         } else {
           if (!FEEDER_METRICS.includes(metricKey as (typeof FEEDER_METRICS)[number]) || !deviceId) return { error: `${prefix}: indikator telemetri perangkat tidak dikenal.` };
+          if (metricKey === "HOPPER_REMAINING_PERCENT" && (unit !== "%" || value < 0 || value > 100 || (upperValue !== null && (upperValue < 0 || upperValue > 100)))) return { error: `${prefix}: persentase sisa pakan harus menggunakan satuan % dan rentang 0–100.` };
           conditions.push({ source, parameter: null, deviceId, metricKey, operator, value, upperValue, unit });
         }
       }
@@ -161,8 +165,7 @@ export async function GET() {
     include: {
       pond: { select: { id: true, name: true, description: true } },
       triggerItem: { select: { id: true, name: true, currentStock: true, minimumStock: true, unit: true } },
-      feederDevice: { select: { id: true, name: true, deviceCode: true, isActive: true, isOnline: true, feederDoseGramsPerThrow: true } },
-      feedItem: { select: { id: true, name: true, unit: true, currentStock: true } },
+      feederDevice: { select: { id: true, name: true, deviceCode: true, isActive: true, isOnline: true } },
       assignedTo: { select: { id: true, name: true, email: true } },
       conditionGroups: { include: { conditions: true }, orderBy: { groupOrder: "asc" } },
       inventoryActions: { include: { item: { select: { id: true, name: true, unit: true } } }, orderBy: { createdAt: "asc" } },
@@ -227,31 +230,22 @@ export async function POST(request: NextRequest) {
   if ((actionMode === "MANUAL" || actionMode === "BOTH") && triggerType !== "INVENTORY_LOW") {
     if (!assignedToId) return apiError("Pengguna yang ditugaskan wajib dipilih untuk tindakan manual.");
     const assignee = await prisma.user.findFirst({
-      where: { id: assignedToId, role: { in: ["ADMIN", "PENGELOLA"] }, isActive: true },
+      where: { id: assignedToId, role: "PENGELOLA", isActive: true },
       select: { id: true },
     });
     if (!assignee) return apiError("Pelaksana harus merupakan akun pengguna aktif.", 404);
   }
 
   let feederDeviceId: string | null = null;
-  let feedItemId: string | null = null;
-  let throwCount: number | null = null;
   if (actionMode === "AUTOMATIC" || actionMode === "BOTH") {
     if (triggerType === "INVENTORY_LOW") return apiError("Pemicu stok minimum ditujukan kepada seluruh Pengelola dan tidak dapat dijalankan oleh feeder.");
     feederDeviceId = typeof body.feederDeviceId === "string" ? body.feederDeviceId : null;
-    feedItemId = typeof body.feedItemId === "string" ? body.feedItemId : null;
-    throwCount = Number(body.throwCount);
-    if (!feederDeviceId || !feedItemId || !Number.isInteger(throwCount) || throwCount < 1) {
-      return apiError("Perangkat feeder, jenis pakan, dan jumlah lemparan wajib valid.");
-    }
+    if (!feederDeviceId) return apiError("Perangkat Auto-Feeder wajib dipilih.");
     const feeder = await prisma.device.findFirst({
       where: { id: feederDeviceId, pondId: pondId ?? undefined, type: "FEEDER", isActive: true },
-      select: { id: true, deviceCode: true, feederDoseGramsPerThrow: true },
+      select: { id: true, deviceCode: true },
     });
     if (!feeder) return apiError("Auto-Feeder tidak ditemukan, tidak aktif, atau bukan milik kolam yang dipilih.", 404);
-    if (!feeder.feederDoseGramsPerThrow || Number(feeder.feederDoseGramsPerThrow) <= 0) {
-      return apiError("Takaran gram per lemparan Auto-Feeder belum dikonfigurasi di FR-7.");
-    }
     let feederPresence;
     try {
       feederPresence = await readDevicePresence(feeder.deviceCode);
@@ -262,18 +256,8 @@ export async function POST(request: NextRequest) {
     if (!isDevicePresenceOnline(feederPresence)) {
       return apiError("Auto-Feeder sedang offline. Periksa koneksi perangkat sebelum menyimpan jadwal otomatis.", 409);
     }
-    const feedItem = await prisma.inventoryItem.findFirst({
-      where: { id: feedItemId, isActive: true },
-      select: { id: true, name: true, unit: true, currentStock: true },
-    });
-    if (!feedItem) return apiError("Barang pakan tidak ditemukan atau tidak aktif.", 404);
-    if (!isGramInventoryUnit(feedItem.unit)) {
-      return apiError(`Satuan barang pakan harus menggunakan gram (g), sedangkan satuan ${feedItem.unit} dipilih.`);
-    }
-    const requiredStock = Number(feeder.feederDoseGramsPerThrow) * throwCount;
-    if (Number(feedItem.currentStock) < requiredStock) {
-      return apiError(`Stok pakan tidak mencukupi. Dibutuhkan ${requiredStock} ${feedItem.unit}, tersedia ${feedItem.currentStock} ${feedItem.unit}.`, 409);
-    }
+    // Every reminder issues one motor-throw command. This is an internal
+    // protocol value, not a user-configurable quantity.
   }
 
   let inventoryActions: InventoryActionInput[];
@@ -312,11 +296,14 @@ export async function POST(request: NextRequest) {
       return apiError("Auto-Feeder harus memiliki indikator Jam dan/atau Hari sebagai jadwal pemicu.");
     }
     if (waterConditions.length) {
-      const activeSensor = await prisma.device.findFirst({
-        where: { pondId: pondId!, type: "SENSOR", isActive: true },
+      const sensorIds = [...new Set(waterConditions.map((condition) => condition.deviceId).filter((id): id is string => Boolean(id)))];
+      const activeSensors = await prisma.device.findMany({
+        where: { id: { in: sensorIds }, pondId: pondId!, type: "SENSOR", isActive: true },
         select: { id: true },
       });
-      if (!activeSensor) return apiError("Indikator pH, suhu, dan TDS hanya tersedia jika sensor kolam aktif.", 409);
+      if (sensorIds.length === 0 || activeSensors.length !== sensorIds.length) {
+        return apiError("Setiap parameter kualitas air harus menggunakan sensor aktif yang terhubung ke kolam terpilih.", 409);
+      }
     }
     const feederConditionDeviceIds = [...new Set(conditionGroups.flatMap((group) => group.conditions
       .filter((condition) => condition.source === "DEVICE_TELEMETRY" && condition.deviceId)
@@ -428,8 +415,6 @@ export async function POST(request: NextRequest) {
             assignedToId: actionMode === "MANUAL" || actionMode === "BOTH" ? assignedToId : null,
             plannedIterationCount,
             feederDeviceId: actionMode === "MANUAL" ? null : feederDeviceId,
-            feedItemId: actionMode === "MANUAL" ? null : feedItemId,
-            throwCount: actionMode === "MANUAL" ? null : throwCount,
             maintenanceTask: triggerType === "MAINTENANCE_SCHEDULE" ? (typeof body.maintenanceTask === "string" && body.maintenanceTask.trim() ? body.maintenanceTask.trim() : name) : null,
             scheduledAt: entry.scheduledAt,
             nextRunAt: entry.scheduledAt,

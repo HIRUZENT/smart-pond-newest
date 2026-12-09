@@ -1,3 +1,4 @@
+
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { authorizeApi } from "@/lib/auth/authorization";
@@ -15,7 +16,72 @@ export const dynamic = "force-dynamic";
 const parameters = ["PH", "TEMPERATURE", "TDS"] as const;
 type Parameter = (typeof parameters)[number];
 type ParameterStatus = "NORMAL" | "NEEDS_ATTENTION" | "NOT_CONFIGURED";
+
 const DEFAULT_PERIOD_HOURS = 24;
+
+// Firmware mengirim telemetry setiap 60 detik.
+// Data dianggap terlambat jika tidak diperbarui selama 2 menit.
+const FEEDER_METRIC_STALE_MS = 2 * 60 * 1000;
+
+type FeederSummary = {
+  deviceId: string | null;
+  deviceCode: string | null;
+  deviceName: string | null;
+  value: number | null;
+  unit: string;
+  measuredAt: string | null;
+  state: "EMPTY" | "FILLED" | "FULL" | "STALE" | "NO_DATA";
+};
+
+function getFeederSummary(
+  device: {
+    id: string;
+    deviceCode: string;
+    name: string;
+  } | null,
+  reading: {
+    value: number;
+    unit: string;
+    measuredAt: Date;
+  } | null,
+  now: Date
+): FeederSummary {
+  if (!device || !reading) {
+    return {
+      deviceId: device?.id ?? null,
+      deviceCode: device?.deviceCode ?? null,
+      deviceName: device?.name ?? null,
+      value: null,
+      unit: "%",
+      measuredAt: null,
+      state: "NO_DATA",
+    };
+  }
+
+  const value = Number(reading.value);
+
+  let state: FeederSummary["state"];
+
+  if (now.getTime() - reading.measuredAt.getTime() > FEEDER_METRIC_STALE_MS) {
+    state = "STALE";
+  } else if (value <= 0) {
+    state = "EMPTY";
+  } else if (value >= 100) {
+    state = "FULL";
+  } else {
+    state = "FILLED";
+  }
+
+  return {
+    deviceId: device.id,
+    deviceCode: device.deviceCode,
+    deviceName: device.name,
+    value,
+    unit: reading.unit,
+    measuredAt: reading.measuredAt.toISOString(),
+    state,
+  };
+}
 
 export async function GET(request: NextRequest) {
   const auth = await authorizeApi(["ADMIN", "PENGELOLA"]);
@@ -33,7 +99,10 @@ export async function GET(request: NextRequest) {
       ? new Date(fromParam)
       : new Date(to.getTime() - DEFAULT_PERIOD_HOURS * 60 * 60 * 1000);
 
-    const sevenDayCutoff = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+    const sevenDayCutoff = new Date(
+      now.getTime() - 7 * 24 * 60 * 60 * 1000
+    );
+
     if (
       Number.isNaN(from.getTime()) ||
       Number.isNaN(to.getTime()) ||
@@ -44,71 +113,148 @@ export async function GET(request: NextRequest) {
       return apiError("Rentang waktu tidak valid.");
     }
 
-    // MySQL supplies pond/device identity and configured thresholds only.
-    // Sensor readings and live device presence are read from Firebase RTDB.
+    // MySQL supplies pond and device identity.
+    // Water quality telemetry is read from Firebase RTDB.
+    // Feeder metrics are read from MySQL.
     const ponds = await prisma.pond.findMany({
       where: {
         isActive: true,
+        deletedAt: null,
         ...(pondId ? { id: pondId } : {}),
       },
       include: {
         devices: {
           where: {
-            type: "SENSOR",
+            type: {
+              in: ["SENSOR", "FEEDER"],
+            },
             isActive: true,
           },
           select: {
             id: true,
             name: true,
             deviceCode: true,
+            type: true,
           },
         },
       },
       orderBy: { name: "asc" },
     });
 
+    // Collect active feeder devices from all ponds.
+    const feederDevices = ponds.flatMap((pond) =>
+      pond.devices
+        .filter((device) => device.type === "FEEDER")
+        .map((device) => ({
+          ...device,
+          pondId: pond.id,
+        }))
+    );
+
+    // Read the latest hopper percentage from MySQL.
+    const feederReadings = feederDevices.length > 0
+      ? await prisma.deviceMetricReading.findMany({
+          where: {
+            pondId: {
+              in: ponds.map((pond) => pond.id),
+            },
+            deviceId: {
+              in: feederDevices.map((device) => device.id),
+            },
+            metricKey: "HOPPER_REMAINING_PERCENT",
+          },
+          orderBy: {
+            measuredAt: "desc",
+          },
+          select: {
+            pondId: true,
+            deviceId: true,
+            value: true,
+            unit: true,
+            measuredAt: true,
+          },
+        })
+      : [];
+
+    // Keep the newest reading for each pond.
+    const latestFeederByPond = new Map<
+      string,
+      (typeof feederReadings)[number]
+    >();
+
+    for (const reading of feederReadings) {
+      if (!latestFeederByPond.has(reading.pondId)) {
+        latestFeederByPond.set(reading.pondId, reading);
+      }
+    }
+
     const summaries = await Promise.all(
       ponds.map(async (pond) => {
+        const sensorDevices = pond.devices.filter(
+          (device) => device.type === "SENSOR"
+        );
+
+        const pondFeederDevices = pond.devices.filter(
+          (device) => device.type === "FEEDER"
+        );
+
         const [realtimeReadings, devices, thresholds] = await Promise.all([
           readPondRealtimeWaterReadings(
-            pond.devices,
+            sensorDevices,
             sevenDayCutoff.getTime(),
             now.getTime(),
             20_000
           ),
+
           Promise.all(
-            pond.devices.map(async (device) => {
-              const presence = await readDevicePresence(device.deviceCode);
+            sensorDevices.map(async (device) => {
+              const presence = await readDevicePresence(
+                device.deviceCode
+              );
+
               return {
                 id: device.id,
                 name: device.name,
                 deviceCode: device.deviceCode,
                 isOnline: isDevicePresenceOnline(presence),
-                lastSeenAt: presence.lastSeenAt > 0
-                  ? new Date(presence.lastSeenAt).toISOString()
-                  : null,
+                lastSeenAt:
+                  presence.lastSeenAt > 0
+                    ? new Date(presence.lastSeenAt).toISOString()
+                    : null,
               };
             })
           ),
+
           getPondWaterQualityThresholds(pond.id),
         ]);
 
-        const latestObject: Record<Parameter, {
-          value: number;
-          unit: string;
-          measuredAt: string;
-        } | null> = {
+        const latestObject: Record<
+          Parameter,
+          {
+            value: number;
+            unit: string;
+            measuredAt: string;
+          } | null
+        > = {
           PH: null,
           TEMPERATURE: null,
           TDS: null,
         };
 
         for (const reading of realtimeReadings) {
-          latestObject[reading.parameter] = {
-            value: reading.value,
-            unit: reading.unit,
-            measuredAt: reading.measuredAt,
-          };
+          const current = latestObject[reading.parameter];
+
+          if (
+            !current ||
+            new Date(reading.measuredAt).getTime() >
+              new Date(current.measuredAt).getTime()
+          ) {
+            latestObject[reading.parameter] = {
+              value: reading.value,
+              unit: reading.unit,
+              measuredAt: reading.measuredAt,
+            };
+          }
         }
 
         const status: Record<Parameter, ParameterStatus> = {
@@ -121,7 +267,11 @@ export async function GET(request: NextRequest) {
           const reading = latestObject[parameter];
           const threshold = thresholds[parameter];
 
-          if (!reading || !threshold.isConfigured || threshold.isConflict) {
+          if (
+            !reading ||
+            !threshold.isConfigured ||
+            threshold.isConflict
+          ) {
             status[parameter] = "NOT_CONFIGURED";
             continue;
           }
@@ -129,26 +279,38 @@ export async function GET(request: NextRequest) {
           const belowMinimum =
             threshold.minimumValue !== null &&
             reading.value < threshold.minimumValue;
+
           const aboveMaximum =
             threshold.maximumValue !== null &&
             reading.value > threshold.maximumValue;
 
           status[parameter] =
-            belowMinimum || aboveMaximum ? "NEEDS_ATTENTION" : "NORMAL";
+            belowMinimum || aboveMaximum
+              ? "NEEDS_ATTENTION"
+              : "NORMAL";
         }
 
         const parameterStatuses = Object.values(status);
+
         const overallStatus: ParameterStatus =
           parameterStatuses.includes("NEEDS_ATTENTION")
             ? "NEEDS_ATTENTION"
-            : parameterStatuses.every((item) => item === "NORMAL")
+            : parameterStatuses.every(
+                  (item) => item === "NORMAL"
+                )
               ? "NORMAL"
               : "NOT_CONFIGURED";
 
         const history = realtimeReadings
           .filter((reading) => {
-            const measuredAt = new Date(reading.measuredAt).getTime();
-            return measuredAt >= from.getTime() && measuredAt <= to.getTime();
+            const measuredAt = new Date(
+              reading.measuredAt
+            ).getTime();
+
+            return (
+              measuredAt >= from.getTime() &&
+              measuredAt <= to.getTime()
+            );
           })
           .map((reading) => ({
             id: reading.id,
@@ -158,6 +320,30 @@ export async function GET(request: NextRequest) {
             measuredAt: reading.measuredAt,
           }));
 
+        // Get the latest feeder metric belonging to this pond.
+        const latestFeederReading =
+          latestFeederByPond.get(pond.id);
+
+        // Identify the device that sent the metric.
+        const latestFeederDevice = latestFeederReading
+          ? pondFeederDevices.find(
+              (device) =>
+                device.id === latestFeederReading.deviceId
+            ) ?? null
+          : pondFeederDevices[0] ?? null;
+
+        const feeder = getFeederSummary(
+          latestFeederDevice,
+          latestFeederReading
+            ? {
+                value: Number(latestFeederReading.value),
+                unit: latestFeederReading.unit,
+                measuredAt: latestFeederReading.measuredAt,
+              }
+            : null,
+          now
+        );
+
         return {
           pond: {
             id: pond.id,
@@ -165,6 +351,7 @@ export async function GET(request: NextRequest) {
             description: pond.description,
           },
           devices,
+          feeder,
           latest: latestObject,
           status,
           thresholds,
@@ -183,16 +370,22 @@ export async function GET(request: NextRequest) {
           to: to.toISOString(),
         },
         updatedAt: new Date().toISOString(),
-        dataSource: "FIREBASE_REALTIME_DATABASE",
+        dataSource: {
+          waterQuality: "FIREBASE_REALTIME_DATABASE",
+          feeder: "MYSQL_DEVICE_METRIC_READINGS",
+        },
       },
       {
-        headers: { "Cache-Control": "private, no-store" },
+        headers: {
+          "Cache-Control": "private, no-store",
+        },
       }
     );
   } catch (error) {
     console.error("[MONITORING_GET_ERROR]", error);
+
     return apiError(
-      "Gagal mengambil data monitoring dari Firebase Realtime Database.",
+      "Gagal mengambil data monitoring kolam.",
       503
     );
   }

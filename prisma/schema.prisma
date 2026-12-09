@@ -221,6 +221,7 @@ model Pond {
   name        String  @unique @db.VarChar(100)
   description String? @db.Text
   isActive    Boolean @default(true)
+  deletedAt   DateTime?
 
   // Default water-quality thresholds for newly created ponds.
   // Existing user-configured pond values are preserved by migrations.
@@ -249,6 +250,7 @@ model Pond {
   feederExecutions FeederExecution[]
 
   @@index([isActive, name])
+  @@index([deletedAt, isActive, name])
   @@map("ponds")
 }
 
@@ -276,9 +278,6 @@ model Device {
   isActive   Boolean   @default(true) // Administrative permission switch
   isOnline   Boolean   @default(false) // Live connectivity mirrored from Firebase RTDB
   lastSeenAt DateTime?
-
-  // Takaran statik feeder
-  feederDoseGramsPerThrow Decimal? @db.Decimal(12, 3)
 
   createdById String? @db.VarChar(30)
 
@@ -400,13 +399,11 @@ model InventoryItem {
 
   // FR-2
   triggerRules ReminderRule[] @relation("ReminderTriggerItem")
-  feedRules    ReminderRule[] @relation("ReminderFeedItem")
 
   reminderRuleActions ReminderRuleInventoryAction[]
 
   reminderEvents ReminderEvent[] @relation("ReminderEventTriggerItem")
 
-  feederExecutions FeederExecution[] @relation("FeederFeedItem")
 
   @@index([isActive, name])
   @@map("inventory_items")
@@ -454,8 +451,6 @@ model ReminderRule {
 
   // Konfigurasi feeder
   feederDeviceId String? @db.VarChar(30)
-  feedItemId     String? @db.VarChar(30)
-  throwCount     Int?
 
   isActive Boolean @default(true)
 
@@ -468,7 +463,6 @@ model ReminderRule {
 
   triggerItem InventoryItem? @relation("ReminderTriggerItem", fields: [triggerItemId], references: [id], onDelete: SetNull)
 
-  feedItem InventoryItem? @relation("ReminderFeedItem", fields: [feedItemId], references: [id], onDelete: SetNull)
 
   feederDevice Device? @relation("ReminderRuleFeederDevice", fields: [feederDeviceId], references: [id], onDelete: SetNull)
 
@@ -501,6 +495,9 @@ model ReminderConditionGroup {
 
   // Logika kondisi di dalam grup
   logicOperator ReminderLogicOperator @default(AND)
+  // Nullable connector to the next group, retained for database compatibility.
+  // The current IF-3 form uses the rule-level Logika Antar Grup control.
+  logicToNext ReminderLogicOperator?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -622,13 +619,6 @@ model ReminderEvent {
   feederDeviceIdSnapshot   String? @db.VarChar(30)
   feederDeviceCodeSnapshot String? @db.VarChar(100)
   feederDeviceNameSnapshot String? @db.VarChar(100)
-
-  feedItemIdSnapshot   String? @db.VarChar(30)
-  feedItemNameSnapshot String? @db.VarChar(120)
-  feedItemUnitSnapshot String? @db.VarChar(30)
-
-  throwCountSnapshot Int?
-  doseGramsSnapshot  Decimal? @db.Decimal(12, 3)
 
   reason String @db.Text
 
@@ -921,26 +911,12 @@ model FeederExecution {
   pondId   String @db.VarChar(30)
   deviceId String @db.VarChar(30)
 
-  feedItemId String? @db.VarChar(30)
-
   // Snapshot perangkat dan barang
   deviceCodeSnapshot   String  @db.VarChar(100)
   deviceNameSnapshot   String  @db.VarChar(100)
-  feedItemNameSnapshot String? @db.VarChar(120)
-  feedItemUnitSnapshot String? @db.VarChar(30)
-
   // Idempotensi perintah
   idempotencyKey      String  @unique @db.VarChar(191)
   externalExecutionId String? @unique @db.VarChar(191)
-
-  // Jumlah lemparan yang diminta
-  targetThrowCount Int
-
-  // NULL berarti belum diketahui / belum terkonfirmasi
-  confirmedSuccessfulThrows Int?
-
-  // Snapshot takaran tetap per lemparan
-  doseGramsPerThrow Decimal? @db.Decimal(12, 3)
 
   status FeederExecutionStatus @default(PENDING)
 
@@ -964,8 +940,6 @@ model FeederExecution {
   pond Pond @relation(fields: [pondId], references: [id], onDelete: Restrict)
 
   device Device @relation(fields: [deviceId], references: [id], onDelete: Restrict)
-
-  feedItem InventoryItem? @relation("FeederFeedItem", fields: [feedItemId], references: [id], onDelete: SetNull)
 
   inventoryMovement InventoryMovement?
 

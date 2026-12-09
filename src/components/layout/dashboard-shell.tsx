@@ -23,6 +23,8 @@ import {
 import type { UserRole } from "@/generated/prisma/enums";
 import PushNotificationManager from "@/components/push-notification-manager";
 import NotificationBell from "@/components/layout/notification-bell";
+import AppToastHost from "@/components/ui/app-toast-host";
+import { notifyApp } from "@/lib/app-toast";
 
 type DashboardUser = {
   id: string;
@@ -76,6 +78,7 @@ const navigation: NavigationItem[] = [
     label: "Kelola Kolam & Perangkat",
     href: "/ponds",
     icon: Waves,
+    adminOnly: true,
   },
   {
     label: "Kelola Stok",
@@ -121,8 +124,9 @@ export default function DashboardShell({
   // ADMIN:
   // - Semua menu dapat diakses.
   //
-  // PENGELOLA memiliki seluruh akses operasional kecuali manajemen akun.
-  // Hanya menu Kelola Pengguna yang dibatasi untuk ADMIN.
+  // PENGELOLA menggabungkan tugas Pengelola Tambak dan Petugas Operasional.
+  // ADMIN mengelola akun, kolam, dan perangkat; kedua role dapat mengakses
+  // seluruh fitur operasional.
 
   const visibleNavigation = navigation.filter(
     (item) => !item.adminOnly || isAdmin
@@ -176,9 +180,11 @@ export default function DashboardShell({
       router.replace("/login");
       router.refresh();
     } catch {
-      window.alert(
-        "Tidak dapat melakukan logout. Silakan coba kembali."
-      );
+      notifyApp({
+        type: "error",
+        title: "Logout gagal",
+        message: "Tidak dapat melakukan logout. Silakan coba kembali.",
+      });
     }
   }
 
@@ -188,6 +194,7 @@ export default function DashboardShell({
 
   return (
     <div className="min-h-screen bg-white lg:flex">
+      <AppToastHost />
 
       {/* ================================== */}
       {/* MOBILE SIDEBAR DRAWER */}

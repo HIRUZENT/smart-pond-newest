@@ -19,6 +19,7 @@ type ReminderReadingContext =
     source: "WATER_QUALITY";
     id: string;
     pondId: string;
+    deviceId: string | null;
     parameter: WaterParameter;
     value: number;
     unit: string;
@@ -134,7 +135,8 @@ async function getLatestConditionReading(
     if (
       condition.source === "WATER_QUALITY" &&
       incomingReading.source === "WATER_QUALITY" &&
-      incomingReading.parameter === condition.parameter
+      incomingReading.parameter === condition.parameter &&
+      (!condition.deviceId || incomingReading.deviceId === condition.deviceId)
     ) {
       return {
         id: incomingReading.id,
@@ -169,6 +171,7 @@ async function getLatestConditionReading(
         where: {
           pondId,
           parameter: condition.parameter,
+          ...(condition.deviceId ? { deviceId: condition.deviceId } : {}),
         },
 
         orderBy: [
@@ -272,7 +275,8 @@ function matchesIncomingReading(
   if (condition.source === "WATER_QUALITY") {
     return (
       reading.source === "WATER_QUALITY" &&
-      reading.parameter === condition.parameter
+      reading.parameter === condition.parameter &&
+      (!condition.deviceId || reading.deviceId === condition.deviceId)
     );
   }
 
@@ -397,14 +401,6 @@ async function evaluateDeviceMetricRules(
           id: true,
           deviceCode: true,
           name: true,
-          feederDoseGramsPerThrow: true,
-        },
-      },
-      feedItem: {
-        select: {
-          id: true,
-          name: true,
-          unit: true,
         },
       },
 
@@ -495,7 +491,7 @@ async function evaluateDeviceMetricRules(
           label:
             condition.source === "WATER_QUALITY"
               ? condition.parameter === "PH" ? "pH Air" : condition.parameter === "TEMPERATURE" ? "Suhu Air" : "TDS"
-              : condition.metricKey === "TIME_OF_DAY" || condition.metricKey.startsWith("SCHEDULE_") ? "Jam" : condition.metricKey === "DAY_OF_WEEK" ? "Hari" : condition.metricKey === "HOPPER_REMAINING_KG" ? "Jumlah Sisa Pakan Feeder" : condition.metricKey,
+              : condition.metricKey === "TIME_OF_DAY" || condition.metricKey.startsWith("SCHEDULE_") ? "Jam" : condition.metricKey === "DAY_OF_WEEK" ? "Hari" : condition.metricKey === "HOPPER_REMAINING_PERCENT" ? "Persentase Sisa Pakan Feeder" : condition.metricKey,
 
           source: condition.source,
 
@@ -643,6 +639,9 @@ async function evaluateDeviceMetricRules(
           actionModeSnapshot: rule.actionMode,
 
           instructionSnapshot: rule.instruction,
+          // Simpan nama tindakan sebagai snapshot agar form aktivitas dari
+          // pengingat menampilkan judul yang sama dengan aturan pemicunya.
+          maintenanceTaskSnapshot: rule.maintenanceTask ?? rule.name,
 
           assignedToNameSnapshot:
             rule.assignedTo?.name ?? null,
@@ -650,11 +649,6 @@ async function evaluateDeviceMetricRules(
           feederDeviceIdSnapshot: rule.feederDevice?.id ?? null,
           feederDeviceCodeSnapshot: rule.feederDevice?.deviceCode ?? null,
           feederDeviceNameSnapshot: rule.feederDevice?.name ?? null,
-          feedItemIdSnapshot: rule.feedItem?.id ?? null,
-          feedItemNameSnapshot: rule.feedItem?.name ?? null,
-          feedItemUnitSnapshot: rule.feedItem?.unit ?? null,
-          throwCountSnapshot: rule.throwCount,
-          doseGramsSnapshot: rule.feederDevice?.feederDoseGramsPerThrow ?? null,
 
           reason,
 
@@ -770,6 +764,7 @@ export async function evaluateReminderRuleAgainstLatestReadings(
           where: {
             pondId: rule.pondId,
             parameter: condition.parameter,
+            ...(condition.deviceId ? { deviceId: condition.deviceId } : {}),
           },
           orderBy: [
             { measuredAt: "desc" },
@@ -782,6 +777,7 @@ export async function evaluateReminderRuleAgainstLatestReadings(
             source: "WATER_QUALITY",
             id: latest.id,
             pondId: rule.pondId,
+            deviceId: latest.deviceId,
             parameter: latest.parameter,
             value: Number(latest.value),
             unit: latest.unit,
@@ -904,10 +900,7 @@ async function evaluateLegacyWaterQualityRules(
         select: { name: true },
       },
       feederDevice: {
-        select: { id: true, deviceCode: true, name: true, feederDoseGramsPerThrow: true },
-      },
-      feedItem: {
-        select: { id: true, name: true, unit: true },
+        select: { id: true, deviceCode: true, name: true },
       },
     },
   });
@@ -958,6 +951,9 @@ async function evaluateLegacyWaterQualityRules(
           actionModeSnapshot: rule.actionMode,
 
           instructionSnapshot: rule.instruction,
+          // Simpan nama tindakan sebagai snapshot agar form aktivitas dari
+          // pengingat menampilkan judul yang sama dengan aturan pemicunya.
+          maintenanceTaskSnapshot: rule.maintenanceTask ?? rule.name,
 
           assignedToNameSnapshot:
             rule.assignedTo?.name ?? null,
