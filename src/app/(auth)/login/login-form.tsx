@@ -345,7 +345,6 @@ export default function LoginForm() {
               ) : (
                 <>
                   Masuk
-                  <ArrowRight size={18} />
                 </>
               )}
 
@@ -355,7 +354,7 @@ export default function LoginForm() {
 
           {/* DIVIDER */}
 
-          <div className="my-6 flex items-center gap-4">
+          {/* <div className="my-6 flex items-center gap-4">
 
             <div className="h-px flex-1 bg-[#dedede]" />
 
@@ -365,9 +364,9 @@ export default function LoginForm() {
 
             <div className="h-px flex-1 bg-[#dedede]" />
 
-          </div>
+          </div> */}
 
-          {/* GOOGLE LOGIN */}
+          {/* GOOGLE LOGIN
 
           <button
             type="button"
@@ -376,7 +375,7 @@ export default function LoginForm() {
           >
             <GoogleIcon />
             Masuk Menggunakan Google
-          </button>
+          </button> */}
 
         </div>
 
