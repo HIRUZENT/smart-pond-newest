@@ -381,11 +381,11 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
       }
 
       for (const change of stockChanges.values()) {
-        const lowAlert = await createInventoryLowAlertOnCrossing(tx, {
+        const lowAlerts = await createInventoryLowAlertOnCrossing(tx, {
           ...change,
           actorId: auth.context.user.id,
         });
-        if (lowAlert) inventoryLowAlerts.push(lowAlert);
+        if (lowAlerts.length) inventoryLowAlerts.push(...lowAlerts);
       }
 
       await tx.auditLog.create({

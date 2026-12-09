@@ -3,8 +3,6 @@ import { prisma } from "@/lib/prisma";
 import { authorizeApi } from "@/lib/auth/authorization";
 import { apiError, isPrismaUniqueError } from "@/lib/api-response";
 import { getInventoryStatus } from "@/lib/inventory";
-import { createInventoryLowAlertOnCrossing } from "@/lib/inventory-low-alerts";
-import { sendPushToUsers } from "@/lib/web-push";
 
 const PAGE_SIZE_DEFAULT = 6;
 const PAGE_SIZE_MAX = 50;
@@ -118,16 +116,6 @@ export async function POST(request: NextRequest) {
           createdById: auth.context.user.id,
         },
       });
-      const lowAlert = minimumStock > 0
-        ? await createInventoryLowAlertOnCrossing(tx, {
-            item: { id: item.id, name: item.name, unit: item.unit, minimumStock },
-            beforeStock: minimumStock + 1,
-            afterStock: 0,
-            previouslyLow: false,
-            transitionId: "INITIAL",
-            actorId: auth.context.user.id,
-          })
-        : null;
       await tx.auditLog.create({
         data: {
           actorId: auth.context.user.id,
@@ -142,21 +130,8 @@ export async function POST(request: NextRequest) {
           },
         },
       });
-      return { item, lowAlert };
+      return { item };
     });
-
-    if (data.lowAlert?.userIds.length) {
-      try {
-        await sendPushToUsers(data.lowAlert.userIds, {
-          title: "SMART-POND - Stok Minimum",
-          body: data.lowAlert.reason.slice(0, 180),
-          url: `/activities/new?reminderEventId=${encodeURIComponent(data.lowAlert.eventId)}`,
-          tag: `reminder-${data.lowAlert.eventId}`,
-        });
-      } catch (pushError) {
-        console.error("INVENTORY_LOW_PUSH_ERROR", pushError);
-      }
-    }
 
     return NextResponse.json(
       {

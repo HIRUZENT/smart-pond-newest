@@ -100,15 +100,19 @@ export default async function EditReminderPage({ params }: PageProps) {
     minimumStock: item.minimumStock.toString(),
   }));
 
+  if (rule.triggerType === "INVENTORY_LOW") {
+    redirect("/reminders");
+  }
+
   if (rule.triggerType !== "DEVICE_METRIC") {
-    if (rule.triggerType === "WATER_QUALITY" || rule.triggerType === "MAINTENANCE_SCHEDULE" || rule.triggerType === "INVENTORY_LOW") {
+    if (rule.triggerType === "WATER_QUALITY" || rule.triggerType === "MAINTENANCE_SCHEDULE") {
       return (
         <LegacyReminderEditClient
           initialRule={{
             id: rule.id,
             name: rule.name,
             triggerType: rule.triggerType,
-            pondId: rule.pondId,
+            pondId: rule.pondId ?? "",
             pondName: rule.pond?.name ?? "",
             parameter: rule.parameter,
             instruction: rule.instruction ?? "",
@@ -130,8 +134,6 @@ export default async function EditReminderPage({ params }: PageProps) {
     }
     redirect("/reminders");
   }
-
-  if (!rule.pondId) redirect("/reminders");
 
   const initialRule: ReminderFormInitialRule = {
     id: rule.id,

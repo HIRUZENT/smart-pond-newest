@@ -305,7 +305,7 @@ function getScheduleSummary(rule: ReminderRule) {
   return `Setiap ${interval} menit sekali`;
 }
 
-function getTriggerSummary(rule: ReminderRule) {
+function getTriggerSummary(rule: ReminderRule, inventoryItems: InventoryOption[] = []) {
   if (rule.triggerType === "WATER_QUALITY") {
     const parameter = getParameterLabel(rule.parameter);
 
@@ -370,15 +370,24 @@ function getTriggerSummary(rule: ReminderRule) {
         return `Setiap tanggal ${formatNumber(condition.upperValue ?? 0)} pukul ${formatTime(condition.value)} WIB`;
       }
 
-      const metric = condition.parameter
-        ? getParameterLabel(condition.parameter)
-        : condition.metricKey === "TIME_OF_DAY" ? "Jam" : condition.metricKey === "DAY_OF_WEEK" ? "Hari" : condition.metricKey === "HOPPER_REMAINING_PERCENT" ? "Persentase Sisa Pakan Feeder" : condition.metricKey;
-      const operator = operators[condition.operator] ?? condition.operator;
-      const unitSuffix = condition.metricKey.startsWith("HOPPER_REMAINING") && condition.unit
-        ? ` ${condition.unit}`
+      const inventoryItemId = condition.metricKey.startsWith("INVENTORY_STOCK:")
+        ? condition.metricKey.slice("INVENTORY_STOCK:".length)
+        : null;
+      const inventoryItem = inventoryItemId
+        ? inventoryItems.find((item) => item.id === inventoryItemId)
+        : null;
+      const metric = inventoryItem
+        ? `Stok ${inventoryItem.name}`
+        : condition.parameter
+          ? getParameterLabel(condition.parameter)
+          : condition.metricKey === "TIME_OF_DAY" ? "Jam" : condition.metricKey === "DAY_OF_WEEK" ? "Hari" : condition.metricKey === "HOPPER_REMAINING_PERCENT" ? "Persentase Sisa Pakan Feeder" : condition.metricKey;
+      const operator = inventoryItem ? "≤" : operators[condition.operator] ?? condition.operator;
+      const shownValue = inventoryItem ? inventoryItem.minimumStock : condition.value;
+      const unitSuffix = (inventoryItem?.unit || (condition.metricKey.startsWith("HOPPER_REMAINING") ? condition.unit : null))
+        ? ` ${inventoryItem?.unit || condition.unit}`
         : "";
-      return `${metric} ${operator} ${formatConditionValue(condition, condition.value)}${unitSuffix}` +
-        (condition.upperValue !== null ? ` – ${formatConditionValue(condition, condition.upperValue)}${unitSuffix}` : "");
+      return `${metric} ${operator} ${formatConditionValue(condition, shownValue)}${unitSuffix}` +
+        (condition.upperValue !== null && !inventoryItem ? ` – ${formatConditionValue(condition, condition.upperValue)}${unitSuffix}` : "");
     });
     return conditionSummaries.join(group.logicOperator === "AND" ? " DAN " : " ATAU ");
   });
@@ -390,6 +399,10 @@ function getTriggerSummary(rule: ReminderRule) {
 // ======================================================
 
 function getActivitySummary(rule: ReminderRule) {
+  if (rule.conditionGroups.some((group) => group.conditions.some((condition) => condition.metricKey.startsWith("INVENTORY_STOCK:")))) {
+    return "Periksa Persediaan";
+  }
+
   if (rule.maintenanceTask) {
     return rule.maintenanceTask;
   }
@@ -641,8 +654,8 @@ export default function RemindersClient({
           break;
 
         case "trigger":
-          first = getTriggerSummary(a);
-          second = getTriggerSummary(b);
+          first = getTriggerSummary(a, inventoryItems);
+          second = getTriggerSummary(b, inventoryItems);
           break;
 
         case "activity":
@@ -1436,7 +1449,7 @@ export default function RemindersClient({
                     ${getTriggerStyle(rule)}
                   `}
                       >
-                        {getTriggerSummary(rule)}
+                        {getTriggerSummary(rule, inventoryItems)}
                       </span>
                     </td>
 
@@ -2379,7 +2392,7 @@ export default function RemindersClient({
                     Kondisi Trigger
                   </p>
                   <p className="mt-1 text-sm font-medium">
-                    {getTriggerSummary(selectedRule)}
+                    {getTriggerSummary(selectedRule, inventoryItems)}
                   </p>
                 </div>
 
