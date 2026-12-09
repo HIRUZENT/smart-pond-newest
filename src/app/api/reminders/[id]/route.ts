@@ -31,6 +31,7 @@ const OPERATORS = ["LT", "LTE", "GT", "GTE", "EQ", "NEQ", "BETWEEN", "OUTSIDE_RA
 const EXPENSE_DIRECTIONS = ["IN", "OUT"] as const;
 const VIRTUAL_METRICS = ["TIME_OF_DAY", "DAY_OF_WEEK", "SCHEDULE_INTERVAL_DAYS", "SCHEDULE_WEEKLY", "SCHEDULE_DAILY", "SCHEDULE_MONTHLY"] as const;
 const FEEDER_METRICS = ["HOPPER_REMAINING_PERCENT"] as const;
+const INVENTORY_STOCK_PREFIX = "INVENTORY_STOCK:";
 const TIME_ZONE = "Asia/Jakarta";
 
 type JsonObject = Record<string, unknown>;
@@ -149,6 +150,16 @@ function validateConditionGroups(
         const condition = { source, parameter: parameter as WaterParameter, deviceId, metricKey, operator, value, upperValue, unit };
         conditions.push(condition);
         waterConditions.push(condition);
+      } else if (source !== "DEVICE_TELEMETRY") {
+        return { error: `${prefix}: sumber indikator tidak valid.` };
+      } else if (metricKey.startsWith(INVENTORY_STOCK_PREFIX)) {
+        const itemId = metricKey.slice(INVENTORY_STOCK_PREFIX.length);
+        const valueDecimals = String(rawCondition.value).split(".")[1]?.length ?? 0;
+        const upperDecimals = rawCondition.upperValue == null ? 0 : String(rawCondition.upperValue).split(".")[1]?.length ?? 0;
+        if (!itemId || deviceId || value < 0 || (upperValue !== null && upperValue < 0) || valueDecimals > 3 || upperDecimals > 3) {
+          return { error: `${prefix}: indikator stok harus memilih barang aktif, tidak terikat perangkat, dan menggunakan nilai stok nonnegatif maksimal tiga angka desimal.` };
+        }
+        conditions.push({ source, parameter: null, deviceId: null, metricKey, operator, value, upperValue, unit });
       } else if (VIRTUAL_METRICS.includes(metricKey as (typeof VIRTUAL_METRICS)[number])) {
         if (deviceId) return { error: `${prefix}: indikator waktu/hari tidak boleh terikat ke perangkat.` };
         hasClockCondition = true;
@@ -196,6 +207,45 @@ function validateConditionGroups(
   }
 
   return { groups, hasClockCondition, waterConditions };
+}
+
+function hasInventoryStockInRawGroups(raw: unknown): boolean {
+  if (!Array.isArray(raw)) return false;
+  return raw.some((group) => isObject(group) && Array.isArray(group.conditions) &&
+    group.conditions.some((condition) => isObject(condition) &&
+      typeof condition.metricKey === "string" && condition.metricKey.startsWith(INVENTORY_STOCK_PREFIX)));
+}
+
+function hasInventoryStockCondition(groups: ConditionGroupInput[]): boolean {
+  return groups.some((group) => group.conditions.some((condition) => condition.metricKey.startsWith(INVENTORY_STOCK_PREFIX)));
+}
+
+function hasPondScopedCondition(groups: ConditionGroupInput[]): boolean {
+  return groups.some((group) => group.conditions.some((condition) =>
+    condition.source === "WATER_QUALITY" || Boolean(condition.deviceId)));
+}
+
+async function hydrateInventoryStockConditions(groups: ConditionGroupInput[]): Promise<string | null> {
+  const conditions = groups.flatMap((group) => group.conditions)
+    .filter((condition) => condition.metricKey.startsWith(INVENTORY_STOCK_PREFIX));
+  if (!conditions.length) return null;
+
+  const itemIds = [...new Set(conditions.map((condition) => condition.metricKey.slice(INVENTORY_STOCK_PREFIX.length)))];
+  const items = await prisma.inventoryItem.findMany({
+    where: { id: { in: itemIds }, isActive: true },
+    select: { id: true, unit: true },
+  });
+  if (items.length !== itemIds.length) return "Salah satu barang pemicu stok tidak ditemukan atau tidak aktif.";
+
+  const byId = new Map(items.map((item) => [item.id, item]));
+  for (const condition of conditions) {
+    const itemId = condition.metricKey.slice(INVENTORY_STOCK_PREFIX.length);
+    const item = byId.get(itemId);
+    if (!item) return "Barang pemicu stok tidak ditemukan atau tidak aktif.";
+    // Ambang dan operator berasal dari form. API hanya mengisi satuan master barang.
+    condition.unit = item.unit;
+  }
+  return null;
 }
 
 async function normalizeInventoryActions(raw: unknown): Promise<InventoryActionInput[]> {
@@ -348,6 +398,9 @@ export async function PUT(
   const existing = await prisma.reminderRule.findUnique({ where: { id } });
 
   if (!existing) return apiError("Aturan pengingat tidak ditemukan.", 404);
+  if (existing.triggerType === "INVENTORY_LOW") {
+    return apiError("Pemicu stok minimum tidak lagi dikelola sebagai pengingat terpisah. Tambahkan barang pada Konfigurasi Trigger pengingat umum.", 409);
+  }
 
   // A legacy MAINTENANCE_SCHEDULE can be edited by the current IF-3 builder.
   // When the new builder submits DEVICE_METRIC + conditionGroups, route it
@@ -477,7 +530,7 @@ export async function PUT(
   }
 
   const name = typeof body.name === "string" ? body.name.trim() : "";
-  const pondId = typeof body.pondId === "string" ? body.pondId : "";
+  const pondId = typeof body.pondId === "string" && body.pondId.trim() ? body.pondId.trim() : null;
   const instruction = typeof body.instruction === "string" ? body.instruction.trim() : "";
   const actionMode = ACTION_MODES.includes(body.actionMode as (typeof ACTION_MODES)[number])
     ? body.actionMode as (typeof ACTION_MODES)[number]
@@ -486,21 +539,23 @@ export async function PUT(
   const plannedIterationCount = Number(body.plannedIterationCount ?? 1);
 
   if (!name || name.length > 150) return apiError("Nama pengingat wajib diisi dan maksimal 150 karakter.");
-  if (!pondId) return apiError("Kolam sasaran wajib dipilih.");
   if (!instruction) return apiError("Catatan/instruksi prosedur standar wajib diisi.");
   if (!actionMode) return apiError("Mode tindakan tidak valid.");
   if (!Number.isInteger(plannedIterationCount) || plannedIterationCount < 1) {
     return apiError("Jumlah iterasi pelaksanaan minimal 1.");
   }
 
-  const pond = await prisma.pond.findFirst({
-    where: { id: pondId, isActive: true },
-    select: { id: true },
-  });
-  if (!pond) return apiError("Kolam tidak ditemukan atau tidak aktif.", 404);
+  const pond = pondId
+    ? await prisma.pond.findFirst({ where: { id: pondId, isActive: true }, select: { id: true } })
+    : null;
+  if (pondId && !pond) return apiError("Kolam tidak ditemukan atau tidak aktif.", 404);
 
+  const rawHasInventoryStockCondition = hasInventoryStockInRawGroups(body.conditionGroups);
+  if (rawHasInventoryStockCondition && actionMode !== "MANUAL") {
+    return apiError("Pemicu stok hanya dapat menggunakan pelaksana Pengelola Tambak.");
+  }
   if (actionMode === "MANUAL" || actionMode === "BOTH") {
-    if (!assignedToId) return apiError("Pengguna yang ditugaskan wajib dipilih.");
+    if (!assignedToId) return apiError("Pengelola Tambak yang ditugaskan wajib dipilih.");
     const assignee = await prisma.user.findFirst({
       where: {
         id: assignedToId,
@@ -515,6 +570,7 @@ export async function PUT(
   let feederDeviceId: string | null = null;
 
   if (actionMode === "AUTOMATIC" || actionMode === "BOTH") {
+    if (!pondId) return apiError("Kolam sasaran wajib dipilih untuk tindakan Auto-Feeder.");
     feederDeviceId = typeof body.feederDeviceId === "string" ? body.feederDeviceId : null;
     if (!feederDeviceId) return apiError("Perangkat Auto-Feeder wajib dipilih.");
 
@@ -540,6 +596,15 @@ export async function PUT(
   if ("error" in validated) return apiError(validated.error);
   const conditionGroups = validated.groups;
   const waterConditions = validated.waterConditions;
+  const inventoryHydrationError = await hydrateInventoryStockConditions(conditionGroups);
+  if (inventoryHydrationError) return apiError(inventoryHydrationError, 404);
+  const hasInventoryCondition = hasInventoryStockCondition(conditionGroups);
+  if (hasInventoryCondition && actionMode !== "MANUAL") {
+    return apiError("Pemicu stok hanya dapat menggunakan pelaksana Pengelola Tambak.");
+  }
+  if (hasPondScopedCondition(conditionGroups) && !pondId) {
+    return apiError("Kolam sasaran wajib dipilih untuk indikator sensor atau feeder.");
+  }
   if ((actionMode === "AUTOMATIC" || actionMode === "BOTH") && !validated.hasClockCondition) {
     return apiError("Auto-Feeder harus memiliki indikator Jam sebagai jadwal pemicu.");
   }
@@ -549,7 +614,7 @@ export async function PUT(
   if (waterConditions.length) {
     const sensorIds = [...new Set(waterConditions.map((condition) => condition.deviceId).filter((id): id is string => Boolean(id)))];
     const activeSensors = await prisma.device.findMany({
-      where: { id: { in: sensorIds }, pondId, type: "SENSOR", isActive: true },
+      where: { id: { in: sensorIds }, pondId: pondId!, type: "SENSOR", isActive: true },
       select: { id: true },
     });
     if (sensorIds.length === 0 || activeSensors.length !== sensorIds.length) {
@@ -568,7 +633,7 @@ export async function PUT(
     const activeFeeders = await prisma.device.findMany({
       where: {
         id: { in: feederConditionDeviceIds },
-        pondId,
+        pondId: pondId!,
         type: "FEEDER",
         isActive: true,
       },
@@ -614,7 +679,7 @@ export async function PUT(
 
   try {
     const updated = await prisma.$transaction(async (tx) => {
-      if (Object.keys(thresholdUpdates).length) {
+      if (Object.keys(thresholdUpdates).length && pondId) {
         await tx.pond.update({ where: { id: pondId }, data: thresholdUpdates as Prisma.PondUpdateInput });
       }
 

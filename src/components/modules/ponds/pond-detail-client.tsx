@@ -87,6 +87,7 @@ export default function PondDetailClient({
     title: string;
     message: string;
     confirmLabel: string;
+    variant?: "danger" | "success";
     onConfirm: () => void;
   } | null>(null);
   const [deletingPond, setDeletingPond] = useState(false);
@@ -429,12 +430,22 @@ export default function PondDetailClient({
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${device.isOnline ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${device.isOnline
+                        ? "bg-emerald-600 text-white"
+                        : "bg-red-600 text-white"
+                      }`}
+                  >
                     {device.isOnline ? <Wifi size={13} /> : <WifiOff size={13} />}
                     {device.isOnline ? "Online" : "Offline"}
                   </span>
-                  <span className={`rounded-full px-3 py-1 text-xs font-semibold ${device.isActive ? "bg-blue-50 text-blue-700" : "bg-red-50 text-red-700"}`}>
-                    {device.isActive ? "Diizinkan" : "Dinonaktifkan"}
+                  <span
+                    className={`rounded-full px-3 py-1 text-xs font-semibold ${device.isActive
+                        ? "bg-blue-50 text-blue-700"
+                        : "bg-red-50 text-red-700"
+                      }`}
+                  >
+                    {device.isActive ? "Aktif" : "Dinonaktifkan"}
                   </span>
                 </div>
               </div>
@@ -460,6 +471,7 @@ export default function PondDetailClient({
                     title: device.isActive ? "Nonaktifkan perangkat?" : "Aktifkan perangkat?",
                     message: `Perangkat ${device.deviceCode} akan ${device.isActive ? "dinonaktifkan" : "diaktifkan"}. Riwayat telemetry dan aktivitas tetap disimpan.`,
                     confirmLabel: device.isActive ? "Ya, Nonaktifkan" : "Ya, Aktifkan",
+                    variant: device.isActive ? "danger" : "success",
                     onConfirm: () => void toggleDeviceStatus(device),
                   })}
                   disabled={updatingDeviceId === device.id}
@@ -577,8 +589,8 @@ export default function PondDetailClient({
       {confirmation && (
         <div className="fixed inset-0 z-[130] flex items-center justify-center bg-slate-950/45 p-4">
           <section role="dialog" aria-modal="true" aria-labelledby="pond-confirm-title" className="w-full max-w-[440px] rounded-2xl bg-white p-6 shadow-2xl">
-            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-red-50 text-red-600">
-              <AlertTriangle size={22} />
+            <div className={`mb-4 flex h-11 w-11 items-center justify-center rounded-full ${confirmation.variant === "success" ? "bg-emerald-50 text-emerald-600" : "bg-red-50 text-red-600"}`}>
+              {confirmation.variant === "success" ? <Power size={22} /> : <AlertTriangle size={22} />}
             </div>
             <h2 id="pond-confirm-title" className="text-lg font-bold text-slate-900">{confirmation.title}</h2>
             <p className="mt-2 text-sm leading-6 text-slate-600">{confirmation.message}</p>
@@ -593,9 +605,9 @@ export default function PondDetailClient({
                   setConfirmation(null);
                   action();
                 }}
-                className="inline-flex items-center gap-2 rounded-lg bg-red-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-800 disabled:opacity-50"
+                className={`inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50 ${confirmation.variant === "success" ? "bg-emerald-600 hover:bg-emerald-700" : "bg-red-700 hover:bg-red-800"}`}
               >
-                <Trash2 size={15} /> {confirmation.confirmLabel}
+                {confirmation.variant === "success" ? <Power size={15} /> : <Trash2 size={15} />} {confirmation.confirmLabel}
               </button>
             </div>
           </section>

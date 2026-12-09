@@ -2,6 +2,7 @@ import type { Prisma } from "@/generated/prisma/client";
 
 import {
   createReminderRecipients,
+  createPengelolaBroadcastRecipients,
 } from "@/lib/reminder-notifications";
 import { createAutomaticFeederExecution } from "@/lib/iot/feeder-executions";
 
@@ -43,11 +44,25 @@ type ReminderReadingContext =
     value: number;
     unit: string;
     measuredAt: Date;
+  }
+  | {
+    source: "INVENTORY_STOCK";
+    id: string;
+    pondId: string | null;
+    itemId: string;
+    itemName: string;
+    metricKey: string;
+    value: number;
+    threshold: number;
+    unit: string;
+    measuredAt: Date;
   };
 
 export type ReminderPushJob = {
   userIds: string[];
   payload: WebPushPayload;
+  eventId?: string;
+  reason?: string;
 };
 
 type ConditionLike = {
@@ -73,6 +88,14 @@ const CLOCK_METRIC_KEYS = [
 
 function isClockMetricKey(metricKey: string): boolean {
   return CLOCK_METRIC_KEYS.includes(metricKey as (typeof CLOCK_METRIC_KEYS)[number]);
+}
+
+const INVENTORY_STOCK_PREFIX = "INVENTORY_STOCK:";
+
+function getInventoryItemId(metricKey: string): string | null {
+  if (!metricKey.startsWith(INVENTORY_STOCK_PREFIX)) return null;
+  const itemId = metricKey.slice(INVENTORY_STOCK_PREFIX.length);
+  return itemId || null;
 }
 
 function getJakartaDateParts(date: Date) {
@@ -106,6 +129,10 @@ type LatestReading = {
   value: number;
   unit: string;
   measuredAt: Date;
+  threshold?: number;
+  inventoryItemId?: string;
+  inventoryItemName?: string;
+  inventoryMinimumStock?: number;
 };
 
 type EvaluatedCondition = {
@@ -118,6 +145,9 @@ type EvaluatedCondition = {
   unit: string | null;
   readingId: string | null;
   matched: boolean;
+  inventoryItemId?: string;
+  inventoryItemName?: string;
+  inventoryMinimumStock?: number;
 };
 
 async function getLatestConditionReading(
@@ -131,6 +161,23 @@ async function getLatestConditionReading(
   // yang sedang dipicu. Jangan membaca ulang baris yang sama dari database:
   // pada request telemetry pertama setelah perangkat offline, mirror status
   // SQL bisa saja belum sempat berubah menjadi online.
+  if (
+    incomingReading?.source === "INVENTORY_STOCK" &&
+    condition.source === "DEVICE_TELEMETRY" &&
+    incomingReading.metricKey === condition.metricKey
+  ) {
+    return {
+      id: incomingReading.id,
+      value: incomingReading.value,
+      unit: incomingReading.unit,
+      measuredAt: incomingReading.measuredAt,
+      threshold: incomingReading.threshold,
+      inventoryItemId: incomingReading.itemId,
+      inventoryItemName: incomingReading.itemName,
+      inventoryMinimumStock: incomingReading.threshold,
+    };
+  }
+
   if (incomingReading && incomingReading.pondId === pondId) {
     if (
       condition.source === "WATER_QUALITY" &&
@@ -196,6 +243,26 @@ async function getLatestConditionReading(
       value: Number(reading.value),
       unit: reading.unit,
       measuredAt: reading.measuredAt,
+    };
+  }
+
+  const inventoryItemId = getInventoryItemId(condition.metricKey);
+  if (condition.source === "DEVICE_TELEMETRY" && inventoryItemId) {
+    const item = await tx.inventoryItem.findFirst({
+      where: { id: inventoryItemId, isActive: true },
+      select: { id: true, name: true, currentStock: true, minimumStock: true, unit: true, updatedAt: true },
+    });
+    if (!item) return null;
+    const minimumStock = Number(item.minimumStock);
+    return {
+      id: `INVENTORY_STOCK:${item.id}:${item.updatedAt.getTime()}`,
+      value: Number(item.currentStock),
+      unit: item.unit,
+      measuredAt: item.updatedAt,
+      threshold: minimumStock,
+      inventoryItemId: item.id,
+      inventoryItemName: item.name,
+      inventoryMinimumStock: minimumStock,
     };
   }
 
@@ -278,6 +345,11 @@ function matchesIncomingReading(
       reading.parameter === condition.parameter &&
       (!condition.deviceId || reading.deviceId === condition.deviceId)
     );
+  }
+
+  if (reading.source === "INVENTORY_STOCK") {
+    return condition.source === "DEVICE_TELEMETRY" && !condition.deviceId &&
+      condition.metricKey === reading.metricKey;
   }
 
   if (reading.source === "SCHEDULE_CLOCK") {
@@ -367,6 +439,24 @@ function formatConditionValue(condition: EvaluatedCondition): string {
   if (condition.label === "Hari") {
     return ["", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"][Math.round(condition.observedValue)] ?? String(condition.observedValue);
   }
+  if (condition.inventoryItemId) {
+    const operatorLabels: Record<string, string> = {
+      LT: "<",
+      LTE: "≤",
+      GT: ">",
+      GTE: "≥",
+      EQ: "=",
+      NEQ: "≠",
+      BETWEEN: "antara",
+      OUTSIDE_RANGE: "di luar rentang",
+    };
+    const unit = condition.unit ?? "";
+    const lowerBound = `${condition.threshold} ${unit}`.trim();
+    const range = condition.upperThreshold === null
+      ? lowerBound
+      : `${lowerBound} dan ${condition.upperThreshold} ${unit}`.trim();
+    return `${condition.observedValue} ${unit} (kondisi ${operatorLabels[condition.operator] ?? condition.operator} ${range})`.trim();
+  }
   return `${condition.observedValue} ${condition.unit ?? ""}`.trim();
 }
 
@@ -381,8 +471,11 @@ async function evaluateDeviceMetricRules(
     where: {
       isActive: true,
       triggerType: "DEVICE_METRIC",
-      pondId: reading.pondId,
-      ...(onlyRuleId ? { id: onlyRuleId } : {}),
+      ...(onlyRuleId
+        ? { id: onlyRuleId }
+        : reading.source === "INVENTORY_STOCK"
+          ? { conditionGroups: { some: { conditions: { some: { source: "DEVICE_TELEMETRY", metricKey: reading.metricKey } } } } }
+          : { pondId: reading.pondId }),
     },
 
     include: {
@@ -426,7 +519,7 @@ async function evaluateDeviceMetricRules(
       source: reading.source,
       parameter: reading.source === "WATER_QUALITY" ? reading.parameter : undefined,
       deviceId: reading.source === "DEVICE_TELEMETRY" ? reading.deviceId : undefined,
-      metricKey: reading.source === "DEVICE_TELEMETRY" ? reading.metricKey : undefined,
+      metricKey: reading.source === "DEVICE_TELEMETRY" || reading.source === "INVENTORY_STOCK" ? reading.metricKey : undefined,
     });
   }
 
@@ -468,15 +561,15 @@ async function evaluateDeviceMetricRules(
         const latest =
           await getLatestConditionReading(
             tx,
-            reading.pondId,
+            rule.pondId ?? "",
             condition,
             reading.source === "SCHEDULE_CLOCK" ? reading.measuredAt : new Date(),
             reading
           );
 
-        const threshold = Number(
-          String(condition.value)
-        );
+        // Nilai ambang dan operator stok mengikuti konfigurasi kondisi,
+        // bukan minimumStock pada master persediaan.
+        const threshold = Number(String(condition.value));
 
         const upperThreshold =
           condition.upperValue == null
@@ -491,7 +584,7 @@ async function evaluateDeviceMetricRules(
           label:
             condition.source === "WATER_QUALITY"
               ? condition.parameter === "PH" ? "pH Air" : condition.parameter === "TEMPERATURE" ? "Suhu Air" : "TDS"
-              : condition.metricKey === "TIME_OF_DAY" || condition.metricKey.startsWith("SCHEDULE_") ? "Jam" : condition.metricKey === "DAY_OF_WEEK" ? "Hari" : condition.metricKey === "HOPPER_REMAINING_PERCENT" ? "Persentase Sisa Pakan Feeder" : condition.metricKey,
+              : getInventoryItemId(condition.metricKey) ? `Stok ${latest?.inventoryItemName ?? "Persediaan"}` : condition.metricKey === "TIME_OF_DAY" || condition.metricKey.startsWith("SCHEDULE_") ? "Jam" : condition.metricKey === "DAY_OF_WEEK" ? "Hari" : condition.metricKey === "HOPPER_REMAINING_PERCENT" ? "Persentase Sisa Pakan Feeder" : condition.metricKey,
 
           source: condition.source,
 
@@ -508,6 +601,9 @@ async function evaluateDeviceMetricRules(
           readingId: latest?.id ?? null,
 
           matched,
+          ...(latest?.inventoryItemId ? { inventoryItemId: latest.inventoryItemId } : {}),
+          ...(latest?.inventoryItemName ? { inventoryItemName: latest.inventoryItemName } : {}),
+          ...(latest?.inventoryMinimumStock !== undefined ? { inventoryMinimumStock: latest.inventoryMinimumStock } : {}),
         });
       }
 
@@ -580,8 +676,12 @@ async function evaluateDeviceMetricRules(
       )
       .join(", ");
 
+    const inventoryTriggerCondition = evaluatedGroups
+      .flatMap((group) => group.conditions)
+      .find((condition) => condition.matched && condition.inventoryItemId);
+    const isInventoryEvent = Boolean(inventoryTriggerCondition);
     const reason =
-      `${rule.pond?.name ?? "Tidak diketahui"} - ` +
+      `${rule.pond?.name ?? (isInventoryEvent ? "Seluruh Tambak" : "Tidak diketahui")} - ` +
       `${rule.name}. ` +
       matchedDetails;
 
@@ -593,11 +693,13 @@ async function evaluateDeviceMetricRules(
 
     const hasClockCondition = rule.conditionGroups.some((group) => group.conditions.some((condition) => condition.source === "DEVICE_TELEMETRY" && !condition.deviceId && isClockMetricKey(condition.metricKey)));
     const exactTimeCondition = rule.conditionGroups.some((group) => group.conditions.some((condition) => (condition.metricKey === "TIME_OF_DAY" || condition.metricKey.startsWith("SCHEDULE_")) && condition.operator === "EQ"));
-    const eventKey = reading.source === "SCHEDULE_CLOCK"
-      ? `TIME_RULE:${rule.id}:${getJakartaClockKey(reading.measuredAt, exactTimeCondition)}`
-      : hasClockCondition && exactTimeCondition
-        ? `TIME_RULE:${rule.id}:${getJakartaClockKey(reading.measuredAt, true)}`
-        : `DEVICE_METRIC:${rule.id}:${reading.id}`;
+    const eventKey = isInventoryEvent && reading.source === "INVENTORY_STOCK"
+      ? `INVENTORY_LOW:${rule.id}:${inventoryTriggerCondition?.inventoryItemId}:${reading.id}`
+      : reading.source === "SCHEDULE_CLOCK"
+        ? `TIME_RULE:${rule.id}:${getJakartaClockKey(reading.measuredAt, exactTimeCondition)}`
+        : hasClockCondition && exactTimeCondition
+          ? `TIME_RULE:${rule.id}:${getJakartaClockKey(reading.measuredAt, true)}`
+          : `DEVICE_METRIC:${rule.id}:${reading.id}`;
 
     const event =
       await tx.reminderEvent.upsert({
@@ -610,9 +712,9 @@ async function evaluateDeviceMetricRules(
 
           ruleId: rule.id,
 
-          triggerType: reading.source === "SCHEDULE_CLOCK" ? "MAINTENANCE_SCHEDULE" : "DEVICE_METRIC",
+          triggerType: isInventoryEvent ? "INVENTORY_LOW" : reading.source === "SCHEDULE_CLOCK" ? "MAINTENANCE_SCHEDULE" : "DEVICE_METRIC",
 
-          pondId: reading.pondId,
+          pondId: rule.pondId,
 
           sourceWaterReadingId:
             reading.source === "WATER_QUALITY"
@@ -633,6 +735,12 @@ async function evaluateDeviceMetricRules(
             reading.source === "WATER_QUALITY"
               ? reading.value
               : null,
+
+          triggerItemId: inventoryTriggerCondition?.inventoryItemId ?? null,
+          triggerItemNameSnapshot: inventoryTriggerCondition?.inventoryItemName ?? null,
+          inventoryStockSnapshot: inventoryTriggerCondition?.observedValue ?? null,
+          inventoryMinimumSnapshot: inventoryTriggerCondition?.inventoryMinimumStock ?? null,
+          inventoryUnitSnapshot: inventoryTriggerCondition?.unit ?? null,
 
           triggerConditionSnapshot,
 
@@ -658,25 +766,22 @@ async function evaluateDeviceMetricRules(
         update: {},
       });
 
-    const recipientIds =
-      await createReminderRecipients(
-        tx,
-        event.id,
-        {
+    const recipientIds = isInventoryEvent
+      ? await createPengelolaBroadcastRecipients(tx, event.id)
+      : await createReminderRecipients(tx, event.id, {
           assignedToId: rule.assignedToId,
           createdById: rule.createdById,
-        }
-      );
+        });
 
-    // AUTOMATIC/BOTH rules create their operational activity and feeder
-    // execution in the same transaction as the reminder event. The command
-    // itself is dispatched after commit by the telemetry or cron handler.
-    const automaticExecution = await createAutomaticFeederExecution(tx, {
-      eventId: event.id,
-      ruleId: rule.id,
-      occurredAt: reading.measuredAt,
-      reason: event.reason,
-    });
+    // Kondisi persediaan selalu ditangani Pengelola, bukan perintah feeder.
+    const automaticExecution = isInventoryEvent
+      ? { activityId: null }
+      : await createAutomaticFeederExecution(tx, {
+          eventId: event.id,
+          ruleId: rule.id,
+          occurredAt: reading.measuredAt,
+          reason: event.reason,
+        });
     const followUpUrl = automaticExecution.activityId
       ? `/activities/new?activityId=${encodeURIComponent(automaticExecution.activityId)}`
       : `/activities/new?reminderEventId=${encodeURIComponent(event.id)}`;
@@ -695,9 +800,10 @@ async function evaluateDeviceMetricRules(
       pushJobs.push({
         userIds: recipientIds,
 
+        eventId: event.id,
+        reason: event.reason,
         payload: {
-          title:
-            "Pengingat Kondisi Perangkat",
+          title: isInventoryEvent ? "SMART-POND - Pengingat Persediaan" : "Pengingat Kondisi Perangkat",
 
           body: event.reason.slice(0, 180),
 
@@ -712,6 +818,27 @@ async function evaluateDeviceMetricRules(
   return pushJobs;
 }
 
+export async function evaluateInventoryStockTransition(
+  tx: Prisma.TransactionClient,
+  input: {
+    item: { id: string; name: string; unit: string; minimumStock: number };
+    afterStock: number;
+    transitionId: string;
+  }
+): Promise<ReminderPushJob[]> {
+  return evaluateDeviceMetricRules(tx, {
+    source: "INVENTORY_STOCK",
+    id: input.transitionId,
+    pondId: null,
+    itemId: input.item.id,
+    itemName: input.item.name,
+    metricKey: `${INVENTORY_STOCK_PREFIX}${input.item.id}`,
+    value: input.afterStock,
+    threshold: input.item.minimumStock,
+    unit: input.item.unit,
+    measuredAt: new Date(),
+  });
+}
 
 /**
  * Evaluasi aturan DEVICE_METRIC memakai pembacaan terakhir yang sudah
@@ -743,8 +870,7 @@ export async function evaluateReminderRuleAgainstLatestReadings(
   if (
     !rule ||
     !rule.isActive ||
-    rule.triggerType !== "DEVICE_METRIC" ||
-    !rule.pondId
+    rule.triggerType !== "DEVICE_METRIC"
   ) {
     return [];
   }
@@ -756,8 +882,28 @@ export async function evaluateReminderRuleAgainstLatestReadings(
 
   for (const group of rule.conditionGroups) {
     for (const condition of group.conditions) {
-      if (
-        condition.source === "WATER_QUALITY" &&
+      const inventoryItemId = getInventoryItemId(condition.metricKey);
+      if (inventoryItemId) {
+        const item = await tx.inventoryItem.findFirst({
+          where: { id: inventoryItemId, isActive: true },
+          select: { id: true, name: true, currentStock: true, minimumStock: true, unit: true, updatedAt: true },
+        });
+        if (item) {
+          candidates.push({
+            source: "INVENTORY_STOCK",
+            id: `INITIAL:${item.id}:${item.updatedAt.getTime()}`,
+            pondId: rule.pondId,
+            itemId: item.id,
+            itemName: item.name,
+            metricKey: condition.metricKey,
+            value: Number(item.currentStock),
+            threshold: Number(item.minimumStock),
+            unit: item.unit,
+            measuredAt: item.updatedAt,
+          });
+        }
+      } else if (
+        rule.pondId && condition.source === "WATER_QUALITY" &&
         condition.parameter
       ) {
         const latest = await tx.waterQualityReading.findFirst({
@@ -785,7 +931,7 @@ export async function evaluateReminderRuleAgainstLatestReadings(
           });
         }
       } else if (
-        condition.source === "DEVICE_TELEMETRY" &&
+        rule.pondId && condition.source === "DEVICE_TELEMETRY" &&
         condition.deviceId
       ) {
         const latest = await tx.deviceMetricReading.findFirst({
@@ -845,7 +991,6 @@ export async function evaluateTimeBasedReminderRules(
     where: {
       isActive: true,
       triggerType: "DEVICE_METRIC",
-      pondId: { not: null },
       conditionGroups: {
         some: {
           conditions: {
@@ -864,11 +1009,10 @@ export async function evaluateTimeBasedReminderRules(
 
   const jobs: ReminderPushJob[] = [];
   for (const rule of rules) {
-    if (!rule.pondId) continue;
     jobs.push(...await evaluateDeviceMetricRules(tx, {
       source: "SCHEDULE_CLOCK",
       id: `CLOCK:${now.toISOString()}`,
-      pondId: rule.pondId,
+      pondId: rule.pondId ?? "",
       metricKey: "CLOCK",
       value: 0,
       unit: "",

@@ -131,12 +131,18 @@ export default async function EditReminderPage({ params }: PageProps) {
     redirect("/reminders");
   }
 
-  if (!rule.pondId) redirect("/reminders");
+  const hasPondScopedCondition = rule.conditionGroups.some((group) =>
+    group.conditions.some((condition) =>
+      condition.source === "WATER_QUALITY" || Boolean(condition.deviceId)
+    )
+  );
+  if (!rule.pondId && hasPondScopedCondition) redirect("/reminders");
 
   const initialRule: ReminderFormInitialRule = {
     id: rule.id,
     name: rule.name,
-    pondId: rule.pondId,
+    // Pemicu stok/waktu dapat berlaku untuk seluruh tambak tanpa pondId.
+    pondId: rule.pondId ?? "",
     instruction: rule.instruction ?? "",
     assignedToId: rule.assignedToId ?? "",
     actionMode: rule.actionMode === "BOTH" ? "BOTH" : rule.actionMode === "AUTOMATIC" ? "AUTOMATIC" : "MANUAL",

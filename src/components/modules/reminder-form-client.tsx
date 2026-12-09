@@ -103,7 +103,9 @@ type IndicatorKey =
   | "TDS"
   | "TIME_OF_DAY"
   | "DAY_OF_WEEK"
-  | `FEEDER_REMAINING:${string}`;
+  | "INVENTORY_STOCK"
+  | `FEEDER_REMAINING:${string}`
+  | `INVENTORY_STOCK:${string}`;
 
 type ScheduleType = "INTERVAL_DAYS" | "WEEKLY" | "DAILY" | "MONTHLY";
 
@@ -111,6 +113,7 @@ type ConditionDraft = {
   id: string;
   indicator: IndicatorKey;
   deviceId: string;
+  inventoryItemId: string;
   operator: Operator;
   value: string;
   upperValue: string;
@@ -355,6 +358,10 @@ function defaultConditionValues(
     return { operator: "LT", value: "", upperValue: "" };
   }
 
+  if (indicator === "INVENTORY_STOCK" || indicator.startsWith("INVENTORY_STOCK:")) {
+    return { operator: "LTE", value: "", upperValue: "" };
+  }
+
   if (indicator === "TIME_OF_DAY") {
     return { operator: "EQ", value: "07:00", upperValue: "" };
   }
@@ -374,6 +381,7 @@ function newCondition(
     id: createId(),
     indicator,
     deviceId: option?.source === "WATER_QUALITY" ? "" : option?.deviceId ?? "",
+    inventoryItemId: "",
     ...defaultConditionValues(indicator, option),
   };
 }
@@ -412,6 +420,9 @@ function initialIndicator(
     condition.metricKey === "SCHEDULE_MONTHLY"
   ) return "TIME_OF_DAY";
   if (condition.metricKey === "DAY_OF_WEEK") return "DAY_OF_WEEK";
+  if (condition.metricKey.startsWith("INVENTORY_STOCK:")) {
+    return "INVENTORY_STOCK";
+  }
   if (condition.deviceId) {
     return `FEEDER_REMAINING:${condition.deviceId}`;
   }
@@ -440,6 +451,9 @@ function initialConditionGroups(initialRule?: ReminderFormInitialRule): Conditio
         id: createId(),
         indicator,
         deviceId: condition.deviceId ?? "",
+        inventoryItemId: condition.metricKey.startsWith("INVENTORY_STOCK:")
+          ? condition.metricKey.slice("INVENTORY_STOCK:".length)
+          : "",
         operator: isTime ? "EQ" : condition.operator,
         value: isTime ? minutesToTime(condition.value) : condition.value,
         upperValue: isTime
@@ -462,8 +476,7 @@ function operatorsFor(option?: IndicatorOption) {
   if (option?.kind === "day") {
     return allOperators.filter((item) => item.value === "EQ" || item.value === "NEQ");
   }
-
-  // pH, suhu, TDS, dan sisa pakan adalah nilai numerik.
+  // pH, suhu, TDS, stok, dan sisa pakan adalah nilai numerik.
   return allOperators;
 }
 
@@ -630,6 +643,20 @@ export default function ReminderFormClient({
       hint: "Pilih hari Senin sampai Minggu. Untuk jadwal mingguan, gabungkan indikator Hari dan Jam menggunakan logika DAN.",
     });
 
+    // Stok merupakan indikator global. Barang dipilih pada field terpisah
+    // agar satu indikator Stok dapat digunakan untuk semua item persediaan.
+    if (inventoryItems.length > 0) {
+      options.push({
+        value: "INVENTORY_STOCK",
+        label: "Stok",
+        unit: "",
+        kind: "number",
+        source: "DEVICE_TELEMETRY",
+        metricKey: "INVENTORY_STOCK",
+        hint: "Pilih barang persediaan, lalu tentukan operator dan nilai stok pemicu. Stok berlaku bersama untuk seluruh tambak dan notifikasi dikirim ke seluruh akun Pengelola.",
+      });
+    }
+
     // Setiap feeder yang aktif pada kolam terpilih menjadi indikator tersendiri.
     for (const feeder of activeFeeders) {
       options.push({
@@ -647,7 +674,21 @@ export default function ReminderFormClient({
     }
 
     return options;
-  }, [activeSensors.length, activeFeeders, pond, initialRule]);
+  }, [activeSensors.length, activeFeeders, pond, inventoryItems]);
+
+  const hasInventoryStockIndicator = groups.some((group) =>
+    group.conditions.some((condition) =>
+      condition.indicator === "INVENTORY_STOCK" ||
+      condition.indicator.startsWith("INVENTORY_STOCK:")
+    )
+  );
+
+  const hasPondScopedIndicator = groups.some((group) =>
+    group.conditions.some((condition) => {
+      const option = indicatorOptions.find((item) => item.value === condition.indicator);
+      return option?.source === "WATER_QUALITY" || Boolean(option?.deviceId);
+    })
+  );
 
   function optionFor(key: IndicatorKey) {
     return indicatorOptions.find((option) => option.value === key);
@@ -689,8 +730,13 @@ export default function ReminderFormClient({
     updateCondition(groupId, condition.id, {
       indicator: nextIndicator,
       deviceId: option?.source === "WATER_QUALITY" ? "" : option?.deviceId ?? "",
+      inventoryItemId: "",
       ...defaultConditionValues(nextIndicator, option),
     });
+    if (nextIndicator === "INVENTORY_STOCK" || nextIndicator.startsWith("INVENTORY_STOCK:")) {
+      setActionMode("MANUAL");
+      setFeederDeviceId("");
+    }
   }
 
   function changeOperator(
@@ -766,9 +812,22 @@ export default function ReminderFormClient({
 
   function changePond(nextPondId: string) {
     setPondId(nextPondId);
-    // A condition tied to the previous pond's sensor/feeder must not silently
-    // remain attached to a different pond.
-    setGroups([newGroup()]);
+    // Pertahankan indikator persediaan dan waktu/hari yang tidak terikat
+    // pada kolam. Indikator sensor/feeder dari kolam sebelumnya dibuang.
+    setGroups((current) => {
+      const preserved = current
+        .map((group) => ({
+          ...group,
+          conditions: group.conditions.filter((condition) =>
+            condition.indicator === "INVENTORY_STOCK" ||
+            condition.indicator.startsWith("INVENTORY_STOCK:") ||
+            condition.indicator === "TIME_OF_DAY" ||
+            condition.indicator === "DAY_OF_WEEK"
+          ),
+        }))
+        .filter((group) => group.conditions.length > 0);
+      return preserved.length ? preserved : [newGroup()];
+    });
     setFeederDeviceId("");
     setActionMode("MANUAL");
   }
@@ -779,6 +838,50 @@ export default function ReminderFormClient({
       throw new Error(
         "Indikator tidak tersedia. Pastikan perangkat sensor/feeder aktif dan sudah ditautkan ke kolam yang dipilih."
       );
+    }
+
+    if (condition.indicator === "INVENTORY_STOCK" || condition.indicator.startsWith("INVENTORY_STOCK:")) {
+      const legacyItemId = condition.indicator.startsWith("INVENTORY_STOCK:")
+        ? condition.indicator.slice("INVENTORY_STOCK:".length)
+        : "";
+      const itemId = condition.inventoryItemId || legacyItemId;
+      const selectedItem = inventoryItems.find((item) => item.id === itemId);
+
+      if (!selectedItem) {
+        throw new Error("Pilih barang persediaan pada field Pilih Stok.");
+      }
+      if (!condition.value.trim()) {
+        throw new Error(`Nilai stok untuk ${selectedItem.name} wajib diisi.`);
+      }
+
+      const stockValue = Number(condition.value);
+      const decimals = condition.value.split(".")[1]?.length ?? 0;
+      if (!Number.isFinite(stockValue) || stockValue < 0 || decimals > 3) {
+        throw new Error(`Nilai stok ${selectedItem.name} harus berupa angka minimal 0 dengan maksimal tiga angka desimal.`);
+      }
+
+      let stockUpperValue: number | null = null;
+      if (condition.operator === "BETWEEN" || condition.operator === "OUTSIDE_RANGE") {
+        if (!condition.upperValue.trim()) {
+          throw new Error(`Nilai batas kedua untuk stok ${selectedItem.name} wajib diisi.`);
+        }
+        stockUpperValue = Number(condition.upperValue);
+        const upperDecimals = condition.upperValue.split(".")[1]?.length ?? 0;
+        if (!Number.isFinite(stockUpperValue) || stockUpperValue < 0 || upperDecimals > 3 || stockValue >= stockUpperValue) {
+          throw new Error(`Nilai batas kedua stok ${selectedItem.name} harus lebih besar dari nilai pertama dan maksimal tiga angka desimal.`);
+        }
+      }
+
+      return {
+        source: "DEVICE_TELEMETRY",
+        parameter: null,
+        deviceId: null,
+        metricKey: `INVENTORY_STOCK:${selectedItem.id}`,
+        operator: condition.operator,
+        value: stockValue,
+        upperValue: stockUpperValue,
+        unit: selectedItem.unit || null,
+      };
     }
 
     if (!condition.value.trim()) {
@@ -921,7 +1024,22 @@ export default function ReminderFormClient({
 
     try {
       if (!name.trim()) throw new Error("Nama jadwal/pengingat wajib diisi.");
-      if (!pondId) throw new Error("Kolam sasaran wajib dipilih.");
+      const hasInventoryStockIndicator = groups.some((group) =>
+        group.conditions.some((condition) =>
+          condition.indicator === "INVENTORY_STOCK" ||
+          condition.indicator.startsWith("INVENTORY_STOCK:")
+        )
+      );
+      const hasPondScopedIndicator = groups.some((group) =>
+        group.conditions.some((condition) => {
+          const option = optionFor(condition.indicator);
+          return option?.source === "WATER_QUALITY" || Boolean(option?.deviceId);
+        })
+      );
+      if (hasPondScopedIndicator && !pondId) throw new Error("Kolam sasaran wajib dipilih untuk indikator sensor atau feeder.");
+      if (hasInventoryStockIndicator && actionMode !== "MANUAL") {
+        throw new Error("Pemicu stok hanya dapat ditugaskan kepada Pengelola Tambak.");
+      }
       if (!instruction.trim()) throw new Error("Catatan/instruksi prosedur standar wajib diisi.");
       if (!groups.length || groups.some((group) => !group.conditions.length)) {
         throw new Error("Setiap grup harus memiliki minimal satu indikator.");
@@ -935,7 +1053,7 @@ export default function ReminderFormClient({
         throw new Error("Jumlah iterasi minimal 1.");
       }
       if (actionMode === "MANUAL" && !assignedToId) {
-        throw new Error("Pilih akun Pengelola Tambak yang akan menerima tugas dan notifikasi.");
+        throw new Error("Pilih akun Pengelola Tambak yang akan menjadi pelaksana tugas.");
       }
       if (actionMode === "AUTOMATIC" && !feederDeviceId) {
         throw new Error("Pilih perangkat Auto-Feeder yang akan menjalankan perintah throw.");
@@ -978,7 +1096,7 @@ export default function ReminderFormClient({
       const payload = {
         name: name.trim(),
         triggerType: "DEVICE_METRIC",
-        pondId,
+        pondId: hasPondScopedIndicator ? pondId : null,
         actionMode,
         assignedToId: actionMode === "MANUAL" ? assignedToId : null,
         feederDeviceId: actionMode === "MANUAL" ? null : feederDeviceId,
@@ -1026,7 +1144,7 @@ export default function ReminderFormClient({
         <header>
           <h1 className="text-xl font-bold text-slate-900">Jadwal & Pengingat</h1>
           <p className="mt-1 text-xs text-slate-500">
-            Atur pemicu dari sensor kualitas air, feeder, hari, dan waktu. Ambang batas kualitas air diatur di sini dan ditampilkan pada detail kolam IF-2.
+            Atur pemicu dari sensor kualitas air, feeder, persediaan, hari, dan waktu. Daftar barang dan satuan stok mengikuti master persediaan FR-6.
           </p>
         </header>
 
@@ -1051,20 +1169,24 @@ export default function ReminderFormClient({
           </h2>
           <div className="max-w-[420px]">
             <label className={labelClass}>
-              Kolam <span className="text-red-500">*</span>
+              Kolam {hasPondScopedIndicator && <span className="text-red-500">*</span>}
             </label>
             <SmartDropdown
               value={pondId}
               onChange={changePond}
-              options={ponds.map((item) => ({
-                value: item.id,
-                label: item.name,
-              }))}
-              placeholder="Pilih kolam aktif"
-              required
+              options={[
+                { value: "", label: "Seluruh Tambak" },
+                ...ponds.map((item) => ({
+                  value: item.id,
+                  label: item.name,
+                })),
+              ]}
+              placeholder="Pilih kolam aktif atau seluruh tambak"
+              required={hasPondScopedIndicator}
               ariaLabel="Kolam sasaran"
             />
-            {ponds.length === 0 && (
+
+            {ponds.length === 0 && hasPondScopedIndicator && (
               <p className="mt-1 text-[11px] text-amber-700">Belum ada kolam aktif. Aktifkan atau tambahkan kolam melalui FR-7.</p>
             )}
           </div>
@@ -1101,12 +1223,28 @@ export default function ReminderFormClient({
                   const isLegacyClockSchedule = isClockSchedule && Boolean(condition.scheduleType);
                   const rangeOperator = !isClockSchedule && (condition.operator === "BETWEEN" || condition.operator === "OUTSIDE_RANGE");
                   const isWaterQuality = option?.source === "WATER_QUALITY";
-                  const valueLabel = option?.value.startsWith("FEEDER_REMAINING:") ? "Batas Sisa Pakan" : "Nilai Ambang Batas";
+                  const isInventoryStock =
+                    condition.indicator === "INVENTORY_STOCK" ||
+                    condition.indicator.startsWith("INVENTORY_STOCK:");
+                  const selectedInventoryItem = inventoryItems.find((item) =>
+                    item.id === (condition.inventoryItemId ||
+                      (condition.indicator.startsWith("INVENTORY_STOCK:")
+                        ? condition.indicator.slice("INVENTORY_STOCK:".length)
+                        : ""))
+                  );
+                  const valueLabel = isInventoryStock
+                    ? "Nilai Stok"
+                    : option?.value.startsWith("FEEDER_REMAINING:")
+                      ? "Batas Sisa Pakan"
+                      : "Nilai Ambang Batas";
+                  const valueUnit = isInventoryStock
+                    ? selectedInventoryItem?.unit ?? "-"
+                    : option?.unit ?? "-";
                   const numberStep = option?.source === "WATER_QUALITY" ? "0.01" : "0.001";
 
                   return (
                     <div key={condition.id} className="rounded-lg border border-slate-300 bg-white p-3">
-                      <div className={`grid gap-3 ${isLegacyClockSchedule ? "md:grid-cols-[1.1fr_1fr_1fr_1fr_1fr_auto]" : isWaterQuality ? "md:grid-cols-[1.2fr_1.2fr_1fr_1fr_auto]" : "md:grid-cols-[1.35fr_1fr_1fr_auto]"} md:items-end`}>
+                      <div className={`grid gap-3 ${isLegacyClockSchedule ? "md:grid-cols-[1.1fr_1fr_1fr_1fr_1fr_auto]" : isWaterQuality || isInventoryStock ? "md:grid-cols-[1.2fr_1.2fr_1fr_1fr_auto]" : "md:grid-cols-[1.35fr_1fr_1fr_auto]"} md:items-end`}>
                         <label>
                           <span className={labelClass}>Indikator Parameter <span className="text-red-500">*</span></span>
                           <SmartDropdown
@@ -1123,6 +1261,29 @@ export default function ReminderFormClient({
                             ariaLabel="Indikator parameter"
                           />
                         </label>
+
+                        {isInventoryStock && (
+                          <label>
+                            <span className={labelClass}>Pilih Stok <span className="text-red-500">*</span></span>
+                            <SmartDropdown
+                              value={condition.inventoryItemId || (condition.indicator.startsWith("INVENTORY_STOCK:")
+                                ? condition.indicator.slice("INVENTORY_STOCK:".length)
+                                : "")}
+                              onChange={(value) => updateCondition(group.id, condition.id, {
+                                inventoryItemId: value,
+                                value: "",
+                                upperValue: "",
+                              })}
+                              options={inventoryItems.map((item) => ({
+                                value: item.id,
+                                label: `${item.name} — stok saat ini ${item.currentStock} ${item.unit}`,
+                              }))}
+                              placeholder="Cari atau pilih stok"
+                              required
+                              ariaLabel="Pilih stok persediaan"
+                            />
+                          </label>
+                        )}
 
                         {isWaterQuality && (
                           <label>
@@ -1324,7 +1485,7 @@ export default function ReminderFormClient({
                                     required
                                   />
                                   <span className="absolute right-2 top-1/2 -translate-y-1/2 rounded bg-slate-100 px-2 py-1 text-[10px] text-slate-600">
-                                    {option?.unit ?? "-"}
+                                    {valueUnit}
                                   </span>
                                 </div>
                               )}
@@ -1368,7 +1529,7 @@ export default function ReminderFormClient({
                                   placeholder="Masukkan batas kedua"
                                   required
                                 />
-                                <span className="absolute right-2 top-1/2 -translate-y-1/2 rounded bg-slate-100 px-2 py-1 text-[10px] text-slate-600">{option?.unit ?? "-"}</span>
+                                <span className="absolute right-2 top-1/2 -translate-y-1/2 rounded bg-slate-100 px-2 py-1 text-[10px] text-slate-600">{valueUnit}</span>
                               </div>
                             )}
                           </label>
@@ -1380,6 +1541,9 @@ export default function ReminderFormClient({
                           <Info size={12} className="mt-0.5 shrink-0 text-blue-600" />
                           <span>
                             {option.hint}
+                            {isInventoryStock && selectedInventoryItem
+                              ? ` Barang terpilih: ${selectedInventoryItem.name}. Stok saat ini ${selectedInventoryItem.currentStock} ${selectedInventoryItem.unit}.`
+                              : ""}
                             {isClockSchedule && !condition.scheduleType ? ` Pemicu berjalan setiap hari pada pukul ${condition.value} WIB. Untuk hari tertentu, tambahkan indikator Hari dan hubungkan dengan DAN.` : ""}
                             {isLegacyClockSchedule && scheduleType === "INTERVAL_DAYS" ? ` Jadwal berulang setiap ${condition.upperValue || "3"} hari, dihitung sejak tanggal jadwal dibuat, pada pukul ${condition.value} WIB.` : ""}
                             {isLegacyClockSchedule && scheduleType === "WEEKLY" ? ` Jadwal berjalan setiap hari ${["", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"][Number(condition.upperValue || "1")]} pukul ${condition.value} WIB.` : ""}
@@ -1464,7 +1628,7 @@ export default function ReminderFormClient({
 
           {!pondId && (
             <p className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-[11px] text-slate-600">
-              Pilih kolam terlebih dahulu agar pilihan indikator sensor dan feeder dimuat sesuai perangkat yang aktif pada kolam tersebut.
+              Pemicu persediaan berlaku untuk seluruh tambak. Untuk menambahkan indikator sensor kualitas air atau feeder, pilih kolam yang memiliki perangkat aktif.
             </p>
           )}
           {pondId && activeSensors.length === 0 && (
@@ -1503,14 +1667,17 @@ export default function ReminderFormClient({
             <label>
               <span className={labelClass}>Pelaksana Tugas / Dikerjakan Oleh <span className="text-red-500">*</span></span>
               <SmartDropdown
-                value={actionMode}
+                value={hasInventoryStockIndicator ? "MANUAL" : actionMode}
                 onChange={(value) =>
                   setActionMode(value as "MANUAL" | "AUTOMATIC")
                 }
-                options={[
-                  { value: "MANUAL", label: "Pengelola Tambak" },
-                  { value: "AUTOMATIC", label: "Auto-Feeder (Otomatis)" },
-                ]}
+                options={hasInventoryStockIndicator
+                  ? [{ value: "MANUAL", label: "Pengelola Tambak" }]
+                  : [
+                    { value: "MANUAL", label: "Pengelola Tambak" },
+                    { value: "AUTOMATIC", label: "Auto-Feeder (Otomatis)" },
+                  ]}
+                disabled={hasInventoryStockIndicator}
                 placeholder="Pilih pelaksana tugas"
                 ariaLabel="Pelaksana tugas"
               />
@@ -1536,20 +1703,22 @@ export default function ReminderFormClient({
           {actionMode === "MANUAL" && (
             <div className="rounded-lg border border-blue-200 bg-blue-50 p-3">
               <label className="block">
-                <span className={labelClass}>Akun Pengelola yang Ditugaskan <span className="text-red-500">*</span></span>
+                <span className={labelClass}>Pilih Pengelola Tambak yang Ditugaskan <span className="text-red-500">*</span></span>
                 <SmartDropdown
                   value={assignedToId}
                   onChange={setAssignedToId}
                   options={assignableUsers.map((user) => ({
                     value: user.id,
-                    label: `${user.name} (${user.email})`,
+                    label: `${user.name}`,
                   }))}
-                  placeholder="Pilih akun Pengelola Tambak"
+                  placeholder="Cari dan pilih akun Pengelola Tambak"
                   required
-                  ariaLabel="Akun Pengelola yang ditugaskan"
+                  ariaLabel="Pengelola Tambak yang ditugaskan"
                 />
                 <span className="mt-1 block text-[10px] leading-relaxed text-slate-600">
-                  Notifikasi pengingat akan dikirim ke akun Pengelola yang dipilih ketika kondisi pemicu terpenuhi.
+                  Tugas akan ditetapkan kepada Pengelola yang dipilih. {hasInventoryStockIndicator
+                    ? "Untuk pemicu stok, notifikasi tetap dikirim ke seluruh akun Pengelola karena stok berlaku bersama untuk seluruh tambak."
+                    : "Notifikasi pengingat akan dikirim kepada Pengelola yang dipilih ketika kondisi pemicu terpenuhi."}
                 </span>
               </label>
               {assignableUsers.length === 0 && (

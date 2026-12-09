@@ -98,7 +98,7 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
 
       const currentStock = Number(data.currentStock);
       const previousMinimum = Number(existing.minimumStock);
-      const lowAlert = minimumStock !== previousMinimum
+      const lowAlerts = minimumStock !== previousMinimum
         ? await createInventoryLowAlertOnCrossing(tx, {
             item: { id: data.id, name: data.name, unit: data.unit, minimumStock },
             beforeStock: currentStock,
@@ -107,7 +107,7 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
             transitionId: `THRESHOLD-${data.updatedAt.getTime()}`,
             actorId: auth.context.user.id,
           })
-        : null;
+        : [];
       await tx.auditLog.create({
         data: {
           actorId: auth.context.user.id,
@@ -126,16 +126,17 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
           },
         },
       });
-      return { data, lowAlert };
+      return { data, lowAlerts };
     });
 
-    if (updated.lowAlert?.userIds.length) {
+    for (const alert of updated.lowAlerts) {
+      if (!alert.userIds.length) continue;
       try {
-        await sendPushToUsers(updated.lowAlert.userIds, {
+        await sendPushToUsers(alert.userIds, {
           title: "SMART-POND - Stok Minimum",
-          body: updated.lowAlert.reason.slice(0, 180),
-          url: `/activities/new?reminderEventId=${encodeURIComponent(updated.lowAlert.eventId)}`,
-          tag: `reminder-${updated.lowAlert.eventId}`,
+          body: alert.reason.slice(0, 180),
+          url: `/activities/new?reminderEventId=${encodeURIComponent(alert.eventId)}`,
+          tag: `reminder-${alert.eventId}`,
         });
       } catch (pushError) {
         console.error("INVENTORY_LOW_PUSH_ERROR", pushError);

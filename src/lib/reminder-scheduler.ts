@@ -198,28 +198,58 @@ const globalForReminderScheduler = globalThis as typeof globalThis & {
   __smartPondReminderScheduler?: ReturnType<typeof setInterval>;
   __smartPondReminderSchedulerBusy?: boolean;
 };
-
-export function startReminderScheduler(intervalMs = Number(process.env.REMINDER_SCHEDULER_INTERVAL_MS ?? 60_000)) {
+const DEFAULT_REMINDER_SCHEDULER_INTERVAL_MS = 60_000;
+const MAX_REMINDER_SCHEDULER_INTERVAL_MS = 120_000;
+export function startReminderScheduler(
+  intervalMs = Number(
+    process.env.REMINDER_SCHEDULER_INTERVAL_MS ??
+    DEFAULT_REMINDER_SCHEDULER_INTERVAL_MS
+  )
+) {
   if (globalForReminderScheduler.__smartPondReminderScheduler) return;
-  const configuredInterval = Number.isFinite(intervalMs) && intervalMs >= 15_000
-    ? intervalMs
-    : 60_000;
-  // Clock-based reminders must be evaluated at least once per minute.
-  // This prevents a 30-minute or larger interval from skipping the exact trigger minute.
-  const safeInterval = Math.min(configuredInterval, 60_000);
+
+  const configuredInterval =
+    Number.isFinite(intervalMs) && intervalMs >= 15_000
+      ? intervalMs
+      : DEFAULT_REMINDER_SCHEDULER_INTERVAL_MS;
+
+  const requestedMax = Number(
+    process.env.REMINDER_SCHEDULER_MAX_INTERVAL_MS ??
+    MAX_REMINDER_SCHEDULER_INTERVAL_MS
+  );
+
+  const maxInterval =
+    Number.isFinite(requestedMax) && requestedMax >= 15_000
+      ? Math.min(
+          requestedMax,
+          MAX_REMINDER_SCHEDULER_INTERVAL_MS
+        )
+      : MAX_REMINDER_SCHEDULER_INTERVAL_MS;
+
+  const safeInterval = Math.min(
+    configuredInterval,
+    maxInterval
+  );
 
   const run = async () => {
     if (globalForReminderScheduler.__smartPondReminderSchedulerBusy) return;
+
     globalForReminderScheduler.__smartPondReminderSchedulerBusy = true;
+
     try {
       await runReminderScheduler();
     } catch (error) {
-      console.error("SMART_POND_REMINDER_SCHEDULER_ERROR", error);
+      console.error(
+        "SMART_POND_REMINDER_SCHEDULER_ERROR",
+        error
+      );
     } finally {
       globalForReminderScheduler.__smartPondReminderSchedulerBusy = false;
     }
   };
 
   void run();
-  globalForReminderScheduler.__smartPondReminderScheduler = setInterval(() => void run(), safeInterval);
+
+  globalForReminderScheduler.__smartPondReminderScheduler =
+    setInterval(() => void run(), safeInterval);
 }

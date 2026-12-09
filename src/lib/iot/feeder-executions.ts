@@ -7,8 +7,12 @@ import {
   writeFeederCommand,
   writeFeederCommandResult,
 } from "@/lib/iot/firebase-admin";
+import {
+  FEEDER_TELEMETRY_MAX_AGE_MS
+} from "@/lib/iot/config";
+
+export { FEEDER_TELEMETRY_MAX_AGE_MS } from "@/lib/iot/config";
 export const FEEDER_MIN_REMAINING_PERCENT = 10;
-export const FEEDER_TELEMETRY_MAX_AGE_MS = 15_000;
 
 type HopperCheck = { ok: true; percent: number; measuredAt: Date } | { ok: false; code: string; message: string };
 
@@ -25,6 +29,12 @@ async function checkHopperLevel(
     return { ok: false, code: "HOPPER_DATA_MISSING", message: "Data persentase sisa pakan belum diterima. Perintah feeder tidak dikirim." };
   }
   const age = Date.now() - latest.measuredAt.getTime();
+  console.log("FEEDER TELEMETRY VALIDATION:", {
+    maxAgeMs: FEEDER_TELEMETRY_MAX_AGE_MS,
+    measuredAt: latest.measuredAt.toISOString(),
+    ageMs: age,
+    ageSeconds: Math.round(age / 1000),
+  });
   if (age < -5_000 || age > FEEDER_TELEMETRY_MAX_AGE_MS) {
     return { ok: false, code: "HOPPER_DATA_STALE", message: "Data sisa pakan sudah kedaluwarsa. Tunggu telemetry Auto-Feeder terbaru sebelum menjalankan motor." };
   }
@@ -391,9 +401,9 @@ export async function applyFeederExecutionResult(input: {
     const completedAt = new Date();
     const errorMessage = input.errorMessage?.trim() || (
       input.status === "SUCCEEDED" ? null :
-      input.status === "PARTIAL" ? "Perangkat melaporkan eksekusi throw tidak sepenuhnya berhasil." :
-      input.status === "UNKNOWN" ? "Hasil eksekusi throw belum dapat dikonfirmasi." :
-      "Auto-Feeder gagal menjalankan perintah throw."
+        input.status === "PARTIAL" ? "Perangkat melaporkan eksekusi throw tidak sepenuhnya berhasil." :
+          input.status === "UNKNOWN" ? "Hasil eksekusi throw belum dapat dikonfirmasi." :
+            "Auto-Feeder gagal menjalankan perintah throw."
     );
 
     await tx.feederExecution.update({

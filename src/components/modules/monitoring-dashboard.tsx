@@ -868,7 +868,7 @@ export default function MonitoringDashboard() {
                           ? "Belum ada data"
                           : pond.feeder.value <= 0
                             ? "Kosong"
-                            : "Terisi"}
+                            : "Terisi " + pond.feeder.value + pond.feeder.unit}
                       </span>
                     </div>
                   </div>

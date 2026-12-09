@@ -18,10 +18,12 @@ export const IOT_HEARTBEAT_INTERVAL_MS = readPositiveEnv(
   "IOT_HEARTBEAT_INTERVAL_MS",
   60_000
 );
+
 export const IOT_HEARTBEAT_TIMEOUT_MS = readPositiveEnv(
   "IOT_HEARTBEAT_TIMEOUT_MS",
-  70_000
+  120_000
 );
+
 export const IOT_WATCHDOG_INTERVAL_MS = readPositiveEnv(
   "IOT_WATCHDOG_INTERVAL_MS",
   10_000
