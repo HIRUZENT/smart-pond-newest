@@ -1,5 +1,5 @@
 "use client";
-
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -41,6 +41,25 @@ type Thresholds = {
   tdsMaximum: number;
 };
 
+type ThresholdInputs = {
+  phMinimum: string;
+  phMaximum: string;
+  temperatureMinimum: string;
+  temperatureMaximum: string;
+  tdsMinimum: string;
+  tdsMaximum: string;
+};
+
+function parseDecimalInput(value: string): number {
+  const normalized = value.trim().replace(",", ".");
+
+  if (!normalized) {
+    return Number.NaN;
+  }
+
+  return Number(normalized);
+}
+
 export type PondDetailInitialData = {
   id: string;
   name: string;
@@ -73,7 +92,21 @@ export default function PondDetailClient({
   const [pondName, setPondName] = useState(initialPond.name);
   const [pondDescription, setPondDescription] = useState(initialPond.description ?? "");
   const [pondActive, setPondActive] = useState(initialPond.isActive);
-  const [thresholds, setThresholds] = useState<Thresholds>(initialPond.waterQualityThresholds);
+  const [thresholdInputs, setThresholdInputs] =
+    useState<ThresholdInputs>({
+      phMinimum: String(initialPond.waterQualityThresholds.phMinimum),
+      phMaximum: String(initialPond.waterQualityThresholds.phMaximum),
+
+      temperatureMinimum: String(
+        initialPond.waterQualityThresholds.temperatureMinimum
+      ),
+      temperatureMaximum: String(
+        initialPond.waterQualityThresholds.temperatureMaximum
+      ),
+
+      tdsMinimum: String(initialPond.waterQualityThresholds.tdsMinimum),
+      tdsMaximum: String(initialPond.waterQualityThresholds.tdsMaximum),
+    });
   const [devices, setDevices] = useState<PondDevice[]>(initialPond.devices);
   const [availableDevices, setAvailableDevices] = useState<PondDevice[]>([]);
   const [selectedDeviceId, setSelectedDeviceId] = useState("");
@@ -128,12 +161,16 @@ export default function PondDetailClient({
     return () => window.clearInterval(timer);
   }, [refreshDeviceLists]);
 
-  function updateThreshold<K extends keyof Thresholds>(key: K, value: string) {
-    setThresholds((current) => ({
+  function updateThreshold<K extends keyof ThresholdInputs>(
+    key: K,
+    value: string
+  ) {
+    setThresholdInputs((current) => ({
       ...current,
-      [key]: value.trim() === "" ? Number.NaN : Number(value),
+      [key]: value,
     }));
   }
+
 
   async function savePond() {
     setSavingPond(true);
@@ -141,56 +178,164 @@ export default function PondDetailClient({
     setMessage("");
 
     try {
+      // =========================================
+      // 1. KONVERSI INPUT DESIMAL
+      // =========================================
+
+      const thresholds: Thresholds = {
+        phMinimum: parseDecimalInput(thresholdInputs.phMinimum),
+        phMaximum: parseDecimalInput(thresholdInputs.phMaximum),
+
+        temperatureMinimum: parseDecimalInput(
+          thresholdInputs.temperatureMinimum
+        ),
+        temperatureMaximum: parseDecimalInput(
+          thresholdInputs.temperatureMaximum
+        ),
+
+        tdsMinimum: parseDecimalInput(thresholdInputs.tdsMinimum),
+        tdsMaximum: parseDecimalInput(thresholdInputs.tdsMaximum),
+      };
+
+      // =========================================
+      // 2. VALIDASI INPUT KOSONG DAN ANGKA
+      // =========================================
+
       const thresholdValues = Object.values(thresholds);
-      if (thresholdValues.some((value) => !Number.isFinite(value))) {
-        throw new Error("Semua nilai ambang batas kualitas air wajib diisi dengan angka yang valid.");
+
+      if (
+        thresholdValues.some(
+          (value) => !Number.isFinite(value)
+        )
+      ) {
+        throw new Error(
+          "Semua nilai ambang batas kualitas air wajib diisi dengan angka yang valid."
+        );
       }
+
+      // =========================================
+      // 3. VALIDASI RENTANG pH
+      // =========================================
+
       if (
         thresholds.phMinimum < 0 ||
-        thresholds.phMaximum > 14 ||
-        thresholds.phMinimum > thresholds.phMaximum
+        thresholds.phMaximum > 14
       ) {
-        throw new Error("Rentang pH harus berada pada 0–14 dan nilai minimum tidak boleh melebihi maksimum.");
+        throw new Error(
+          "Rentang pH harus berada pada 0–14."
+        );
       }
+
       if (
-        thresholds.temperatureMinimum < 0 ||
-        thresholds.tdsMinimum < 0 ||
-        thresholds.temperatureMinimum > thresholds.temperatureMaximum ||
-        thresholds.tdsMinimum > thresholds.tdsMaximum
+        thresholds.phMaximum < thresholds.phMinimum
       ) {
-        throw new Error("Nilai minimum suhu dan TDS tidak boleh negatif atau melebihi nilai maksimum.");
+        throw new Error(
+          "Nilai maksimum pH tidak boleh lebih kecil dari nilai minimum pH."
+        );
       }
 
-      const response = await fetch(`/api/ponds/${initialPond.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: pondName.trim(),
-          description: pondDescription.trim(),
-          isActive: pondActive,
-          waterQualityThresholds: thresholds,
-        }),
-      });
+      // =========================================
+      // 4. VALIDASI RENTANG SUHU
+      // =========================================
+
+      if (
+        thresholds.temperatureMinimum < 0
+      ) {
+        throw new Error(
+          "Nilai minimum suhu tidak boleh negatif."
+        );
+      }
+
+      if (
+        thresholds.temperatureMaximum <
+        thresholds.temperatureMinimum
+      ) {
+        throw new Error(
+          "Nilai maksimum suhu tidak boleh lebih kecil dari nilai minimum suhu."
+        );
+      }
+
+      // =========================================
+      // 5. VALIDASI RENTANG TDS
+      // =========================================
+
+      if (
+        thresholds.tdsMinimum < 0
+      ) {
+        throw new Error(
+          "Nilai minimum TDS tidak boleh negatif."
+        );
+      }
+
+      if (
+        thresholds.tdsMaximum <
+        thresholds.tdsMinimum
+      ) {
+        throw new Error(
+          "Nilai maksimum TDS tidak boleh lebih kecil dari nilai minimum TDS."
+        );
+      }
+
+      // =========================================
+      // 6. SIMPAN DATA KE API
+      // =========================================
+
+      const response = await fetch(
+        `/api/ponds/${initialPond.id}`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            name: pondName.trim(),
+            description: pondDescription.trim(),
+            isActive: pondActive,
+            waterQualityThresholds: thresholds,
+          }),
+        }
+      );
+
       const json = await response.json();
+
       if (!response.ok || !json.success) {
-        throw new Error(json.message || "Gagal menyimpan konfigurasi kolam.");
+        throw new Error(
+          json.message || "Gagal menyimpan konfigurasi kolam."
+        );
       }
 
-      setMessage("Seluruh konfigurasi kolam berhasil disimpan.");
+      // =========================================
+      // 7. NOTIFIKASI DAN REDIRECT
+      // =========================================
+
       notifyApp({
         type: "success",
         title: "Kolam berhasil disimpan",
-        message: "Identitas, status, dan ambang batas kualitas air telah diperbarui.",
+        message:
+          "Identitas, status, dan ambang batas kualitas air telah diperbarui.",
       });
-      router.refresh();
+
+      router.replace("/ponds/");
+
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Terjadi kesalahan.";
+      const message =
+        err instanceof Error
+          ? err.message
+          : "Terjadi kesalahan.";
+
       setError(message);
-      notifyApp({ type: "error", title: "Kolam gagal disimpan", message });
+
+      notifyApp({
+        type: "error",
+        title: "Kolam gagal disimpan",
+        message,
+      });
+
     } finally {
       setSavingPond(false);
     }
   }
+
 
   async function deletePond() {
     setDeletingPond(true);
@@ -208,8 +353,8 @@ export default function PondDetailClient({
         title: "Kolam berhasil dihapus",
         message: "Kolam disembunyikan dari website. Data database dan riwayatnya tetap tersimpan.",
       });
-      router.push("/ponds");
-      router.refresh();
+
+      router.replace("/ponds/");
     } catch (err) {
       const message = err instanceof Error ? err.message : "Gagal menghapus kolam.";
       setError(message);
@@ -432,8 +577,8 @@ export default function PondDetailClient({
                 <div className="flex flex-wrap items-center gap-2">
                   <span
                     className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${device.isOnline
-                        ? "bg-emerald-600 text-white"
-                        : "bg-red-600 text-white"
+                      ? "bg-emerald-600 text-white"
+                      : "bg-red-600 text-white"
                       }`}
                   >
                     {device.isOnline ? <Wifi size={13} /> : <WifiOff size={13} />}
@@ -441,8 +586,8 @@ export default function PondDetailClient({
                   </span>
                   <span
                     className={`rounded-full px-3 py-1 text-xs font-semibold ${device.isActive
-                        ? "bg-blue-50 text-blue-700"
-                        : "bg-red-50 text-red-700"
+                      ? "bg-blue-50 text-blue-700"
+                      : "bg-red-50 text-red-700"
                       }`}
                   >
                     {device.isActive ? "Aktif" : "Dinonaktifkan"}
@@ -509,11 +654,28 @@ export default function PondDetailClient({
             <div className="grid grid-cols-2 gap-2">
               <label className="text-xs text-slate-600">
                 Minimum (pH)
-                <input type="number" min="0" max="14" step="0.01" value={Number.isFinite(thresholds.phMinimum) ? thresholds.phMinimum : ""} onChange={(event) => updateThreshold("phMinimum", event.target.value)} className="mt-1 h-10 w-full rounded-lg border border-slate-300 px-3 text-sm text-slate-800 outline-none focus:border-blue-500" />
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  value={thresholdInputs.phMinimum}
+                  onChange={(event) =>
+                    updateThreshold("phMinimum", event.target.value)
+                  }
+                  className="mt-1 h-10 w-full rounded-lg border border-slate-300 px-3 text-sm text-slate-800 outline-none focus:border-blue-500"
+                />
               </label>
+
               <label className="text-xs text-slate-600">
                 Maksimum (pH)
-                <input type="number" min="0" max="14" step="0.01" value={Number.isFinite(thresholds.phMaximum) ? thresholds.phMaximum : ""} onChange={(event) => updateThreshold("phMaximum", event.target.value)} className="mt-1 h-10 w-full rounded-lg border border-slate-300 px-3 text-sm text-slate-800 outline-none focus:border-blue-500" />
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  value={thresholdInputs.phMaximum}
+                  onChange={(event) =>
+                    updateThreshold("phMaximum", event.target.value)
+                  }
+                  className="mt-1 h-10 w-full rounded-lg border border-slate-300 px-3 text-sm text-slate-800 outline-none focus:border-blue-500"
+                />
               </label>
             </div>
             <p className="mt-2 text-[11px] text-slate-400">Rentang yang diperbolehkan: 0–14.</p>
@@ -523,11 +685,28 @@ export default function PondDetailClient({
             <div className="grid grid-cols-2 gap-2">
               <label className="text-xs text-slate-600">
                 Minimum (°C)
-                <input type="number" min="0" step="0.01" value={Number.isFinite(thresholds.temperatureMinimum) ? thresholds.temperatureMinimum : ""} onChange={(event) => updateThreshold("temperatureMinimum", event.target.value)} className="mt-1 h-10 w-full rounded-lg border border-slate-300 px-3 text-sm text-slate-800 outline-none focus:border-blue-500" />
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  value={thresholdInputs.temperatureMinimum}
+                  onChange={(event) =>
+                    updateThreshold("temperatureMinimum", event.target.value)
+                  }
+                  className="mt-1 h-10 w-full rounded-lg border border-slate-300 px-3 text-sm text-slate-800 outline-none focus:border-blue-500"
+                />
               </label>
+
               <label className="text-xs text-slate-600">
                 Maksimum (°C)
-                <input type="number" min="0" step="0.01" value={Number.isFinite(thresholds.temperatureMaximum) ? thresholds.temperatureMaximum : ""} onChange={(event) => updateThreshold("temperatureMaximum", event.target.value)} className="mt-1 h-10 w-full rounded-lg border border-slate-300 px-3 text-sm text-slate-800 outline-none focus:border-blue-500" />
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  value={thresholdInputs.temperatureMaximum}
+                  onChange={(event) =>
+                    updateThreshold("temperatureMaximum", event.target.value)
+                  }
+                  className="mt-1 h-10 w-full rounded-lg border border-slate-300 px-3 text-sm text-slate-800 outline-none focus:border-blue-500"
+                />
               </label>
             </div>
             <p className="mt-2 text-[11px] text-slate-400">Masukkan batas suhu dalam derajat Celsius.</p>
@@ -537,11 +716,28 @@ export default function PondDetailClient({
             <div className="grid grid-cols-2 gap-2">
               <label className="text-xs text-slate-600">
                 Minimum (mg/L)
-                <input type="number" min="0" step="0.01" value={Number.isFinite(thresholds.tdsMinimum) ? thresholds.tdsMinimum : ""} onChange={(event) => updateThreshold("tdsMinimum", event.target.value)} className="mt-1 h-10 w-full rounded-lg border border-slate-300 px-3 text-sm text-slate-800 outline-none focus:border-blue-500" />
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  value={thresholdInputs.tdsMinimum}
+                  onChange={(event) =>
+                    updateThreshold("tdsMinimum", event.target.value)
+                  }
+                  className="mt-1 h-10 w-full rounded-lg border border-slate-300 px-3 text-sm text-slate-800 outline-none focus:border-blue-500"
+                />
               </label>
+
               <label className="text-xs text-slate-600">
                 Maksimum (mg/L)
-                <input type="number" min="0" step="0.01" value={Number.isFinite(thresholds.tdsMaximum) ? thresholds.tdsMaximum : ""} onChange={(event) => updateThreshold("tdsMaximum", event.target.value)} className="mt-1 h-10 w-full rounded-lg border border-slate-300 px-3 text-sm text-slate-800 outline-none focus:border-blue-500" />
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  value={thresholdInputs.tdsMaximum}
+                  onChange={(event) =>
+                    updateThreshold("tdsMaximum", event.target.value)
+                  }
+                  className="mt-1 h-10 w-full rounded-lg border border-slate-300 px-3 text-sm text-slate-800 outline-none focus:border-blue-500"
+                />
               </label>
             </div>
             <p className="mt-2 text-[11px] text-slate-400">Nilai disimpan hingga dua angka desimal.</p>

@@ -680,10 +680,15 @@ async function evaluateDeviceMetricRules(
       .flatMap((group) => group.conditions)
       .find((condition) => condition.matched && condition.inventoryItemId);
     const isInventoryEvent = Boolean(inventoryTriggerCondition);
-    const reason =
-      `${rule.pond?.name ?? (isInventoryEvent ? "Seluruh Tambak" : "Tidak diketahui")} - ` +
-      `${rule.name}. ` +
-      matchedDetails;
+    const pondLabel = rule.pond?.name ?? "";
+
+    const reason = [
+      pondLabel,
+      rule.name,
+      matchedDetails,
+    ]
+      .filter(Boolean)
+      .join(" - ");
 
     const triggerConditionSnapshot = {
       logicBetweenGroups: rule.logicBetweenGroups,
@@ -769,19 +774,20 @@ async function evaluateDeviceMetricRules(
     const recipientIds = isInventoryEvent
       ? await createPengelolaBroadcastRecipients(tx, event.id)
       : await createReminderRecipients(tx, event.id, {
-          assignedToId: rule.assignedToId,
-          createdById: rule.createdById,
-        });
+        assignedToId: rule.assignedToId,
+        createdById: rule.createdById,
+        actionMode: rule.actionMode,
+      });
 
     // Kondisi persediaan selalu ditangani Pengelola, bukan perintah feeder.
     const automaticExecution = isInventoryEvent
       ? { activityId: null }
       : await createAutomaticFeederExecution(tx, {
-          eventId: event.id,
-          ruleId: rule.id,
-          occurredAt: reading.measuredAt,
-          reason: event.reason,
-        });
+        eventId: event.id,
+        ruleId: rule.id,
+        occurredAt: reading.measuredAt,
+        reason: event.reason,
+      });
     const followUpUrl = automaticExecution.activityId
       ? `/activities/new?activityId=${encodeURIComponent(automaticExecution.activityId)}`
       : `/activities/new?reminderEventId=${encodeURIComponent(event.id)}`;
@@ -1117,6 +1123,7 @@ async function evaluateLegacyWaterQualityRules(
         {
           assignedToId: rule.assignedToId,
           createdById: rule.createdById,
+          actionMode: rule.actionMode,
         }
       );
 

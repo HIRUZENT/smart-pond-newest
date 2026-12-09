@@ -13,7 +13,8 @@ import {
   ClipboardList,
   Droplets,
   LogOut,
-  Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
   X,
   Users,
   Waves,
@@ -426,23 +427,41 @@ export default function DashboardShell({
 
         <header
           className="
-            sticky top-0 z-30 flex h-[78px]
+            sticky top-0 z-30 flex h-[76px] lg:h-[78px]
             items-center justify-between
             border-b border-slate-200
-            bg-white px-5 sm:px-7 xl:px-8
+            bg-white px-3 sm:px-7 xl:px-8
           "
         >
 
-          {/* MOBILE BRAND */}
+          {/* MOBILE: SIDEBAR TOGGLE + BRAND */}
 
-          <div className="flex items-center lg:hidden">
+          <div className="flex min-w-0 items-center gap-2 lg:hidden">
+            <button
+              type="button"
+              aria-label={mobileSidebarOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
+              aria-expanded={mobileSidebarOpen}
+              onClick={() => setMobileSidebarOpen((open) => !open)}
+              className="
+                flex h-9 w-9 shrink-0 items-center justify-center
+                rounded-lg text-[#0756ae] transition-colors
+                hover:bg-blue-50
+              "
+            >
+              {mobileSidebarOpen ? (
+                <PanelLeftClose size={22} strokeWidth={2.1} />
+              ) : (
+                <PanelLeftOpen size={22} strokeWidth={2.1} />
+              )}
+            </button>
+
             <Image
               src="/logo_smartpond.svg"
               alt="SMART-POND"
               width={300}
               height={90}
               priority
-              className="h-auto w-[120px] object-contain sm:w-[145px]"
+              className="h-auto w-[104px] object-contain object-left sm:w-[140px] max-[390px]:w-[88px]"
             />
           </div>
 
@@ -459,33 +478,16 @@ export default function DashboardShell({
 
           {/* HEADER RIGHT */}
 
-          <div className="ml-auto flex items-center gap-2 sm:gap-4">
+          <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3 lg:gap-4">
 
-            {/* MOBILE SIDEBAR TOGGLE */}
-            <button
-              type="button"
-              aria-label={mobileSidebarOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
-              aria-expanded={mobileSidebarOpen}
-              onClick={() => setMobileSidebarOpen((open) => !open)}
-              className="
-                flex h-9 w-9 shrink-0 items-center justify-center
-                rounded-lg border border-slate-200 bg-white
-                text-slate-600 transition-colors
-                hover:bg-slate-50 hover:text-blue-600
-                lg:hidden
-              "
-            >
-              {mobileSidebarOpen ? <X size={19} /> : <Menu size={19} />}
-            </button>
-
-            {/* ROLE BADGE */}
+            {/* ROLE BADGE: DESKTOP ONLY */}
 
             <div
               className="
                 hidden items-center gap-2
                 rounded-full bg-[#e9f1ff]
                 px-3 py-1 text-[13px]
-                font-medium text-blue-600 sm:flex
+                font-medium text-blue-600 lg:flex
               "
             >
               <span
@@ -500,7 +502,7 @@ export default function DashboardShell({
 
             {/* DIVIDER */}
 
-            <div className="hidden h-9 border-l border-slate-200 sm:block" />
+            <div className="hidden h-9 border-l border-slate-200 lg:block" />
 
             {/* NOTIFICATIONS */}
 
@@ -512,8 +514,12 @@ export default function DashboardShell({
 
               <summary
                 className="
-                  flex cursor-pointer list-none
-                  items-center gap-2
+                  flex min-h-[44px] cursor-pointer list-none items-center gap-2
+                  rounded-full border border-[#dce8f8] bg-[#fbfdff]
+                  lg:min-h-0
+                  px-2 py-1.5 outline-none sm:gap-3 sm:px-3 sm:py-2
+                  lg:gap-2 lg:rounded-none lg:border-0 lg:bg-transparent
+                  lg:px-0 lg:py-0
                   [&::-webkit-details-marker]:hidden
                 "
               >
@@ -522,10 +528,11 @@ export default function DashboardShell({
 
                 <div
                   className="
-                    flex h-9 w-9 shrink-0
-                    items-center justify-center
-                    rounded-full bg-[#dfe7ff]
-                    text-sm font-medium text-slate-700
+                    flex h-8 w-8 shrink-0
+                    items-center justify-center rounded-full
+                    lg:h-9 lg:w-9
+                    bg-[#0b63ce] text-sm font-semibold text-white
+                    lg:bg-[#dfe7ff] lg:font-medium lg:text-slate-700
                   "
                 >
                   {initials}
@@ -533,21 +540,35 @@ export default function DashboardShell({
 
                 {/* USER INFORMATION */}
 
-                <div className="hidden min-w-0 text-left sm:block">
+                <div className="block min-w-0 max-w-[104px] text-left sm:max-w-[150px] lg:max-w-none max-[390px]:max-w-[78px]">
 
                   <p
                     className="
-                      max-w-[145px] truncate
-                      text-[13px] font-semibold text-slate-800
+                      max-w-[104px] truncate
+                      text-[11px] font-semibold leading-[14px] text-slate-800
+                      sm:max-w-[150px] sm:text-[14px] sm:leading-normal
+                      lg:max-w-[145px] lg:text-[13px]
                     "
                   >
                     {user.name}
                   </p>
 
+                  {/* Role label on mobile; email remains unchanged on desktop. */}
+                  <span
+                    className="
+                      mt-1 inline-flex max-w-full truncate
+                      rounded-full border border-blue-300 bg-[#f4f8ff]
+                      px-1.5 py-[2px] text-[9px] font-medium leading-[11px] text-blue-700
+                      sm:px-2 sm:text-[11px] sm:leading-tight lg:hidden
+                    "
+                  >
+                    {roleLabel}
+                  </span>
+
                   <p
                     className="
-                      max-w-[165px] truncate
-                      text-[11px] text-slate-500
+                      hidden max-w-[165px] truncate
+                      text-[11px] text-slate-500 lg:block
                     "
                   >
                     {user.email}
@@ -560,7 +581,7 @@ export default function DashboardShell({
                   className="
                     hidden text-slate-500
                     transition-transform
-                    group-open:rotate-180 sm:block
+                    group-open:rotate-180 lg:block
                   "
                 />
 

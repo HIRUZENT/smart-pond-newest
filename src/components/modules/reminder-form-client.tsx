@@ -342,15 +342,23 @@ function timeToMinutes(value: string): number {
   return hours * 60 + minutes;
 }
 
+function formatWaterThreshold(value?: string): string {
+  if (value == null || value.trim() === "") return "-";
+  const number = Number(value);
+  return Number.isFinite(number)
+    ? number.toLocaleString("id-ID", { maximumFractionDigits: 2 })
+    : value;
+}
+
 function defaultConditionValues(
   indicator: IndicatorKey,
   option?: IndicatorOption
 ): Pick<ConditionDraft, "operator" | "value" | "upperValue" | "scheduleType"> {
   if (option?.source === "WATER_QUALITY") {
     return {
-      operator: "OUTSIDE_RANGE",
+      operator: "LT",
       value: option.safeMinimum ?? "",
-      upperValue: option.safeMaximum ?? "",
+      upperValue: "",
     };
   }
 
@@ -380,7 +388,7 @@ function newCondition(
   return {
     id: createId(),
     indicator,
-    deviceId: option?.source === "WATER_QUALITY" ? "" : option?.deviceId ?? "",
+    deviceId: option?.source === "WATER_QUALITY" ? option.deviceId ?? "" : option?.deviceId ?? "",
     inventoryItemId: "",
     ...defaultConditionValues(indicator, option),
   };
@@ -446,6 +454,9 @@ function initialConditionGroups(initialRule?: ReminderFormInitialRule): Conditio
     conditions: group.conditions.map((condition) => {
       const indicator = initialIndicator(condition);
       const isTime = indicator === "TIME_OF_DAY";
+      const isWaterQuality = condition.source === "WATER_QUALITY";
+      const isWaterRangeOperator = isWaterQuality &&
+        (condition.operator === "BETWEEN" || condition.operator === "OUTSIDE_RANGE");
       const isNewSchedule = condition.metricKey.startsWith("SCHEDULE_");
       return {
         id: createId(),
@@ -454,13 +465,13 @@ function initialConditionGroups(initialRule?: ReminderFormInitialRule): Conditio
         inventoryItemId: condition.metricKey.startsWith("INVENTORY_STOCK:")
           ? condition.metricKey.slice("INVENTORY_STOCK:".length)
           : "",
-        operator: isTime ? "EQ" : condition.operator,
+        operator: isTime ? "EQ" : isWaterRangeOperator ? "LT" : condition.operator,
         value: isTime ? minutesToTime(condition.value) : condition.value,
         upperValue: isTime
           ? isNewSchedule && condition.upperValue != null
             ? condition.upperValue
             : ""
-          : condition.upperValue ?? "",
+          : isWaterQuality ? "" : condition.upperValue ?? "",
         ...(isNewSchedule ? { scheduleType: scheduleTypeFromMetricKey(condition.metricKey) } : {}),
       };
     }),
@@ -476,7 +487,10 @@ function operatorsFor(option?: IndicatorOption) {
   if (option?.kind === "day") {
     return allOperators.filter((item) => item.value === "EQ" || item.value === "NEQ");
   }
-  // pH, suhu, TDS, stok, dan sisa pakan adalah nilai numerik.
+  if (option?.source === "WATER_QUALITY") {
+    return allOperators.filter((item) => item.value !== "BETWEEN" && item.value !== "OUTSIDE_RANGE");
+  }
+  // Stok dan sisa pakan tetap menggunakan seluruh operator numerik.
   return allOperators;
 }
 
@@ -586,6 +600,7 @@ export default function ReminderFormClient({
         {
           value: "PH",
           label: "pH Air",
+          deviceId: activeSensors[0]?.id ?? "",
           unit: "pH",
           kind: "number",
           source: "WATER_QUALITY",
@@ -598,6 +613,7 @@ export default function ReminderFormClient({
         {
           value: "TEMPERATURE",
           label: "Suhu Air",
+          deviceId: activeSensors[0]?.id ?? "",
           unit: "°C",
           kind: "number",
           source: "WATER_QUALITY",
@@ -610,6 +626,7 @@ export default function ReminderFormClient({
         {
           value: "TDS",
           label: "TDS (Total Dissolved Solids)",
+          deviceId: activeSensors[0]?.id ?? "",
           unit: "mg/L",
           kind: "number",
           source: "WATER_QUALITY",
@@ -729,7 +746,7 @@ export default function ReminderFormClient({
     const option = optionFor(nextIndicator);
     updateCondition(groupId, condition.id, {
       indicator: nextIndicator,
-      deviceId: option?.source === "WATER_QUALITY" ? "" : option?.deviceId ?? "",
+      deviceId: option?.source === "WATER_QUALITY" ? option.deviceId ?? "" : option?.deviceId ?? "",
       inventoryItemId: "",
       ...defaultConditionValues(nextIndicator, option),
     });
@@ -749,19 +766,16 @@ export default function ReminderFormClient({
     let upperValue = "";
 
     if (option?.source === "WATER_QUALITY") {
-      const previousWasRange = condition.operator === "BETWEEN" || condition.operator === "OUTSIDE_RANGE";
       const previousWasUpper = condition.operator === "GT" || condition.operator === "GTE";
       const previousWasLower = condition.operator === "LT" || condition.operator === "LTE";
-      if (nextOperator === "OUTSIDE_RANGE" || nextOperator === "BETWEEN") {
-        value = previousWasRange ? condition.value : (option.safeMinimum ?? condition.value);
-        upperValue = previousWasRange ? condition.upperValue : (option.safeMaximum ?? "");
-      } else if (nextOperator === "GT" || nextOperator === "GTE") {
+      if (nextOperator === "GT" || nextOperator === "GTE") {
         value = previousWasUpper ? condition.value : (option.safeMaximum ?? condition.value);
       } else if (nextOperator === "LT" || nextOperator === "LTE") {
         value = previousWasLower ? condition.value : (option.safeMinimum ?? condition.value);
-      } else if (nextOperator === "EQ" || nextOperator === "NEQ") {
-        value = condition.operator === "EQ" || condition.operator === "NEQ" ? condition.value : "";
+      } else {
+        value = condition.value || option.safeMinimum || "";
       }
+      upperValue = "";
     } else if (nextOperator === "BETWEEN" || nextOperator === "OUTSIDE_RANGE") {
       // For time and feeder values, keep the first value and ask the user for
       // the second boundary. A day indicator does not expose range operators.
@@ -887,8 +901,11 @@ export default function ReminderFormClient({
     if (!condition.value.trim()) {
       throw new Error(`Nilai indikator ${option.label} wajib diisi.`);
     }
-    if (option.source === "WATER_QUALITY" && !condition.deviceId) {
-      throw new Error(`Pilih perangkat sensor untuk indikator ${option.label}.`);
+    const sensorDeviceId = option.source === "WATER_QUALITY"
+      ? activeSensors.find((device) => device.id === condition.deviceId)?.id ?? activeSensors[0]?.id ?? ""
+      : "";
+    if (option.source === "WATER_QUALITY" && !sensorDeviceId) {
+      throw new Error(`Tidak ada perangkat sensor aktif pada kolam untuk indikator ${option.label}.`);
     }
 
     // Jam dan Hari disimpan sebagai indikator virtual. Aturan baru memakai
@@ -1009,7 +1026,7 @@ export default function ReminderFormClient({
     return {
       source: option.source,
       parameter: option.parameter ?? null,
-      deviceId: option.source === "WATER_QUALITY" ? condition.deviceId : option.deviceId ?? null,
+      deviceId: option.source === "WATER_QUALITY" ? sensorDeviceId : option.deviceId ?? null,
       metricKey: option.metricKey,
       operator: condition.operator,
       value,
@@ -1216,13 +1233,13 @@ export default function ReminderFormClient({
               </div>
 
               <div className="space-y-3">
-                {group.conditions.map((condition) => {
+                {group.conditions.map((condition, conditionIndex) => {
                   const option = optionFor(condition.indicator);
                   const isClockSchedule = condition.indicator === "TIME_OF_DAY";
                   const scheduleType = condition.scheduleType ?? "DAILY";
                   const isLegacyClockSchedule = isClockSchedule && Boolean(condition.scheduleType);
-                  const rangeOperator = !isClockSchedule && (condition.operator === "BETWEEN" || condition.operator === "OUTSIDE_RANGE");
                   const isWaterQuality = option?.source === "WATER_QUALITY";
+                  const rangeOperator = !isClockSchedule && !isWaterQuality && (condition.operator === "BETWEEN" || condition.operator === "OUTSIDE_RANGE");
                   const isInventoryStock =
                     condition.indicator === "INVENTORY_STOCK" ||
                     condition.indicator.startsWith("INVENTORY_STOCK:");
@@ -1232,245 +1249,272 @@ export default function ReminderFormClient({
                         ? condition.indicator.slice("INVENTORY_STOCK:".length)
                         : ""))
                   );
-                  const valueLabel = isInventoryStock
-                    ? "Nilai Stok"
-                    : option?.value.startsWith("FEEDER_REMAINING:")
-                      ? "Batas Sisa Pakan"
-                      : "Nilai Ambang Batas";
+                  const valueLabel = isWaterQuality
+                    ? "Nilai"
+                    : isInventoryStock
+                      ? "Nilai Stok"
+                      : option?.value.startsWith("FEEDER_REMAINING:")
+                        ? "Batas Sisa Pakan"
+                        : "Nilai Ambang Batas";
                   const valueUnit = isInventoryStock
                     ? selectedInventoryItem?.unit ?? "-"
                     : option?.unit ?? "-";
                   const numberStep = option?.source === "WATER_QUALITY" ? "0.01" : "0.001";
 
                   return (
-                    <div key={condition.id} className="rounded-lg border border-slate-300 bg-white p-3">
-                      <div className={`grid gap-3 ${isLegacyClockSchedule ? "md:grid-cols-[1.1fr_1fr_1fr_1fr_1fr_auto]" : isWaterQuality || isInventoryStock ? "md:grid-cols-[1.2fr_1.2fr_1fr_1fr_auto]" : "md:grid-cols-[1.35fr_1fr_1fr_auto]"} md:items-end`}>
-                        <label>
-                          <span className={labelClass}>Indikator Parameter <span className="text-red-500">*</span></span>
-                          <SmartDropdown
-                            value={condition.indicator}
-                            onChange={(value) =>
-                              changeIndicator(group.id, condition, value as IndicatorKey)
-                            }
-                            options={indicatorOptions.map((item) => ({
-                              value: item.value,
-                              label: item.label,
-                            }))}
-                            placeholder="Pilih indikator"
-                            required
-                            ariaLabel="Indikator parameter"
-                          />
-                        </label>
-
-                        {isInventoryStock && (
+                    <div key={condition.id} className="space-y-2">
+                      <div className="rounded-lg border border-slate-300 bg-white p-3">
+                        <div className={`grid gap-3 ${isLegacyClockSchedule ? "md:grid-cols-[1.1fr_1fr_1fr_1fr_1fr_auto]" : isWaterQuality ? "md:grid-cols-[1.2fr_1fr_1fr_auto]" : isInventoryStock ? "md:grid-cols-[1.2fr_1.2fr_1fr_1fr_auto]" : "md:grid-cols-[1.35fr_1fr_1fr_auto]"} md:items-end`}>
                           <label>
-                            <span className={labelClass}>Pilih Stok <span className="text-red-500">*</span></span>
+                            <span className={labelClass}>Indikator Parameter <span className="text-red-500">*</span></span>
                             <SmartDropdown
-                              value={condition.inventoryItemId || (condition.indicator.startsWith("INVENTORY_STOCK:")
-                                ? condition.indicator.slice("INVENTORY_STOCK:".length)
-                                : "")}
-                              onChange={(value) => updateCondition(group.id, condition.id, {
-                                inventoryItemId: value,
-                                value: "",
-                                upperValue: "",
-                              })}
-                              options={inventoryItems.map((item) => ({
-                                value: item.id,
-                                label: `${item.name} — stok saat ini ${item.currentStock} ${item.unit}`,
+                              value={condition.indicator}
+                              onChange={(value) =>
+                                changeIndicator(group.id, condition, value as IndicatorKey)
+                              }
+                              options={indicatorOptions.map((item) => ({
+                                value: item.value,
+                                label: item.label,
                               }))}
-                              placeholder="Cari atau pilih stok"
+                              placeholder="Pilih indikator"
                               required
-                              ariaLabel="Pilih stok persediaan"
+                              ariaLabel="Indikator parameter"
                             />
                           </label>
-                        )}
 
-                        {isWaterQuality && (
-                          <label>
-                            <span className={labelClass}>Perangkat Sensor <span className="text-red-500">*</span></span>
-                            <SmartDropdown
-                              value={condition.deviceId}
-                              onChange={(value) => updateCondition(group.id, condition.id, { deviceId: value })}
-                              options={activeSensors.map((device) => ({
-                                value: device.id,
-                                label: `${device.name} (${device.deviceCode})${device.isOnline ? " · Online" : " · Offline"}`,
-                              }))}
-                              placeholder="Pilih sensor kolam"
-                              required
-                              ariaLabel={`Perangkat sensor untuk ${option?.label ?? "parameter"}`}
-                            />
-                            {activeSensors.length === 0 && (
-                              <span className="mt-1 block text-[10px] text-amber-700">Tidak ada sensor aktif pada kolam ini.</span>
-                            )}
-                          </label>
-                        )}
-
-                        {isLegacyClockSchedule ? (
-                          <>
+                          {isInventoryStock && (
                             <label>
-                              <span className={labelClass}>Jenis Jadwal <span className="text-red-500">*</span></span>
+                              <span className={labelClass}>Pilih Stok <span className="text-red-500">*</span></span>
                               <SmartDropdown
-                                value={scheduleType}
-                                onChange={(value) => {
-                                  const nextType = value as ScheduleType;
-                                  updateCondition(group.id, condition.id, {
-                                    scheduleType: nextType,
-                                    operator: "EQ",
-                                    upperValue:
-                                      nextType === "INTERVAL_DAYS"
-                                        ? "3"
-                                        : nextType === "WEEKLY" || nextType === "MONTHLY"
-                                          ? "1"
-                                          : "",
-                                  });
-                                }}
-                                options={[
-                                  { value: "INTERVAL_DAYS", label: "Setiap beberapa hari" },
-                                  { value: "WEEKLY", label: "Hari tertentu setiap minggu" },
-                                  { value: "DAILY", label: "Setiap hari" },
-                                  { value: "MONTHLY", label: "Tanggal tertentu setiap bulan" },
-                                ]}
-                                placeholder="Pilih jenis jadwal"
-                                ariaLabel="Jenis jadwal"
+                                value={condition.inventoryItemId || (condition.indicator.startsWith("INVENTORY_STOCK:")
+                                  ? condition.indicator.slice("INVENTORY_STOCK:".length)
+                                  : "")}
+                                onChange={(value) => updateCondition(group.id, condition.id, {
+                                  inventoryItemId: value,
+                                  value: "",
+                                  upperValue: "",
+                                })}
+                                options={inventoryItems.map((item) => ({
+                                  value: item.id,
+                                  label: `${item.name} — stok saat ini ${item.currentStock} ${item.unit}`,
+                                }))}
+                                placeholder="Cari atau pilih stok"
+                                required
+                                ariaLabel="Pilih stok persediaan"
                               />
                             </label>
-
-                            {scheduleType === "INTERVAL_DAYS" ? (
+                          )}
+                          {isLegacyClockSchedule ? (
+                            <>
                               <label>
-                                <span className={labelClass}>Setiap Berapa Hari <span className="text-red-500">*</span></span>
+                                <span className={labelClass}>Jenis Jadwal <span className="text-red-500">*</span></span>
+                                <SmartDropdown
+                                  value={scheduleType}
+                                  onChange={(value) => {
+                                    const nextType = value as ScheduleType;
+                                    updateCondition(group.id, condition.id, {
+                                      scheduleType: nextType,
+                                      operator: "EQ",
+                                      upperValue:
+                                        nextType === "INTERVAL_DAYS"
+                                          ? "3"
+                                          : nextType === "WEEKLY" || nextType === "MONTHLY"
+                                            ? "1"
+                                            : "",
+                                    });
+                                  }}
+                                  options={[
+                                    { value: "INTERVAL_DAYS", label: "Setiap beberapa hari" },
+                                    { value: "WEEKLY", label: "Hari tertentu setiap minggu" },
+                                    { value: "DAILY", label: "Setiap hari" },
+                                    { value: "MONTHLY", label: "Tanggal tertentu setiap bulan" },
+                                  ]}
+                                  placeholder="Pilih jenis jadwal"
+                                  ariaLabel="Jenis jadwal"
+                                />
+                              </label>
+
+                              {scheduleType === "INTERVAL_DAYS" ? (
+                                <label>
+                                  <span className={labelClass}>Setiap Berapa Hari <span className="text-red-500">*</span></span>
+                                  <input
+                                    type="number"
+                                    min="1"
+                                    max="365"
+                                    step="1"
+                                    value={condition.upperValue || "3"}
+                                    onChange={(event) => updateCondition(group.id, condition.id, { upperValue: event.target.value })}
+                                    className={inputClass}
+                                    placeholder="Contoh: 3"
+                                    required
+                                  />
+                                </label>
+                              ) : scheduleType === "WEEKLY" ? (
+                                <label>
+                                  <span className={labelClass}>Hari Pemicu <span className="text-red-500">*</span></span>
+                                  <SmartDropdown
+                                    value={condition.upperValue || "1"}
+                                    onChange={(value) =>
+                                      updateCondition(group.id, condition.id, { upperValue: value })
+                                    }
+                                    options={[
+                                      { value: "1", label: "Senin" },
+                                      { value: "2", label: "Selasa" },
+                                      { value: "3", label: "Rabu" },
+                                      { value: "4", label: "Kamis" },
+                                      { value: "5", label: "Jumat" },
+                                      { value: "6", label: "Sabtu" },
+                                      { value: "7", label: "Minggu" },
+                                    ]}
+                                    placeholder="Pilih hari"
+                                    required
+                                    ariaLabel="Hari pemicu"
+                                  />
+                                </label>
+                              ) : scheduleType === "MONTHLY" ? (
+                                <label>
+                                  <span className={labelClass}>Tanggal Pemicu <span className="text-red-500">*</span></span>
+                                  <SmartDropdown
+                                    value={condition.upperValue || "1"}
+                                    onChange={(value) =>
+                                      updateCondition(group.id, condition.id, { upperValue: value })
+                                    }
+                                    options={Array.from({ length: 31 }, (_, index) => {
+                                      const day = index + 1;
+                                      return { value: String(day), label: `Tanggal ${day}` };
+                                    })}
+                                    placeholder="Pilih tanggal"
+                                    required
+                                    ariaLabel="Tanggal pemicu"
+                                  />
+                                </label>
+                              ) : (
+                                <div>
+                                  <span className={labelClass}>Pengulangan</span>
+                                  <div className="flex h-10 items-center rounded-lg border border-slate-200 bg-slate-50 px-3 text-[13px] text-slate-600">
+                                    Setiap hari
+                                  </div>
+                                </div>
+                              )}
+
+                              <label>
+                                <span className={labelClass}>Waktu Pemicu (WIB) <span className="text-red-500">*</span></span>
                                 <input
-                                  type="number"
-                                  min="1"
-                                  max="365"
-                                  step="1"
-                                  value={condition.upperValue || "3"}
+                                  type="time"
+                                  step={60}
+                                  value={condition.value}
+                                  onChange={(event) => updateCondition(group.id, condition.id, { value: event.target.value })}
+                                  className={inputClass}
+                                  required
+                                />
+                              </label>
+                            </>
+                          ) : isClockSchedule ? (
+                            <>
+                              <label>
+                                <span className={labelClass}>Operator <span className="text-red-500">*</span></span>
+                                <SmartDropdown
+                                  value="EQ"
+                                  onChange={() => undefined}
+                                  options={[{ value: "EQ", label: "= (Sama dengan)" }]}
+                                  ariaLabel="Operator jam"
+                                />
+                              </label>
+                              <label>
+                                <span className={labelClass}>Jam (WIB) <span className="text-red-500">*</span></span>
+                                <input
+                                  type="time"
+                                  step={60}
+                                  value={condition.value}
+                                  onChange={(event) => updateCondition(group.id, condition.id, { value: event.target.value })}
+                                  className={inputClass}
+                                  required
+                                />
+                              </label>
+                            </>
+                          ) : (
+                            <>
+                              <label>
+                                <span className={labelClass}>Operator <span className="text-red-500">*</span></span>
+                                <SmartDropdown
+                                  value={condition.operator}
+                                  onChange={(value) =>
+                                    changeOperator(group.id, condition, value as Operator)
+                                  }
+                                  options={operatorsFor(option).map((item) => ({
+                                    value: item.value,
+                                    label: item.label,
+                                  }))}
+                                  placeholder="Pilih operator"
+                                  ariaLabel="Operator kondisi"
+                                />
+                              </label>
+
+                              <label>
+                                <span className={labelClass}>{option?.kind === "day" ? "Hari" : valueLabel} <span className="text-red-500">*</span></span>
+                                {option?.kind === "day" ? (
+                                  <SmartDropdown
+                                    value={condition.value}
+                                    onChange={(value) =>
+                                      updateCondition(group.id, condition.id, { value })
+                                    }
+                                    options={[
+                                      { value: "1", label: "Senin" },
+                                      { value: "2", label: "Selasa" },
+                                      { value: "3", label: "Rabu" },
+                                      { value: "4", label: "Kamis" },
+                                      { value: "5", label: "Jumat" },
+                                      { value: "6", label: "Sabtu" },
+                                      { value: "7", label: "Minggu" },
+                                    ]}
+                                    placeholder="Pilih hari"
+                                    required
+                                    ariaLabel="Hari kondisi"
+                                  />
+                                ) : (
+                                  <div className="relative">
+                                    <input
+                                      type="number"
+                                      min={option?.source === "DEVICE_TELEMETRY" ? "0" : undefined}
+                                      step={numberStep}
+                                      value={condition.value}
+                                      onChange={(event) => updateCondition(group.id, condition.id, { value: event.target.value })}
+                                      className={`${inputClass} pr-16`}
+                                      placeholder="Masukkan nilai"
+                                      required
+                                    />
+                                    <span className="absolute right-2 top-1/2 -translate-y-1/2 rounded bg-slate-100 px-2 py-1 text-[10px] text-slate-600">
+                                      {valueUnit}
+                                    </span>
+                                  </div>
+                                )}
+                              </label>
+                            </>
+                          )}
+
+                          <button
+                            type="button"
+                            disabled={group.conditions.length === 1}
+                            onClick={() => updateGroup(group.id, { conditions: group.conditions.filter((item) => item.id !== condition.id) })}
+                            className="h-10 rounded-lg border border-slate-200 px-3 text-slate-500 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-30"
+                            aria-label="Hapus indikator"
+                          >
+                            <Trash2 size={15} />
+                          </button>
+                        </div>
+
+                        {rangeOperator && (
+                          <div className="mt-3 grid max-w-md gap-2 sm:grid-cols-2">
+                            <label>
+                              <span className={labelClass}>Nilai Batas Kedua <span className="text-red-500">*</span></span>
+                              {option?.kind === "time" ? (
+                                <input
+                                  type="time"
+                                  step={60}
+                                  value={condition.upperValue}
                                   onChange={(event) => updateCondition(group.id, condition.id, { upperValue: event.target.value })}
                                   className={inputClass}
-                                  placeholder="Contoh: 3"
                                   required
-                                />
-                              </label>
-                            ) : scheduleType === "WEEKLY" ? (
-                              <label>
-                                <span className={labelClass}>Hari Pemicu <span className="text-red-500">*</span></span>
-                                <SmartDropdown
-                                  value={condition.upperValue || "1"}
-                                  onChange={(value) =>
-                                    updateCondition(group.id, condition.id, { upperValue: value })
-                                  }
-                                  options={[
-                                    { value: "1", label: "Senin" },
-                                    { value: "2", label: "Selasa" },
-                                    { value: "3", label: "Rabu" },
-                                    { value: "4", label: "Kamis" },
-                                    { value: "5", label: "Jumat" },
-                                    { value: "6", label: "Sabtu" },
-                                    { value: "7", label: "Minggu" },
-                                  ]}
-                                  placeholder="Pilih hari"
-                                  required
-                                  ariaLabel="Hari pemicu"
-                                />
-                              </label>
-                            ) : scheduleType === "MONTHLY" ? (
-                              <label>
-                                <span className={labelClass}>Tanggal Pemicu <span className="text-red-500">*</span></span>
-                                <SmartDropdown
-                                  value={condition.upperValue || "1"}
-                                  onChange={(value) =>
-                                    updateCondition(group.id, condition.id, { upperValue: value })
-                                  }
-                                  options={Array.from({ length: 31 }, (_, index) => {
-                                    const day = index + 1;
-                                    return { value: String(day), label: `Tanggal ${day}` };
-                                  })}
-                                  placeholder="Pilih tanggal"
-                                  required
-                                  ariaLabel="Tanggal pemicu"
-                                />
-                              </label>
-                            ) : (
-                              <div>
-                                <span className={labelClass}>Pengulangan</span>
-                                <div className="flex h-10 items-center rounded-lg border border-slate-200 bg-slate-50 px-3 text-[13px] text-slate-600">
-                                  Setiap hari
-                                </div>
-                              </div>
-                            )}
-
-                            <label>
-                              <span className={labelClass}>Waktu Pemicu (WIB) <span className="text-red-500">*</span></span>
-                              <input
-                                type="time"
-                                step={60}
-                                value={condition.value}
-                                onChange={(event) => updateCondition(group.id, condition.id, { value: event.target.value })}
-                                className={inputClass}
-                                required
-                              />
-                            </label>
-                          </>
-                        ) : isClockSchedule ? (
-                          <>
-                            <label>
-                              <span className={labelClass}>Operator <span className="text-red-500">*</span></span>
-                              <SmartDropdown
-                                value="EQ"
-                                onChange={() => undefined}
-                                options={[{ value: "EQ", label: "= (Sama dengan)" }]}
-                                ariaLabel="Operator jam"
-                              />
-                            </label>
-                            <label>
-                              <span className={labelClass}>Jam (WIB) <span className="text-red-500">*</span></span>
-                              <input
-                                type="time"
-                                step={60}
-                                value={condition.value}
-                                onChange={(event) => updateCondition(group.id, condition.id, { value: event.target.value })}
-                                className={inputClass}
-                                required
-                              />
-                            </label>
-                          </>
-                        ) : (
-                          <>
-                            <label>
-                              <span className={labelClass}>Operator <span className="text-red-500">*</span></span>
-                              <SmartDropdown
-                                value={condition.operator}
-                                onChange={(value) =>
-                                  changeOperator(group.id, condition, value as Operator)
-                                }
-                                options={operatorsFor(option).map((item) => ({
-                                  value: item.value,
-                                  label: item.label,
-                                }))}
-                                placeholder="Pilih operator"
-                                ariaLabel="Operator kondisi"
-                              />
-                            </label>
-
-                            <label>
-                              <span className={labelClass}>{option?.kind === "day" ? "Hari" : valueLabel} <span className="text-red-500">*</span></span>
-                              {option?.kind === "day" ? (
-                                <SmartDropdown
-                                  value={condition.value}
-                                  onChange={(value) =>
-                                    updateCondition(group.id, condition.id, { value })
-                                  }
-                                  options={[
-                                    { value: "1", label: "Senin" },
-                                    { value: "2", label: "Selasa" },
-                                    { value: "3", label: "Rabu" },
-                                    { value: "4", label: "Kamis" },
-                                    { value: "5", label: "Jumat" },
-                                    { value: "6", label: "Sabtu" },
-                                    { value: "7", label: "Minggu" },
-                                  ]}
-                                  placeholder="Pilih hari"
-                                  required
-                                  ariaLabel="Hari kondisi"
                                 />
                               ) : (
                                 <div className="relative">
@@ -1478,87 +1522,66 @@ export default function ReminderFormClient({
                                     type="number"
                                     min={option?.source === "DEVICE_TELEMETRY" ? "0" : undefined}
                                     step={numberStep}
-                                    value={condition.value}
-                                    onChange={(event) => updateCondition(group.id, condition.id, { value: event.target.value })}
+                                    value={condition.upperValue}
+                                    onChange={(event) => updateCondition(group.id, condition.id, { upperValue: event.target.value })}
                                     className={`${inputClass} pr-16`}
-                                    placeholder="Masukkan nilai"
+                                    placeholder="Masukkan batas kedua"
                                     required
                                   />
-                                  <span className="absolute right-2 top-1/2 -translate-y-1/2 rounded bg-slate-100 px-2 py-1 text-[10px] text-slate-600">
-                                    {valueUnit}
-                                  </span>
+                                  <span className="absolute right-2 top-1/2 -translate-y-1/2 rounded bg-slate-100 px-2 py-1 text-[10px] text-slate-600">{valueUnit}</span>
                                 </div>
                               )}
                             </label>
-                          </>
+                          </div>
                         )}
 
-                        <button
-                          type="button"
-                          disabled={group.conditions.length === 1}
-                          onClick={() => updateGroup(group.id, { conditions: group.conditions.filter((item) => item.id !== condition.id) })}
-                          className="h-10 rounded-lg border border-slate-200 px-3 text-slate-500 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-30"
-                          aria-label="Hapus indikator"
-                        >
-                          <Trash2 size={15} />
-                        </button>
+                        {option && (
+                          <p className="mt-2 flex items-start gap-1.5 text-[11px] leading-5 text-slate-500">
+                            <Info size={12} className="mt-0.5 shrink-0 text-blue-600" />
+                            <span>
+                              {isWaterQuality
+                                ? `Ambang batas: ${formatWaterThreshold(option.safeMinimum)} – ${formatWaterThreshold(option.safeMaximum)} ${option.unit}`
+                                : option.hint}
+                              {isInventoryStock && selectedInventoryItem
+                                ? ` Barang terpilih: ${selectedInventoryItem.name}. Stok saat ini ${selectedInventoryItem.currentStock} ${selectedInventoryItem.unit}.`
+                                : ""}
+                              {isClockSchedule && !condition.scheduleType ? ` Pemicu berjalan setiap hari pada pukul ${condition.value} WIB. Untuk hari tertentu, tambahkan indikator Hari dan hubungkan dengan DAN.` : ""}
+                              {isLegacyClockSchedule && scheduleType === "INTERVAL_DAYS" ? ` Jadwal berulang setiap ${condition.upperValue || "3"} hari, dihitung sejak tanggal jadwal dibuat, pada pukul ${condition.value} WIB.` : ""}
+                              {isLegacyClockSchedule && scheduleType === "WEEKLY" ? ` Jadwal berjalan setiap hari ${["", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"][Number(condition.upperValue || "1")]} pukul ${condition.value} WIB.` : ""}
+                              {isLegacyClockSchedule && scheduleType === "DAILY" ? ` Jadwal berjalan setiap hari pukul ${condition.value} WIB.` : ""}
+                              {isLegacyClockSchedule && scheduleType === "MONTHLY" ? ` Jadwal berjalan setiap tanggal ${condition.upperValue || "1"} setiap bulan pukul ${condition.value} WIB. Jika tanggal tersebut tidak ada pada suatu bulan, jadwal dilewati pada bulan itu.` : ""}
+                              {option.kind === "day" ? " Contoh: Hari = Senin berarti pemicu diperiksa pada hari Senin." : ""}
+                            </span>
+                          </p>
+                        )}
+
                       </div>
 
-                      {rangeOperator && (
-                        <div className="mt-3 grid max-w-md gap-2 sm:grid-cols-2">
-                          <label>
-                            <span className={labelClass}>Nilai Batas Kedua <span className="text-red-500">*</span></span>
-                            {option?.kind === "time" ? (
-                              <input
-                                type="time"
-                                step={60}
-                                value={condition.upperValue}
-                                onChange={(event) => updateCondition(group.id, condition.id, { upperValue: event.target.value })}
-                                className={inputClass}
-                                required
-                              />
-                            ) : (
-                              <div className="relative">
-                                <input
-                                  type="number"
-                                  min={option?.source === "DEVICE_TELEMETRY" ? "0" : undefined}
-                                  step={numberStep}
-                                  value={condition.upperValue}
-                                  onChange={(event) => updateCondition(group.id, condition.id, { upperValue: event.target.value })}
-                                  className={`${inputClass} pr-16`}
-                                  placeholder="Masukkan batas kedua"
-                                  required
-                                />
-                                <span className="absolute right-2 top-1/2 -translate-y-1/2 rounded bg-slate-100 px-2 py-1 text-[10px] text-slate-600">{valueUnit}</span>
-                              </div>
-                            )}
-                          </label>
+                      {conditionIndex < group.conditions.length - 1 && (
+                        <div className="flex items-center justify-center py-1">
+                          <div className="flex rounded-md border border-slate-200 bg-white p-2">
+                            {(["AND", "OR"] as const).map((logic) => (
+                              <button
+                                key={logic}
+                                type="button"
+                                onClick={() => updateGroup(group.id, { logicOperator: logic })}
+                                className={`rounded border-solid px-4 py-1.5 text-[8px] font-bold transition ${group.logicOperator === logic
+                                    ? "bg-blue-700 text-white"
+                                    : "text-slate-600 hover:bg-slate-100"
+                                  }`}
+                              >
+                                {logic === "AND" ? "DAN" : "ATAU"}
+                              </button>
+                            ))}
+                          </div>
                         </div>
-                      )}
-
-                      {option && (
-                        <p className="mt-2 flex items-start gap-1.5 text-[11px] leading-5 text-slate-500">
-                          <Info size={12} className="mt-0.5 shrink-0 text-blue-600" />
-                          <span>
-                            {option.hint}
-                            {isInventoryStock && selectedInventoryItem
-                              ? ` Barang terpilih: ${selectedInventoryItem.name}. Stok saat ini ${selectedInventoryItem.currentStock} ${selectedInventoryItem.unit}.`
-                              : ""}
-                            {isClockSchedule && !condition.scheduleType ? ` Pemicu berjalan setiap hari pada pukul ${condition.value} WIB. Untuk hari tertentu, tambahkan indikator Hari dan hubungkan dengan DAN.` : ""}
-                            {isLegacyClockSchedule && scheduleType === "INTERVAL_DAYS" ? ` Jadwal berulang setiap ${condition.upperValue || "3"} hari, dihitung sejak tanggal jadwal dibuat, pada pukul ${condition.value} WIB.` : ""}
-                            {isLegacyClockSchedule && scheduleType === "WEEKLY" ? ` Jadwal berjalan setiap hari ${["", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"][Number(condition.upperValue || "1")]} pukul ${condition.value} WIB.` : ""}
-                            {isLegacyClockSchedule && scheduleType === "DAILY" ? ` Jadwal berjalan setiap hari pukul ${condition.value} WIB.` : ""}
-                            {isLegacyClockSchedule && scheduleType === "MONTHLY" ? ` Jadwal berjalan setiap tanggal ${condition.upperValue || "1"} setiap bulan pukul ${condition.value} WIB. Jika tanggal tersebut tidak ada pada suatu bulan, jadwal dilewati pada bulan itu.` : ""}
-                            {option.kind === "day" ? " Contoh: Hari = Senin berarti pemicu diperiksa pada hari Senin." : ""}
-                          </span>
-                        </p>
                       )}
                     </div>
                   );
                 })}
               </div>
 
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="mt-3 flex justify-start">
                 <button
                   type="button"
                   onClick={() => addCondition(group.id)}
@@ -1567,21 +1590,6 @@ export default function ReminderFormClient({
                 >
                   <Plus size={13} /> Tambah Indikator
                 </button>
-                <div className="flex items-center gap-2 text-[11px] text-slate-600">
-                  Logika dalam grup
-                  <div className="flex rounded-md border bg-slate-100 p-0.5">
-                    {(["AND", "OR"] as const).map((logic) => (
-                      <button
-                        key={logic}
-                        type="button"
-                        onClick={() => updateGroup(group.id, { logicOperator: logic })}
-                        className={`rounded px-3 py-1.5 font-bold ${group.logicOperator === logic ? "bg-blue-700 text-white" : "text-slate-600"}`}
-                      >
-                        {logic === "AND" ? "DAN" : "ATAU"}
-                      </button>
-                    ))}
-                  </div>
-                </div>
               </div>
 
               {groups.length > 1 && (
@@ -1605,7 +1613,7 @@ export default function ReminderFormClient({
                     key={logic}
                     type="button"
                     onClick={() => setLogicBetweenGroups(logic)}
-                    className={`rounded px-3 py-1.5 font-bold ${logicBetweenGroups === logic ? "bg-blue-700 text-white" : "text-slate-600"}`}
+                    className={`p-1 rounded px-3 py-1.5 font-bold ${logicBetweenGroups === logic ? "bg-blue-700 text-white" : "text-slate-600"}`}
                   >
                     {logic === "AND" ? "DAN" : "ATAU"}
                   </button>

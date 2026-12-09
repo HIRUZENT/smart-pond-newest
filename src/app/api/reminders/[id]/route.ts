@@ -439,23 +439,22 @@ export async function PUT(
       : existing.triggerItemId;
 
     if (!name || name.length > 150) return apiError("Nama pengingat wajib diisi dan maksimal 150 karakter.");
-    if (existing.triggerType !== "INVENTORY_LOW" && !instruction) return apiError("Instruksi tindakan wajib diisi.");
+    if (!instruction) return apiError("Instruksi tindakan wajib diisi.");
     if (minimumValue !== null && !Number.isFinite(minimumValue)) return apiError("Batas minimum harus berupa angka yang valid.");
     if (maximumValue !== null && !Number.isFinite(maximumValue)) return apiError("Batas maksimum harus berupa angka yang valid.");
     if (minimumValue !== null && maximumValue !== null && minimumValue > maximumValue) return apiError("Batas minimum tidak boleh lebih besar dari batas maksimum.");
     if (existing.triggerType === "WATER_QUALITY" && minimumValue === null && maximumValue === null) return apiError("Minimal satu ambang batas kualitas air wajib diisi.");
     if (existing.triggerType === "MAINTENANCE_SCHEDULE" && (!scheduledAt || Number.isNaN(scheduledAt.getTime()))) return apiError("Tanggal dan waktu jadwal wajib valid.");
     if (repeatIntervalMinutes !== null && (!Number.isInteger(repeatIntervalMinutes) || repeatIntervalMinutes <= 0)) return apiError("Interval pengulangan harus berupa bilangan bulat positif dalam menit.");
-    if (existing.triggerType === "INVENTORY_LOW" && actionMode !== "MANUAL") return apiError("Pemicu stok minimum hanya mengirim notifikasi kepada seluruh Pengelola.");
 
-    if ((actionMode === "MANUAL" || actionMode === "BOTH") && existing.triggerType !== "INVENTORY_LOW") {
+    if (actionMode === "MANUAL" || actionMode === "BOTH") {
       if (!assignedToId) return apiError("Pengelola penanggung jawab wajib dipilih untuk tindakan manual.");
       const user = await prisma.user.findFirst({ where: { id: assignedToId, role: "PENGELOLA", isActive: true }, select: { id: true } });
       if (!user) return apiError("Pengelola penanggung jawab tidak ditemukan atau tidak aktif.", 404);
     }
 
     let feederDeviceId = actionMode === "MANUAL" ? null : (typeof body.feederDeviceId === "string" ? body.feederDeviceId : existing.feederDeviceId);
-  
+
     if (actionMode === "AUTOMATIC" || actionMode === "BOTH") {
       if (!existing.pondId) return apiError("Aturan otomatis membutuhkan kolam sasaran.");
       if (!feederDeviceId) return apiError("Perangkat Auto-Feeder wajib dipilih.");
@@ -471,12 +470,6 @@ export async function PUT(
         console.error("LEGACY_REMINDER_EDIT_PRESENCE_ERROR", error);
         return apiError("Gagal memeriksa status Auto-Feeder dari Firebase.", 503);
       }
-    }
-
-    if (existing.triggerType === "INVENTORY_LOW") {
-      if (!triggerItemId) return apiError("Barang pemicu stok minimum wajib dipilih.");
-      const item = await prisma.inventoryItem.findFirst({ where: { id: triggerItemId, isActive: true }, select: { id: true } });
-      if (!item) return apiError("Barang pemicu tidak ditemukan atau tidak aktif.", 404);
     }
 
     try {
@@ -507,7 +500,7 @@ export async function PUT(
             nextRunAt: existing.triggerType === "MAINTENANCE_SCHEDULE" && body.scheduledAt !== undefined ? scheduledAt : existing.nextRunAt,
             repeatIntervalMinutes: existing.triggerType === "MAINTENANCE_SCHEDULE" ? repeatIntervalMinutes : existing.repeatIntervalMinutes,
             maintenanceTask: existing.triggerType === "MAINTENANCE_SCHEDULE" ? maintenanceTask : existing.maintenanceTask,
-            triggerItemId: existing.triggerType === "INVENTORY_LOW" ? triggerItemId : existing.triggerItemId,
+            triggerItemId: existing.triggerItemId,
           },
         });
         await tx.auditLog.create({
@@ -1045,47 +1038,47 @@ export async function PATCH(
       data: {
         ...(body.name !== undefined
           ? {
-              name: body.name.trim(),
-            }
+            name: body.name.trim(),
+          }
           : {}),
 
         ...(body.isActive !== undefined
           ? {
-              isActive: body.isActive,
-            }
+            isActive: body.isActive,
+          }
           : {}),
 
         ...(body.instruction !== undefined
           ? {
-              instruction:
-                body.instruction?.trim() || null,
-            }
+            instruction:
+              body.instruction?.trim() || null,
+          }
           : {}),
 
         ...(body.actionMode !== undefined
           ? {
-              actionMode: body.actionMode,
-              assignedToId: body.actionMode === "AUTOMATIC" ? null : existing.assignedToId,
-            }
+            actionMode: body.actionMode,
+            assignedToId: body.actionMode === "AUTOMATIC" ? null : existing.assignedToId,
+          }
           : {}),
 
         ...(body.minimumValue !== undefined
           ? {
-              minimumValue,
-            }
+            minimumValue,
+          }
           : {}),
 
         ...(body.maximumValue !== undefined
           ? {
-              maximumValue,
-            }
+            maximumValue,
+          }
           : {}),
 
         ...(scheduledAt !== undefined
           ? {
-              scheduledAt,
-              nextRunAt: scheduledAt,
-            }
+            scheduledAt,
+            nextRunAt: scheduledAt,
+          }
           : {}),
       },
 
@@ -1172,14 +1165,14 @@ export async function PATCH(
     const pushJobs =
       data.isActive && data.triggerType === "DEVICE_METRIC"
         ? await prisma
-            .$transaction((tx) =>
-              evaluateReminderRuleAgainstLatestReadings(tx, data.id)
-            )
-            .catch((error) => {
-              evaluationError = true;
-              console.error("[REMINDER_UPDATE_EVALUATION_ERROR]", error);
-              return [];
-            })
+          .$transaction((tx) =>
+            evaluateReminderRuleAgainstLatestReadings(tx, data.id)
+          )
+          .catch((error) => {
+            evaluationError = true;
+            console.error("[REMINDER_UPDATE_EVALUATION_ERROR]", error);
+            return [];
+          })
         : [];
 
     let pushSent = 0;
@@ -1314,8 +1307,8 @@ export async function DELETE(
 
     const code =
       typeof error === "object" &&
-      error !== null &&
-      "code" in error
+        error !== null &&
+        "code" in error
         ? error.code
         : null;
 
