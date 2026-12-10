@@ -150,6 +150,7 @@ export async function GET(
       })
       .map((reading) => ({
         id: reading.id,
+        deviceId: reading.deviceId,
         parameter: reading.parameter,
         value: reading.value,
         unit: reading.unit,
@@ -206,7 +207,7 @@ export async function GET(
       const thresholdConflict = configuredThresholds[parameter].isConflict;
 
       if (!reading || thresholdConflict ||
-          (threshold.minimum === null && threshold.maximum === null)) {
+        (threshold.minimum === null && threshold.maximum === null)) {
         status[parameter] = "NOT_CONFIGURED";
         continue;
       }
@@ -248,6 +249,13 @@ export async function GET(
           },
           feederReadings,
           thresholds,
+
+          thresholdConflicts: {
+            PH: configuredThresholds.PH.isConflict,
+            TEMPERATURE: configuredThresholds.TEMPERATURE.isConflict,
+            TDS: configuredThresholds.TDS.isConflict,
+          },
+
           status,
         },
         dataSource: "FIREBASE_REALTIME_DATABASE",

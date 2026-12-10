@@ -30,6 +30,7 @@ type Status =
 
 type Reading = {
     id: string;
+    deviceId: string;
     parameter: Parameter;
     value: number;
     unit: string;
@@ -92,7 +93,7 @@ type PondDetailData = {
     };
 
     thresholds: Record<Parameter, Threshold>;
-
+    thresholdConflicts: Record<Parameter, boolean>;
     status: Record<Parameter, Status>;
 };
 
@@ -148,7 +149,14 @@ const PAGE_SIZE = 5;
 // ======================================================
 // FORMAT FUNCTIONS
 // ======================================================
-
+function getJakartaDateKey(value: string) {
+    return new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Jakarta",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+    }).format(new Date(value));
+}
 function formatNumber(value: number) {
     return new Intl.NumberFormat("en-US", {
         maximumFractionDigits: 2,
@@ -201,11 +209,28 @@ function formatTime(value: string) {
         timeZone: "Asia/Jakarta",
     }).format(date);
 }
+function formatTimeWithSeconds(value: string) {
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return "—";
+    }
+
+    return new Intl.DateTimeFormat("en-GB", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hourCycle: "h23",
+        timeZone: "Asia/Jakarta",
+    }).format(date);
+}
 
 function formatDateTime(value: string) {
     return `${formatDate(value)}, ${formatTime(value)} WIB`;
 }
-
+function formatDateTimeWithSeconds(value: string) {
+    return `${formatDate(value)}, ${formatTimeWithSeconds(value)} WIB`;
+}
 function getTimeKey(value: string) {
     const parts = new Intl.DateTimeFormat("en-GB", {
         timeZone: "Asia/Jakarta",
@@ -214,13 +239,14 @@ function getTimeKey(value: string) {
         day: "2-digit",
         hour: "2-digit",
         minute: "2-digit",
+        second: "2-digit",
         hourCycle: "h23",
     }).formatToParts(new Date(value));
 
     const get = (type: string) =>
         parts.find((part) => part.type === type)?.value ?? "";
 
-    return `${get("year")}-${get("month")}-${get("day")} ${get("hour")}:${get("minute")}`;
+    return `${get("year")}-${get("month")}-${get("day")} ${get("hour")}:${get("minute")}:${get("second")}`;
 }
 
 function formatParameterValue(
@@ -298,10 +324,12 @@ function TrendChart({
     readings,
     threshold,
     status,
+    showSeconds,
 }: {
     readings: Array<{ value: number; measuredAt: string }>;
     threshold: Threshold;
     status: Status;
+    showSeconds: boolean;
 }) {
     const WIDTH = 1000;
     const HEIGHT = 230;
@@ -512,7 +540,10 @@ function TrendChart({
                         />
 
                         <title>
-                            {formatTime(point.time)}:{" "}
+                            {(showSeconds
+                                ? formatTimeWithSeconds(point.time)
+                                : formatTime(point.time)
+                            )}:{" "}
                             {formatNumber(point.value)}
                         </title>
                     </g>
@@ -529,7 +560,9 @@ function TrendChart({
                         fontSize="11"
                         fill="#64748b"
                     >
-                        {formatTime(points[index].time)}
+                        {showSeconds
+                            ? formatTimeWithSeconds(points[index].time)
+                            : formatTime(points[index].time)}
                     </text>
                 ))}
             </svg>
@@ -573,20 +606,19 @@ export default function PondMonitoringDetail({
     // ============================================
 
 
+
+    // ============================================
+    // INITIAL FETCH - AMBIL DATA AWAL
+    // ============================================
+
     useEffect(() => {
         const controller = new AbortController();
-        let isFetching = false;
 
-        async function fetchDetail(showLoader: boolean) {
-            if (isFetching || controller.signal.aborted) return;
-
-            isFetching = true;
-
-            if (showLoader) setLoading(true);
+        async function fetchDetail() {
+            setLoading(true);
+            setError("");
 
             try {
-                setError("");
-
                 const response = await fetch(
                     `/api/monitoring/${encodeURIComponent(pondId)}?date=${selectedDate}`,
                     {
@@ -596,7 +628,7 @@ export default function PondMonitoringDetail({
                     }
                 );
 
-                const json = (await response.json()) as ApiResponse;
+                const json = await response.json() as ApiResponse;
 
                 if (!response.ok || !json.success) {
                     throw new Error(
@@ -605,11 +637,8 @@ export default function PondMonitoringDetail({
                 }
 
                 setData(json.data);
-
-                if (showLoader) {
-                    setOffset(0);
-                    setCurrentPage(1);
-                }
+                setOffset(0);
+                setCurrentPage(1);
 
             } catch (err) {
                 if (controller.signal.aborted) return;
@@ -619,29 +648,193 @@ export default function PondMonitoringDetail({
                         ? err.message
                         : "Terjadi kesalahan."
                 );
-            } finally {
-                isFetching = false;
 
+            } finally {
                 if (!controller.signal.aborted) {
                     setLoading(false);
                 }
             }
         }
 
-        // Pengambilan data pertama
-        void fetchDetail(true);
-
-        // Refresh otomatis setiap 5 detik
-        const interval = window.setInterval(() => {
-            void fetchDetail(false);
-        }, 5000);
+        void fetchDetail();
 
         return () => {
             controller.abort();
-            window.clearInterval(interval);
         };
 
     }, [pondId, selectedDate, refreshKey]);
+
+
+    // ============================================
+    // FIREBASE REALTIME LISTENER - SSE
+    // ============================================
+
+    useEffect(() => {
+
+        // Listener hanya aktif ketika melihat tanggal hari ini.
+        // Histori tanggal sebelumnya tetap menggunakan API GET.
+        if (
+            !data ||
+            data.selectedDate !== selectedDate ||
+            selectedDate !== getTodayJakarta()
+        ) {
+            return;
+        }
+
+        const eventSource = new EventSource(
+            `/api/monitoring/${encodeURIComponent(pondId)}/stream`
+        );
+
+        eventSource.addEventListener("telemetry", (event) => {
+
+            try {
+                const message = event as MessageEvent<string>;
+
+                const payload = JSON.parse(message.data) as {
+                    pondId: string;
+                    deviceId: string;
+                    readings: Reading[];
+                };
+
+                const incomingReadings = payload.readings.filter(
+                    (reading) =>
+                        getJakartaDateKey(reading.measuredAt) === selectedDate
+                );
+
+                if (incomingReadings.length === 0) return;
+
+                setData((current) => {
+
+                    if (
+                        !current ||
+                        current.selectedDate !== selectedDate
+                    ) {
+                        return current;
+                    }
+
+                    // Gabungkan data lama dan data terbaru.
+                    // Gunakan device + parameter + timestamp
+                    // sebagai identitas pembacaan.
+                    const readingMap = new Map<string, Reading>();
+
+                    const getReadingKey = (reading: Reading) =>
+                        `${reading.deviceId}:${reading.parameter}:${new Date(reading.measuredAt).getTime()}`;
+
+                    for (const reading of current.readings) {
+                        readingMap.set(
+                            getReadingKey(reading),
+                            reading
+                        );
+                    }
+
+                    for (const reading of incomingReadings) {
+                        readingMap.set(
+                            getReadingKey(reading),
+                            reading
+                        );
+                    }
+
+                    const updatedReadings = Array.from(
+                        readingMap.values()
+                    ).sort(
+                        (a, b) =>
+                            new Date(b.measuredAt).getTime() -
+                            new Date(a.measuredAt).getTime()
+                    );
+
+                    // Hitung ulang nilai terbaru setiap parameter.
+                    const updatedLatest: Record<Parameter, LatestReading> = {
+                        PH: null,
+                        TEMPERATURE: null,
+                        TDS: null,
+                    };
+
+                    for (const reading of updatedReadings) {
+
+                        if (updatedLatest[reading.parameter] === null) {
+                            updatedLatest[reading.parameter] = {
+                                value: reading.value,
+                                unit: reading.unit,
+                                measuredAt: reading.measuredAt,
+                                deviceName: reading.deviceName,
+                            };
+                        }
+                    }
+
+                    // Hitung ulang status berdasarkan ambang batas.
+                    const updatedStatus: Record<Parameter, Status> = {
+                        PH: "NOT_CONFIGURED",
+                        TEMPERATURE: "NOT_CONFIGURED",
+                        TDS: "NOT_CONFIGURED",
+                    };
+
+                    const parameters: Parameter[] = [
+                        "PH",
+                        "TEMPERATURE",
+                        "TDS",
+                    ];
+
+                    for (const parameter of parameters) {
+
+                        const reading = updatedLatest[parameter];
+                        const threshold = current.thresholds[parameter];
+
+                        if (
+                            !reading ||
+                            current.thresholdConflicts[parameter] ||
+                            (
+                                threshold.minimum === null &&
+                                threshold.maximum === null
+                            )
+                        ) {
+                            updatedStatus[parameter] = "NOT_CONFIGURED";
+                            continue;
+                        }
+
+                        const belowMinimum =
+                            threshold.minimum !== null &&
+                            reading.value < threshold.minimum;
+
+                        const aboveMaximum =
+                            threshold.maximum !== null &&
+                            reading.value > threshold.maximum;
+
+                        updatedStatus[parameter] =
+                            belowMinimum || aboveMaximum
+                                ? "NEEDS_ATTENTION"
+                                : "NORMAL";
+                    }
+
+                    return {
+                        ...current,
+                        readings: updatedReadings,
+                        latest: updatedLatest,
+                        status: updatedStatus,
+                    };
+                });
+
+            } catch (error) {
+                console.error(
+                    "Gagal memproses telemetry SSE:",
+                    error
+                );
+            }
+        });
+
+        // EventSource otomatis mencoba menyambungkan ulang
+        // jika koneksi terputus.
+        eventSource.onerror = () => {
+            console.warn(
+                "Koneksi monitoring terputus. Mencoba menyambungkan kembali..."
+            );
+        };
+
+        return () => {
+            eventSource.close();
+        };
+
+    }, [pondId, selectedDate, data?.selectedDate]);
+
 
     // ============================================
     // SELECTED PARAMETER READINGS
@@ -818,7 +1011,7 @@ export default function PondMonitoringDetail({
                         <p className="
                 mt-1 text-xs text-slate-500
                 ">
-                            Monitoring kualitas air dan sisa pakan feeder · pembaruan setiap 5 detik
+                            Monitoring kualitas air dan sisa pakan feeder · pembaruan otomatis setiap 15 detik
                         </p>
                     </div>
 
@@ -1030,6 +1223,7 @@ export default function PondMonitoringDetail({
                                 readings={visibleReadings}
                                 threshold={threshold}
                                 status={status}
+                                showSeconds={selectedParameter === "FEEDER"}
                             />
                         )}
 
@@ -1070,7 +1264,9 @@ export default function PondMonitoringDetail({
                             <span>
                                 Terakhir:{" "}
                                 {latest
-                                    ? formatDateTime(latest.measuredAt)
+                                    ? selectedParameter === "FEEDER"
+                                        ? formatDateTimeWithSeconds(latest.measuredAt)
+                                        : formatDateTime(latest.measuredAt)
                                     : "Belum ada pembacaan"}
                             </span>
 
@@ -1121,7 +1317,9 @@ export default function PondMonitoringDetail({
                                 <tbody>
                                     {[...(data?.feederReadings ?? [])].slice(-200).reverse().map((reading, index) => (
                                         <tr key={reading.id} className={`border-b border-slate-100 ${index === 0 ? "bg-[#edf4ff] font-semibold" : "bg-white"}`}>
-                                            <td className="px-4 py-3 text-sm text-slate-700">{formatDateTime(reading.measuredAt)}</td>
+                                            <td className="px-4 py-3 text-sm text-slate-700">
+                                                {formatDateTimeWithSeconds(reading.measuredAt)}
+                                            </td>
                                             <td className="px-4 py-3 text-sm text-slate-800">{formatNumber(reading.value)}%</td>
                                             <td className="px-4 py-3 text-sm text-slate-700">{reading.value <= 0 ? "Kosong" : reading.value >= 100 ? "Penuh" : "Terisi"}</td>
                                             <td className="px-4 py-3 text-sm text-slate-700">{reading.deviceName}</td>
@@ -1224,11 +1422,11 @@ export default function PondMonitoringDetail({
                                             >
 
                                                 <td className="
-                            border-r border-slate-200
-                            px-4 py-3 text-sm
-                            text-slate-700
-                        ">
-                                                    {formatTime(row.measuredAt)}
+    border-r border-slate-200
+    px-4 py-3 text-sm
+    text-slate-700
+">
+                                                    {formatTimeWithSeconds(row.measuredAt)}
                                                 </td>
 
                                                 <td className="
