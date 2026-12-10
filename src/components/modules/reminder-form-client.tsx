@@ -706,7 +706,8 @@ export default function ReminderFormClient({
       return option?.source === "WATER_QUALITY" || Boolean(option?.deviceId);
     })
   );
-
+  const requiresPond =
+    hasPondScopedIndicator || actionMode === "AUTOMATIC";
   function optionFor(key: IndicatorKey) {
     return indicatorOptions.find((option) => option.value === key);
   }
@@ -1053,7 +1054,40 @@ export default function ReminderFormClient({
           return option?.source === "WATER_QUALITY" || Boolean(option?.deviceId);
         })
       );
-      if (hasPondScopedIndicator && !pondId) throw new Error("Kolam sasaran wajib dipilih untuk indikator sensor atau feeder.");
+
+      // Kolam wajib dipilih jika menggunakan indikator sensor/feeder
+      // ATAU menjalankan tindakan Auto-Feeder.
+      const requiresPond =
+        hasPondScopedIndicator || actionMode === "AUTOMATIC";
+
+      // Validasi kolam sasaran.
+      if (requiresPond && !pondId) {
+        throw new Error(
+          "Kolam sasaran wajib dipilih untuk tindakan Auto-Feeder atau indikator sensor/feeder."
+        );
+      }
+
+      // Pastikan perangkat feeder benar-benar terhubung
+      // dengan kolam yang dipilih.
+      if (actionMode === "AUTOMATIC") {
+        const selectedFeeder = activeFeeders.find(
+          (device) =>
+            device.id === feederDeviceId &&
+            device.pondId === pondId
+        );
+
+        if (!selectedFeeder) {
+          throw new Error(
+            "Pilih perangkat Auto-Feeder aktif yang terhubung dengan kolam sasaran."
+          );
+        }
+      }
+
+      if (requiresPond && !pondId) {
+        throw new Error(
+          "Kolam sasaran wajib dipilih untuk tindakan Auto-Feeder atau indikator sensor/feeder."
+        );
+      }
       if (hasInventoryStockIndicator && actionMode !== "MANUAL") {
         throw new Error("Pemicu stok hanya dapat ditugaskan kepada Pengelola Tambak.");
       }
@@ -1113,7 +1147,7 @@ export default function ReminderFormClient({
       const payload = {
         name: name.trim(),
         triggerType: "DEVICE_METRIC",
-        pondId: hasPondScopedIndicator ? pondId : null,
+        pondId: requiresPond ? pondId : null,
         actionMode,
         assignedToId: actionMode === "MANUAL" ? assignedToId : null,
         feederDeviceId: actionMode === "MANUAL" ? null : feederDeviceId,
@@ -1186,7 +1220,7 @@ export default function ReminderFormClient({
           </h2>
           <div className="max-w-[420px]">
             <label className={labelClass}>
-              Kolam {hasPondScopedIndicator && <span className="text-red-500">*</span>}
+              Kolam {requiresPond && <span className="text-red-500">*</span>}
             </label>
             <SmartDropdown
               value={pondId}
@@ -1199,7 +1233,7 @@ export default function ReminderFormClient({
                 })),
               ]}
               placeholder="Pilih kolam aktif atau seluruh tambak"
-              required={hasPondScopedIndicator}
+              required={requiresPond}
               ariaLabel="Kolam sasaran"
             />
 
@@ -1566,8 +1600,8 @@ export default function ReminderFormClient({
                                 type="button"
                                 onClick={() => updateGroup(group.id, { logicOperator: logic })}
                                 className={`rounded border-solid px-4 py-1.5 text-[8px] font-bold transition ${group.logicOperator === logic
-                                    ? "bg-blue-700 text-white"
-                                    : "text-slate-600 hover:bg-slate-100"
+                                  ? "bg-blue-700 text-white"
+                                  : "text-slate-600 hover:bg-slate-100"
                                   }`}
                               >
                                 {logic === "AND" ? "DAN" : "ATAU"}
@@ -1759,7 +1793,6 @@ export default function ReminderFormClient({
             </div>
           )}
         </section>
-
         <section className="space-y-3">
           <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-blue-100 text-[11px] font-bold text-blue-700">3</span>

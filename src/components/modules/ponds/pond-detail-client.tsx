@@ -554,7 +554,7 @@ export default function PondDetailClient({
 
         {availableDevices.length === 0 && (
           <div className="mt-4 rounded-lg border border-dashed border-slate-300 bg-slate-50 p-4 text-sm text-slate-600">
-            Belum ada perangkat yang menunggu untuk dihubungkan. Nyalakan perangkat dan lakukan registrasi melalui <code>POST /api/iot/devices/register</code>.
+            Belum ada perangkat yang menunggu untuk dihubungkan. Nyalakan perangkat dan lakukan registrasi
           </div>
         )}
 
