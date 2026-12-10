@@ -706,7 +706,8 @@ export default function ReminderFormClient({
       return option?.source === "WATER_QUALITY" || Boolean(option?.deviceId);
     })
   );
-
+  const requiresPond =
+    hasPondScopedIndicator || actionMode === "AUTOMATIC";
   function optionFor(key: IndicatorKey) {
     return indicatorOptions.find((option) => option.value === key);
   }
@@ -1082,7 +1083,11 @@ export default function ReminderFormClient({
         }
       }
 
-      if (hasPondScopedIndicator && !pondId) throw new Error("Kolam sasaran wajib dipilih untuk indikator sensor atau feeder.");
+      if (requiresPond && !pondId) {
+        throw new Error(
+          "Kolam sasaran wajib dipilih untuk tindakan Auto-Feeder atau indikator sensor/feeder."
+        );
+      }
       if (hasInventoryStockIndicator && actionMode !== "MANUAL") {
         throw new Error("Pemicu stok hanya dapat ditugaskan kepada Pengelola Tambak.");
       }
@@ -1215,7 +1220,7 @@ export default function ReminderFormClient({
           </h2>
           <div className="max-w-[420px]">
             <label className={labelClass}>
-              Kolam {hasPondScopedIndicator && <span className="text-red-500">*</span>}
+              Kolam {requiresPond && <span className="text-red-500">*</span>}
             </label>
             <SmartDropdown
               value={pondId}
@@ -1228,7 +1233,7 @@ export default function ReminderFormClient({
                 })),
               ]}
               placeholder="Pilih kolam aktif atau seluruh tambak"
-              required={hasPondScopedIndicator}
+              required={requiresPond}
               ariaLabel="Kolam sasaran"
             />
 
