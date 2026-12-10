@@ -512,7 +512,7 @@ export default function ReminderFormClient({
     initialRule?.actionMode === "AUTOMATIC" ? "AUTOMATIC" : "MANUAL"
   );
   const [feederDeviceId, setFeederDeviceId] = useState(initialRule?.feederDeviceId ?? "");
-  const [plannedIterationCount, setPlannedIterationCount] = useState(String(initialRule?.plannedIterationCount ?? 1));
+  // const [plannedIterationCount, setPlannedIterationCount] = useState(String(initialRule?.plannedIterationCount ?? 1));
   const [groups, setGroups] = useState<ConditionGroupDraft[]>(() => initialConditionGroups(initialRule));
   const [logicBetweenGroups, setLogicBetweenGroups] = useState<"AND" | "OR">(initialRule?.logicBetweenGroups ?? "AND");
   const [inventoryActions, setInventoryActions] = useState<InventoryActionDraft[]>(() =>
@@ -1099,10 +1099,10 @@ export default function ReminderFormClient({
         throw new Error("Maksimal 10 grup dan 20 indikator per grup.");
       }
 
-      const iterationCount = Number(plannedIterationCount);
-      if (!Number.isInteger(iterationCount) || iterationCount < 1) {
-        throw new Error("Jumlah iterasi minimal 1.");
-      }
+      // const iterationCount = Number(plannedIterationCount);
+      // if (!Number.isInteger(iterationCount) || iterationCount < 1) {
+      //   throw new Error("Jumlah iterasi minimal 1.");
+      // }
       if (actionMode === "MANUAL" && !assignedToId) {
         throw new Error("Pilih akun Pengelola Tambak yang akan menjadi pelaksana tugas.");
       }
@@ -1152,7 +1152,7 @@ export default function ReminderFormClient({
         assignedToId: actionMode === "MANUAL" ? assignedToId : null,
         feederDeviceId: actionMode === "MANUAL" ? null : feederDeviceId,
         instruction: instruction.trim(),
-        plannedIterationCount: iterationCount,
+        plannedIterationCount: 1,
         logicBetweenGroups,
         scheduleTimezone: "Asia/Jakarta",
         conditionGroups,
@@ -1726,18 +1726,19 @@ export default function ReminderFormClient({
             </label>
 
             <label>
-              <span className={labelClass}>Jumlah Iterasi Pelaksanaan <span className="text-red-500">*</span></span>
-              <div className="relative">
-                <input
-                  type="number"
-                  min="1"
-                  step="1"
-                  value={plannedIterationCount}
-                  onChange={(event) => setPlannedIterationCount(event.target.value)}
-                  className={`${inputClass} pr-24`}
-                  required
-                />
-                <span className="absolute right-2 top-1/2 -translate-y-1/2 rounded bg-slate-100 px-2 py-1 text-[10px] text-slate-600">Kali Siklus</span>
+              <div className="mx-4">
+                <span className={labelClass}>
+                  Jumlah Iterasi Pelaksanaan
+                </span>
+                <div className="mt-3">
+                  <span className="text-[13px] font-medium text-slate-700 mr-3">
+                    1
+                  </span>
+
+                  <span className="ml-auto rounded bg-slate-100 px-2 py-1 text-[10px] text-slate-600">
+                    Kali Siklus
+                  </span>
+                </div>
               </div>
             </label>
           </div>
