@@ -376,10 +376,10 @@ export default function ReminderCreateForm({
             return false;
         }
 
-        if (!iterationCount || Number(iterationCount) <= 0) {
-            notifyApp({ type: "warning", title: "Data belum valid", message: "Jumlah iterasi pelaksanaan harus lebih dari 0." });
-            return false;
-        }
+        // if (!iterationCount || Number(iterationCount) <= 0) {
+        //     notifyApp({ type: "warning", title: "Data belum valid", message: "Jumlah iterasi pelaksanaan harus lebih dari 0." });
+        //     return false;
+        // }
 
         for (const group of conditionGroups) {
             if (!group.conditions.length) {
@@ -886,7 +886,7 @@ export default function ReminderCreateForm({
                         </p>
                     </div>
 
-                    <div>
+                    {/* <div>
                         <label className="mb-2 block text-sm font-semibold text-slate-700">
                             Jumlah Iterasi Pelaksanaan <span className="text-red-500">*</span>
                         </label>
@@ -901,7 +901,7 @@ export default function ReminderCreateForm({
                                 Kali Siklus
                             </div>
                         </div>
-                    </div>
+                    </div> */}
                 </section>
 
                 {/* Step 3 */}
