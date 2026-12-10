@@ -11,11 +11,8 @@ import { isDeviceArchived } from "@/lib/iot/device-archive";
 export default async function PondsPage() {
   const auth = await getAuthContext();
 
-  if (!auth) {
-    redirect("/login");
-  }
+  if (!auth) { redirect("/login");}
   if (auth.user.mustChangePassword) redirect("/change-password");
-  if (auth.user.role !== "ADMIN") redirect("/monitoring");
 
   const ponds = await prisma.pond.findMany({
     where: {

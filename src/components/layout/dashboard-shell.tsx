@@ -79,7 +79,6 @@ const navigation: NavigationItem[] = [
     label: "Kelola Kolam & Perangkat",
     href: "/ponds",
     icon: Waves,
-    adminOnly: true,
   },
   {
     label: "Kelola Stok",
