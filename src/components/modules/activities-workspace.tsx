@@ -868,32 +868,32 @@ export default function ActivitiesWorkspace({
   return (
     <div className="space-y-5">
       {view === "list" && (
-      <section className="flex flex-wrap items-start justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5">
-        <div>
-          <h1 className="text-xl font-bold text-slate-900">
-            Pencatatan Operasional Kolam
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Catat tindakan operasional tambak, petugas atau alat pelaksana, serta pemakaian dan pemasukan barang.
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={() => void load()}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700 hover:bg-slate-50"
-          >
-            <RefreshCw size={15} /> Refresh
-          </button>
-          <button
-            type="button"
-            onClick={startCreate}
-            className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
-          >
-            <Plus size={16} /> Buat Aktivitas
-          </button>
-        </div>
-      </section>
+        <section className="flex flex-wrap items-start justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5">
+          <div>
+            <h1 className="text-xl font-bold text-slate-900">
+              Pencatatan Operasional Kolam
+            </h1>
+            <p className="mt-1 text-sm text-slate-500">
+              Catat tindakan operasional tambak, petugas atau alat pelaksana, serta pemakaian dan pemasukan barang.
+            </p>
+          </div>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => void load()}
+              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700 hover:bg-slate-50"
+            >
+              <RefreshCw size={15} /> Refresh
+            </button>
+            <button
+              type="button"
+              onClick={startCreate}
+              className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+            >
+              <Plus size={16} /> Buat Aktivitas
+            </button>
+          </div>
+        </section>
       )}
 
       {error && (
@@ -1103,7 +1103,11 @@ export default function ActivitiesWorkspace({
                       <p className="font-medium text-slate-800">{movement.item?.name ?? "Barang"}</p>
                       <p className="text-xs text-slate-500">{movement.direction === "OUT" ? "Pengeluaran (Pemakaian)" : "Pemasukan (Penambahan)"}</p>
                       {(movement.attachments ?? []).map((attachment) => (
-                        <a key={attachment.id} href={`/api/activities/${editingId}/attachments/${attachment.id}`} target="_blank" rel="noreferrer" className="mt-1 inline-flex text-xs text-blue-700 hover:underline">{attachment.originalFileName}</a>
+                        <AttachmentPreview
+                          key={attachment.id}
+                          activityId={editingId!}
+                          attachment={attachment}
+                        />
                       ))}
                     </div>
                     <span className="rounded bg-slate-100 px-2 py-1 text-xs text-slate-600">{movement.unitSnapshot}</span>
@@ -1226,109 +1230,109 @@ export default function ActivitiesWorkspace({
       )}
 
       {view === "list" && (
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4">
-          <div>
-            <h2 className="font-semibold text-slate-900">Daftar Aktivitas Operasional</h2>
-            <p className="mt-1 text-xs text-slate-500">{filteredRows.length} catatan sesuai filter</p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <label className="relative block">
-              <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input
-                value={search}
-                onChange={(event) => { setSearch(event.target.value); setPage(1); }}
-                placeholder="Cari aktivitas, kolam, petugas..."
-                className="w-64 max-w-full rounded-lg border border-slate-200 py-2 pl-9 pr-3 text-sm outline-none focus:border-blue-400"
-              />
-            </label>
-            <label className="flex items-center gap-2 rounded-lg border border-slate-200 px-2.5">
-              <Filter size={14} className="text-slate-400" />
-              <select value={pondFilter} onChange={(event) => { setPondFilter(event.target.value); setPage(1); }} className="bg-transparent py-2 text-sm text-slate-700 outline-none">
-                <option value="">Semua Kolam</option>
-                {ponds.map((pond) => <option key={pond.id} value={pond.id}>{pond.name}</option>)}
+        <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4">
+            <div>
+              <h2 className="font-semibold text-slate-900">Daftar Aktivitas Operasional</h2>
+              <p className="mt-1 text-xs text-slate-500">{filteredRows.length} catatan sesuai filter</p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <label className="relative block">
+                <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  value={search}
+                  onChange={(event) => { setSearch(event.target.value); setPage(1); }}
+                  placeholder="Cari aktivitas, kolam, petugas..."
+                  className="w-64 max-w-full rounded-lg border border-slate-200 py-2 pl-9 pr-3 text-sm outline-none focus:border-blue-400"
+                />
+              </label>
+              <label className="flex items-center gap-2 rounded-lg border border-slate-200 px-2.5">
+                <Filter size={14} className="text-slate-400" />
+                <select value={pondFilter} onChange={(event) => { setPondFilter(event.target.value); setPage(1); }} className="bg-transparent py-2 text-sm text-slate-700 outline-none">
+                  <option value="">Semua Kolam</option>
+                  {ponds.map((pond) => <option key={pond.id} value={pond.id}>{pond.name}</option>)}
+                </select>
+              </label>
+              <select value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setPage(1); }} className="rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700 outline-none focus:border-blue-400">
+                <option value="">Semua Status</option>
+                {ACTIVITY_STATUSES.map((status) => <option key={status.value} value={status.value}>{status.label}</option>)}
               </select>
-            </label>
-            <select value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setPage(1); }} className="rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700 outline-none focus:border-blue-400">
-              <option value="">Semua Status</option>
-              {ACTIVITY_STATUSES.map((status) => <option key={status.value} value={status.value}>{status.label}</option>)}
-            </select>
-            <select value={staffFilter} onChange={(event) => { setStaffFilter(event.target.value); setPage(1); }} className="rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700 outline-none focus:border-blue-400">
-              <option value="">Semua Petugas</option>
-              <optgroup label="Pengelola">
-                {users.map((user) => <option key={user.id} value={user.id}>{user.name}</option>)}
-              </optgroup>
-              <optgroup label="Perangkat / Alat">
-                {devices.map((device) => <option key={device.id} value={`DEVICE:${device.id}`}>{device.name}</option>)}
-              </optgroup>
-            </select>
+              <select value={staffFilter} onChange={(event) => { setStaffFilter(event.target.value); setPage(1); }} className="rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700 outline-none focus:border-blue-400">
+                <option value="">Semua Petugas</option>
+                <optgroup label="Pengelola">
+                  {users.map((user) => <option key={user.id} value={user.id}>{user.name}</option>)}
+                </optgroup>
+                <optgroup label="Perangkat / Alat">
+                  {devices.map((device) => <option key={device.id} value={`DEVICE:${device.id}`}>{device.name}</option>)}
+                </optgroup>
+              </select>
+            </div>
           </div>
-        </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[900px] text-left text-sm">
-            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-              <tr>
-                <th className="px-4 py-3 font-semibold">Kolam</th>
-                <th className="px-4 py-3 font-semibold">Aktivitas</th>
-                <th className="px-4 py-3 font-semibold">Waktu</th>
-                <th className="px-4 py-3 font-semibold">Pengingat</th>
-                <th className="px-4 py-3 font-semibold">Petugas</th>
-                <th className="px-4 py-3 font-semibold">Status</th>
-                <th className="px-4 py-3 text-right font-semibold">Aksi</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {loading ? (
-                <tr><td colSpan={7} className="p-10 text-center text-slate-500">Memuat aktivitas...</td></tr>
-              ) : visibleRows.length === 0 ? (
-                <tr><td colSpan={7} className="p-10 text-center text-slate-500">Belum ada catatan aktivitas yang sesuai.</td></tr>
-              ) : visibleRows.map((row) => (
-                <tr key={row.id} className="align-top hover:bg-slate-50/70">
-                  <td className="whitespace-nowrap px-4 py-3 font-medium text-slate-800">{row.pond?.name ?? "—"}</td>
-                  <td className="px-4 py-3">
-                    <div className="font-medium text-slate-800">{row.title}</div>
-                    {row.activityType !== "OTHER" && <div className="mt-1 text-xs text-slate-500">{activityTypeLabel(row.activityType)}</div>}
-                    {row.source === "AUTOMATIC" && <span className="mt-1 inline-flex rounded-full bg-violet-50 px-2 py-0.5 text-[10px] font-medium text-violet-700">Otomatis</span>}
-                  </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-slate-600">{formatDateTime(row.activityAt)}</td>
-                  <td className="max-w-[190px] px-4 py-3 text-slate-600">
-                    {row.reminderEvent ? (
-                      <span title={row.reminderEvent.reason} className="line-clamp-2 text-xs">{reminderTypeLabel(row.reminderEvent.triggerType, row.reminderEvent.parameter)}</span>
-                    ) : "—"}
-                  </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-slate-600">{staffName(row)}</td>
-                  <td className="whitespace-nowrap px-4 py-3">
-                    <span className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-medium ${statusClass(row.status)}`}>
-                      {statusLabel(row.status)}
-                    </span>
-                  </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-right">
-                    <div className="inline-flex items-center gap-1">
-                      <button type="button" onClick={() => setSelectedDetail(row)} className="inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-xs font-medium text-blue-700 hover:bg-blue-50">
-                        <Eye size={13} /> Lihat Detail
-                      </button>
-                      {row.source !== "AUTOMATIC" && !row.feederExecution && (
-                        <button type="button" onClick={() => startEdit(row)} aria-label={`Edit ${row.title}`} className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-blue-700">
-                          <Pencil size={14} />
-                        </button>
-                      )}
-                    </div>
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[900px] text-left text-sm">
+              <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                <tr>
+                  <th className="px-4 py-3 font-semibold">Kolam</th>
+                  <th className="px-4 py-3 font-semibold">Aktivitas</th>
+                  <th className="px-4 py-3 font-semibold">Waktu</th>
+                  <th className="px-4 py-3 font-semibold">Pengingat</th>
+                  <th className="px-4 py-3 font-semibold">Petugas</th>
+                  <th className="px-4 py-3 font-semibold">Status</th>
+                  <th className="px-4 py-3 text-right font-semibold">Aksi</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-4 py-3 text-xs text-slate-500">
-          <span>Menampilkan {filteredRows.length === 0 ? 0 : (Math.min(page, pageCount) - 1) * pageSize + 1}–{Math.min(page, pageCount) * pageSize} dari {filteredRows.length} aktivitas</span>
-          <div className="flex items-center gap-2">
-            <button type="button" disabled={page <= 1} onClick={() => setPage((current) => Math.max(1, current - 1))} className="rounded-md border border-slate-200 p-1.5 disabled:opacity-40"><ChevronLeft size={15} /></button>
-            <span>Halaman {Math.min(page, pageCount)} dari {pageCount}</span>
-            <button type="button" disabled={page >= pageCount} onClick={() => setPage((current) => Math.min(pageCount, current + 1))} className="rounded-md border border-slate-200 p-1.5 disabled:opacity-40"><ChevronRight size={15} /></button>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {loading ? (
+                  <tr><td colSpan={7} className="p-10 text-center text-slate-500">Memuat aktivitas...</td></tr>
+                ) : visibleRows.length === 0 ? (
+                  <tr><td colSpan={7} className="p-10 text-center text-slate-500">Belum ada catatan aktivitas yang sesuai.</td></tr>
+                ) : visibleRows.map((row) => (
+                  <tr key={row.id} className="align-top hover:bg-slate-50/70">
+                    <td className="whitespace-nowrap px-4 py-3 font-medium text-slate-800">{row.pond?.name ?? "—"}</td>
+                    <td className="px-4 py-3">
+                      <div className="font-medium text-slate-800">{row.title}</div>
+                      {row.activityType !== "OTHER" && <div className="mt-1 text-xs text-slate-500">{activityTypeLabel(row.activityType)}</div>}
+                      {row.source === "AUTOMATIC" && <span className="mt-1 inline-flex rounded-full bg-violet-50 px-2 py-0.5 text-[10px] font-medium text-violet-700">Otomatis</span>}
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3 text-slate-600">{formatDateTime(row.activityAt)}</td>
+                    <td className="max-w-[190px] px-4 py-3 text-slate-600">
+                      {row.reminderEvent ? (
+                        <span title={row.reminderEvent.reason} className="line-clamp-2 text-xs">{reminderTypeLabel(row.reminderEvent.triggerType, row.reminderEvent.parameter)}</span>
+                      ) : "—"}
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3 text-slate-600">{staffName(row)}</td>
+                    <td className="whitespace-nowrap px-4 py-3">
+                      <span className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-medium ${statusClass(row.status)}`}>
+                        {statusLabel(row.status)}
+                      </span>
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3 text-right">
+                      <div className="inline-flex items-center gap-1">
+                        <button type="button" onClick={() => setSelectedDetail(row)} className="inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-xs font-medium text-blue-700 hover:bg-blue-50">
+                          <Eye size={13} /> Lihat Detail
+                        </button>
+                        {row.source !== "AUTOMATIC" && !row.feederExecution && (
+                          <button type="button" onClick={() => startEdit(row)} aria-label={`Edit ${row.title}`} className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-blue-700">
+                            <Pencil size={14} />
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-        </div>
-      </section>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-4 py-3 text-xs text-slate-500">
+            <span>Menampilkan {filteredRows.length === 0 ? 0 : (Math.min(page, pageCount) - 1) * pageSize + 1}–{Math.min(page, pageCount) * pageSize} dari {filteredRows.length} aktivitas</span>
+            <div className="flex items-center gap-2">
+              <button type="button" disabled={page <= 1} onClick={() => setPage((current) => Math.max(1, current - 1))} className="rounded-md border border-slate-200 p-1.5 disabled:opacity-40"><ChevronLeft size={15} /></button>
+              <span>Halaman {Math.min(page, pageCount)} dari {pageCount}</span>
+              <button type="button" disabled={page >= pageCount} onClick={() => setPage((current) => Math.min(pageCount, current + 1))} className="rounded-md border border-slate-200 p-1.5 disabled:opacity-40"><ChevronRight size={15} /></button>
+            </div>
+          </div>
+        </section>
       )}
 
       {selectedDetail && (
@@ -1400,6 +1404,46 @@ function ReminderCard({ reminder }: { reminder: ReminderContext }) {
     </div>
   );
 }
+
+
+function AttachmentPreview({
+  activityId,
+  attachment,
+}: {
+  activityId: string;
+  attachment: {
+    id: string;
+    originalFileName: string;
+    mimeType: string;
+  };
+}) {
+  const attachmentUrl = `/api/activities/${activityId}/attachments/${attachment.id}`;
+
+  if (attachment.mimeType.startsWith("image/")) {
+    return (
+      <div className="mt-3">
+        <img
+          src={attachmentUrl}
+          alt={`Bukti ${attachment.originalFileName}`}
+          loading="lazy"
+          className="max-h-72 max-w-full rounded-lg border border-slate-200 object-contain"
+        />
+      </div>
+    );
+  }
+
+  return (
+    <a
+      href={attachmentUrl}
+      target="_blank"
+      rel="noreferrer"
+      className="mt-2 inline-flex text-sm text-blue-700 hover:underline"
+    >
+      Lihat dokumen PDF
+    </a>
+  );
+}
+
 
 function ActivityDetail({
   activity,
@@ -1478,7 +1522,11 @@ function ActivityDetail({
                   <div className="text-right"><p className={`inline-flex items-center gap-1 font-semibold ${movement.direction === "IN" ? "text-emerald-700" : "text-amber-700"}`}>{movement.direction === "IN" ? <ArrowDownToLine size={14} /> : <ArrowUpFromLine size={14} />}{movement.direction === "IN" ? "Masuk" : "Keluar"} · {formatQuantity(movement.quantity)} {movement.unitSnapshot}</p><p className="mt-0.5 text-xs text-slate-500">Saldo {formatQuantity(movement.balanceBefore ?? 0)} → {formatQuantity(movement.balanceAfter ?? 0)}</p></div>
                   {movement.note && <p className="w-full text-xs text-slate-500">{movement.note}</p>}
                   {(movement.attachments ?? []).map((attachment) => (
-                    <a key={attachment.id} href={`/api/activities/${activity.id}/attachments/${attachment.id}`} target="_blank" rel="noreferrer" className="w-full text-xs text-blue-700 hover:underline">Bukti: {attachment.originalFileName}</a>
+                    <AttachmentPreview
+                      key={attachment.id}
+                      activityId={activity.id}
+                      attachment={attachment}
+                    />
                   ))}
                 </div>
               ))}</div>
