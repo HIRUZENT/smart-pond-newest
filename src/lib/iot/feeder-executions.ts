@@ -14,40 +14,6 @@ import {
 export { FEEDER_TELEMETRY_MAX_AGE_MS } from "@/lib/iot/config";
 export const FEEDER_MIN_REMAINING_PERCENT = 10;
 
-type HopperCheck = { ok: true; percent: number; measuredAt: Date } | { ok: false; code: string; message: string };
-
-async function checkHopperLevel(
-  db: Pick<Prisma.TransactionClient, "deviceMetricReading"> | typeof prisma,
-  deviceId: string,
-): Promise<HopperCheck> {
-  const latest = await db.deviceMetricReading.findFirst({
-    where: { deviceId, metricKey: "HOPPER_REMAINING_PERCENT", unit: "%" },
-    orderBy: [{ measuredAt: "desc" }, { receivedAt: "desc" }],
-    select: { value: true, measuredAt: true },
-  });
-  if (!latest) {
-    return { ok: false, code: "HOPPER_DATA_MISSING", message: "Data persentase sisa pakan belum diterima. Perintah feeder tidak dikirim." };
-  }
-  const age = Date.now() - latest.measuredAt.getTime();
-  console.log("FEEDER TELEMETRY VALIDATION:", {
-    maxAgeMs: FEEDER_TELEMETRY_MAX_AGE_MS,
-    measuredAt: latest.measuredAt.toISOString(),
-    ageMs: age,
-    ageSeconds: Math.round(age / 1000),
-  });
-  if (age < -5_000 || age > FEEDER_TELEMETRY_MAX_AGE_MS) {
-    return { ok: false, code: "HOPPER_DATA_STALE", message: "Data sisa pakan sudah kedaluwarsa. Tunggu telemetry Auto-Feeder terbaru sebelum menjalankan motor." };
-  }
-  const percent = Number(latest.value);
-  if (!Number.isFinite(percent) || percent < 0 || percent > 100) {
-    return { ok: false, code: "HOPPER_DATA_INVALID", message: "Persentase sisa pakan tidak valid. Perintah feeder tidak dikirim." };
-  }
-  if (percent <= FEEDER_MIN_REMAINING_PERCENT) {
-    return { ok: false, code: "HOPPER_FEED_LOW", message: `Sisa pakan ${percent.toFixed(1)}%. Batas minimum adalah lebih dari ${FEEDER_MIN_REMAINING_PERCENT}%. Isi ulang pakan sebelum menjalankan Auto-Feeder.` };
-  }
-  return { ok: true, percent, measuredAt: latest.measuredAt };
-}
-
 type CreateAutomaticExecutionInput = {
   eventId: string;
   ruleId: string;
@@ -110,7 +76,6 @@ export async function createAutomaticFeederExecution(
 
   let failureCode: string | null = null;
   let failureMessage: string | null = null;
-  let hopperPercent: number | null = null;
 
   if (!pond.isActive) {
     failureCode = "POND_INACTIVE";
@@ -119,13 +84,7 @@ export async function createAutomaticFeederExecution(
     failureCode = "FEEDER_UNAVAILABLE";
     failureMessage = "Perangkat Auto-Feeder tidak ditemukan, tidak aktif, atau tidak terhubung ke kolam ini.";
   } else {
-    const hopper = await checkHopperLevel(tx, device.id);
-    if (!hopper.ok) {
-      failureCode = hopper.code;
-      failureMessage = hopper.message;
-    } else {
-      hopperPercent = hopper.percent;
-    }
+
   }
 
   const activity = existingActivity ?? await tx.operationalActivity.create({
@@ -152,8 +111,8 @@ export async function createAutomaticFeederExecution(
       data: {
         activityId: activity.id,
         toStatus: "TODO",
-        note: failureMessage ?? `Sisa pakan ${hopperPercent?.toFixed(1)}%. Menunggu perintah throw dan konfirmasi perangkat.`,
-        changedById: createdById,
+        note: failureMessage ??
+          "Menunggu perintah throw dan konfirmasi perangkat.", changedById: createdById,
       },
     });
   }
@@ -175,7 +134,6 @@ export async function createAutomaticFeederExecution(
       errorMessage: failureMessage,
       requestPayload: {
         command: "THROW",
-        hopperRemainingPercent: hopperPercent,
       },
     },
     select: { id: true, status: true },
@@ -187,7 +145,6 @@ export async function createAutomaticFeederExecution(
         command: "THROW",
         executionId: execution.id,
         idempotencyKey: `FEEDER:${input.eventId}`,
-        hopperRemainingPercent: hopperPercent,
       },
     },
   });
@@ -240,87 +197,94 @@ export async function dispatchPendingFeederExecutions(limit = 100): Promise<{
   globalForFeederDispatcher.__smartPondFeederDispatcherBusy = true;
 
   try {
-  const pending = await prisma.feederExecution.findMany({
-    where: { status: "PENDING" },
-    include: {
-      device: { select: { id: true, name: true, deviceCode: true, type: true, isActive: true, pondId: true } },
-      pond: { select: { id: true, isActive: true } },
-    },
-    orderBy: { requestedAt: "asc" },
-    take: limit,
-  });
+    const pending = await prisma.feederExecution.findMany({
+      where: { status: "PENDING" },
+      include: {
+        device: { select: { id: true, name: true, deviceCode: true, type: true, isActive: true, pondId: true } },
+        pond: { select: { id: true, isActive: true } },
+      },
+      orderBy: { requestedAt: "asc" },
+      take: limit,
+    });
 
-  let sent = 0;
-  let failed = 0;
-  let waiting = 0;
+    let sent = 0;
+    let failed = 0;
+    let waiting = 0;
 
-  for (const execution of pending) {
-    if (
-      !execution.device.isActive ||
-      execution.device.type !== "FEEDER" ||
-      execution.device.pondId !== execution.pondId ||
-      !execution.pond.isActive
-    ) {
-      await failExecution(execution.id, "DEVICE_OR_POND_INACTIVE", "Kolam atau perangkat Auto-Feeder tidak aktif. Perintah tidak dikirim.");
-      failed++;
-      continue;
+    for (const execution of pending) {
+      if (
+        !execution.device.isActive ||
+        execution.device.type !== "FEEDER" ||
+        execution.device.pondId !== execution.pondId ||
+        !execution.pond.isActive
+      ) {
+        await failExecution(execution.id, "DEVICE_OR_POND_INACTIVE", "Kolam atau perangkat Auto-Feeder tidak aktif. Perintah tidak dikirim.");
+        failed++;
+        continue;
+      }
+
+      let presence;
+      try {
+        presence = await readDevicePresence(execution.device.deviceCode);
+      } catch (error) {
+        console.error("FEEDER_PRESENCE_CHECK_ERROR", { executionId: execution.id, error });
+        waiting++;
+        continue;
+      }
+
+      if (!isDevicePresenceOnline(presence)) {
+        await failExecution(execution.id, "DEVICE_OFFLINE", "Auto-Feeder sedang offline ketika jadwal dijalankan. Perintah tidak dikirim.");
+        failed++;
+        continue;
+      }
+
+      // One reminder event represents one motor throw. No feed-item or dose
+      // information is sent to the device and no inventory mutation is made.
+
+
+      // One reminder event represents one motor throw.
+      // No hopper telemetry is required to dispatch the command.
+      const command = {
+        executionId: execution.id,
+        idempotencyKey: execution.idempotencyKey,
+        command: "THROW" as const,
+        issuedAt: Date.now(),
+        status: "PENDING" as const,
+      };
+
+      try {
+        await writeFeederCommand(
+          execution.device.deviceCode,
+          command
+        );
+
+        const updated = await prisma.feederExecution.updateMany({
+          where: {
+            id: execution.id,
+            status: "PENDING",
+          },
+          data: {
+            status: "SENT",
+            commandSentAt: new Date(),
+            requestPayload: command,
+            errorCode: null,
+            errorMessage: null,
+          },
+        });
+
+        if (updated.count === 1) sent++;
+      } catch (error) {
+        // Keep PENDING so the next scheduler tick can retry.
+        waiting++;
+        console.error("FEEDER_COMMAND_DISPATCH_ERROR", {
+          executionId: execution.id,
+          error,
+        });
+      }
+
     }
 
-    let presence;
-    try {
-      presence = await readDevicePresence(execution.device.deviceCode);
-    } catch (error) {
-      console.error("FEEDER_PRESENCE_CHECK_ERROR", { executionId: execution.id, error });
-      waiting++;
-      continue;
-    }
-
-    if (!isDevicePresenceOnline(presence)) {
-      await failExecution(execution.id, "DEVICE_OFFLINE", "Auto-Feeder sedang offline ketika jadwal dijalankan. Perintah tidak dikirim.");
-      failed++;
-      continue;
-    }
-
-    const hopper = await checkHopperLevel(prisma, execution.deviceId);
-    if (!hopper.ok) {
-      await failExecution(execution.id, hopper.code, hopper.message);
-      failed++;
-      continue;
-    }
-
-    // One reminder event represents one motor throw. No feed-item or dose
-    // information is sent to the device and no inventory mutation is made.
-    const command = {
-      executionId: execution.id,
-      idempotencyKey: execution.idempotencyKey,
-      command: "THROW" as const,
-      hopperRemainingPercent: hopper.percent,
-      issuedAt: Date.now(),
-      status: "PENDING" as const,
-    };
-
-    try {
-      await writeFeederCommand(execution.device.deviceCode, command);
-      const updated = await prisma.feederExecution.updateMany({
-        where: { id: execution.id, status: "PENDING" },
-        data: {
-          status: "SENT",
-          commandSentAt: new Date(),
-          requestPayload: command,
-          errorCode: null,
-          errorMessage: null,
-        },
-      });
-      if (updated.count === 1) sent++;
-    } catch (error) {
-      // A transient Firebase error leaves the execution PENDING. The next
-      // scheduler tick retries the same idempotent execution ID.
-      waiting++;
-      console.error("FEEDER_COMMAND_DISPATCH_ERROR", { executionId: execution.id, error });
-    }
-  }
-
-  return { checked: pending.length, sent, failed, waiting };
+    return { checked: pending.length, sent, failed, waiting };
   } finally {
     globalForFeederDispatcher.__smartPondFeederDispatcherBusy = false;
   }

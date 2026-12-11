@@ -427,7 +427,6 @@ export type FeederCommand = {
   executionId: string;
   idempotencyKey: string;
   command: "THROW";
-  hopperRemainingPercent: number;
   issuedAt: number;
   status: "PENDING";
 };
