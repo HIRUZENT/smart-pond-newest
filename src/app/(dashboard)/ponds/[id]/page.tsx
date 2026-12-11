@@ -9,9 +9,16 @@ type Props = { params: Promise<{ id: string }> };
 
 export default async function PondDetailPage({ params }: Props) {
   const context = await getAuthContext();
+
   if (!context) redirect("/login");
-  if (context.user.mustChangePassword) redirect("/change-password");
-  if (context.user.role !== "ADMIN") redirect("/monitoring");
+
+  if (context.user.mustChangePassword) {
+    redirect("/change-password");
+  }
+
+  if (!["ADMIN", "PENGELOLA"].includes(context.user.role)) {
+    redirect("/monitoring");
+  }
 
   const { id } = await params;
   const pond = await prisma.pond.findFirst({
