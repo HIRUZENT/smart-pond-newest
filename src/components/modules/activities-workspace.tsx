@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import {
+  AlertCircle,
   ArrowDownToLine,
   ArrowLeft,
   ArrowUpFromLine,
@@ -63,9 +64,6 @@ export type ReminderContext = {
   instruction: string | null;
   assignedToId: string | null;
   assignedToName: string | null;
-  actionMode?: string | null;
-  feederDeviceId?: string | null;
-  feederDeviceName?: string | null;
   triggerItemId: string | null;
   inventoryActions: Array<{ itemId: string; itemName: string; direction: "IN" | "OUT"; quantity: string; note: string }>;
 };
@@ -250,43 +248,16 @@ function toIso(value: string): string | null {
   return Number.isNaN(date.getTime()) ? null : date.toISOString();
 }
 
-function reminderResponsibleTarget(
-  reminder: ReminderContext | null,
-  currentUserId: string,
-): string {
-  if (reminder?.actionMode === "AUTOMATIC" && reminder.feederDeviceId) {
-    return `DEVICE:${reminder.feederDeviceId}`;
-  }
-
-  if (reminder?.assignedToId) {
-    return `USER:${reminder.assignedToId}`;
-  }
-
-  if (reminder?.feederDeviceId) {
-    return `DEVICE:${reminder.feederDeviceId}`;
-  }
-
-  return currentUserId ? `USER:${currentUserId}` : "";
-}
-
 function createEmptyForm(
   pondId: string,
   reminder: ReminderContext | null,
 ): ActivityForm {
-  // Tanggal, waktu mulai, dan waktu selesai selalu memakai waktu lokal saat
-  // formulir dibuka. occurredAt tetap hanya menjadi waktu pemicu pengingat.
   const now = localDateTimeValue();
   const [activityDate, startTime] = now.split("T");
-  const reminderTitle =
-    reminder?.maintenanceTask?.trim() ||
-    (reminder?.itemName
-      ? `Pengadaan ${reminder.itemName}`
-      : reminder?.parameter
-        ? `Tindak Lanjut ${reminder.parameter}`
-        : reminder?.reason?.slice(0, 150) || "Tindak Lanjut Pengingat");
-
   return {
-    title: reminder ? reminderTitle : "",
+    title: reminder
+      ? reminder.maintenanceTask ?? (reminder.itemName ? `Pengadaan ${reminder.itemName}` : reminder.parameter ? `Tindak Lanjut ${reminder.parameter}` : "Tindak Lanjut Pengingat")
+      : "",
     pondId: reminder?.pondId ?? pondId,
     activityType: reminder?.triggerType === "INVENTORY_LOW"
       ? "INVENTORY_ADJUSTMENT"
@@ -295,20 +266,14 @@ function createEmptyForm(
         : "OTHER",
     activityDate,
     startTime,
-    completedAt: now,
+    completedAt: reminder ? "" : now,
     status: reminder ? "TODO" : "COMPLETED",
     instruction: reminder?.instruction ?? "",
-    responsibleTarget: reminder?.actionMode === "AUTOMATIC" && reminder.feederDeviceId
-      ? `DEVICE:${reminder.feederDeviceId}`
-      : reminder?.assignedToId
-        ? `USER:${reminder.assignedToId}`
-        : reminder?.feederDeviceId
-          ? `DEVICE:${reminder.feederDeviceId}`
-          : "",
+    responsibleTarget: reminder?.assignedToId ? `USER:${reminder.assignedToId}` : "",
     description: reminder?.reason ?? "",
     assignedToId: reminder?.assignedToId ?? "",
     performedById: "",
-    responsibleDeviceId: reminder?.feederDeviceId ?? "",
+    responsibleDeviceId: "",
     performedAt: "",
     actionTaken: "",
     result: "",
@@ -405,6 +370,7 @@ function staffName(row: ActivityRow): string {
   return row.performedBy?.name ?? row.assignedTo?.name ?? row.responsibleDevice?.name ?? "Belum ditugaskan";
 }
 
+
 export default function ActivitiesWorkspace({
   ponds,
   users,
@@ -424,6 +390,8 @@ export default function ActivitiesWorkspace({
   const [availableItems, setAvailableItems] = useState(inventoryItems);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
   const [search, setSearch] = useState("");
   const [pondFilter, setPondFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
@@ -435,7 +403,9 @@ export default function ActivitiesWorkspace({
   const [selectedDetail, setSelectedDetail] = useState<ActivityRow | null>(null);
   const [form, setForm] = useState<ActivityForm>(() => ({
     ...createEmptyForm(initialPondId, initialReminder),
-    responsibleTarget: reminderResponsibleTarget(initialReminder, currentUserId),
+    responsibleTarget: initialReminder?.assignedToId
+      ? `USER:${initialReminder.assignedToId}`
+      : `USER:${currentUserId}`,
     performedById: currentUserId,
   }));
   const [movements, setMovements] = useState<MovementRow[]>(() => {
@@ -464,6 +434,7 @@ export default function ActivitiesWorkspace({
 
   const load = useCallback(async (signal?: AbortSignal) => {
     try {
+      setError("");
       const response = await fetch("/api/activities", {
         cache: "no-store",
         signal,
@@ -479,9 +450,8 @@ export default function ActivitiesWorkspace({
       );
     } catch (cause) {
       if (cause instanceof Error && cause.name === "AbortError") return;
-      showError(
+      setError(
         cause instanceof Error ? cause.message : "Gagal memuat aktivitas.",
-        "Gagal Memuat Aktivitas",
       );
     } finally {
       if (!signal?.aborted) setLoading(false);
@@ -585,11 +555,6 @@ export default function ActivitiesWorkspace({
     setForm((current) => ({ ...current, [key]: value }));
   }
 
-  function showError(message: string, title = "Terjadi Kesalahan") {
-    if (!message) return;
-    notifyApp({ type: "error", title, message });
-  }
-
   function closeForm() {
     if (view === "form") {
       const destination = returnTo === "/operations"
@@ -606,7 +571,9 @@ export default function ActivitiesWorkspace({
     setEditingRow(null);
     setForm({
       ...createEmptyForm(initialPondId, initialReminder),
-      responsibleTarget: reminderResponsibleTarget(initialReminder, currentUserId),
+      responsibleTarget: initialReminder?.assignedToId
+        ? `USER:${initialReminder.assignedToId}`
+        : `USER:${currentUserId}`,
       performedById: currentUserId,
     });
     setMovements([]);
@@ -622,12 +589,16 @@ export default function ActivitiesWorkspace({
       return;
     }
 
+    setError("");
+    setSuccess("");
     setSelectedDetail(null);
     setEditingId(null);
     setEditingRow(null);
     setForm({
       ...createEmptyForm(initialPondId, initialReminder),
-      responsibleTarget: reminderResponsibleTarget(initialReminder, currentUserId),
+      responsibleTarget: initialReminder?.assignedToId
+        ? `USER:${initialReminder.assignedToId}`
+        : `USER:${currentUserId}`,
       performedById: currentUserId,
     });
     // The reference UI starts with two editable inventory rows.
@@ -639,12 +610,11 @@ export default function ActivitiesWorkspace({
 
   function startEdit(row: ActivityRow) {
     if (row.source === "AUTOMATIC" || row.feederExecution) {
-      showError(
-        "Aktivitas yang berasal dari eksekusi otomatis tidak dapat diedit dari formulir manual.",
-        "Aktivitas Tidak Dapat Diedit",
-      );
+      setError("Aktivitas yang berasal dari eksekusi otomatis tidak dapat diedit dari formulir manual.");
       return;
     }
+    setError("");
+    setSuccess("");
     setSelectedDetail(null);
     setEditingId(row.id);
     setEditingRow(row);
@@ -733,12 +703,7 @@ export default function ActivitiesWorkspace({
         setMovements([]);
         setShowForm(true);
       } catch (cause) {
-        if (active) {
-          showError(
-            cause instanceof Error ? cause.message : "Gagal membuka detail aktivitas.",
-            "Gagal Membuka Aktivitas",
-          );
-        }
+        if (active) setError(cause instanceof Error ? cause.message : "Gagal membuka detail aktivitas.");
       }
     })();
     return () => { active = false; };
@@ -753,24 +718,24 @@ export default function ActivitiesWorkspace({
     const status = form.status;
 
     if (!form.title.trim() || !form.pondId || !form.activityDate || !form.startTime || !activityAt) {
-      showError("Nama tindakan, kolam, tanggal pelaksanaan, dan waktu mulai wajib diisi.", "Data Aktivitas Belum Lengkap");
+      setError("Nama tindakan, kolam, tanggal pelaksanaan, dan waktu mulai wajib diisi.");
       return;
     }
     if (!form.instruction.trim()) {
-      showError("Arahan tindakan / instruksi SOP wajib diisi.", "Instruksi SOP Belum Diisi");
+      setError("Arahan tindakan / instruksi SOP wajib diisi.");
       return;
     }
     if (!isDeviceTarget && !isUserTarget) {
-      showError("Pilih petugas pelaksana lapangan atau alat yang digunakan.", "Pelaksana Belum Dipilih");
+      setError("Pilih petugas pelaksana lapangan atau alat yang digunakan.");
       return;
     }
     const completedAt = status === "COMPLETED" ? toIso(form.completedAt) : null;
     if (status === "COMPLETED" && !completedAt) {
-      showError("Waktu selesai harus tersedia untuk aktivitas berstatus Selesai.", "Waktu Selesai Belum Diisi");
+      setError("Waktu selesai harus tersedia untuk aktivitas berstatus Selesai.");
       return;
     }
     if (completedAt && activityAt && new Date(completedAt) < new Date(activityAt)) {
-      showError("Waktu selesai tidak boleh lebih awal daripada waktu mulai.", "Waktu Tidak Valid");
+      setError("Waktu selesai tidak boleh lebih awal daripada waktu mulai.");
       return;
     }
 
@@ -780,7 +745,7 @@ export default function ActivitiesWorkspace({
     const activeExpenses = status === "TODO" ? [] : expenseRows.filter((expense) => expense.amount.trim() !== "" || expense.description.trim() !== "");
     for (const expense of activeExpenses) {
       if (!Number.isFinite(Number(expense.amount)) || Number(expense.amount) <= 0 || !toIso(expense.spentAt)) {
-        showError("Setiap pengeluaran harus memiliki kategori, nominal lebih dari nol, dan waktu pengeluaran yang valid.", "Data Pengeluaran Tidak Valid");
+        setError("Setiap pengeluaran harus memiliki kategori, nominal lebih dari nol, dan waktu pengeluaran yang valid.");
         return;
       }
     }
@@ -788,11 +753,11 @@ export default function ActivitiesWorkspace({
     for (const movement of movementRows) {
       const quantity = Number(movement.quantity);
       if (!movement.itemId || !Number.isFinite(quantity) || quantity <= 0) {
-        showError("Lengkapi nama barang dan jumlah dengan nilai lebih dari 0.", "Mutasi Persediaan Belum Lengkap");
+        setError("Lengkapi nama barang dan jumlah dengan nilai lebih dari 0.");
         return;
       }
       if (movement.file && movement.file.size > 5 * 1024 * 1024) {
-        showError(`Lampiran ${movement.file.name} melebihi batas 5 MB.`, "Ukuran Lampiran Terlalu Besar");
+        setError(`Lampiran ${movement.file.name} melebihi batas 5 MB.`);
         return;
       }
     }
@@ -833,6 +798,8 @@ export default function ActivitiesWorkspace({
     };
 
     setSaving(true);
+    setError("");
+    setSuccess("");
     try {
       const response = await fetch(
         editingId ? `/api/activities/${editingId}` : "/api/activities",
@@ -879,15 +846,12 @@ export default function ActivitiesWorkspace({
         setEditingRow(savedActivity);
         setMovements(failedUploads);
         setShowForm(true);
-        notifyApp({
-          type: "error",
-          title: "Sebagian Lampiran Belum Terunggah",
-          message: "Catatan aktivitas sudah tersimpan, tetapi ada lampiran yang belum berhasil diunggah. Periksa kembali lampiran lalu tekan Simpan Catatan Aktivitas untuk mencoba lagi.",
-        });
+        setSuccess("Catatan aktivitas sudah tersimpan. Ada lampiran yang belum berhasil diunggah; periksa kembali lalu tekan Simpan Catatan Aktivitas untuk mencoba lagi.");
       } else {
         closeForm();
         setExpenseRows([]);
         const successMessage = status === "TODO" ? "Arahan aktivitas berhasil disimpan." : "Catatan aktivitas berhasil disimpan.";
+        setSuccess(successMessage);
         notifyApp({
           type: "success",
           title: status === "TODO" ? "Arahan aktivitas tersimpan" : "Aktivitas berhasil disimpan",
@@ -895,10 +859,7 @@ export default function ActivitiesWorkspace({
         });
       }
     } catch (cause) {
-      showError(
-        cause instanceof Error ? cause.message : "Gagal menyimpan aktivitas.",
-        "Gagal Menyimpan Aktivitas",
-      );
+      setError(cause instanceof Error ? cause.message : "Gagal menyimpan aktivitas.");
     } finally {
       setSaving(false);
     }
@@ -933,6 +894,18 @@ export default function ActivitiesWorkspace({
           </button>
         </div>
       </section>
+      )}
+
+      {error && (
+        <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700" role="alert">
+          <AlertCircle size={17} className="mt-0.5 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+      {success && (
+        <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700" role="status">
+          <Check size={17} /> {success}
+        </div>
       )}
 
       {showForm && (
@@ -987,11 +960,6 @@ export default function ActivitiesWorkspace({
                   required
                 >
                   <option value="">Pilih kolam</option>
-                  {form.pondId && !ponds.some((pond) => pond.id === form.pondId) && (
-                    <option value={form.pondId}>
-                      {initialReminder?.pondName ?? "Kolam dari pengingat"}
-                    </option>
-                  )}
                   {ponds.map((pond) => <option key={pond.id} value={pond.id}>{pond.name}</option>)}
                 </select>
               </Field>
@@ -1053,12 +1021,6 @@ export default function ActivitiesWorkspace({
                     {users.map((user) => <option key={user.id} value={`USER:${user.id}`}>{user.name}</option>)}
                   </optgroup>
                   <optgroup label="Perangkat / Alat pada Kolam Ini">
-                    {initialReminder?.feederDeviceId &&
-                      !devices.some((device) => device.id === initialReminder.feederDeviceId) && (
-                        <option value={`DEVICE:${initialReminder.feederDeviceId}`}>
-                          {initialReminder.feederDeviceName ?? "Auto-Feeder dari pengingat"} · dari pengingat
-                        </option>
-                      )}
                     {devices.filter((device) => device.pondId === form.pondId).map((device) => (
                       <option key={device.id} value={`DEVICE:${device.id}`}>
                         {device.name} · {device.type === "FEEDER" ? "Auto-Feeder" : "Perangkat"}
@@ -1090,7 +1052,7 @@ export default function ActivitiesWorkspace({
                       <button key={statusOption.value} type="button" onClick={() => setForm((current) => ({
                         ...current,
                         status: statusOption.value,
-                        completedAt: current.completedAt || localDateTimeValue(),
+                        completedAt: statusOption.value === "COMPLETED" ? current.completedAt || localDateTimeValue() : "",
                       }))} className={`flex h-10 items-center justify-center gap-2 rounded-lg border text-sm font-medium transition ${selected ? selectedClass : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"}`}>
                         <span className={`size-3 rounded-full border-2 ${selected ? selectedDotClass : "border-slate-400"}`} />
                         {statusOption.label}
@@ -1209,17 +1171,18 @@ export default function ActivitiesWorkspace({
                           onChange={(event) => {
                             const file = event.target.files?.[0] ?? null;
                             if (file && file.size > 5 * 1024 * 1024) {
-                              showError("Ukuran lampiran maksimal 5 MB.", "Ukuran Lampiran Terlalu Besar");
+                              setError("Ukuran lampiran maksimal 5 MB.");
                               event.target.value = "";
                               return;
                             }
                             if (file && !["image/jpeg", "image/png", "image/webp", "application/pdf"].includes(file.type)) {
-                              showError("Format lampiran harus JPG, PNG, WEBP, atau PDF.", "Format Lampiran Tidak Didukung");
+                              setError("Format lampiran harus JPG, PNG, WEBP, atau PDF.");
                               event.target.value = "";
                               return;
                             }
                             setMovements((current) => current.map((row) => row.id === movement.id ? { ...row, file } : row));
-                                                  }}
+                            setError("");
+                          }}
                         />
                       </label>
                     </Field>
@@ -1421,9 +1384,7 @@ function ReminderCard({ reminder }: { reminder: ReminderContext }) {
       <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-amber-800">
         <span>Kolam: {reminder.pondName ?? "—"}</span>
         <span>Pemicu: {reminderTypeLabel(reminder.triggerType, reminder.parameter)}</span>
-        <span>Waktu pemicu: {formatDateTime(reminder.occurredAt)}</span>
-        {reminder.assignedToName && <span>Petugas: {reminder.assignedToName}</span>}
-        {reminder.feederDeviceName && <span>Perangkat: {reminder.feederDeviceName}</span>}
+        <span>Waktu: {formatDateTime(reminder.occurredAt)}</span>
       </div>
       {reminder.parameter && (
         <p className="mt-2 text-xs text-amber-800">
@@ -1431,7 +1392,6 @@ function ReminderCard({ reminder }: { reminder: ReminderContext }) {
         </p>
       )}
       {reminder.maintenanceTask && <p className="mt-2 text-xs text-amber-800">{reminder.triggerType === "MAINTENANCE_SCHEDULE" ? "Jadwal" : "Tindakan yang disarankan"}: {reminder.maintenanceTask}</p>}
-      {reminder.actionMode && <p className="mt-2 text-xs text-amber-800">Mode tindakan: {reminder.actionMode === "AUTOMATIC" ? "Auto-Feeder" : reminder.actionMode === "BOTH" ? "Manual dan otomatis" : "Manual"}</p>}
       {reminder.itemName && (
         <p className="mt-2 text-xs text-amber-800">
           Barang: {reminder.itemName}; stok saat pemicu {reminder.stockAtTrigger ?? "—"} {reminder.unitAtTrigger ?? ""}; minimum {reminder.minimumStockAtTrigger ?? "—"}
