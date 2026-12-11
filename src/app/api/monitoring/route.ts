@@ -150,6 +150,10 @@ export async function GET(request: NextRequest) {
     );
 
     // Ambil satu metric terbaru per perangkat feeder, bukan seluruh histori.
+
+    // Ambil satu metric terbaru per perangkat feeder.
+    // Pengelompokan menggunakan pondId dari penugasan perangkat SAAT INI,
+    // bukan pondId historis yang tersimpan pada telemetry.
     const latestFeederRows = await Promise.all(
       feederDevices.map(async (device) => {
         const reading = await prisma.deviceMetricReading.findFirst({
@@ -162,7 +166,6 @@ export async function GET(request: NextRequest) {
             { receivedAt: "desc" },
           ],
           select: {
-            pondId: true,
             deviceId: true,
             value: true,
             unit: true,
@@ -172,10 +175,14 @@ export async function GET(request: NextRequest) {
 
         return reading
           ? {
-              ...reading,
-              deviceCode: device.deviceCode,
-              deviceName: device.name,
-            }
+            ...reading,
+
+            // Gunakan kolam tempat perangkat ditugaskan sekarang.
+            pondId: device.pondId,
+
+            deviceCode: device.deviceCode,
+            deviceName: device.name,
+          }
           : null;
       })
     );
@@ -187,10 +194,13 @@ export async function GET(request: NextRequest) {
 
     for (const reading of latestFeederRows) {
       if (!reading) continue;
+
       const current = latestFeederByPond.get(reading.pondId);
+
       if (
         !current ||
-        reading.measuredAt.getTime() > current.measuredAt.getTime()
+        reading.measuredAt.getTime() >
+        current.measuredAt.getTime()
       ) {
         latestFeederByPond.set(reading.pondId, reading);
       }
@@ -250,7 +260,7 @@ export async function GET(request: NextRequest) {
           if (
             !current ||
             new Date(reading.measuredAt).getTime() >
-              new Date(current.measuredAt).getTime()
+            new Date(current.measuredAt).getTime()
           ) {
             latestObject[reading.parameter] = {
               value: reading.value,
@@ -299,8 +309,8 @@ export async function GET(request: NextRequest) {
           parameterStatuses.includes("NEEDS_ATTENTION")
             ? "NEEDS_ATTENTION"
             : parameterStatuses.every(
-                  (item) => item === "NORMAL"
-                )
+              (item) => item === "NORMAL"
+            )
               ? "NORMAL"
               : "NOT_CONFIGURED";
 
@@ -321,19 +331,19 @@ export async function GET(request: NextRequest) {
         // Identify the device that sent the metric.
         const latestFeederDevice = latestFeederReading
           ? pondFeederDevices.find(
-              (device) =>
-                device.id === latestFeederReading.deviceId
-            ) ?? null
+            (device) =>
+              device.id === latestFeederReading.deviceId
+          ) ?? null
           : pondFeederDevices[0] ?? null;
 
         const feeder = getFeederSummary(
           latestFeederDevice,
           latestFeederReading
             ? {
-                value: Number(latestFeederReading.value),
-                unit: latestFeederReading.unit,
-                measuredAt: latestFeederReading.measuredAt,
-              }
+              value: Number(latestFeederReading.value),
+              unit: latestFeederReading.unit,
+              measuredAt: latestFeederReading.measuredAt,
+            }
             : null,
           now
         );
