@@ -44,7 +44,7 @@ export async function authorizeApi(
       response: NextResponse.json(
         {
           success: false,
-          message: "Anda tidak memiliki akses untuk fitur ini.",
+          message: "Anda tidak memiliki akses untuk fitur ini!",
         },
         { status: 403 }
       ),
