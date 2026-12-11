@@ -62,59 +62,95 @@ export default async function NewActivityPage({
 
   const reminderEvent = reminderEventId
     ? await prisma.reminderEvent.findFirst({
-        where: {
-          id: reminderEventId,
-          ...(auth?.user.role === "ADMIN" ? {} : {
-            recipients: { some: { userId: auth?.user.id ?? "" } },
-          }),
+      where: {
+        id: reminderEventId,
+        ...(auth?.user.role === "ADMIN" ? {} : {
+          recipients: { some: { userId: auth?.user.id ?? "" } },
+        }),
+      },
+      include: {
+        pond: {
+          select: {
+            id: true,
+            name: true,
+          },
         },
-        include: {
-          pond: { select: { id: true, name: true } },
-          rule: {
-            select: {
-              assignedToId: true,
-              assignedTo: { select: { id: true, name: true } },
-              inventoryActions: {
-                include: { item: { select: { id: true, name: true, unit: true } } },
-                orderBy: { createdAt: "asc" },
+        triggerItem: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+        rule: {
+          include: {
+            pond: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
+            assignedTo: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
+            feederDevice: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
+            inventoryActions: {
+              include: {
+                item: {
+                  select: {
+                    id: true,
+                    name: true,
+                  },
+                },
+              },
+              orderBy: {
+                createdAt: "asc",
               },
             },
           },
         },
-      })
+      }
+    })
     : null;
 
   const reminderContext: ReminderContext | null = reminderEvent
     ? {
-        id: reminderEvent.id,
-        pondId: reminderEvent.pondId,
-        pondName: reminderEvent.pond?.name ?? null,
-        triggerType: reminderEvent.triggerType,
-        reason: reminderEvent.reason,
-        occurredAt: reminderEvent.occurredAt.toISOString(),
-        parameter: reminderEvent.parameter,
-        observedValue: decimalToString(reminderEvent.observedValue),
-        minimumValue: decimalToString(reminderEvent.minimumValueSnapshot),
-        maximumValue: decimalToString(reminderEvent.maximumValueSnapshot),
-        maintenanceTask: reminderEvent.maintenanceTaskSnapshot,
-        itemName: reminderEvent.triggerItemNameSnapshot,
-        stockAtTrigger: decimalToString(reminderEvent.inventoryStockSnapshot),
-        minimumStockAtTrigger: decimalToString(
-          reminderEvent.inventoryMinimumSnapshot,
-        ),
-        unitAtTrigger: reminderEvent.inventoryUnitSnapshot,
-        instruction: reminderEvent.instructionSnapshot,
-        assignedToId: reminderEvent.rule.assignedToId,
-        assignedToName: reminderEvent.rule.assignedTo?.name ?? null,
-        triggerItemId: reminderEvent.triggerItemId,
-        inventoryActions: reminderEvent.rule.inventoryActions.map((action) => ({
-          itemId: action.itemId,
-          itemName: action.item.name,
-          direction: action.direction,
-          quantity: String(action.quantity),
-          note: action.note ?? "",
-        })),
-      }
+      id: reminderEvent.id,
+      pondId: reminderEvent.pondId,
+      pondName: reminderEvent.pond?.name ?? null,
+      triggerType: reminderEvent.triggerType,
+      reason: reminderEvent.reason,
+      occurredAt: reminderEvent.occurredAt.toISOString(),
+      parameter: reminderEvent.parameter,
+      observedValue: decimalToString(reminderEvent.observedValue),
+      minimumValue: decimalToString(reminderEvent.minimumValueSnapshot),
+      maximumValue: decimalToString(reminderEvent.maximumValueSnapshot),
+      maintenanceTask: reminderEvent.maintenanceTaskSnapshot,
+      itemName: reminderEvent.triggerItemNameSnapshot,
+      stockAtTrigger: decimalToString(reminderEvent.inventoryStockSnapshot),
+      minimumStockAtTrigger: decimalToString(
+        reminderEvent.inventoryMinimumSnapshot,
+      ),
+      unitAtTrigger: reminderEvent.inventoryUnitSnapshot,
+      instruction: reminderEvent.instructionSnapshot,
+      assignedToId: reminderEvent.rule.assignedToId,
+      assignedToName: reminderEvent.rule.assignedTo?.name ?? null,
+      triggerItemId: reminderEvent.triggerItemId,
+      inventoryActions: reminderEvent.rule.inventoryActions.map((action) => ({
+        itemId: action.itemId,
+        itemName: action.item.name,
+        direction: action.direction,
+        quantity: String(action.quantity),
+        note: action.note ?? "",
+      })),
+    }
     : null;
 
   return (
