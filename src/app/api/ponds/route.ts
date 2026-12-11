@@ -136,11 +136,8 @@ export async function GET(request: NextRequest) {
 // ======================================================
 
 export async function POST(request: NextRequest) {
-  const auth = await authorizeApi(["ADMIN"]);
-
-  if (!auth.ok) {
-    return auth.response;
-  }
+  const auth = await authorizeApi(["ADMIN", "PENGELOLA"]);
+  if (!auth.ok) return auth.response;
 
   const body = await request.json().catch(() => null);
 
