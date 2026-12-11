@@ -47,6 +47,7 @@ type LatestReading = {
 
 type FeederReading = {
     id: string;
+    deviceId: string;
     value: number;
     unit: string;
     measuredAt: string;
@@ -682,7 +683,7 @@ export default function PondMonitoringDetail({
         }
 
         const eventSource = new EventSource(
-            `/api/monitoring/${encodeURIComponent(pondId)}/stream`
+            `/api/monitoring/${encodeURIComponent(pondId)}/streams`
         );
 
         eventSource.addEventListener("telemetry", (event) => {
@@ -816,6 +817,88 @@ export default function PondMonitoringDetail({
             } catch (error) {
                 console.error(
                     "Gagal memproses telemetry SSE:",
+                    error
+                );
+            }
+        });
+
+        eventSource.addEventListener("feeder", (event) => {
+            try {
+                const message = event as MessageEvent<string>;
+                const payload = JSON.parse(message.data) as {
+                    pondId: string;
+                    reading: FeederReading;
+                };
+
+                if (payload.pondId !== pondId) return;
+
+                const incoming = payload.reading;
+                if (
+                    getJakartaDateKey(incoming.measuredAt) !== selectedDate
+                ) {
+                    return;
+                }
+
+                setData((current) => {
+                    if (
+                        !current ||
+                        current.selectedDate !== selectedDate
+                    ) {
+                        return current;
+                    }
+
+                    const getFeederReadingKey = (reading: FeederReading) =>
+                        `${reading.deviceId}:${new Date(reading.measuredAt).getTime()}`;
+
+                    const readingMap = new Map<string, FeederReading>(
+                        current.feederReadings.map((reading) => [
+                            getFeederReadingKey(reading),
+                            reading,
+                        ] as const)
+                    );
+                    readingMap.set(getFeederReadingKey(incoming), incoming);
+
+                    const updatedFeederReadings = Array.from(
+                        readingMap.values()
+                    )
+                        .sort(
+                            (a, b) =>
+                                new Date(a.measuredAt).getTime() -
+                                new Date(b.measuredAt).getTime()
+                        )
+                        .slice(-20_000);
+
+                    const incomingAt = new Date(incoming.measuredAt).getTime();
+                    const currentLatestAt = current.feeder.measuredAt
+                        ? new Date(current.feeder.measuredAt).getTime()
+                        : 0;
+                    const shouldUpdateLatest = incomingAt >= currentLatestAt;
+
+                    const nextFeeder = shouldUpdateLatest
+                        ? {
+                            deviceId: incoming.deviceId,
+                            deviceCode: incoming.deviceCode,
+                            deviceName: incoming.deviceName,
+                            value: incoming.value,
+                            unit: incoming.unit,
+                            measuredAt: incoming.measuredAt,
+                            state: incoming.value <= 0
+                                ? "EMPTY" as const
+                                : incoming.value >= 100
+                                    ? "FULL" as const
+                                    : "FILLED" as const,
+                        }
+                        : current.feeder;
+
+                    return {
+                        ...current,
+                        feederReadings: updatedFeederReadings,
+                        feeder: nextFeeder,
+                    };
+                });
+            } catch (error) {
+                console.error(
+                    "Gagal memproses telemetry Auto-Feeder SSE:",
                     error
                 );
             }

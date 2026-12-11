@@ -332,67 +332,81 @@ export default function MonitoringDashboard() {
   );
 
   // ====================================================
-  // AUTOMATIC REFRESH EVERY 5 SECONDS
+  // AUTOMATIC REFRESH EVERY 15 SECONDS
   // ====================================================
 
   useEffect(() => {
-    const controller = new AbortController();
-
-    let timer:
-      | ReturnType<typeof setTimeout>
-      | undefined;
-
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let activeController: AbortController | null = null;
+    let inFlight = false;
+    let disposed = false;
     let firstRequest = true;
 
+    const scheduleNext = () => {
+      if (disposed) return;
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        void refreshMonitoring();
+      }, 15_000);
+    };
+
     async function refreshMonitoring() {
-      if (firstRequest) {
-        setLoading(true);
+      if (disposed || inFlight) return;
+
+      if (document.visibilityState !== "visible") {
+        scheduleNext();
+        return;
       }
 
-      try {
-        const result = await fetchMonitoring(
-          controller.signal
-        );
+      inFlight = true;
+      const controller = new AbortController();
+      activeController = controller;
 
-        if (controller.signal.aborted) {
-          return;
-        }
+      if (firstRequest) setLoading(true);
+
+      try {
+        const result = await fetchMonitoring(controller.signal);
+        if (controller.signal.aborted || disposed) return;
 
         setPonds(result);
         setError("");
         setHasLoaded(true);
       } catch (err: unknown) {
-        if (controller.signal.aborted) {
-          return;
-        }
-
+        if (controller.signal.aborted || disposed) return;
         setError(
           err instanceof Error
             ? err.message
             : "Gagal memuat data kualitas air."
         );
       } finally {
-        if (!controller.signal.aborted) {
+        if (activeController === controller) activeController = null;
+        inFlight = false;
+
+        if (!controller.signal.aborted && !disposed) {
           setLoading(false);
-
           firstRequest = false;
-
-          // Refresh setelah request selesai.
-          timer = setTimeout(() => {
-            void refreshMonitoring();
-          }, 5000);
+          scheduleNext();
         }
       }
     }
 
+    const handleVisibilityChange = () => {
+      if (document.visibilityState !== "visible") return;
+      if (timer) {
+        clearTimeout(timer);
+        timer = undefined;
+      }
+      void refreshMonitoring();
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
     void refreshMonitoring();
 
     return () => {
-      controller.abort();
-
-      if (timer) {
-        clearTimeout(timer);
-      }
+      disposed = true;
+      if (timer) clearTimeout(timer);
+      activeController?.abort();
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
   }, [fetchMonitoring, refreshKey]);
 

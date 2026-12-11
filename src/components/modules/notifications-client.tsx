@@ -43,7 +43,11 @@ export default function NotificationsClient() {
 
   useEffect(() => {
     let active = true;
+    let inFlight = false;
+
     const refresh = async () => {
+      if (!active || inFlight || document.visibilityState !== "visible") return;
+      inFlight = true;
       try {
         const data = await fetchNotifications();
         if (active) {
@@ -54,17 +58,24 @@ export default function NotificationsClient() {
         if (active) {
           setError(cause instanceof Error ? cause.message : "Gagal memuat notifikasi");
         }
+      } finally {
+        inFlight = false;
       }
     };
 
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") void refresh();
+    };
+
     void refresh();
-    // Inbox diperbarui berkala agar notifikasi yang baru dibuat oleh telemetry
-    // muncul tanpa pengguna harus memuat ulang halaman secara manual.
-    const interval = window.setInterval(() => void refresh(), 5_000);
+    // Inbox tetap diperbarui otomatis, tetapi tidak polling saat tab tersembunyi.
+    const interval = window.setInterval(() => void refresh(), 30_000);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
       active = false;
       window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
   }, []);
 

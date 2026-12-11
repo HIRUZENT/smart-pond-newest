@@ -1,0 +1,48 @@
+SMART-POND — ENVIRONMENT VARIABLES YANG DIREKOMENDASIKAN
+
+JANGAN menimpa file .env dengan file ini. File ini hanya panduan nilai variabel.
+Jangan pernah memasukkan FIREBASE_PRIVATE_KEY, DATABASE_URL, CRON_SECRET,
+IOT_REGISTRATION_SECRET, token perangkat, atau VAPID private key ke ZIP.
+
+Ubah nilai berikut di Hostinger hPanel > Website > Variabel environment,
+dan pada .env lokal (jika diperlukan):
+
+IOT_HEARTBEAT_INTERVAL_MS=15000
+IOT_HEARTBEAT_TIMEOUT_MS=90000
+IOT_WATCHDOG_INTERVAL_MS=30000
+IOT_COMMAND_POLL_INTERVAL_MS=15000
+FEEDER_TELEMETRY_MAX_AGE_MS=60000
+REMINDER_SCHEDULER_INTERVAL_MS=60000
+
+PILIH SATU MEKANISME UNTUK SETIAP SCHEDULER:
+
+1) Reminder scheduler:
+- Jika Cron Job Hostinger sudah memanggil POST /api/cron/reminders setiap menit,
+  set ENABLE_REMINDER_SCHEDULER=false agar timer internal tidak berjalan ganda.
+- Jika belum ada Cron Job tersebut, biarkan ENABLE_REMINDER_SCHEDULER=true.
+
+2) Device watchdog:
+- Jika Cron Job Hostinger sudah memanggil POST /api/cron/iot-device-watchdog,
+  set ENABLE_IOT_WATCHDOG=false agar timer internal tidak berjalan ganda.
+- Jika belum ada Cron Job tersebut, biarkan ENABLE_IOT_WATCHDOG=true.
+
+Jangan menonaktifkan scheduler/watchdog internal sebelum memastikan Cron Job
+penggantinya aktif, memakai Authorization: Bearer <CRON_SECRET>, dan berhasil.
+
+CATATAN FIRMWARE:
+- API sekarang mengirim heartbeatIntervalSeconds=15,
+  commandPollingIntervalSeconds=15, dan offlineTimeoutSeconds=90.
+- Endpoint /api/iot/feeder/commands juga mengembalikan pollIntervalSeconds=15.
+- Firmware ESP32 harus membaca nilai interval tersebut atau disetel manual
+  menjadi 15 detik. Mengubah API saja tidak mengubah delay() yang di-hardcode
+  pada firmware.
+- Interval polling command 15 detik dapat menambah latensi maksimum sekitar
+  15 detik untuk menerima perintah THROW. Pastikan latensi ini dapat diterima.
+
+KEAMANAN:
+- ZIP sumber sebelumnya memuat file .env dan public/smart_pond_newest.sql.
+- Jangan upload ulang kedua file tersebut ke direktori publik atau membagikannya.
+- Hapus public/smart_pond_newest.sql dari project dan hosting.
+- Karena secret pernah berada dalam arsip yang dibagikan, rotasi secret yang
+  masih aktif (database password, Firebase private key, CRON_SECRET,
+  IOT_REGISTRATION_SECRET, token perangkat, dan VAPID private key).

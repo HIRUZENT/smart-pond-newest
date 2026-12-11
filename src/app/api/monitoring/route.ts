@@ -8,7 +8,8 @@ import {
   isDevicePresenceOnline,
   readDevicePresence,
 } from "@/lib/iot/firebase-admin";
-import { readPondRealtimeWaterReadings } from "@/lib/iot/monitoring-readings";
+import { readLatestPondRealtimeWaterReadings } from "@/lib/iot/monitoring-readings";
+import { FEEDER_TELEMETRY_MAX_AGE_MS } from "@/lib/iot/config";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -19,9 +20,6 @@ type ParameterStatus = "NORMAL" | "NEEDS_ATTENTION" | "NOT_CONFIGURED";
 
 const DEFAULT_PERIOD_HOURS = 24;
 
-// Firmware mengirim telemetry setiap 60 detik.
-// Data dianggap terlambat jika tidak diperbarui selama 2 menit.
-const FEEDER_METRIC_STALE_MS = 2 * 60 * 1000;
 
 type FeederSummary = {
   deviceId: string | null;
@@ -62,7 +60,7 @@ function getFeederSummary(
 
   let state: FeederSummary["state"];
 
-  if (now.getTime() - reading.measuredAt.getTime() > FEEDER_METRIC_STALE_MS) {
+  if (now.getTime() - reading.measuredAt.getTime() > FEEDER_TELEMETRY_MAX_AGE_MS) {
     state = "STALE";
   } else if (value <= 0) {
     state = "EMPTY";
@@ -151,21 +149,18 @@ export async function GET(request: NextRequest) {
         }))
     );
 
-    // Read the latest hopper percentage from MySQL.
-    const feederReadings = feederDevices.length > 0
-      ? await prisma.deviceMetricReading.findMany({
+    // Ambil satu metric terbaru per perangkat feeder, bukan seluruh histori.
+    const latestFeederRows = await Promise.all(
+      feederDevices.map(async (device) => {
+        const reading = await prisma.deviceMetricReading.findFirst({
           where: {
-            pondId: {
-              in: ponds.map((pond) => pond.id),
-            },
-            deviceId: {
-              in: feederDevices.map((device) => device.id),
-            },
+            deviceId: device.id,
             metricKey: "HOPPER_REMAINING_PERCENT",
           },
-          orderBy: {
-            measuredAt: "desc",
-          },
+          orderBy: [
+            { measuredAt: "desc" },
+            { receivedAt: "desc" },
+          ],
           select: {
             pondId: true,
             deviceId: true,
@@ -173,17 +168,30 @@ export async function GET(request: NextRequest) {
             unit: true,
             measuredAt: true,
           },
-        })
-      : [];
+        });
 
-    // Keep the newest reading for each pond.
+        return reading
+          ? {
+              ...reading,
+              deviceCode: device.deviceCode,
+              deviceName: device.name,
+            }
+          : null;
+      })
+    );
+
     const latestFeederByPond = new Map<
       string,
-      (typeof feederReadings)[number]
+      NonNullable<(typeof latestFeederRows)[number]>
     >();
 
-    for (const reading of feederReadings) {
-      if (!latestFeederByPond.has(reading.pondId)) {
+    for (const reading of latestFeederRows) {
+      if (!reading) continue;
+      const current = latestFeederByPond.get(reading.pondId);
+      if (
+        !current ||
+        reading.measuredAt.getTime() > current.measuredAt.getTime()
+      ) {
         latestFeederByPond.set(reading.pondId, reading);
       }
     }
@@ -199,12 +207,7 @@ export async function GET(request: NextRequest) {
         );
 
         const [realtimeReadings, devices, thresholds] = await Promise.all([
-          readPondRealtimeWaterReadings(
-            sensorDevices,
-            sevenDayCutoff.getTime(),
-            now.getTime(),
-            20_000
-          ),
+          readLatestPondRealtimeWaterReadings(sensorDevices),
 
           Promise.all(
             sensorDevices.map(async (device) => {
@@ -301,24 +304,15 @@ export async function GET(request: NextRequest) {
               ? "NORMAL"
               : "NOT_CONFIGURED";
 
-        const history = realtimeReadings
-          .filter((reading) => {
-            const measuredAt = new Date(
-              reading.measuredAt
-            ).getTime();
-
-            return (
-              measuredAt >= from.getTime() &&
-              measuredAt <= to.getTime()
-            );
-          })
-          .map((reading) => ({
-            id: reading.id,
-            parameter: reading.parameter,
-            value: reading.value,
-            unit: reading.unit,
-            measuredAt: reading.measuredAt,
-          }));
+        // Grafik histori diambil oleh endpoint detail kolam. Ringkasan
+        // dashboard hanya membutuhkan nilai terbaru setiap parameter.
+        const history: Array<{
+          id: string;
+          parameter: string;
+          value: number;
+          unit: string;
+          measuredAt: string;
+        }> = [];
 
         // Get the latest feeder metric belonging to this pond.
         const latestFeederReading =

@@ -3,7 +3,6 @@ import { cert, getApps, initializeApp } from "firebase-admin/app";
 import { getDatabase, type Database } from "firebase-admin/database";
 
 let cachedDatabase: Database | null = null;
-let warnedAboutMissingTelemetryIndex = false;
 
 function readPositiveEnv(name: string, fallback: number): number {
   const value = Number(process.env[name] ?? fallback);
@@ -11,22 +10,28 @@ function readPositiveEnv(name: string, fallback: number): number {
 }
 
 /**
- * IoT firmware sends a heartbeat every 60 seconds.
- * The additional 10 seconds are a small network/processing grace period.
+ * SMART-POND perangkat mengirim telemetry sekitar setiap 15 detik.
+ * Timeout 90 detik memberi toleransi hingga enam interval pengiriman.
  */
 export const IOT_HEARTBEAT_INTERVAL_MS = readPositiveEnv(
   "IOT_HEARTBEAT_INTERVAL_MS",
-  60_000
+  15_000
 );
 
 export const IOT_HEARTBEAT_TIMEOUT_MS = readPositiveEnv(
   "IOT_HEARTBEAT_TIMEOUT_MS",
-  120_000
+  90_000
 );
 
-export const IOT_WATCHDOG_INTERVAL_MS = readPositiveEnv(
-  "IOT_WATCHDOG_INTERVAL_MS",
-  10_000
+export const IOT_WATCHDOG_INTERVAL_MS = Math.max(
+  30_000,
+  readPositiveEnv("IOT_WATCHDOG_INTERVAL_MS", 30_000)
+);
+
+/** Interval polling antrean perintah feeder yang direkomendasikan. */
+export const IOT_COMMAND_POLL_INTERVAL_MS = readPositiveEnv(
+  "IOT_COMMAND_POLL_INTERVAL_MS",
+  15_000
 );
 
 export function getFirebaseDatabase(): Database {
@@ -140,43 +145,20 @@ export async function readDeviceTelemetryEvents(
     `devices/${deviceCode}/telemetry/events`
   );
 
-  let raw: Record<string, Record<string, unknown>> | null = null;
+  const safeLimit = Math.max(1, Math.min(20_000, Math.floor(limit) || 1));
+  // measuredAt pada event adalah waktu maksimum batch. Beri margin kecil
+  // karena readingTimes per parameter dapat berbeda beberapa menit.
+  const queryFromMs = Math.max(0, fromMs - 5 * 60 * 1000);
+  const queryToMs = toMs + 5 * 60 * 1000;
 
-  try {
-    // Query a bounded tail, then filter by each parameter's own measuredAt.
-    // A single RTDB event can contain pH/temperature/TDS sampled at slightly
-    // different times; filtering by the batch timestamp would drop valid
-    // readings at a requested period boundary.
-    const snapshot = await eventsRef
-      .orderByChild("measuredAt")
-      .limitToLast(limit)
-      .get();
+  const snapshot = await eventsRef
+    .orderByChild("measuredAt")
+    .startAt(queryFromMs)
+    .endAt(queryToMs)
+    .limitToLast(safeLimit)
+    .get();
 
-    raw = snapshot.val() as Record<string, Record<string, unknown>> | null;
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    const missingIndex =
-      /Index not defined|indexOn/i.test(message) &&
-      /measuredAt/i.test(message);
-
-    if (!missingIndex) {
-      throw error;
-    }
-
-    // Temporary compatibility path: the UI can still show ponds and telemetry
-    // while the administrator deploys database.rules.json. This reads the
-    // events node without server-side ordering, so the RTDB index is still
-    // required for production-sized histories.
-    if (!warnedAboutMissingTelemetryIndex) {
-      console.warn(
-        "[FIREBASE_RTDB_INDEX_FALLBACK] Index measuredAt belum diterapkan. Deploy database.rules.json; pembacaan sementara difilter di server."
-      );
-      warnedAboutMissingTelemetryIndex = true;
-    }
-
-    const fallbackSnapshot = await eventsRef.get();
-    raw = fallbackSnapshot.val() as Record<string, Record<string, unknown>> | null;
-  }
+  const raw = snapshot.val() as Record<string, Record<string, unknown>> | null;
 
   if (!raw) return [];
 
@@ -239,7 +221,7 @@ export async function readDeviceTelemetryEvents(
 
   return parsed
     .sort((a, b) => a.measuredAt - b.measuredAt)
-    .slice(-Math.max(1, limit));
+    .slice(-safeLimit);
 }
 
 export async function markDeviceOfflineIfStale(

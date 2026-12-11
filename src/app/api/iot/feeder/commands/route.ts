@@ -3,7 +3,10 @@ import { prisma } from "@/lib/prisma";
 import { apiError } from "@/lib/api-response";
 import { verifyDeviceApiToken } from "@/lib/iot/device-auth";
 import { claimFeederCommands } from "@/lib/iot/feeder-executions";
-import { recordDeviceHeartbeat } from "@/lib/iot/firebase-admin";
+import {
+  IOT_COMMAND_POLL_INTERVAL_MS,
+  recordDeviceHeartbeat,
+} from "@/lib/iot/firebase-admin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -44,6 +47,7 @@ export async function GET(request: NextRequest) {
       deviceCode,
       commands,
       count: commands.length,
+      pollIntervalSeconds: Math.round(IOT_COMMAND_POLL_INTERVAL_MS / 1000),
       polledAt: new Date().toISOString(),
     }, { headers: { "Cache-Control": "no-store, no-cache, must-revalidate" } });
   } catch (error) {

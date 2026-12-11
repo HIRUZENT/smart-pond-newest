@@ -5,6 +5,7 @@ import { verifyDeviceApiToken } from "@/lib/iot/device-auth";
 import {
   IOT_HEARTBEAT_INTERVAL_MS,
   IOT_HEARTBEAT_TIMEOUT_MS,
+  IOT_COMMAND_POLL_INTERVAL_MS,
   writeDevicePresence,
 } from "@/lib/iot/firebase-admin";
 
@@ -70,6 +71,7 @@ export async function POST(request: NextRequest) {
     status,
     receivedAt: new Date(now).toISOString(),
     heartbeatIntervalSeconds: Math.round(IOT_HEARTBEAT_INTERVAL_MS / 1000),
+    commandPollingIntervalSeconds: Math.round(IOT_COMMAND_POLL_INTERVAL_MS / 1000),
     offlineTimeoutSeconds: Math.round(IOT_HEARTBEAT_TIMEOUT_MS / 1000),
   });
 }

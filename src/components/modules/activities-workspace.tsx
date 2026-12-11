@@ -487,15 +487,28 @@ export default function ActivitiesWorkspace({
   useEffect(() => {
     if (showForm || editingId) return;
 
+    let active = true;
+    let inFlight = false;
+    let activeController: AbortController | null = null;
+
     const refreshVisibleActivities = () => {
-      if (!document.hidden) void load();
+      if (!active || document.hidden || inFlight) return;
+      inFlight = true;
+      const controller = new AbortController();
+      activeController = controller;
+      void load(controller.signal).finally(() => {
+        if (activeController === controller) activeController = null;
+        inFlight = false;
+      });
     };
 
     window.addEventListener("focus", refreshVisibleActivities);
     document.addEventListener("visibilitychange", refreshVisibleActivities);
-    const intervalId = window.setInterval(refreshVisibleActivities, 15_000);
+    const intervalId = window.setInterval(refreshVisibleActivities, 30_000);
 
     return () => {
+      active = false;
+      activeController?.abort();
       window.removeEventListener("focus", refreshVisibleActivities);
       document.removeEventListener("visibilitychange", refreshVisibleActivities);
       window.clearInterval(intervalId);
