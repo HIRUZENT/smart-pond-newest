@@ -16,7 +16,7 @@ export async function GET(
   _request: NextRequest,
   { params }: Ctx
 ) {
-  const auth = await authorizeApi(["ADMIN"]);
+  const auth = await authorizeApi(["ADMIN", "PENGELOLA"]);
 
   if (!auth.ok) {
     return auth.response;
@@ -100,18 +100,18 @@ export async function GET(
 }
 
 export async function PATCH(request: NextRequest, { params }: Ctx) {
-  const auth = await authorizeApi(["ADMIN"]);
+  const auth = await authorizeApi(["ADMIN", "PENGELOLA"]);
   if (!auth.ok) return auth.response;
   const { id } = await params;
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== "object" || Array.isArray(body)) return apiError("Payload tidak valid.");
 
   const existing = await prisma.pond.findFirst({
-  where: {
-    id,
-    deletedAt: null,
-  },
-});
+    where: {
+      id,
+      deletedAt: null,
+    },
+  });
   if (!existing) return apiError("Kolam tidak ditemukan.", 404);
 
   const name = body.name === undefined ? undefined : String(body.name).trim();
@@ -220,7 +220,7 @@ export async function PATCH(request: NextRequest, { params }: Ctx) {
 
 
 export async function DELETE(_request: NextRequest, { params }: Ctx) {
-  const auth = await authorizeApi(["ADMIN"]);
+  const auth = await authorizeApi(["ADMIN", "PENGELOLA"]);
   if (!auth.ok) return auth.response;
 
   const { id } = await params;
