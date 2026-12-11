@@ -111,16 +111,16 @@ export async function GET(
       );
     }
 
-    // Query a one-day margin around the selected date because an IoT batch can
-    // contain readings whose individual measuredAt values differ slightly.
+    // Query helper already adds a five-minute margin for individual reading
+    // timestamps. Do not load an additional day of Firebase history.
     const sensorDevices = pond.devices.filter((device) => device.type === "SENSOR");
     const feederDevices = pond.devices.filter((device) => device.type === "FEEDER");
     const [allRealtimeReadings, devicePresence, configuredThresholds, feederReadings, latestFeeder] =
       await Promise.all([
         readPondRealtimeWaterReadings(
           sensorDevices,
-          startDate.getTime() - 24 * 60 * 60 * 1000,
-          endDate.getTime() + 24 * 60 * 60 * 1000,
+          startDate.getTime(),
+          endDate.getTime() - 1,
           20_000
         ),
         Promise.all(

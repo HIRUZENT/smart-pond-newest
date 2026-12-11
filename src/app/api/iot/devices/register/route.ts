@@ -11,6 +11,7 @@ import {
   IOT_HEARTBEAT_INTERVAL_MS,
   IOT_HEARTBEAT_TIMEOUT_MS,
   IOT_WATCHDOG_INTERVAL_MS,
+  IOT_COMMAND_POLL_INTERVAL_MS,
   writeDeviceRegistration,
 } from "@/lib/iot/firebase-admin";
 
@@ -136,7 +137,7 @@ export async function POST(request: NextRequest) {
         feederCommandsEndpoint: "/api/iot/feeder/commands?deviceCode=" + encodeURIComponent(deviceCode),
         feederExecutionResultEndpoint: "/api/iot/feeder/executions/result",
         heartbeatIntervalSeconds: Math.round(IOT_HEARTBEAT_INTERVAL_MS / 1000),
-        commandPollingIntervalSeconds: 5,
+        commandPollingIntervalSeconds: Math.round(IOT_COMMAND_POLL_INTERVAL_MS / 1000),
         watchdogCheckIntervalSeconds: Math.round(IOT_WATCHDOG_INTERVAL_MS / 1000),
         offlineTimeoutSeconds: Math.round(IOT_HEARTBEAT_TIMEOUT_MS / 1000),
       },

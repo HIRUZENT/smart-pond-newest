@@ -568,8 +568,11 @@ export default function RemindersClient({
   // sudah dilepas sebelum request selesai.
   useEffect(() => {
     let active = true;
+    let inFlight = false;
 
     const refresh = async (initial = false) => {
+      if (!active || inFlight || (!initial && document.visibilityState !== "visible")) return;
+      inFlight = true;
       try {
         const data = await fetchRules();
         if (!active) return;
@@ -587,18 +590,25 @@ export default function RemindersClient({
           console.warn("REMINDERS_REALTIME_STATUS_REFRESH_ERROR", err);
         }
       } finally {
+        inFlight = false;
         if (active && initial) setLoading(false);
       }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") void refresh(false);
     };
 
     void refresh(true);
     const interval = window.setInterval(() => {
       void refresh(false);
-    }, 10_000);
+    }, 30_000);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
       active = false;
       window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
   }, [fetchRules]);
 

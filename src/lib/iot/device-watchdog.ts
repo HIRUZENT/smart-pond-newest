@@ -215,23 +215,30 @@ export async function runDeviceWatchdog() {
 
 const globalForWatchdog = globalThis as typeof globalThis & {
   __smartPondDeviceWatchdog?: ReturnType<typeof setInterval>;
+  __smartPondDeviceWatchdogBusy?: boolean;
 };
 
 export function startDeviceWatchdog() {
   if (globalForWatchdog.__smartPondDeviceWatchdog) return;
 
-  const intervalMs = IOT_WATCHDOG_INTERVAL_MS >= 5_000
-    ? IOT_WATCHDOG_INTERVAL_MS
-    : 10_000;
+  const intervalMs = Math.max(30_000, IOT_WATCHDOG_INTERVAL_MS);
 
   const run = async () => {
+    if (globalForWatchdog.__smartPondDeviceWatchdogBusy) return;
+
+    globalForWatchdog.__smartPondDeviceWatchdogBusy = true;
     try {
       await runDeviceWatchdog();
     } catch (error) {
       console.error("SMART_POND_DEVICE_WATCHDOG_ERROR", error);
+    } finally {
+      globalForWatchdog.__smartPondDeviceWatchdogBusy = false;
     }
   };
 
   void run();
-  globalForWatchdog.__smartPondDeviceWatchdog = setInterval(() => void run(), intervalMs);
+  globalForWatchdog.__smartPondDeviceWatchdog = setInterval(
+    () => void run(),
+    intervalMs
+  );
 }

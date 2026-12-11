@@ -155,10 +155,32 @@ export default function PondDetailClient({
   }, [initialPond.id]);
 
   useEffect(() => {
-    void refreshDeviceLists();
-    // Status perangkat diperbarui setiap 5 detik dari Firebase RTDB.
-    const timer = window.setInterval(() => void refreshDeviceLists(), 5_000);
-    return () => window.clearInterval(timer);
+    let active = true;
+    let inFlight = false;
+
+    const refreshVisible = async () => {
+      if (!active || inFlight || document.visibilityState !== "visible") return;
+      inFlight = true;
+      try {
+        await refreshDeviceLists();
+      } finally {
+        inFlight = false;
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") void refreshVisible();
+    };
+
+    void refreshVisible();
+    const timer = window.setInterval(() => void refreshVisible(), 30_000);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
   }, [refreshDeviceLists]);
 
   function updateThreshold<K extends keyof ThresholdInputs>(

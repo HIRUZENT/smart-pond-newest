@@ -369,6 +369,7 @@ model DeviceMetricReading {
 
   @@index([pondId, metricKey, measuredAt])
   @@index([deviceId, measuredAt])
+  @@index([deviceId, metricKey, measuredAt])
   @@map("device_metric_readings")
 }
 

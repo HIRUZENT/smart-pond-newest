@@ -25,12 +25,36 @@ export default function NotificationBell() {
   }, []);
 
   useEffect(() => {
-    const controller = new AbortController();
-    void refresh(controller.signal);
-    const timer = window.setInterval(() => void refresh(), 10_000);
+    let active = true;
+    let inFlight = false;
+    let activeController: AbortController | null = null;
+
+    const refreshVisible = async () => {
+      if (!active || inFlight || document.visibilityState !== "visible") return;
+      inFlight = true;
+      const controller = new AbortController();
+      activeController = controller;
+      try {
+        await refresh(controller.signal);
+      } finally {
+        if (activeController === controller) activeController = null;
+        inFlight = false;
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") void refreshVisible();
+    };
+
+    void refreshVisible();
+    const timer = window.setInterval(() => void refreshVisible(), 30_000);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
     return () => {
-      controller.abort();
+      active = false;
+      activeController?.abort();
       window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
   }, [refresh]);
 

@@ -42,13 +42,14 @@ export async function GET(
                 id: true,
                 devices: {
                     where: {
-                        type: "SENSOR",
+                        type: { in: ["SENSOR", "FEEDER"] },
                         isActive: true,
                     },
                     select: {
                         id: true,
                         name: true,
                         deviceCode: true,
+                        type: true,
                     },
                 },
             },
@@ -162,6 +163,55 @@ export async function GET(
                                 typeof raw.readingTimes === "object"
                                 ? raw.readingTimes as Record<string, unknown>
                                 : {};
+
+                        // Auto-Feeder memakai metric tersendiri, bukan parameter
+                        // kualitas air PH/TEMPERATURE/TDS.
+                        if (device.type === "FEEDER") {
+                            const rawValue = rawReadings.HOPPER_REMAINING_PERCENT;
+                            if (rawValue === null || rawValue === undefined || rawValue === "") {
+                                return;
+                            }
+
+                            const value = Number(rawValue);
+                            const measuredAt = Number(
+                                rawTimes.HOPPER_REMAINING_PERCENT ??
+                                raw.measuredAt ??
+                                raw.receivedAt ??
+                                0
+                            );
+
+                            if (
+                                !Number.isFinite(value) ||
+                                value < 0 ||
+                                value > 100 ||
+                                !Number.isFinite(measuredAt) ||
+                                measuredAt <= 0
+                            ) {
+                                return;
+                            }
+
+                            const key = `${device.id}:HOPPER_REMAINING_PERCENT`;
+                            const previousAt = lastSentAt.get(key) ?? 0;
+                            if (measuredAt <= previousAt) return;
+                            lastSentAt.set(key, measuredAt);
+
+                            send("feeder", {
+                                pondId: pond.id,
+                                reading: {
+                                    id: `${device.id}:${measuredAt}:HOPPER_REMAINING_PERCENT`,
+                                    deviceId: device.id,
+                                    deviceName: device.name,
+                                    deviceCode: device.deviceCode,
+                                    value,
+                                    unit:
+                                        typeof rawUnits.HOPPER_REMAINING_PERCENT === "string"
+                                            ? rawUnits.HOPPER_REMAINING_PERCENT
+                                            : "%",
+                                    measuredAt: new Date(measuredAt).toISOString(),
+                                },
+                            });
+                            return;
+                        }
 
                         const newReadings = [];
 

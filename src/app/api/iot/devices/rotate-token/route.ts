@@ -10,6 +10,7 @@ import {
 import {
   IOT_HEARTBEAT_INTERVAL_MS,
   IOT_HEARTBEAT_TIMEOUT_MS,
+  IOT_COMMAND_POLL_INTERVAL_MS,
 } from "@/lib/iot/firebase-admin";
 import { isDeviceArchived } from "@/lib/iot/device-archive";
 
@@ -52,6 +53,7 @@ export async function POST(request: NextRequest) {
     statusEndpoint: "/api/iot/devices/status",
     telemetryEndpoint: "/api/iot/telemetry",
     heartbeatIntervalSeconds: Math.round(IOT_HEARTBEAT_INTERVAL_MS / 1000),
+    commandPollingIntervalSeconds: Math.round(IOT_COMMAND_POLL_INTERVAL_MS / 1000),
     offlineTimeoutSeconds: Math.round(IOT_HEARTBEAT_TIMEOUT_MS / 1000),
   });
 }

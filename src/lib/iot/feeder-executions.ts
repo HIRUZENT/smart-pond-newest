@@ -220,6 +220,10 @@ async function failExecution(
   });
 }
 
+const globalForFeederDispatcher = globalThis as typeof globalThis & {
+  __smartPondFeederDispatcherBusy?: boolean;
+};
+
 /** Dispatches committed PENDING executions to the Firebase RTDB command queue. */
 export async function dispatchPendingFeederExecutions(limit = 100): Promise<{
   checked: number;
@@ -227,6 +231,15 @@ export async function dispatchPendingFeederExecutions(limit = 100): Promise<{
   failed: number;
   waiting: number;
 }> {
+  // Avoid duplicate work when telemetry, reminders, and scheduler invoke the
+  // dispatcher concurrently inside the same Node.js process.
+  if (globalForFeederDispatcher.__smartPondFeederDispatcherBusy) {
+    return { checked: 0, sent: 0, failed: 0, waiting: 0 };
+  }
+
+  globalForFeederDispatcher.__smartPondFeederDispatcherBusy = true;
+
+  try {
   const pending = await prisma.feederExecution.findMany({
     where: { status: "PENDING" },
     include: {
@@ -308,6 +321,9 @@ export async function dispatchPendingFeederExecutions(limit = 100): Promise<{
   }
 
   return { checked: pending.length, sent, failed, waiting };
+  } finally {
+    globalForFeederDispatcher.__smartPondFeederDispatcherBusy = false;
+  }
 }
 
 export async function claimFeederCommands(
@@ -315,7 +331,9 @@ export async function claimFeederCommands(
   leaseMs = 60_000,
 ): Promise<Record<string, unknown>[]> {
   const ref = getFirebaseDatabase().ref(`devices/${deviceCode}/commands`);
-  const snapshot = await ref.get();
+  // Query only unclaimed commands. The Firebase rules include an index on
+  // status, so completed command history is not downloaded on every poll.
+  const snapshot = await ref.orderByChild("status").equalTo("PENDING").get();
   const raw = snapshot.val() as Record<string, Record<string, unknown>> | null;
   if (!raw) return [];
 
@@ -323,33 +341,16 @@ export async function claimFeederCommands(
   const claimed: Record<string, unknown>[] = [];
   for (const [executionId, command] of Object.entries(raw)) {
     if (!command || command.command !== "THROW") continue;
-    const status = String(command.status ?? "PENDING");
     const leaseUntil = Number(command.leaseUntil ?? 0);
-    const uncompletedLegacyAcknowledgement =
-      status === "ACKNOWLEDGED" &&
-      command.result == null &&
-      command.completedAt == null;
-    if (
-      !(status === "PENDING" || uncompletedLegacyAcknowledgement) ||
-      leaseUntil > now
-    ) continue;
+    if (leaseUntil > now) continue;
 
     const result = await ref.child(executionId).transaction((current) => {
-      // Returning the current value from a null/invalid first callback lets
-      // Firebase Admin retry with the server snapshot instead of aborting the
-      // transaction before it has seen the queued command.
-      if (!current) return current;
-      if (typeof current !== "object") return current;
+      // Re-check the status and lease atomically: another poller may have
+      // claimed this command after the indexed query returned.
+      if (!current || typeof current !== "object") return current;
       const currentStatus = String(current.status ?? "PENDING");
       const currentLeaseUntil = Number(current.leaseUntil ?? 0);
-      const currentUncompletedLegacyAcknowledgement =
-        currentStatus === "ACKNOWLEDGED" &&
-        current.result == null &&
-        current.completedAt == null;
-      if (
-        !(currentStatus === "PENDING" || currentUncompletedLegacyAcknowledgement) ||
-        currentLeaseUntil > now
-      ) return;
+      if (currentStatus !== "PENDING" || currentLeaseUntil > now) return;
       return {
         ...current,
         status: "PENDING",

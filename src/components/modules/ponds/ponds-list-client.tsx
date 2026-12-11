@@ -190,8 +190,11 @@ export default function PondsListClient({
     // Keep device presence and last-seen timestamps fresh from Firebase RTDB.
     useEffect(() => {
         let active = true;
+        let inFlight = false;
 
         const refreshRealtimeStatus = async () => {
+            if (!active || inFlight || document.visibilityState !== "visible") return;
+            inFlight = true;
             try {
                 const response = await fetch("/api/ponds", { cache: "no-store" });
                 const json = await response.json();
@@ -200,17 +203,25 @@ export default function PondsListClient({
                 }
             } catch (error) {
                 console.warn("PONDS_REALTIME_STATUS_REFRESH_ERROR", error);
+            } finally {
+                inFlight = false;
             }
+        };
+
+        const handleVisibilityChange = () => {
+            if (document.visibilityState === "visible") void refreshRealtimeStatus();
         };
 
         void refreshRealtimeStatus();
         const interval = window.setInterval(() => {
             void refreshRealtimeStatus();
-        }, 10_000);
+        }, 30_000);
+        document.addEventListener("visibilitychange", handleVisibilityChange);
 
         return () => {
             active = false;
             window.clearInterval(interval);
+            document.removeEventListener("visibilitychange", handleVisibilityChange);
         };
     }, []);
 
