@@ -1,6 +1,6 @@
 import type { Prisma } from "@/generated/prisma/client";
 
-const REMINDER_NOTIFICATION_COOLDOWN_MS = 30 * 60 * 1000;
+const REMINDER_NOTIFICATION_COOLDOWN_MS = 12 * 60 * 60 * 1000;
 const INITIAL_NOTIFICATION_TIME = new Date(0);
 
 type ReminderAssignment = {
