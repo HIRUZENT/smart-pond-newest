@@ -199,6 +199,8 @@ Authorization: Bearer <CRON_SECRET>
 
 Notifikasi manual membuka IF-6 dengan konteks pengingat. Notifikasi Auto-Feeder membuka aktivitas otomatis yang sudah dibuat, sehingga status eksekusi dan error dapat dilihat.
 
+Notifikasi dari aturan pengingat yang sama dibatasi satu kali per pengguna setiap 30 menit. Event dan aktivitas tetap dicatat; hanya recipient inbox dan push yang berulang selama periode tersebut yang ditahan.
+
 ## 9. Migrasi database
 
 Jalankan:

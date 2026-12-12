@@ -112,6 +112,11 @@ export type ReminderEvent = Prisma.ReminderEventModel
  */
 export type ReminderRecipient = Prisma.ReminderRecipientModel
 /**
+ * Model ReminderNotificationCooldown
+ * 
+ */
+export type ReminderNotificationCooldown = Prisma.ReminderNotificationCooldownModel
+/**
  * Model OperationalActivity
  * 
  */

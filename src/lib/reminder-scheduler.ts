@@ -129,7 +129,7 @@ export async function runReminderScheduler(now = new Date()) {
         update: {},
       });
 
-      const recipientIds = await createReminderRecipients(tx, event.id, {
+      const recipientIds = await createReminderRecipients(tx, event.id, rule.id, {
         assignedToId: rule.assignedToId,
         createdById: rule.createdById,
         actionMode: rule.actionMode,

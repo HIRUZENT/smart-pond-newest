@@ -772,8 +772,8 @@ async function evaluateDeviceMetricRules(
       });
 
     const recipientIds = isInventoryEvent
-      ? await createPengelolaBroadcastRecipients(tx, event.id)
-      : await createReminderRecipients(tx, event.id, {
+      ? await createPengelolaBroadcastRecipients(tx, event.id, rule.id)
+      : await createReminderRecipients(tx, event.id, rule.id, {
         assignedToId: rule.assignedToId,
         createdById: rule.createdById,
         actionMode: rule.actionMode,
@@ -1120,6 +1120,7 @@ async function evaluateLegacyWaterQualityRules(
       await createReminderRecipients(
         tx,
         event.id,
+        rule.id,
         {
           assignedToId: rule.assignedToId,
           createdById: rule.createdById,
