@@ -65,6 +65,7 @@ export const ModelName = {
   ReminderRuleInventoryAction: 'ReminderRuleInventoryAction',
   ReminderEvent: 'ReminderEvent',
   ReminderRecipient: 'ReminderRecipient',
+  ReminderNotificationCooldown: 'ReminderNotificationCooldown',
   OperationalActivity: 'OperationalActivity',
   ActivityExpense: 'ActivityExpense',
   ActivityAttachment: 'ActivityAttachment',
@@ -346,6 +347,15 @@ export const ReminderRecipientScalarFieldEnum = {
 } as const
 
 export type ReminderRecipientScalarFieldEnum = (typeof ReminderRecipientScalarFieldEnum)[keyof typeof ReminderRecipientScalarFieldEnum]
+
+
+export const ReminderNotificationCooldownScalarFieldEnum = {
+  ruleId: 'ruleId',
+  userId: 'userId',
+  lastNotifiedAt: 'lastNotifiedAt'
+} as const
+
+export type ReminderNotificationCooldownScalarFieldEnum = (typeof ReminderNotificationCooldownScalarFieldEnum)[keyof typeof ReminderNotificationCooldownScalarFieldEnum]
 
 
 export const OperationalActivityScalarFieldEnum = {
@@ -706,6 +716,14 @@ export const ReminderRecipientOrderByRelevanceFieldEnum = {
 } as const
 
 export type ReminderRecipientOrderByRelevanceFieldEnum = (typeof ReminderRecipientOrderByRelevanceFieldEnum)[keyof typeof ReminderRecipientOrderByRelevanceFieldEnum]
+
+
+export const ReminderNotificationCooldownOrderByRelevanceFieldEnum = {
+  ruleId: 'ruleId',
+  userId: 'userId'
+} as const
+
+export type ReminderNotificationCooldownOrderByRelevanceFieldEnum = (typeof ReminderNotificationCooldownOrderByRelevanceFieldEnum)[keyof typeof ReminderNotificationCooldownOrderByRelevanceFieldEnum]
 
 
 export const OperationalActivityOrderByRelevanceFieldEnum = {

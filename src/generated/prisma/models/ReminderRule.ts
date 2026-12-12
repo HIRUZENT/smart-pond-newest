@@ -388,6 +388,7 @@ export type ReminderRuleWhereInput = {
   conditionGroups?: Prisma.ReminderConditionGroupListRelationFilter
   inventoryActions?: Prisma.ReminderRuleInventoryActionListRelationFilter
   events?: Prisma.ReminderEventListRelationFilter
+  notificationCooldowns?: Prisma.ReminderNotificationCooldownListRelationFilter
 }
 
 export type ReminderRuleOrderByWithRelationInput = {
@@ -423,6 +424,7 @@ export type ReminderRuleOrderByWithRelationInput = {
   conditionGroups?: Prisma.ReminderConditionGroupOrderByRelationAggregateInput
   inventoryActions?: Prisma.ReminderRuleInventoryActionOrderByRelationAggregateInput
   events?: Prisma.ReminderEventOrderByRelationAggregateInput
+  notificationCooldowns?: Prisma.ReminderNotificationCooldownOrderByRelationAggregateInput
   _relevance?: Prisma.ReminderRuleOrderByRelevanceInput
 }
 
@@ -462,6 +464,7 @@ export type ReminderRuleWhereUniqueInput = Prisma.AtLeast<{
   conditionGroups?: Prisma.ReminderConditionGroupListRelationFilter
   inventoryActions?: Prisma.ReminderRuleInventoryActionListRelationFilter
   events?: Prisma.ReminderEventListRelationFilter
+  notificationCooldowns?: Prisma.ReminderNotificationCooldownListRelationFilter
 }, "id">
 
 export type ReminderRuleOrderByWithAggregationInput = {
@@ -554,6 +557,7 @@ export type ReminderRuleCreateInput = {
   conditionGroups?: Prisma.ReminderConditionGroupCreateNestedManyWithoutRuleInput
   inventoryActions?: Prisma.ReminderRuleInventoryActionCreateNestedManyWithoutRuleInput
   events?: Prisma.ReminderEventCreateNestedManyWithoutRuleInput
+  notificationCooldowns?: Prisma.ReminderNotificationCooldownCreateNestedManyWithoutRuleInput
 }
 
 export type ReminderRuleUncheckedCreateInput = {
@@ -584,6 +588,7 @@ export type ReminderRuleUncheckedCreateInput = {
   conditionGroups?: Prisma.ReminderConditionGroupUncheckedCreateNestedManyWithoutRuleInput
   inventoryActions?: Prisma.ReminderRuleInventoryActionUncheckedCreateNestedManyWithoutRuleInput
   events?: Prisma.ReminderEventUncheckedCreateNestedManyWithoutRuleInput
+  notificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedCreateNestedManyWithoutRuleInput
 }
 
 export type ReminderRuleUpdateInput = {
@@ -614,6 +619,7 @@ export type ReminderRuleUpdateInput = {
   conditionGroups?: Prisma.ReminderConditionGroupUpdateManyWithoutRuleNestedInput
   inventoryActions?: Prisma.ReminderRuleInventoryActionUpdateManyWithoutRuleNestedInput
   events?: Prisma.ReminderEventUpdateManyWithoutRuleNestedInput
+  notificationCooldowns?: Prisma.ReminderNotificationCooldownUpdateManyWithoutRuleNestedInput
 }
 
 export type ReminderRuleUncheckedUpdateInput = {
@@ -644,6 +650,7 @@ export type ReminderRuleUncheckedUpdateInput = {
   conditionGroups?: Prisma.ReminderConditionGroupUncheckedUpdateManyWithoutRuleNestedInput
   inventoryActions?: Prisma.ReminderRuleInventoryActionUncheckedUpdateManyWithoutRuleNestedInput
   events?: Prisma.ReminderEventUncheckedUpdateManyWithoutRuleNestedInput
+  notificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedUpdateManyWithoutRuleNestedInput
 }
 
 export type ReminderRuleCreateManyInput = {
@@ -1130,6 +1137,20 @@ export type ReminderRuleUpdateOneRequiredWithoutEventsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ReminderRuleUpdateToOneWithWhereWithoutEventsInput, Prisma.ReminderRuleUpdateWithoutEventsInput>, Prisma.ReminderRuleUncheckedUpdateWithoutEventsInput>
 }
 
+export type ReminderRuleCreateNestedOneWithoutNotificationCooldownsInput = {
+  create?: Prisma.XOR<Prisma.ReminderRuleCreateWithoutNotificationCooldownsInput, Prisma.ReminderRuleUncheckedCreateWithoutNotificationCooldownsInput>
+  connectOrCreate?: Prisma.ReminderRuleCreateOrConnectWithoutNotificationCooldownsInput
+  connect?: Prisma.ReminderRuleWhereUniqueInput
+}
+
+export type ReminderRuleUpdateOneRequiredWithoutNotificationCooldownsNestedInput = {
+  create?: Prisma.XOR<Prisma.ReminderRuleCreateWithoutNotificationCooldownsInput, Prisma.ReminderRuleUncheckedCreateWithoutNotificationCooldownsInput>
+  connectOrCreate?: Prisma.ReminderRuleCreateOrConnectWithoutNotificationCooldownsInput
+  upsert?: Prisma.ReminderRuleUpsertWithoutNotificationCooldownsInput
+  connect?: Prisma.ReminderRuleWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ReminderRuleUpdateToOneWithWhereWithoutNotificationCooldownsInput, Prisma.ReminderRuleUpdateWithoutNotificationCooldownsInput>, Prisma.ReminderRuleUncheckedUpdateWithoutNotificationCooldownsInput>
+}
+
 export type ReminderRuleCreateWithoutCreatedByInput = {
   id?: string
   name: string
@@ -1157,6 +1178,7 @@ export type ReminderRuleCreateWithoutCreatedByInput = {
   conditionGroups?: Prisma.ReminderConditionGroupCreateNestedManyWithoutRuleInput
   inventoryActions?: Prisma.ReminderRuleInventoryActionCreateNestedManyWithoutRuleInput
   events?: Prisma.ReminderEventCreateNestedManyWithoutRuleInput
+  notificationCooldowns?: Prisma.ReminderNotificationCooldownCreateNestedManyWithoutRuleInput
 }
 
 export type ReminderRuleUncheckedCreateWithoutCreatedByInput = {
@@ -1186,6 +1208,7 @@ export type ReminderRuleUncheckedCreateWithoutCreatedByInput = {
   conditionGroups?: Prisma.ReminderConditionGroupUncheckedCreateNestedManyWithoutRuleInput
   inventoryActions?: Prisma.ReminderRuleInventoryActionUncheckedCreateNestedManyWithoutRuleInput
   events?: Prisma.ReminderEventUncheckedCreateNestedManyWithoutRuleInput
+  notificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedCreateNestedManyWithoutRuleInput
 }
 
 export type ReminderRuleCreateOrConnectWithoutCreatedByInput = {
@@ -1225,6 +1248,7 @@ export type ReminderRuleCreateWithoutAssignedToInput = {
   conditionGroups?: Prisma.ReminderConditionGroupCreateNestedManyWithoutRuleInput
   inventoryActions?: Prisma.ReminderRuleInventoryActionCreateNestedManyWithoutRuleInput
   events?: Prisma.ReminderEventCreateNestedManyWithoutRuleInput
+  notificationCooldowns?: Prisma.ReminderNotificationCooldownCreateNestedManyWithoutRuleInput
 }
 
 export type ReminderRuleUncheckedCreateWithoutAssignedToInput = {
@@ -1254,6 +1278,7 @@ export type ReminderRuleUncheckedCreateWithoutAssignedToInput = {
   conditionGroups?: Prisma.ReminderConditionGroupUncheckedCreateNestedManyWithoutRuleInput
   inventoryActions?: Prisma.ReminderRuleInventoryActionUncheckedCreateNestedManyWithoutRuleInput
   events?: Prisma.ReminderEventUncheckedCreateNestedManyWithoutRuleInput
+  notificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedCreateNestedManyWithoutRuleInput
 }
 
 export type ReminderRuleCreateOrConnectWithoutAssignedToInput = {
@@ -1355,6 +1380,7 @@ export type ReminderRuleCreateWithoutPondInput = {
   conditionGroups?: Prisma.ReminderConditionGroupCreateNestedManyWithoutRuleInput
   inventoryActions?: Prisma.ReminderRuleInventoryActionCreateNestedManyWithoutRuleInput
   events?: Prisma.ReminderEventCreateNestedManyWithoutRuleInput
+  notificationCooldowns?: Prisma.ReminderNotificationCooldownCreateNestedManyWithoutRuleInput
 }
 
 export type ReminderRuleUncheckedCreateWithoutPondInput = {
@@ -1384,6 +1410,7 @@ export type ReminderRuleUncheckedCreateWithoutPondInput = {
   conditionGroups?: Prisma.ReminderConditionGroupUncheckedCreateNestedManyWithoutRuleInput
   inventoryActions?: Prisma.ReminderRuleInventoryActionUncheckedCreateNestedManyWithoutRuleInput
   events?: Prisma.ReminderEventUncheckedCreateNestedManyWithoutRuleInput
+  notificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedCreateNestedManyWithoutRuleInput
 }
 
 export type ReminderRuleCreateOrConnectWithoutPondInput = {
@@ -1439,6 +1466,7 @@ export type ReminderRuleCreateWithoutFeederDeviceInput = {
   conditionGroups?: Prisma.ReminderConditionGroupCreateNestedManyWithoutRuleInput
   inventoryActions?: Prisma.ReminderRuleInventoryActionCreateNestedManyWithoutRuleInput
   events?: Prisma.ReminderEventCreateNestedManyWithoutRuleInput
+  notificationCooldowns?: Prisma.ReminderNotificationCooldownCreateNestedManyWithoutRuleInput
 }
 
 export type ReminderRuleUncheckedCreateWithoutFeederDeviceInput = {
@@ -1468,6 +1496,7 @@ export type ReminderRuleUncheckedCreateWithoutFeederDeviceInput = {
   conditionGroups?: Prisma.ReminderConditionGroupUncheckedCreateNestedManyWithoutRuleInput
   inventoryActions?: Prisma.ReminderRuleInventoryActionUncheckedCreateNestedManyWithoutRuleInput
   events?: Prisma.ReminderEventUncheckedCreateNestedManyWithoutRuleInput
+  notificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedCreateNestedManyWithoutRuleInput
 }
 
 export type ReminderRuleCreateOrConnectWithoutFeederDeviceInput = {
@@ -1523,6 +1552,7 @@ export type ReminderRuleCreateWithoutTriggerItemInput = {
   conditionGroups?: Prisma.ReminderConditionGroupCreateNestedManyWithoutRuleInput
   inventoryActions?: Prisma.ReminderRuleInventoryActionCreateNestedManyWithoutRuleInput
   events?: Prisma.ReminderEventCreateNestedManyWithoutRuleInput
+  notificationCooldowns?: Prisma.ReminderNotificationCooldownCreateNestedManyWithoutRuleInput
 }
 
 export type ReminderRuleUncheckedCreateWithoutTriggerItemInput = {
@@ -1552,6 +1582,7 @@ export type ReminderRuleUncheckedCreateWithoutTriggerItemInput = {
   conditionGroups?: Prisma.ReminderConditionGroupUncheckedCreateNestedManyWithoutRuleInput
   inventoryActions?: Prisma.ReminderRuleInventoryActionUncheckedCreateNestedManyWithoutRuleInput
   events?: Prisma.ReminderEventUncheckedCreateNestedManyWithoutRuleInput
+  notificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedCreateNestedManyWithoutRuleInput
 }
 
 export type ReminderRuleCreateOrConnectWithoutTriggerItemInput = {
@@ -1607,6 +1638,7 @@ export type ReminderRuleCreateWithoutConditionGroupsInput = {
   createdBy?: Prisma.UserCreateNestedOneWithoutReminderRulesCreatedInput
   inventoryActions?: Prisma.ReminderRuleInventoryActionCreateNestedManyWithoutRuleInput
   events?: Prisma.ReminderEventCreateNestedManyWithoutRuleInput
+  notificationCooldowns?: Prisma.ReminderNotificationCooldownCreateNestedManyWithoutRuleInput
 }
 
 export type ReminderRuleUncheckedCreateWithoutConditionGroupsInput = {
@@ -1636,6 +1668,7 @@ export type ReminderRuleUncheckedCreateWithoutConditionGroupsInput = {
   updatedAt?: Date | string
   inventoryActions?: Prisma.ReminderRuleInventoryActionUncheckedCreateNestedManyWithoutRuleInput
   events?: Prisma.ReminderEventUncheckedCreateNestedManyWithoutRuleInput
+  notificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedCreateNestedManyWithoutRuleInput
 }
 
 export type ReminderRuleCreateOrConnectWithoutConditionGroupsInput = {
@@ -1681,6 +1714,7 @@ export type ReminderRuleUpdateWithoutConditionGroupsInput = {
   createdBy?: Prisma.UserUpdateOneWithoutReminderRulesCreatedNestedInput
   inventoryActions?: Prisma.ReminderRuleInventoryActionUpdateManyWithoutRuleNestedInput
   events?: Prisma.ReminderEventUpdateManyWithoutRuleNestedInput
+  notificationCooldowns?: Prisma.ReminderNotificationCooldownUpdateManyWithoutRuleNestedInput
 }
 
 export type ReminderRuleUncheckedUpdateWithoutConditionGroupsInput = {
@@ -1710,6 +1744,7 @@ export type ReminderRuleUncheckedUpdateWithoutConditionGroupsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   inventoryActions?: Prisma.ReminderRuleInventoryActionUncheckedUpdateManyWithoutRuleNestedInput
   events?: Prisma.ReminderEventUncheckedUpdateManyWithoutRuleNestedInput
+  notificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedUpdateManyWithoutRuleNestedInput
 }
 
 export type ReminderRuleCreateWithoutInventoryActionsInput = {
@@ -1739,6 +1774,7 @@ export type ReminderRuleCreateWithoutInventoryActionsInput = {
   createdBy?: Prisma.UserCreateNestedOneWithoutReminderRulesCreatedInput
   conditionGroups?: Prisma.ReminderConditionGroupCreateNestedManyWithoutRuleInput
   events?: Prisma.ReminderEventCreateNestedManyWithoutRuleInput
+  notificationCooldowns?: Prisma.ReminderNotificationCooldownCreateNestedManyWithoutRuleInput
 }
 
 export type ReminderRuleUncheckedCreateWithoutInventoryActionsInput = {
@@ -1768,6 +1804,7 @@ export type ReminderRuleUncheckedCreateWithoutInventoryActionsInput = {
   updatedAt?: Date | string
   conditionGroups?: Prisma.ReminderConditionGroupUncheckedCreateNestedManyWithoutRuleInput
   events?: Prisma.ReminderEventUncheckedCreateNestedManyWithoutRuleInput
+  notificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedCreateNestedManyWithoutRuleInput
 }
 
 export type ReminderRuleCreateOrConnectWithoutInventoryActionsInput = {
@@ -1813,6 +1850,7 @@ export type ReminderRuleUpdateWithoutInventoryActionsInput = {
   createdBy?: Prisma.UserUpdateOneWithoutReminderRulesCreatedNestedInput
   conditionGroups?: Prisma.ReminderConditionGroupUpdateManyWithoutRuleNestedInput
   events?: Prisma.ReminderEventUpdateManyWithoutRuleNestedInput
+  notificationCooldowns?: Prisma.ReminderNotificationCooldownUpdateManyWithoutRuleNestedInput
 }
 
 export type ReminderRuleUncheckedUpdateWithoutInventoryActionsInput = {
@@ -1842,6 +1880,7 @@ export type ReminderRuleUncheckedUpdateWithoutInventoryActionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conditionGroups?: Prisma.ReminderConditionGroupUncheckedUpdateManyWithoutRuleNestedInput
   events?: Prisma.ReminderEventUncheckedUpdateManyWithoutRuleNestedInput
+  notificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedUpdateManyWithoutRuleNestedInput
 }
 
 export type ReminderRuleCreateWithoutEventsInput = {
@@ -1871,6 +1910,7 @@ export type ReminderRuleCreateWithoutEventsInput = {
   createdBy?: Prisma.UserCreateNestedOneWithoutReminderRulesCreatedInput
   conditionGroups?: Prisma.ReminderConditionGroupCreateNestedManyWithoutRuleInput
   inventoryActions?: Prisma.ReminderRuleInventoryActionCreateNestedManyWithoutRuleInput
+  notificationCooldowns?: Prisma.ReminderNotificationCooldownCreateNestedManyWithoutRuleInput
 }
 
 export type ReminderRuleUncheckedCreateWithoutEventsInput = {
@@ -1900,6 +1940,7 @@ export type ReminderRuleUncheckedCreateWithoutEventsInput = {
   updatedAt?: Date | string
   conditionGroups?: Prisma.ReminderConditionGroupUncheckedCreateNestedManyWithoutRuleInput
   inventoryActions?: Prisma.ReminderRuleInventoryActionUncheckedCreateNestedManyWithoutRuleInput
+  notificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedCreateNestedManyWithoutRuleInput
 }
 
 export type ReminderRuleCreateOrConnectWithoutEventsInput = {
@@ -1945,6 +1986,7 @@ export type ReminderRuleUpdateWithoutEventsInput = {
   createdBy?: Prisma.UserUpdateOneWithoutReminderRulesCreatedNestedInput
   conditionGroups?: Prisma.ReminderConditionGroupUpdateManyWithoutRuleNestedInput
   inventoryActions?: Prisma.ReminderRuleInventoryActionUpdateManyWithoutRuleNestedInput
+  notificationCooldowns?: Prisma.ReminderNotificationCooldownUpdateManyWithoutRuleNestedInput
 }
 
 export type ReminderRuleUncheckedUpdateWithoutEventsInput = {
@@ -1974,6 +2016,143 @@ export type ReminderRuleUncheckedUpdateWithoutEventsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conditionGroups?: Prisma.ReminderConditionGroupUncheckedUpdateManyWithoutRuleNestedInput
   inventoryActions?: Prisma.ReminderRuleInventoryActionUncheckedUpdateManyWithoutRuleNestedInput
+  notificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedUpdateManyWithoutRuleNestedInput
+}
+
+export type ReminderRuleCreateWithoutNotificationCooldownsInput = {
+  id?: string
+  name: string
+  triggerType: $Enums.ReminderTriggerType
+  parameter?: $Enums.WaterParameter | null
+  minimumValue?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maximumValue?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maintenanceTask?: string | null
+  scheduledAt?: Date | string | null
+  scheduleTimezone?: string | null
+  repeatIntervalMinutes?: number | null
+  nextRunAt?: Date | string | null
+  lastTriggeredAt?: Date | string | null
+  logicBetweenGroups?: $Enums.ReminderLogicOperator
+  actionMode?: $Enums.ReminderActionMode
+  instruction?: string | null
+  plannedIterationCount?: number
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  pond?: Prisma.PondCreateNestedOneWithoutReminderRulesInput
+  triggerItem?: Prisma.InventoryItemCreateNestedOneWithoutTriggerRulesInput
+  feederDevice?: Prisma.DeviceCreateNestedOneWithoutReminderRulesInput
+  assignedTo?: Prisma.UserCreateNestedOneWithoutReminderRulesAssignedInput
+  createdBy?: Prisma.UserCreateNestedOneWithoutReminderRulesCreatedInput
+  conditionGroups?: Prisma.ReminderConditionGroupCreateNestedManyWithoutRuleInput
+  inventoryActions?: Prisma.ReminderRuleInventoryActionCreateNestedManyWithoutRuleInput
+  events?: Prisma.ReminderEventCreateNestedManyWithoutRuleInput
+}
+
+export type ReminderRuleUncheckedCreateWithoutNotificationCooldownsInput = {
+  id?: string
+  name: string
+  triggerType: $Enums.ReminderTriggerType
+  pondId?: string | null
+  parameter?: $Enums.WaterParameter | null
+  minimumValue?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maximumValue?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  triggerItemId?: string | null
+  maintenanceTask?: string | null
+  scheduledAt?: Date | string | null
+  scheduleTimezone?: string | null
+  repeatIntervalMinutes?: number | null
+  nextRunAt?: Date | string | null
+  lastTriggeredAt?: Date | string | null
+  logicBetweenGroups?: $Enums.ReminderLogicOperator
+  actionMode?: $Enums.ReminderActionMode
+  instruction?: string | null
+  assignedToId?: string | null
+  plannedIterationCount?: number
+  feederDeviceId?: string | null
+  isActive?: boolean
+  createdById?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  conditionGroups?: Prisma.ReminderConditionGroupUncheckedCreateNestedManyWithoutRuleInput
+  inventoryActions?: Prisma.ReminderRuleInventoryActionUncheckedCreateNestedManyWithoutRuleInput
+  events?: Prisma.ReminderEventUncheckedCreateNestedManyWithoutRuleInput
+}
+
+export type ReminderRuleCreateOrConnectWithoutNotificationCooldownsInput = {
+  where: Prisma.ReminderRuleWhereUniqueInput
+  create: Prisma.XOR<Prisma.ReminderRuleCreateWithoutNotificationCooldownsInput, Prisma.ReminderRuleUncheckedCreateWithoutNotificationCooldownsInput>
+}
+
+export type ReminderRuleUpsertWithoutNotificationCooldownsInput = {
+  update: Prisma.XOR<Prisma.ReminderRuleUpdateWithoutNotificationCooldownsInput, Prisma.ReminderRuleUncheckedUpdateWithoutNotificationCooldownsInput>
+  create: Prisma.XOR<Prisma.ReminderRuleCreateWithoutNotificationCooldownsInput, Prisma.ReminderRuleUncheckedCreateWithoutNotificationCooldownsInput>
+  where?: Prisma.ReminderRuleWhereInput
+}
+
+export type ReminderRuleUpdateToOneWithWhereWithoutNotificationCooldownsInput = {
+  where?: Prisma.ReminderRuleWhereInput
+  data: Prisma.XOR<Prisma.ReminderRuleUpdateWithoutNotificationCooldownsInput, Prisma.ReminderRuleUncheckedUpdateWithoutNotificationCooldownsInput>
+}
+
+export type ReminderRuleUpdateWithoutNotificationCooldownsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  triggerType?: Prisma.EnumReminderTriggerTypeFieldUpdateOperationsInput | $Enums.ReminderTriggerType
+  parameter?: Prisma.NullableEnumWaterParameterFieldUpdateOperationsInput | $Enums.WaterParameter | null
+  minimumValue?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maximumValue?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maintenanceTask?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  scheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduleTimezone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repeatIntervalMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  nextRunAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastTriggeredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  logicBetweenGroups?: Prisma.EnumReminderLogicOperatorFieldUpdateOperationsInput | $Enums.ReminderLogicOperator
+  actionMode?: Prisma.EnumReminderActionModeFieldUpdateOperationsInput | $Enums.ReminderActionMode
+  instruction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plannedIterationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pond?: Prisma.PondUpdateOneWithoutReminderRulesNestedInput
+  triggerItem?: Prisma.InventoryItemUpdateOneWithoutTriggerRulesNestedInput
+  feederDevice?: Prisma.DeviceUpdateOneWithoutReminderRulesNestedInput
+  assignedTo?: Prisma.UserUpdateOneWithoutReminderRulesAssignedNestedInput
+  createdBy?: Prisma.UserUpdateOneWithoutReminderRulesCreatedNestedInput
+  conditionGroups?: Prisma.ReminderConditionGroupUpdateManyWithoutRuleNestedInput
+  inventoryActions?: Prisma.ReminderRuleInventoryActionUpdateManyWithoutRuleNestedInput
+  events?: Prisma.ReminderEventUpdateManyWithoutRuleNestedInput
+}
+
+export type ReminderRuleUncheckedUpdateWithoutNotificationCooldownsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  triggerType?: Prisma.EnumReminderTriggerTypeFieldUpdateOperationsInput | $Enums.ReminderTriggerType
+  pondId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parameter?: Prisma.NullableEnumWaterParameterFieldUpdateOperationsInput | $Enums.WaterParameter | null
+  minimumValue?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maximumValue?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  triggerItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maintenanceTask?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  scheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduleTimezone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repeatIntervalMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  nextRunAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastTriggeredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  logicBetweenGroups?: Prisma.EnumReminderLogicOperatorFieldUpdateOperationsInput | $Enums.ReminderLogicOperator
+  actionMode?: Prisma.EnumReminderActionModeFieldUpdateOperationsInput | $Enums.ReminderActionMode
+  instruction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedToId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plannedIterationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  feederDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  conditionGroups?: Prisma.ReminderConditionGroupUncheckedUpdateManyWithoutRuleNestedInput
+  inventoryActions?: Prisma.ReminderRuleInventoryActionUncheckedUpdateManyWithoutRuleNestedInput
+  events?: Prisma.ReminderEventUncheckedUpdateManyWithoutRuleNestedInput
 }
 
 export type ReminderRuleCreateManyCreatedByInput = {
@@ -2055,6 +2234,7 @@ export type ReminderRuleUpdateWithoutCreatedByInput = {
   conditionGroups?: Prisma.ReminderConditionGroupUpdateManyWithoutRuleNestedInput
   inventoryActions?: Prisma.ReminderRuleInventoryActionUpdateManyWithoutRuleNestedInput
   events?: Prisma.ReminderEventUpdateManyWithoutRuleNestedInput
+  notificationCooldowns?: Prisma.ReminderNotificationCooldownUpdateManyWithoutRuleNestedInput
 }
 
 export type ReminderRuleUncheckedUpdateWithoutCreatedByInput = {
@@ -2084,6 +2264,7 @@ export type ReminderRuleUncheckedUpdateWithoutCreatedByInput = {
   conditionGroups?: Prisma.ReminderConditionGroupUncheckedUpdateManyWithoutRuleNestedInput
   inventoryActions?: Prisma.ReminderRuleInventoryActionUncheckedUpdateManyWithoutRuleNestedInput
   events?: Prisma.ReminderEventUncheckedUpdateManyWithoutRuleNestedInput
+  notificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedUpdateManyWithoutRuleNestedInput
 }
 
 export type ReminderRuleUncheckedUpdateManyWithoutCreatedByInput = {
@@ -2139,6 +2320,7 @@ export type ReminderRuleUpdateWithoutAssignedToInput = {
   conditionGroups?: Prisma.ReminderConditionGroupUpdateManyWithoutRuleNestedInput
   inventoryActions?: Prisma.ReminderRuleInventoryActionUpdateManyWithoutRuleNestedInput
   events?: Prisma.ReminderEventUpdateManyWithoutRuleNestedInput
+  notificationCooldowns?: Prisma.ReminderNotificationCooldownUpdateManyWithoutRuleNestedInput
 }
 
 export type ReminderRuleUncheckedUpdateWithoutAssignedToInput = {
@@ -2168,6 +2350,7 @@ export type ReminderRuleUncheckedUpdateWithoutAssignedToInput = {
   conditionGroups?: Prisma.ReminderConditionGroupUncheckedUpdateManyWithoutRuleNestedInput
   inventoryActions?: Prisma.ReminderRuleInventoryActionUncheckedUpdateManyWithoutRuleNestedInput
   events?: Prisma.ReminderEventUncheckedUpdateManyWithoutRuleNestedInput
+  notificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedUpdateManyWithoutRuleNestedInput
 }
 
 export type ReminderRuleUncheckedUpdateManyWithoutAssignedToInput = {
@@ -2249,6 +2432,7 @@ export type ReminderRuleUpdateWithoutPondInput = {
   conditionGroups?: Prisma.ReminderConditionGroupUpdateManyWithoutRuleNestedInput
   inventoryActions?: Prisma.ReminderRuleInventoryActionUpdateManyWithoutRuleNestedInput
   events?: Prisma.ReminderEventUpdateManyWithoutRuleNestedInput
+  notificationCooldowns?: Prisma.ReminderNotificationCooldownUpdateManyWithoutRuleNestedInput
 }
 
 export type ReminderRuleUncheckedUpdateWithoutPondInput = {
@@ -2278,6 +2462,7 @@ export type ReminderRuleUncheckedUpdateWithoutPondInput = {
   conditionGroups?: Prisma.ReminderConditionGroupUncheckedUpdateManyWithoutRuleNestedInput
   inventoryActions?: Prisma.ReminderRuleInventoryActionUncheckedUpdateManyWithoutRuleNestedInput
   events?: Prisma.ReminderEventUncheckedUpdateManyWithoutRuleNestedInput
+  notificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedUpdateManyWithoutRuleNestedInput
 }
 
 export type ReminderRuleUncheckedUpdateManyWithoutPondInput = {
@@ -2359,6 +2544,7 @@ export type ReminderRuleUpdateWithoutFeederDeviceInput = {
   conditionGroups?: Prisma.ReminderConditionGroupUpdateManyWithoutRuleNestedInput
   inventoryActions?: Prisma.ReminderRuleInventoryActionUpdateManyWithoutRuleNestedInput
   events?: Prisma.ReminderEventUpdateManyWithoutRuleNestedInput
+  notificationCooldowns?: Prisma.ReminderNotificationCooldownUpdateManyWithoutRuleNestedInput
 }
 
 export type ReminderRuleUncheckedUpdateWithoutFeederDeviceInput = {
@@ -2388,6 +2574,7 @@ export type ReminderRuleUncheckedUpdateWithoutFeederDeviceInput = {
   conditionGroups?: Prisma.ReminderConditionGroupUncheckedUpdateManyWithoutRuleNestedInput
   inventoryActions?: Prisma.ReminderRuleInventoryActionUncheckedUpdateManyWithoutRuleNestedInput
   events?: Prisma.ReminderEventUncheckedUpdateManyWithoutRuleNestedInput
+  notificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedUpdateManyWithoutRuleNestedInput
 }
 
 export type ReminderRuleUncheckedUpdateManyWithoutFeederDeviceInput = {
@@ -2469,6 +2656,7 @@ export type ReminderRuleUpdateWithoutTriggerItemInput = {
   conditionGroups?: Prisma.ReminderConditionGroupUpdateManyWithoutRuleNestedInput
   inventoryActions?: Prisma.ReminderRuleInventoryActionUpdateManyWithoutRuleNestedInput
   events?: Prisma.ReminderEventUpdateManyWithoutRuleNestedInput
+  notificationCooldowns?: Prisma.ReminderNotificationCooldownUpdateManyWithoutRuleNestedInput
 }
 
 export type ReminderRuleUncheckedUpdateWithoutTriggerItemInput = {
@@ -2498,6 +2686,7 @@ export type ReminderRuleUncheckedUpdateWithoutTriggerItemInput = {
   conditionGroups?: Prisma.ReminderConditionGroupUncheckedUpdateManyWithoutRuleNestedInput
   inventoryActions?: Prisma.ReminderRuleInventoryActionUncheckedUpdateManyWithoutRuleNestedInput
   events?: Prisma.ReminderEventUncheckedUpdateManyWithoutRuleNestedInput
+  notificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedUpdateManyWithoutRuleNestedInput
 }
 
 export type ReminderRuleUncheckedUpdateManyWithoutTriggerItemInput = {
@@ -2535,12 +2724,14 @@ export type ReminderRuleCountOutputType = {
   conditionGroups: number
   inventoryActions: number
   events: number
+  notificationCooldowns: number
 }
 
 export type ReminderRuleCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   conditionGroups?: boolean | ReminderRuleCountOutputTypeCountConditionGroupsArgs
   inventoryActions?: boolean | ReminderRuleCountOutputTypeCountInventoryActionsArgs
   events?: boolean | ReminderRuleCountOutputTypeCountEventsArgs
+  notificationCooldowns?: boolean | ReminderRuleCountOutputTypeCountNotificationCooldownsArgs
 }
 
 /**
@@ -2572,6 +2763,13 @@ export type ReminderRuleCountOutputTypeCountInventoryActionsArgs<ExtArgs extends
  */
 export type ReminderRuleCountOutputTypeCountEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ReminderEventWhereInput
+}
+
+/**
+ * ReminderRuleCountOutputType without action
+ */
+export type ReminderRuleCountOutputTypeCountNotificationCooldownsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ReminderNotificationCooldownWhereInput
 }
 
 
@@ -2608,6 +2806,7 @@ export type ReminderRuleSelect<ExtArgs extends runtime.Types.Extensions.Internal
   conditionGroups?: boolean | Prisma.ReminderRule$conditionGroupsArgs<ExtArgs>
   inventoryActions?: boolean | Prisma.ReminderRule$inventoryActionsArgs<ExtArgs>
   events?: boolean | Prisma.ReminderRule$eventsArgs<ExtArgs>
+  notificationCooldowns?: boolean | Prisma.ReminderRule$notificationCooldownsArgs<ExtArgs>
   _count?: boolean | Prisma.ReminderRuleCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["reminderRule"]>
 
@@ -2650,6 +2849,7 @@ export type ReminderRuleInclude<ExtArgs extends runtime.Types.Extensions.Interna
   conditionGroups?: boolean | Prisma.ReminderRule$conditionGroupsArgs<ExtArgs>
   inventoryActions?: boolean | Prisma.ReminderRule$inventoryActionsArgs<ExtArgs>
   events?: boolean | Prisma.ReminderRule$eventsArgs<ExtArgs>
+  notificationCooldowns?: boolean | Prisma.ReminderRule$notificationCooldownsArgs<ExtArgs>
   _count?: boolean | Prisma.ReminderRuleCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -2664,6 +2864,7 @@ export type $ReminderRulePayload<ExtArgs extends runtime.Types.Extensions.Intern
     conditionGroups: Prisma.$ReminderConditionGroupPayload<ExtArgs>[]
     inventoryActions: Prisma.$ReminderRuleInventoryActionPayload<ExtArgs>[]
     events: Prisma.$ReminderEventPayload<ExtArgs>[]
+    notificationCooldowns: Prisma.$ReminderNotificationCooldownPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3038,6 +3239,7 @@ export interface Prisma__ReminderRuleClient<T, Null = never, ExtArgs extends run
   conditionGroups<T extends Prisma.ReminderRule$conditionGroupsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ReminderRule$conditionGroupsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReminderConditionGroupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   inventoryActions<T extends Prisma.ReminderRule$inventoryActionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ReminderRule$inventoryActionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReminderRuleInventoryActionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   events<T extends Prisma.ReminderRule$eventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ReminderRule$eventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReminderEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  notificationCooldowns<T extends Prisma.ReminderRule$notificationCooldownsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ReminderRule$notificationCooldownsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReminderNotificationCooldownPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3603,6 +3805,30 @@ export type ReminderRule$eventsArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.ReminderEventScalarFieldEnum | Prisma.ReminderEventScalarFieldEnum[]
+}
+
+/**
+ * ReminderRule.notificationCooldowns
+ */
+export type ReminderRule$notificationCooldownsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ReminderNotificationCooldown
+   */
+  select?: Prisma.ReminderNotificationCooldownSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ReminderNotificationCooldown
+   */
+  omit?: Prisma.ReminderNotificationCooldownOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReminderNotificationCooldownInclude<ExtArgs> | null
+  where?: Prisma.ReminderNotificationCooldownWhereInput
+  orderBy?: Prisma.ReminderNotificationCooldownOrderByWithRelationInput | Prisma.ReminderNotificationCooldownOrderByWithRelationInput[]
+  cursor?: Prisma.ReminderNotificationCooldownWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ReminderNotificationCooldownScalarFieldEnum | Prisma.ReminderNotificationCooldownScalarFieldEnum[]
 }
 
 /**

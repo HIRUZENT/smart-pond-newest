@@ -156,6 +156,7 @@ model User {
   // FR-2
   reminderRulesCreated  ReminderRule[] @relation("ReminderRuleCreatedBy")
   reminderRulesAssigned ReminderRule[] @relation("ReminderRuleAssignedTo")
+  reminderNotificationCooldowns ReminderNotificationCooldown[]
 
   // FR-3 / FR-4
   activitiesCreated           OperationalActivity[]   @relation("ActivityCreatedBy")
@@ -476,6 +477,7 @@ model ReminderRule {
   inventoryActions ReminderRuleInventoryAction[]
 
   events ReminderEvent[]
+  notificationCooldowns ReminderNotificationCooldown[]
 
   @@index([triggerType, isActive])
   @@index([pondId, isActive])
@@ -667,6 +669,19 @@ model ReminderRecipient {
   @@unique([eventId, userId])
   @@index([userId, readAt, createdAt])
   @@map("reminder_recipients")
+}
+
+model ReminderNotificationCooldown {
+  ruleId         String   @db.VarChar(30)
+  userId         String   @db.VarChar(30)
+  lastNotifiedAt DateTime @db.DateTime(3)
+
+  rule ReminderRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  user User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([ruleId, userId])
+  @@index([userId])
+  @@map("reminder_notification_cooldowns")
 }
 
 // ======================================================

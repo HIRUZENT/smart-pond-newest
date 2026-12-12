@@ -411,6 +411,7 @@ export const ModelName = {
   ReminderRuleInventoryAction: 'ReminderRuleInventoryAction',
   ReminderEvent: 'ReminderEvent',
   ReminderRecipient: 'ReminderRecipient',
+  ReminderNotificationCooldown: 'ReminderNotificationCooldown',
   OperationalActivity: 'OperationalActivity',
   ActivityExpense: 'ActivityExpense',
   ActivityAttachment: 'ActivityAttachment',
@@ -434,7 +435,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "userSession" | "passwordResetToken" | "pond" | "device" | "waterQualityReading" | "deviceMetricReading" | "inventoryItem" | "reminderRule" | "reminderConditionGroup" | "reminderCondition" | "reminderRuleInventoryAction" | "reminderEvent" | "reminderRecipient" | "operationalActivity" | "activityExpense" | "activityAttachment" | "activityStatusHistory" | "inventoryMovement" | "feederExecution" | "auditLog" | "pushSubscription"
+    modelProps: "user" | "userSession" | "passwordResetToken" | "pond" | "device" | "waterQualityReading" | "deviceMetricReading" | "inventoryItem" | "reminderRule" | "reminderConditionGroup" | "reminderCondition" | "reminderRuleInventoryAction" | "reminderEvent" | "reminderRecipient" | "reminderNotificationCooldown" | "operationalActivity" | "activityExpense" | "activityAttachment" | "activityStatusHistory" | "inventoryMovement" | "feederExecution" | "auditLog" | "pushSubscription"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1362,6 +1363,72 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ReminderNotificationCooldown: {
+      payload: Prisma.$ReminderNotificationCooldownPayload<ExtArgs>
+      fields: Prisma.ReminderNotificationCooldownFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ReminderNotificationCooldownFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReminderNotificationCooldownPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ReminderNotificationCooldownFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReminderNotificationCooldownPayload>
+        }
+        findFirst: {
+          args: Prisma.ReminderNotificationCooldownFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReminderNotificationCooldownPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ReminderNotificationCooldownFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReminderNotificationCooldownPayload>
+        }
+        findMany: {
+          args: Prisma.ReminderNotificationCooldownFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReminderNotificationCooldownPayload>[]
+        }
+        create: {
+          args: Prisma.ReminderNotificationCooldownCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReminderNotificationCooldownPayload>
+        }
+        createMany: {
+          args: Prisma.ReminderNotificationCooldownCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.ReminderNotificationCooldownDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReminderNotificationCooldownPayload>
+        }
+        update: {
+          args: Prisma.ReminderNotificationCooldownUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReminderNotificationCooldownPayload>
+        }
+        deleteMany: {
+          args: Prisma.ReminderNotificationCooldownDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ReminderNotificationCooldownUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.ReminderNotificationCooldownUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReminderNotificationCooldownPayload>
+        }
+        aggregate: {
+          args: Prisma.ReminderNotificationCooldownAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateReminderNotificationCooldown>
+        }
+        groupBy: {
+          args: Prisma.ReminderNotificationCooldownGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ReminderNotificationCooldownGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ReminderNotificationCooldownCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ReminderNotificationCooldownCountAggregateOutputType> | number
+        }
+      }
+    }
     OperationalActivity: {
       payload: Prisma.$OperationalActivityPayload<ExtArgs>
       fields: Prisma.OperationalActivityFieldRefs
@@ -2186,6 +2253,15 @@ export const ReminderRecipientScalarFieldEnum = {
 export type ReminderRecipientScalarFieldEnum = (typeof ReminderRecipientScalarFieldEnum)[keyof typeof ReminderRecipientScalarFieldEnum]
 
 
+export const ReminderNotificationCooldownScalarFieldEnum = {
+  ruleId: 'ruleId',
+  userId: 'userId',
+  lastNotifiedAt: 'lastNotifiedAt'
+} as const
+
+export type ReminderNotificationCooldownScalarFieldEnum = (typeof ReminderNotificationCooldownScalarFieldEnum)[keyof typeof ReminderNotificationCooldownScalarFieldEnum]
+
+
 export const OperationalActivityScalarFieldEnum = {
   id: 'id',
   pondId: 'pondId',
@@ -2544,6 +2620,14 @@ export const ReminderRecipientOrderByRelevanceFieldEnum = {
 } as const
 
 export type ReminderRecipientOrderByRelevanceFieldEnum = (typeof ReminderRecipientOrderByRelevanceFieldEnum)[keyof typeof ReminderRecipientOrderByRelevanceFieldEnum]
+
+
+export const ReminderNotificationCooldownOrderByRelevanceFieldEnum = {
+  ruleId: 'ruleId',
+  userId: 'userId'
+} as const
+
+export type ReminderNotificationCooldownOrderByRelevanceFieldEnum = (typeof ReminderNotificationCooldownOrderByRelevanceFieldEnum)[keyof typeof ReminderNotificationCooldownOrderByRelevanceFieldEnum]
 
 
 export const OperationalActivityOrderByRelevanceFieldEnum = {
@@ -3002,6 +3086,7 @@ export type GlobalOmitConfig = {
   reminderRuleInventoryAction?: Prisma.ReminderRuleInventoryActionOmit
   reminderEvent?: Prisma.ReminderEventOmit
   reminderRecipient?: Prisma.ReminderRecipientOmit
+  reminderNotificationCooldown?: Prisma.ReminderNotificationCooldownOmit
   operationalActivity?: Prisma.OperationalActivityOmit
   activityExpense?: Prisma.ActivityExpenseOmit
   activityAttachment?: Prisma.ActivityAttachmentOmit

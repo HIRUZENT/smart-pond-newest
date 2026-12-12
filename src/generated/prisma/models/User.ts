@@ -247,6 +247,7 @@ export type UserWhereInput = {
   devicesCreated?: Prisma.DeviceListRelationFilter
   reminderRulesCreated?: Prisma.ReminderRuleListRelationFilter
   reminderRulesAssigned?: Prisma.ReminderRuleListRelationFilter
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownListRelationFilter
   activitiesCreated?: Prisma.OperationalActivityListRelationFilter
   activitiesAssigned?: Prisma.OperationalActivityListRelationFilter
   activitiesPerformed?: Prisma.OperationalActivityListRelationFilter
@@ -280,6 +281,7 @@ export type UserOrderByWithRelationInput = {
   devicesCreated?: Prisma.DeviceOrderByRelationAggregateInput
   reminderRulesCreated?: Prisma.ReminderRuleOrderByRelationAggregateInput
   reminderRulesAssigned?: Prisma.ReminderRuleOrderByRelationAggregateInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownOrderByRelationAggregateInput
   activitiesCreated?: Prisma.OperationalActivityOrderByRelationAggregateInput
   activitiesAssigned?: Prisma.OperationalActivityOrderByRelationAggregateInput
   activitiesPerformed?: Prisma.OperationalActivityOrderByRelationAggregateInput
@@ -317,6 +319,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   devicesCreated?: Prisma.DeviceListRelationFilter
   reminderRulesCreated?: Prisma.ReminderRuleListRelationFilter
   reminderRulesAssigned?: Prisma.ReminderRuleListRelationFilter
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownListRelationFilter
   activitiesCreated?: Prisma.OperationalActivityListRelationFilter
   activitiesAssigned?: Prisma.OperationalActivityListRelationFilter
   activitiesPerformed?: Prisma.OperationalActivityListRelationFilter
@@ -385,6 +388,7 @@ export type UserCreateInput = {
   devicesCreated?: Prisma.DeviceCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleCreateNestedManyWithoutCreatedByInput
   reminderRulesAssigned?: Prisma.ReminderRuleCreateNestedManyWithoutAssignedToInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownCreateNestedManyWithoutUserInput
   activitiesCreated?: Prisma.OperationalActivityCreateNestedManyWithoutCreatedByInput
   activitiesAssigned?: Prisma.OperationalActivityCreateNestedManyWithoutAssignedToInput
   activitiesPerformed?: Prisma.OperationalActivityCreateNestedManyWithoutPerformedByInput
@@ -417,6 +421,7 @@ export type UserUncheckedCreateInput = {
   devicesCreated?: Prisma.DeviceUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesAssigned?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutAssignedToInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedCreateNestedManyWithoutUserInput
   activitiesCreated?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutCreatedByInput
   activitiesAssigned?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutAssignedToInput
   activitiesPerformed?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutPerformedByInput
@@ -449,6 +454,7 @@ export type UserUpdateInput = {
   devicesCreated?: Prisma.DeviceUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUpdateManyWithoutCreatedByNestedInput
   reminderRulesAssigned?: Prisma.ReminderRuleUpdateManyWithoutAssignedToNestedInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUpdateManyWithoutUserNestedInput
   activitiesCreated?: Prisma.OperationalActivityUpdateManyWithoutCreatedByNestedInput
   activitiesAssigned?: Prisma.OperationalActivityUpdateManyWithoutAssignedToNestedInput
   activitiesPerformed?: Prisma.OperationalActivityUpdateManyWithoutPerformedByNestedInput
@@ -481,6 +487,7 @@ export type UserUncheckedUpdateInput = {
   devicesCreated?: Prisma.DeviceUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesAssigned?: Prisma.ReminderRuleUncheckedUpdateManyWithoutAssignedToNestedInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedUpdateManyWithoutUserNestedInput
   activitiesCreated?: Prisma.OperationalActivityUncheckedUpdateManyWithoutCreatedByNestedInput
   activitiesAssigned?: Prisma.OperationalActivityUncheckedUpdateManyWithoutAssignedToNestedInput
   activitiesPerformed?: Prisma.OperationalActivityUncheckedUpdateManyWithoutPerformedByNestedInput
@@ -811,6 +818,20 @@ export type UserUpdateOneRequiredWithoutReminderRecipientsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutReminderRecipientsInput, Prisma.UserUpdateWithoutReminderRecipientsInput>, Prisma.UserUncheckedUpdateWithoutReminderRecipientsInput>
 }
 
+export type UserCreateNestedOneWithoutReminderNotificationCooldownsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReminderNotificationCooldownsInput, Prisma.UserUncheckedCreateWithoutReminderNotificationCooldownsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReminderNotificationCooldownsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutReminderNotificationCooldownsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReminderNotificationCooldownsInput, Prisma.UserUncheckedCreateWithoutReminderNotificationCooldownsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReminderNotificationCooldownsInput
+  upsert?: Prisma.UserUpsertWithoutReminderNotificationCooldownsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutReminderNotificationCooldownsInput, Prisma.UserUpdateWithoutReminderNotificationCooldownsInput>, Prisma.UserUncheckedUpdateWithoutReminderNotificationCooldownsInput>
+}
+
 export type UserCreateNestedOneWithoutActivitiesCreatedInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutActivitiesCreatedInput, Prisma.UserUncheckedCreateWithoutActivitiesCreatedInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutActivitiesCreatedInput
@@ -955,6 +976,7 @@ export type UserCreateWithoutCreatedUsersInput = {
   devicesCreated?: Prisma.DeviceCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleCreateNestedManyWithoutCreatedByInput
   reminderRulesAssigned?: Prisma.ReminderRuleCreateNestedManyWithoutAssignedToInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownCreateNestedManyWithoutUserInput
   activitiesCreated?: Prisma.OperationalActivityCreateNestedManyWithoutCreatedByInput
   activitiesAssigned?: Prisma.OperationalActivityCreateNestedManyWithoutAssignedToInput
   activitiesPerformed?: Prisma.OperationalActivityCreateNestedManyWithoutPerformedByInput
@@ -986,6 +1008,7 @@ export type UserUncheckedCreateWithoutCreatedUsersInput = {
   devicesCreated?: Prisma.DeviceUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesAssigned?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutAssignedToInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedCreateNestedManyWithoutUserInput
   activitiesCreated?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutCreatedByInput
   activitiesAssigned?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutAssignedToInput
   activitiesPerformed?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutPerformedByInput
@@ -1022,6 +1045,7 @@ export type UserCreateWithoutCreatedByInput = {
   devicesCreated?: Prisma.DeviceCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleCreateNestedManyWithoutCreatedByInput
   reminderRulesAssigned?: Prisma.ReminderRuleCreateNestedManyWithoutAssignedToInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownCreateNestedManyWithoutUserInput
   activitiesCreated?: Prisma.OperationalActivityCreateNestedManyWithoutCreatedByInput
   activitiesAssigned?: Prisma.OperationalActivityCreateNestedManyWithoutAssignedToInput
   activitiesPerformed?: Prisma.OperationalActivityCreateNestedManyWithoutPerformedByInput
@@ -1053,6 +1077,7 @@ export type UserUncheckedCreateWithoutCreatedByInput = {
   devicesCreated?: Prisma.DeviceUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesAssigned?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutAssignedToInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedCreateNestedManyWithoutUserInput
   activitiesCreated?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutCreatedByInput
   activitiesAssigned?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutAssignedToInput
   activitiesPerformed?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutPerformedByInput
@@ -1105,6 +1130,7 @@ export type UserUpdateWithoutCreatedUsersInput = {
   devicesCreated?: Prisma.DeviceUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUpdateManyWithoutCreatedByNestedInput
   reminderRulesAssigned?: Prisma.ReminderRuleUpdateManyWithoutAssignedToNestedInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUpdateManyWithoutUserNestedInput
   activitiesCreated?: Prisma.OperationalActivityUpdateManyWithoutCreatedByNestedInput
   activitiesAssigned?: Prisma.OperationalActivityUpdateManyWithoutAssignedToNestedInput
   activitiesPerformed?: Prisma.OperationalActivityUpdateManyWithoutPerformedByNestedInput
@@ -1136,6 +1162,7 @@ export type UserUncheckedUpdateWithoutCreatedUsersInput = {
   devicesCreated?: Prisma.DeviceUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesAssigned?: Prisma.ReminderRuleUncheckedUpdateManyWithoutAssignedToNestedInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedUpdateManyWithoutUserNestedInput
   activitiesCreated?: Prisma.OperationalActivityUncheckedUpdateManyWithoutCreatedByNestedInput
   activitiesAssigned?: Prisma.OperationalActivityUncheckedUpdateManyWithoutAssignedToNestedInput
   activitiesPerformed?: Prisma.OperationalActivityUncheckedUpdateManyWithoutPerformedByNestedInput
@@ -1201,6 +1228,7 @@ export type UserCreateWithoutSessionsInput = {
   devicesCreated?: Prisma.DeviceCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleCreateNestedManyWithoutCreatedByInput
   reminderRulesAssigned?: Prisma.ReminderRuleCreateNestedManyWithoutAssignedToInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownCreateNestedManyWithoutUserInput
   activitiesCreated?: Prisma.OperationalActivityCreateNestedManyWithoutCreatedByInput
   activitiesAssigned?: Prisma.OperationalActivityCreateNestedManyWithoutAssignedToInput
   activitiesPerformed?: Prisma.OperationalActivityCreateNestedManyWithoutPerformedByInput
@@ -1232,6 +1260,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   devicesCreated?: Prisma.DeviceUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesAssigned?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutAssignedToInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedCreateNestedManyWithoutUserInput
   activitiesCreated?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutCreatedByInput
   activitiesAssigned?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutAssignedToInput
   activitiesPerformed?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutPerformedByInput
@@ -1279,6 +1308,7 @@ export type UserUpdateWithoutSessionsInput = {
   devicesCreated?: Prisma.DeviceUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUpdateManyWithoutCreatedByNestedInput
   reminderRulesAssigned?: Prisma.ReminderRuleUpdateManyWithoutAssignedToNestedInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUpdateManyWithoutUserNestedInput
   activitiesCreated?: Prisma.OperationalActivityUpdateManyWithoutCreatedByNestedInput
   activitiesAssigned?: Prisma.OperationalActivityUpdateManyWithoutAssignedToNestedInput
   activitiesPerformed?: Prisma.OperationalActivityUpdateManyWithoutPerformedByNestedInput
@@ -1310,6 +1340,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   devicesCreated?: Prisma.DeviceUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesAssigned?: Prisma.ReminderRuleUncheckedUpdateManyWithoutAssignedToNestedInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedUpdateManyWithoutUserNestedInput
   activitiesCreated?: Prisma.OperationalActivityUncheckedUpdateManyWithoutCreatedByNestedInput
   activitiesAssigned?: Prisma.OperationalActivityUncheckedUpdateManyWithoutAssignedToNestedInput
   activitiesPerformed?: Prisma.OperationalActivityUncheckedUpdateManyWithoutPerformedByNestedInput
@@ -1341,6 +1372,7 @@ export type UserCreateWithoutPasswordResetTokensInput = {
   devicesCreated?: Prisma.DeviceCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleCreateNestedManyWithoutCreatedByInput
   reminderRulesAssigned?: Prisma.ReminderRuleCreateNestedManyWithoutAssignedToInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownCreateNestedManyWithoutUserInput
   activitiesCreated?: Prisma.OperationalActivityCreateNestedManyWithoutCreatedByInput
   activitiesAssigned?: Prisma.OperationalActivityCreateNestedManyWithoutAssignedToInput
   activitiesPerformed?: Prisma.OperationalActivityCreateNestedManyWithoutPerformedByInput
@@ -1372,6 +1404,7 @@ export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
   devicesCreated?: Prisma.DeviceUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesAssigned?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutAssignedToInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedCreateNestedManyWithoutUserInput
   activitiesCreated?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutCreatedByInput
   activitiesAssigned?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutAssignedToInput
   activitiesPerformed?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutPerformedByInput
@@ -1419,6 +1452,7 @@ export type UserUpdateWithoutPasswordResetTokensInput = {
   devicesCreated?: Prisma.DeviceUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUpdateManyWithoutCreatedByNestedInput
   reminderRulesAssigned?: Prisma.ReminderRuleUpdateManyWithoutAssignedToNestedInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUpdateManyWithoutUserNestedInput
   activitiesCreated?: Prisma.OperationalActivityUpdateManyWithoutCreatedByNestedInput
   activitiesAssigned?: Prisma.OperationalActivityUpdateManyWithoutAssignedToNestedInput
   activitiesPerformed?: Prisma.OperationalActivityUpdateManyWithoutPerformedByNestedInput
@@ -1450,6 +1484,7 @@ export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
   devicesCreated?: Prisma.DeviceUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesAssigned?: Prisma.ReminderRuleUncheckedUpdateManyWithoutAssignedToNestedInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedUpdateManyWithoutUserNestedInput
   activitiesCreated?: Prisma.OperationalActivityUncheckedUpdateManyWithoutCreatedByNestedInput
   activitiesAssigned?: Prisma.OperationalActivityUncheckedUpdateManyWithoutAssignedToNestedInput
   activitiesPerformed?: Prisma.OperationalActivityUncheckedUpdateManyWithoutPerformedByNestedInput
@@ -1481,6 +1516,7 @@ export type UserCreateWithoutPondsCreatedInput = {
   devicesCreated?: Prisma.DeviceCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleCreateNestedManyWithoutCreatedByInput
   reminderRulesAssigned?: Prisma.ReminderRuleCreateNestedManyWithoutAssignedToInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownCreateNestedManyWithoutUserInput
   activitiesCreated?: Prisma.OperationalActivityCreateNestedManyWithoutCreatedByInput
   activitiesAssigned?: Prisma.OperationalActivityCreateNestedManyWithoutAssignedToInput
   activitiesPerformed?: Prisma.OperationalActivityCreateNestedManyWithoutPerformedByInput
@@ -1512,6 +1548,7 @@ export type UserUncheckedCreateWithoutPondsCreatedInput = {
   devicesCreated?: Prisma.DeviceUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesAssigned?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutAssignedToInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedCreateNestedManyWithoutUserInput
   activitiesCreated?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutCreatedByInput
   activitiesAssigned?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutAssignedToInput
   activitiesPerformed?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutPerformedByInput
@@ -1559,6 +1596,7 @@ export type UserUpdateWithoutPondsCreatedInput = {
   devicesCreated?: Prisma.DeviceUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUpdateManyWithoutCreatedByNestedInput
   reminderRulesAssigned?: Prisma.ReminderRuleUpdateManyWithoutAssignedToNestedInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUpdateManyWithoutUserNestedInput
   activitiesCreated?: Prisma.OperationalActivityUpdateManyWithoutCreatedByNestedInput
   activitiesAssigned?: Prisma.OperationalActivityUpdateManyWithoutAssignedToNestedInput
   activitiesPerformed?: Prisma.OperationalActivityUpdateManyWithoutPerformedByNestedInput
@@ -1590,6 +1628,7 @@ export type UserUncheckedUpdateWithoutPondsCreatedInput = {
   devicesCreated?: Prisma.DeviceUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesAssigned?: Prisma.ReminderRuleUncheckedUpdateManyWithoutAssignedToNestedInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedUpdateManyWithoutUserNestedInput
   activitiesCreated?: Prisma.OperationalActivityUncheckedUpdateManyWithoutCreatedByNestedInput
   activitiesAssigned?: Prisma.OperationalActivityUncheckedUpdateManyWithoutAssignedToNestedInput
   activitiesPerformed?: Prisma.OperationalActivityUncheckedUpdateManyWithoutPerformedByNestedInput
@@ -1621,6 +1660,7 @@ export type UserCreateWithoutDevicesCreatedInput = {
   pondsCreated?: Prisma.PondCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleCreateNestedManyWithoutCreatedByInput
   reminderRulesAssigned?: Prisma.ReminderRuleCreateNestedManyWithoutAssignedToInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownCreateNestedManyWithoutUserInput
   activitiesCreated?: Prisma.OperationalActivityCreateNestedManyWithoutCreatedByInput
   activitiesAssigned?: Prisma.OperationalActivityCreateNestedManyWithoutAssignedToInput
   activitiesPerformed?: Prisma.OperationalActivityCreateNestedManyWithoutPerformedByInput
@@ -1652,6 +1692,7 @@ export type UserUncheckedCreateWithoutDevicesCreatedInput = {
   pondsCreated?: Prisma.PondUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesAssigned?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutAssignedToInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedCreateNestedManyWithoutUserInput
   activitiesCreated?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutCreatedByInput
   activitiesAssigned?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutAssignedToInput
   activitiesPerformed?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutPerformedByInput
@@ -1699,6 +1740,7 @@ export type UserUpdateWithoutDevicesCreatedInput = {
   pondsCreated?: Prisma.PondUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUpdateManyWithoutCreatedByNestedInput
   reminderRulesAssigned?: Prisma.ReminderRuleUpdateManyWithoutAssignedToNestedInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUpdateManyWithoutUserNestedInput
   activitiesCreated?: Prisma.OperationalActivityUpdateManyWithoutCreatedByNestedInput
   activitiesAssigned?: Prisma.OperationalActivityUpdateManyWithoutAssignedToNestedInput
   activitiesPerformed?: Prisma.OperationalActivityUpdateManyWithoutPerformedByNestedInput
@@ -1730,6 +1772,7 @@ export type UserUncheckedUpdateWithoutDevicesCreatedInput = {
   pondsCreated?: Prisma.PondUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesAssigned?: Prisma.ReminderRuleUncheckedUpdateManyWithoutAssignedToNestedInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedUpdateManyWithoutUserNestedInput
   activitiesCreated?: Prisma.OperationalActivityUncheckedUpdateManyWithoutCreatedByNestedInput
   activitiesAssigned?: Prisma.OperationalActivityUncheckedUpdateManyWithoutAssignedToNestedInput
   activitiesPerformed?: Prisma.OperationalActivityUncheckedUpdateManyWithoutPerformedByNestedInput
@@ -1762,6 +1805,7 @@ export type UserCreateWithoutInventoryItemsCreatedInput = {
   devicesCreated?: Prisma.DeviceCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleCreateNestedManyWithoutCreatedByInput
   reminderRulesAssigned?: Prisma.ReminderRuleCreateNestedManyWithoutAssignedToInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownCreateNestedManyWithoutUserInput
   activitiesCreated?: Prisma.OperationalActivityCreateNestedManyWithoutCreatedByInput
   activitiesAssigned?: Prisma.OperationalActivityCreateNestedManyWithoutAssignedToInput
   activitiesPerformed?: Prisma.OperationalActivityCreateNestedManyWithoutPerformedByInput
@@ -1793,6 +1837,7 @@ export type UserUncheckedCreateWithoutInventoryItemsCreatedInput = {
   devicesCreated?: Prisma.DeviceUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesAssigned?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutAssignedToInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedCreateNestedManyWithoutUserInput
   activitiesCreated?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutCreatedByInput
   activitiesAssigned?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutAssignedToInput
   activitiesPerformed?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutPerformedByInput
@@ -1840,6 +1885,7 @@ export type UserUpdateWithoutInventoryItemsCreatedInput = {
   devicesCreated?: Prisma.DeviceUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUpdateManyWithoutCreatedByNestedInput
   reminderRulesAssigned?: Prisma.ReminderRuleUpdateManyWithoutAssignedToNestedInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUpdateManyWithoutUserNestedInput
   activitiesCreated?: Prisma.OperationalActivityUpdateManyWithoutCreatedByNestedInput
   activitiesAssigned?: Prisma.OperationalActivityUpdateManyWithoutAssignedToNestedInput
   activitiesPerformed?: Prisma.OperationalActivityUpdateManyWithoutPerformedByNestedInput
@@ -1871,6 +1917,7 @@ export type UserUncheckedUpdateWithoutInventoryItemsCreatedInput = {
   devicesCreated?: Prisma.DeviceUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesAssigned?: Prisma.ReminderRuleUncheckedUpdateManyWithoutAssignedToNestedInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedUpdateManyWithoutUserNestedInput
   activitiesCreated?: Prisma.OperationalActivityUncheckedUpdateManyWithoutCreatedByNestedInput
   activitiesAssigned?: Prisma.OperationalActivityUncheckedUpdateManyWithoutAssignedToNestedInput
   activitiesPerformed?: Prisma.OperationalActivityUncheckedUpdateManyWithoutPerformedByNestedInput
@@ -1901,6 +1948,7 @@ export type UserCreateWithoutReminderRulesAssignedInput = {
   pondsCreated?: Prisma.PondCreateNestedManyWithoutCreatedByInput
   devicesCreated?: Prisma.DeviceCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleCreateNestedManyWithoutCreatedByInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownCreateNestedManyWithoutUserInput
   activitiesCreated?: Prisma.OperationalActivityCreateNestedManyWithoutCreatedByInput
   activitiesAssigned?: Prisma.OperationalActivityCreateNestedManyWithoutAssignedToInput
   activitiesPerformed?: Prisma.OperationalActivityCreateNestedManyWithoutPerformedByInput
@@ -1932,6 +1980,7 @@ export type UserUncheckedCreateWithoutReminderRulesAssignedInput = {
   pondsCreated?: Prisma.PondUncheckedCreateNestedManyWithoutCreatedByInput
   devicesCreated?: Prisma.DeviceUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutCreatedByInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedCreateNestedManyWithoutUserInput
   activitiesCreated?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutCreatedByInput
   activitiesAssigned?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutAssignedToInput
   activitiesPerformed?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutPerformedByInput
@@ -1968,6 +2017,7 @@ export type UserCreateWithoutReminderRulesCreatedInput = {
   pondsCreated?: Prisma.PondCreateNestedManyWithoutCreatedByInput
   devicesCreated?: Prisma.DeviceCreateNestedManyWithoutCreatedByInput
   reminderRulesAssigned?: Prisma.ReminderRuleCreateNestedManyWithoutAssignedToInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownCreateNestedManyWithoutUserInput
   activitiesCreated?: Prisma.OperationalActivityCreateNestedManyWithoutCreatedByInput
   activitiesAssigned?: Prisma.OperationalActivityCreateNestedManyWithoutAssignedToInput
   activitiesPerformed?: Prisma.OperationalActivityCreateNestedManyWithoutPerformedByInput
@@ -1999,6 +2049,7 @@ export type UserUncheckedCreateWithoutReminderRulesCreatedInput = {
   pondsCreated?: Prisma.PondUncheckedCreateNestedManyWithoutCreatedByInput
   devicesCreated?: Prisma.DeviceUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesAssigned?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutAssignedToInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedCreateNestedManyWithoutUserInput
   activitiesCreated?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutCreatedByInput
   activitiesAssigned?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutAssignedToInput
   activitiesPerformed?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutPerformedByInput
@@ -2046,6 +2097,7 @@ export type UserUpdateWithoutReminderRulesAssignedInput = {
   pondsCreated?: Prisma.PondUpdateManyWithoutCreatedByNestedInput
   devicesCreated?: Prisma.DeviceUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUpdateManyWithoutCreatedByNestedInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUpdateManyWithoutUserNestedInput
   activitiesCreated?: Prisma.OperationalActivityUpdateManyWithoutCreatedByNestedInput
   activitiesAssigned?: Prisma.OperationalActivityUpdateManyWithoutAssignedToNestedInput
   activitiesPerformed?: Prisma.OperationalActivityUpdateManyWithoutPerformedByNestedInput
@@ -2077,6 +2129,7 @@ export type UserUncheckedUpdateWithoutReminderRulesAssignedInput = {
   pondsCreated?: Prisma.PondUncheckedUpdateManyWithoutCreatedByNestedInput
   devicesCreated?: Prisma.DeviceUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedUpdateManyWithoutCreatedByNestedInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedUpdateManyWithoutUserNestedInput
   activitiesCreated?: Prisma.OperationalActivityUncheckedUpdateManyWithoutCreatedByNestedInput
   activitiesAssigned?: Prisma.OperationalActivityUncheckedUpdateManyWithoutAssignedToNestedInput
   activitiesPerformed?: Prisma.OperationalActivityUncheckedUpdateManyWithoutPerformedByNestedInput
@@ -2119,6 +2172,7 @@ export type UserUpdateWithoutReminderRulesCreatedInput = {
   pondsCreated?: Prisma.PondUpdateManyWithoutCreatedByNestedInput
   devicesCreated?: Prisma.DeviceUpdateManyWithoutCreatedByNestedInput
   reminderRulesAssigned?: Prisma.ReminderRuleUpdateManyWithoutAssignedToNestedInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUpdateManyWithoutUserNestedInput
   activitiesCreated?: Prisma.OperationalActivityUpdateManyWithoutCreatedByNestedInput
   activitiesAssigned?: Prisma.OperationalActivityUpdateManyWithoutAssignedToNestedInput
   activitiesPerformed?: Prisma.OperationalActivityUpdateManyWithoutPerformedByNestedInput
@@ -2150,6 +2204,7 @@ export type UserUncheckedUpdateWithoutReminderRulesCreatedInput = {
   pondsCreated?: Prisma.PondUncheckedUpdateManyWithoutCreatedByNestedInput
   devicesCreated?: Prisma.DeviceUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesAssigned?: Prisma.ReminderRuleUncheckedUpdateManyWithoutAssignedToNestedInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedUpdateManyWithoutUserNestedInput
   activitiesCreated?: Prisma.OperationalActivityUncheckedUpdateManyWithoutCreatedByNestedInput
   activitiesAssigned?: Prisma.OperationalActivityUncheckedUpdateManyWithoutAssignedToNestedInput
   activitiesPerformed?: Prisma.OperationalActivityUncheckedUpdateManyWithoutPerformedByNestedInput
@@ -2182,6 +2237,7 @@ export type UserCreateWithoutReminderRecipientsInput = {
   devicesCreated?: Prisma.DeviceCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleCreateNestedManyWithoutCreatedByInput
   reminderRulesAssigned?: Prisma.ReminderRuleCreateNestedManyWithoutAssignedToInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownCreateNestedManyWithoutUserInput
   activitiesCreated?: Prisma.OperationalActivityCreateNestedManyWithoutCreatedByInput
   activitiesAssigned?: Prisma.OperationalActivityCreateNestedManyWithoutAssignedToInput
   activitiesPerformed?: Prisma.OperationalActivityCreateNestedManyWithoutPerformedByInput
@@ -2213,6 +2269,7 @@ export type UserUncheckedCreateWithoutReminderRecipientsInput = {
   devicesCreated?: Prisma.DeviceUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesAssigned?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutAssignedToInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedCreateNestedManyWithoutUserInput
   activitiesCreated?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutCreatedByInput
   activitiesAssigned?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutAssignedToInput
   activitiesPerformed?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutPerformedByInput
@@ -2260,6 +2317,7 @@ export type UserUpdateWithoutReminderRecipientsInput = {
   devicesCreated?: Prisma.DeviceUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUpdateManyWithoutCreatedByNestedInput
   reminderRulesAssigned?: Prisma.ReminderRuleUpdateManyWithoutAssignedToNestedInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUpdateManyWithoutUserNestedInput
   activitiesCreated?: Prisma.OperationalActivityUpdateManyWithoutCreatedByNestedInput
   activitiesAssigned?: Prisma.OperationalActivityUpdateManyWithoutAssignedToNestedInput
   activitiesPerformed?: Prisma.OperationalActivityUpdateManyWithoutPerformedByNestedInput
@@ -2291,11 +2349,156 @@ export type UserUncheckedUpdateWithoutReminderRecipientsInput = {
   devicesCreated?: Prisma.DeviceUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesAssigned?: Prisma.ReminderRuleUncheckedUpdateManyWithoutAssignedToNestedInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedUpdateManyWithoutUserNestedInput
   activitiesCreated?: Prisma.OperationalActivityUncheckedUpdateManyWithoutCreatedByNestedInput
   activitiesAssigned?: Prisma.OperationalActivityUncheckedUpdateManyWithoutAssignedToNestedInput
   activitiesPerformed?: Prisma.OperationalActivityUncheckedUpdateManyWithoutPerformedByNestedInput
   activityStatusChanges?: Prisma.ActivityStatusHistoryUncheckedUpdateManyWithoutChangedByNestedInput
   activityAttachmentsUploaded?: Prisma.ActivityAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  inventoryItemsCreated?: Prisma.InventoryItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedUpdateManyWithoutCreatedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+}
+
+export type UserCreateWithoutReminderNotificationCooldownsInput = {
+  id?: string
+  name: string
+  email: string
+  phone?: string | null
+  passwordHash: string
+  role?: $Enums.UserRole
+  isActive?: boolean
+  mustChangePassword?: boolean
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdBy?: Prisma.UserCreateNestedOneWithoutCreatedUsersInput
+  createdUsers?: Prisma.UserCreateNestedManyWithoutCreatedByInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
+  pondsCreated?: Prisma.PondCreateNestedManyWithoutCreatedByInput
+  devicesCreated?: Prisma.DeviceCreateNestedManyWithoutCreatedByInput
+  reminderRulesCreated?: Prisma.ReminderRuleCreateNestedManyWithoutCreatedByInput
+  reminderRulesAssigned?: Prisma.ReminderRuleCreateNestedManyWithoutAssignedToInput
+  activitiesCreated?: Prisma.OperationalActivityCreateNestedManyWithoutCreatedByInput
+  activitiesAssigned?: Prisma.OperationalActivityCreateNestedManyWithoutAssignedToInput
+  activitiesPerformed?: Prisma.OperationalActivityCreateNestedManyWithoutPerformedByInput
+  activityStatusChanges?: Prisma.ActivityStatusHistoryCreateNestedManyWithoutChangedByInput
+  activityAttachmentsUploaded?: Prisma.ActivityAttachmentCreateNestedManyWithoutUploadedByInput
+  reminderRecipients?: Prisma.ReminderRecipientCreateNestedManyWithoutUserInput
+  inventoryItemsCreated?: Prisma.InventoryItemCreateNestedManyWithoutCreatedByInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementCreateNestedManyWithoutCreatedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+}
+
+export type UserUncheckedCreateWithoutReminderNotificationCooldownsInput = {
+  id?: string
+  name: string
+  email: string
+  phone?: string | null
+  passwordHash: string
+  role?: $Enums.UserRole
+  isActive?: boolean
+  mustChangePassword?: boolean
+  lastLoginAt?: Date | string | null
+  createdById?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdUsers?: Prisma.UserUncheckedCreateNestedManyWithoutCreatedByInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  pondsCreated?: Prisma.PondUncheckedCreateNestedManyWithoutCreatedByInput
+  devicesCreated?: Prisma.DeviceUncheckedCreateNestedManyWithoutCreatedByInput
+  reminderRulesCreated?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutCreatedByInput
+  reminderRulesAssigned?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutAssignedToInput
+  activitiesCreated?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutCreatedByInput
+  activitiesAssigned?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutAssignedToInput
+  activitiesPerformed?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutPerformedByInput
+  activityStatusChanges?: Prisma.ActivityStatusHistoryUncheckedCreateNestedManyWithoutChangedByInput
+  activityAttachmentsUploaded?: Prisma.ActivityAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  reminderRecipients?: Prisma.ReminderRecipientUncheckedCreateNestedManyWithoutUserInput
+  inventoryItemsCreated?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutCreatedByInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutCreatedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+}
+
+export type UserCreateOrConnectWithoutReminderNotificationCooldownsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutReminderNotificationCooldownsInput, Prisma.UserUncheckedCreateWithoutReminderNotificationCooldownsInput>
+}
+
+export type UserUpsertWithoutReminderNotificationCooldownsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutReminderNotificationCooldownsInput, Prisma.UserUncheckedUpdateWithoutReminderNotificationCooldownsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutReminderNotificationCooldownsInput, Prisma.UserUncheckedCreateWithoutReminderNotificationCooldownsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutReminderNotificationCooldownsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutReminderNotificationCooldownsInput, Prisma.UserUncheckedUpdateWithoutReminderNotificationCooldownsInput>
+}
+
+export type UserUpdateWithoutReminderNotificationCooldownsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdBy?: Prisma.UserUpdateOneWithoutCreatedUsersNestedInput
+  createdUsers?: Prisma.UserUpdateManyWithoutCreatedByNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
+  pondsCreated?: Prisma.PondUpdateManyWithoutCreatedByNestedInput
+  devicesCreated?: Prisma.DeviceUpdateManyWithoutCreatedByNestedInput
+  reminderRulesCreated?: Prisma.ReminderRuleUpdateManyWithoutCreatedByNestedInput
+  reminderRulesAssigned?: Prisma.ReminderRuleUpdateManyWithoutAssignedToNestedInput
+  activitiesCreated?: Prisma.OperationalActivityUpdateManyWithoutCreatedByNestedInput
+  activitiesAssigned?: Prisma.OperationalActivityUpdateManyWithoutAssignedToNestedInput
+  activitiesPerformed?: Prisma.OperationalActivityUpdateManyWithoutPerformedByNestedInput
+  activityStatusChanges?: Prisma.ActivityStatusHistoryUpdateManyWithoutChangedByNestedInput
+  activityAttachmentsUploaded?: Prisma.ActivityAttachmentUpdateManyWithoutUploadedByNestedInput
+  reminderRecipients?: Prisma.ReminderRecipientUpdateManyWithoutUserNestedInput
+  inventoryItemsCreated?: Prisma.InventoryItemUpdateManyWithoutCreatedByNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUpdateManyWithoutCreatedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+}
+
+export type UserUncheckedUpdateWithoutReminderNotificationCooldownsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdUsers?: Prisma.UserUncheckedUpdateManyWithoutCreatedByNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  pondsCreated?: Prisma.PondUncheckedUpdateManyWithoutCreatedByNestedInput
+  devicesCreated?: Prisma.DeviceUncheckedUpdateManyWithoutCreatedByNestedInput
+  reminderRulesCreated?: Prisma.ReminderRuleUncheckedUpdateManyWithoutCreatedByNestedInput
+  reminderRulesAssigned?: Prisma.ReminderRuleUncheckedUpdateManyWithoutAssignedToNestedInput
+  activitiesCreated?: Prisma.OperationalActivityUncheckedUpdateManyWithoutCreatedByNestedInput
+  activitiesAssigned?: Prisma.OperationalActivityUncheckedUpdateManyWithoutAssignedToNestedInput
+  activitiesPerformed?: Prisma.OperationalActivityUncheckedUpdateManyWithoutPerformedByNestedInput
+  activityStatusChanges?: Prisma.ActivityStatusHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+  activityAttachmentsUploaded?: Prisma.ActivityAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  reminderRecipients?: Prisma.ReminderRecipientUncheckedUpdateManyWithoutUserNestedInput
   inventoryItemsCreated?: Prisma.InventoryItemUncheckedUpdateManyWithoutCreatedByNestedInput
   inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
@@ -2322,6 +2525,7 @@ export type UserCreateWithoutActivitiesCreatedInput = {
   devicesCreated?: Prisma.DeviceCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleCreateNestedManyWithoutCreatedByInput
   reminderRulesAssigned?: Prisma.ReminderRuleCreateNestedManyWithoutAssignedToInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownCreateNestedManyWithoutUserInput
   activitiesAssigned?: Prisma.OperationalActivityCreateNestedManyWithoutAssignedToInput
   activitiesPerformed?: Prisma.OperationalActivityCreateNestedManyWithoutPerformedByInput
   activityStatusChanges?: Prisma.ActivityStatusHistoryCreateNestedManyWithoutChangedByInput
@@ -2353,6 +2557,7 @@ export type UserUncheckedCreateWithoutActivitiesCreatedInput = {
   devicesCreated?: Prisma.DeviceUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesAssigned?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutAssignedToInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedCreateNestedManyWithoutUserInput
   activitiesAssigned?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutAssignedToInput
   activitiesPerformed?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutPerformedByInput
   activityStatusChanges?: Prisma.ActivityStatusHistoryUncheckedCreateNestedManyWithoutChangedByInput
@@ -2389,6 +2594,7 @@ export type UserCreateWithoutActivitiesAssignedInput = {
   devicesCreated?: Prisma.DeviceCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleCreateNestedManyWithoutCreatedByInput
   reminderRulesAssigned?: Prisma.ReminderRuleCreateNestedManyWithoutAssignedToInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownCreateNestedManyWithoutUserInput
   activitiesCreated?: Prisma.OperationalActivityCreateNestedManyWithoutCreatedByInput
   activitiesPerformed?: Prisma.OperationalActivityCreateNestedManyWithoutPerformedByInput
   activityStatusChanges?: Prisma.ActivityStatusHistoryCreateNestedManyWithoutChangedByInput
@@ -2420,6 +2626,7 @@ export type UserUncheckedCreateWithoutActivitiesAssignedInput = {
   devicesCreated?: Prisma.DeviceUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesAssigned?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutAssignedToInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedCreateNestedManyWithoutUserInput
   activitiesCreated?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutCreatedByInput
   activitiesPerformed?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutPerformedByInput
   activityStatusChanges?: Prisma.ActivityStatusHistoryUncheckedCreateNestedManyWithoutChangedByInput
@@ -2456,6 +2663,7 @@ export type UserCreateWithoutActivitiesPerformedInput = {
   devicesCreated?: Prisma.DeviceCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleCreateNestedManyWithoutCreatedByInput
   reminderRulesAssigned?: Prisma.ReminderRuleCreateNestedManyWithoutAssignedToInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownCreateNestedManyWithoutUserInput
   activitiesCreated?: Prisma.OperationalActivityCreateNestedManyWithoutCreatedByInput
   activitiesAssigned?: Prisma.OperationalActivityCreateNestedManyWithoutAssignedToInput
   activityStatusChanges?: Prisma.ActivityStatusHistoryCreateNestedManyWithoutChangedByInput
@@ -2487,6 +2695,7 @@ export type UserUncheckedCreateWithoutActivitiesPerformedInput = {
   devicesCreated?: Prisma.DeviceUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesAssigned?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutAssignedToInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedCreateNestedManyWithoutUserInput
   activitiesCreated?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutCreatedByInput
   activitiesAssigned?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutAssignedToInput
   activityStatusChanges?: Prisma.ActivityStatusHistoryUncheckedCreateNestedManyWithoutChangedByInput
@@ -2534,6 +2743,7 @@ export type UserUpdateWithoutActivitiesCreatedInput = {
   devicesCreated?: Prisma.DeviceUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUpdateManyWithoutCreatedByNestedInput
   reminderRulesAssigned?: Prisma.ReminderRuleUpdateManyWithoutAssignedToNestedInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUpdateManyWithoutUserNestedInput
   activitiesAssigned?: Prisma.OperationalActivityUpdateManyWithoutAssignedToNestedInput
   activitiesPerformed?: Prisma.OperationalActivityUpdateManyWithoutPerformedByNestedInput
   activityStatusChanges?: Prisma.ActivityStatusHistoryUpdateManyWithoutChangedByNestedInput
@@ -2565,6 +2775,7 @@ export type UserUncheckedUpdateWithoutActivitiesCreatedInput = {
   devicesCreated?: Prisma.DeviceUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesAssigned?: Prisma.ReminderRuleUncheckedUpdateManyWithoutAssignedToNestedInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedUpdateManyWithoutUserNestedInput
   activitiesAssigned?: Prisma.OperationalActivityUncheckedUpdateManyWithoutAssignedToNestedInput
   activitiesPerformed?: Prisma.OperationalActivityUncheckedUpdateManyWithoutPerformedByNestedInput
   activityStatusChanges?: Prisma.ActivityStatusHistoryUncheckedUpdateManyWithoutChangedByNestedInput
@@ -2607,6 +2818,7 @@ export type UserUpdateWithoutActivitiesAssignedInput = {
   devicesCreated?: Prisma.DeviceUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUpdateManyWithoutCreatedByNestedInput
   reminderRulesAssigned?: Prisma.ReminderRuleUpdateManyWithoutAssignedToNestedInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUpdateManyWithoutUserNestedInput
   activitiesCreated?: Prisma.OperationalActivityUpdateManyWithoutCreatedByNestedInput
   activitiesPerformed?: Prisma.OperationalActivityUpdateManyWithoutPerformedByNestedInput
   activityStatusChanges?: Prisma.ActivityStatusHistoryUpdateManyWithoutChangedByNestedInput
@@ -2638,6 +2850,7 @@ export type UserUncheckedUpdateWithoutActivitiesAssignedInput = {
   devicesCreated?: Prisma.DeviceUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesAssigned?: Prisma.ReminderRuleUncheckedUpdateManyWithoutAssignedToNestedInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedUpdateManyWithoutUserNestedInput
   activitiesCreated?: Prisma.OperationalActivityUncheckedUpdateManyWithoutCreatedByNestedInput
   activitiesPerformed?: Prisma.OperationalActivityUncheckedUpdateManyWithoutPerformedByNestedInput
   activityStatusChanges?: Prisma.ActivityStatusHistoryUncheckedUpdateManyWithoutChangedByNestedInput
@@ -2680,6 +2893,7 @@ export type UserUpdateWithoutActivitiesPerformedInput = {
   devicesCreated?: Prisma.DeviceUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUpdateManyWithoutCreatedByNestedInput
   reminderRulesAssigned?: Prisma.ReminderRuleUpdateManyWithoutAssignedToNestedInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUpdateManyWithoutUserNestedInput
   activitiesCreated?: Prisma.OperationalActivityUpdateManyWithoutCreatedByNestedInput
   activitiesAssigned?: Prisma.OperationalActivityUpdateManyWithoutAssignedToNestedInput
   activityStatusChanges?: Prisma.ActivityStatusHistoryUpdateManyWithoutChangedByNestedInput
@@ -2711,6 +2925,7 @@ export type UserUncheckedUpdateWithoutActivitiesPerformedInput = {
   devicesCreated?: Prisma.DeviceUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesAssigned?: Prisma.ReminderRuleUncheckedUpdateManyWithoutAssignedToNestedInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedUpdateManyWithoutUserNestedInput
   activitiesCreated?: Prisma.OperationalActivityUncheckedUpdateManyWithoutCreatedByNestedInput
   activitiesAssigned?: Prisma.OperationalActivityUncheckedUpdateManyWithoutAssignedToNestedInput
   activityStatusChanges?: Prisma.ActivityStatusHistoryUncheckedUpdateManyWithoutChangedByNestedInput
@@ -2742,6 +2957,7 @@ export type UserCreateWithoutActivityAttachmentsUploadedInput = {
   devicesCreated?: Prisma.DeviceCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleCreateNestedManyWithoutCreatedByInput
   reminderRulesAssigned?: Prisma.ReminderRuleCreateNestedManyWithoutAssignedToInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownCreateNestedManyWithoutUserInput
   activitiesCreated?: Prisma.OperationalActivityCreateNestedManyWithoutCreatedByInput
   activitiesAssigned?: Prisma.OperationalActivityCreateNestedManyWithoutAssignedToInput
   activitiesPerformed?: Prisma.OperationalActivityCreateNestedManyWithoutPerformedByInput
@@ -2773,6 +2989,7 @@ export type UserUncheckedCreateWithoutActivityAttachmentsUploadedInput = {
   devicesCreated?: Prisma.DeviceUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesAssigned?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutAssignedToInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedCreateNestedManyWithoutUserInput
   activitiesCreated?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutCreatedByInput
   activitiesAssigned?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutAssignedToInput
   activitiesPerformed?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutPerformedByInput
@@ -2820,6 +3037,7 @@ export type UserUpdateWithoutActivityAttachmentsUploadedInput = {
   devicesCreated?: Prisma.DeviceUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUpdateManyWithoutCreatedByNestedInput
   reminderRulesAssigned?: Prisma.ReminderRuleUpdateManyWithoutAssignedToNestedInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUpdateManyWithoutUserNestedInput
   activitiesCreated?: Prisma.OperationalActivityUpdateManyWithoutCreatedByNestedInput
   activitiesAssigned?: Prisma.OperationalActivityUpdateManyWithoutAssignedToNestedInput
   activitiesPerformed?: Prisma.OperationalActivityUpdateManyWithoutPerformedByNestedInput
@@ -2851,6 +3069,7 @@ export type UserUncheckedUpdateWithoutActivityAttachmentsUploadedInput = {
   devicesCreated?: Prisma.DeviceUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesAssigned?: Prisma.ReminderRuleUncheckedUpdateManyWithoutAssignedToNestedInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedUpdateManyWithoutUserNestedInput
   activitiesCreated?: Prisma.OperationalActivityUncheckedUpdateManyWithoutCreatedByNestedInput
   activitiesAssigned?: Prisma.OperationalActivityUncheckedUpdateManyWithoutAssignedToNestedInput
   activitiesPerformed?: Prisma.OperationalActivityUncheckedUpdateManyWithoutPerformedByNestedInput
@@ -2882,6 +3101,7 @@ export type UserCreateWithoutActivityStatusChangesInput = {
   devicesCreated?: Prisma.DeviceCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleCreateNestedManyWithoutCreatedByInput
   reminderRulesAssigned?: Prisma.ReminderRuleCreateNestedManyWithoutAssignedToInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownCreateNestedManyWithoutUserInput
   activitiesCreated?: Prisma.OperationalActivityCreateNestedManyWithoutCreatedByInput
   activitiesAssigned?: Prisma.OperationalActivityCreateNestedManyWithoutAssignedToInput
   activitiesPerformed?: Prisma.OperationalActivityCreateNestedManyWithoutPerformedByInput
@@ -2913,6 +3133,7 @@ export type UserUncheckedCreateWithoutActivityStatusChangesInput = {
   devicesCreated?: Prisma.DeviceUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesAssigned?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutAssignedToInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedCreateNestedManyWithoutUserInput
   activitiesCreated?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutCreatedByInput
   activitiesAssigned?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutAssignedToInput
   activitiesPerformed?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutPerformedByInput
@@ -2960,6 +3181,7 @@ export type UserUpdateWithoutActivityStatusChangesInput = {
   devicesCreated?: Prisma.DeviceUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUpdateManyWithoutCreatedByNestedInput
   reminderRulesAssigned?: Prisma.ReminderRuleUpdateManyWithoutAssignedToNestedInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUpdateManyWithoutUserNestedInput
   activitiesCreated?: Prisma.OperationalActivityUpdateManyWithoutCreatedByNestedInput
   activitiesAssigned?: Prisma.OperationalActivityUpdateManyWithoutAssignedToNestedInput
   activitiesPerformed?: Prisma.OperationalActivityUpdateManyWithoutPerformedByNestedInput
@@ -2991,6 +3213,7 @@ export type UserUncheckedUpdateWithoutActivityStatusChangesInput = {
   devicesCreated?: Prisma.DeviceUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesAssigned?: Prisma.ReminderRuleUncheckedUpdateManyWithoutAssignedToNestedInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedUpdateManyWithoutUserNestedInput
   activitiesCreated?: Prisma.OperationalActivityUncheckedUpdateManyWithoutCreatedByNestedInput
   activitiesAssigned?: Prisma.OperationalActivityUncheckedUpdateManyWithoutAssignedToNestedInput
   activitiesPerformed?: Prisma.OperationalActivityUncheckedUpdateManyWithoutPerformedByNestedInput
@@ -3022,6 +3245,7 @@ export type UserCreateWithoutInventoryMovementsCreatedInput = {
   devicesCreated?: Prisma.DeviceCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleCreateNestedManyWithoutCreatedByInput
   reminderRulesAssigned?: Prisma.ReminderRuleCreateNestedManyWithoutAssignedToInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownCreateNestedManyWithoutUserInput
   activitiesCreated?: Prisma.OperationalActivityCreateNestedManyWithoutCreatedByInput
   activitiesAssigned?: Prisma.OperationalActivityCreateNestedManyWithoutAssignedToInput
   activitiesPerformed?: Prisma.OperationalActivityCreateNestedManyWithoutPerformedByInput
@@ -3053,6 +3277,7 @@ export type UserUncheckedCreateWithoutInventoryMovementsCreatedInput = {
   devicesCreated?: Prisma.DeviceUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesAssigned?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutAssignedToInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedCreateNestedManyWithoutUserInput
   activitiesCreated?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutCreatedByInput
   activitiesAssigned?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutAssignedToInput
   activitiesPerformed?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutPerformedByInput
@@ -3100,6 +3325,7 @@ export type UserUpdateWithoutInventoryMovementsCreatedInput = {
   devicesCreated?: Prisma.DeviceUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUpdateManyWithoutCreatedByNestedInput
   reminderRulesAssigned?: Prisma.ReminderRuleUpdateManyWithoutAssignedToNestedInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUpdateManyWithoutUserNestedInput
   activitiesCreated?: Prisma.OperationalActivityUpdateManyWithoutCreatedByNestedInput
   activitiesAssigned?: Prisma.OperationalActivityUpdateManyWithoutAssignedToNestedInput
   activitiesPerformed?: Prisma.OperationalActivityUpdateManyWithoutPerformedByNestedInput
@@ -3131,6 +3357,7 @@ export type UserUncheckedUpdateWithoutInventoryMovementsCreatedInput = {
   devicesCreated?: Prisma.DeviceUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesAssigned?: Prisma.ReminderRuleUncheckedUpdateManyWithoutAssignedToNestedInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedUpdateManyWithoutUserNestedInput
   activitiesCreated?: Prisma.OperationalActivityUncheckedUpdateManyWithoutCreatedByNestedInput
   activitiesAssigned?: Prisma.OperationalActivityUncheckedUpdateManyWithoutAssignedToNestedInput
   activitiesPerformed?: Prisma.OperationalActivityUncheckedUpdateManyWithoutPerformedByNestedInput
@@ -3162,6 +3389,7 @@ export type UserCreateWithoutAuditLogsInput = {
   devicesCreated?: Prisma.DeviceCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleCreateNestedManyWithoutCreatedByInput
   reminderRulesAssigned?: Prisma.ReminderRuleCreateNestedManyWithoutAssignedToInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownCreateNestedManyWithoutUserInput
   activitiesCreated?: Prisma.OperationalActivityCreateNestedManyWithoutCreatedByInput
   activitiesAssigned?: Prisma.OperationalActivityCreateNestedManyWithoutAssignedToInput
   activitiesPerformed?: Prisma.OperationalActivityCreateNestedManyWithoutPerformedByInput
@@ -3193,6 +3421,7 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   devicesCreated?: Prisma.DeviceUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesAssigned?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutAssignedToInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedCreateNestedManyWithoutUserInput
   activitiesCreated?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutCreatedByInput
   activitiesAssigned?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutAssignedToInput
   activitiesPerformed?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutPerformedByInput
@@ -3240,6 +3469,7 @@ export type UserUpdateWithoutAuditLogsInput = {
   devicesCreated?: Prisma.DeviceUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUpdateManyWithoutCreatedByNestedInput
   reminderRulesAssigned?: Prisma.ReminderRuleUpdateManyWithoutAssignedToNestedInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUpdateManyWithoutUserNestedInput
   activitiesCreated?: Prisma.OperationalActivityUpdateManyWithoutCreatedByNestedInput
   activitiesAssigned?: Prisma.OperationalActivityUpdateManyWithoutAssignedToNestedInput
   activitiesPerformed?: Prisma.OperationalActivityUpdateManyWithoutPerformedByNestedInput
@@ -3271,6 +3501,7 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   devicesCreated?: Prisma.DeviceUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesAssigned?: Prisma.ReminderRuleUncheckedUpdateManyWithoutAssignedToNestedInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedUpdateManyWithoutUserNestedInput
   activitiesCreated?: Prisma.OperationalActivityUncheckedUpdateManyWithoutCreatedByNestedInput
   activitiesAssigned?: Prisma.OperationalActivityUncheckedUpdateManyWithoutAssignedToNestedInput
   activitiesPerformed?: Prisma.OperationalActivityUncheckedUpdateManyWithoutPerformedByNestedInput
@@ -3301,6 +3532,7 @@ export type UserCreateWithoutPushSubscriptionsInput = {
   devicesCreated?: Prisma.DeviceCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleCreateNestedManyWithoutCreatedByInput
   reminderRulesAssigned?: Prisma.ReminderRuleCreateNestedManyWithoutAssignedToInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownCreateNestedManyWithoutUserInput
   activitiesCreated?: Prisma.OperationalActivityCreateNestedManyWithoutCreatedByInput
   activitiesAssigned?: Prisma.OperationalActivityCreateNestedManyWithoutAssignedToInput
   activitiesPerformed?: Prisma.OperationalActivityCreateNestedManyWithoutPerformedByInput
@@ -3332,6 +3564,7 @@ export type UserUncheckedCreateWithoutPushSubscriptionsInput = {
   devicesCreated?: Prisma.DeviceUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutCreatedByInput
   reminderRulesAssigned?: Prisma.ReminderRuleUncheckedCreateNestedManyWithoutAssignedToInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedCreateNestedManyWithoutUserInput
   activitiesCreated?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutCreatedByInput
   activitiesAssigned?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutAssignedToInput
   activitiesPerformed?: Prisma.OperationalActivityUncheckedCreateNestedManyWithoutPerformedByInput
@@ -3379,6 +3612,7 @@ export type UserUpdateWithoutPushSubscriptionsInput = {
   devicesCreated?: Prisma.DeviceUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUpdateManyWithoutCreatedByNestedInput
   reminderRulesAssigned?: Prisma.ReminderRuleUpdateManyWithoutAssignedToNestedInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUpdateManyWithoutUserNestedInput
   activitiesCreated?: Prisma.OperationalActivityUpdateManyWithoutCreatedByNestedInput
   activitiesAssigned?: Prisma.OperationalActivityUpdateManyWithoutAssignedToNestedInput
   activitiesPerformed?: Prisma.OperationalActivityUpdateManyWithoutPerformedByNestedInput
@@ -3410,6 +3644,7 @@ export type UserUncheckedUpdateWithoutPushSubscriptionsInput = {
   devicesCreated?: Prisma.DeviceUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesAssigned?: Prisma.ReminderRuleUncheckedUpdateManyWithoutAssignedToNestedInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedUpdateManyWithoutUserNestedInput
   activitiesCreated?: Prisma.OperationalActivityUncheckedUpdateManyWithoutCreatedByNestedInput
   activitiesAssigned?: Prisma.OperationalActivityUncheckedUpdateManyWithoutAssignedToNestedInput
   activitiesPerformed?: Prisma.OperationalActivityUncheckedUpdateManyWithoutPerformedByNestedInput
@@ -3455,6 +3690,7 @@ export type UserUpdateWithoutCreatedByInput = {
   devicesCreated?: Prisma.DeviceUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUpdateManyWithoutCreatedByNestedInput
   reminderRulesAssigned?: Prisma.ReminderRuleUpdateManyWithoutAssignedToNestedInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUpdateManyWithoutUserNestedInput
   activitiesCreated?: Prisma.OperationalActivityUpdateManyWithoutCreatedByNestedInput
   activitiesAssigned?: Prisma.OperationalActivityUpdateManyWithoutAssignedToNestedInput
   activitiesPerformed?: Prisma.OperationalActivityUpdateManyWithoutPerformedByNestedInput
@@ -3486,6 +3722,7 @@ export type UserUncheckedUpdateWithoutCreatedByInput = {
   devicesCreated?: Prisma.DeviceUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesCreated?: Prisma.ReminderRuleUncheckedUpdateManyWithoutCreatedByNestedInput
   reminderRulesAssigned?: Prisma.ReminderRuleUncheckedUpdateManyWithoutAssignedToNestedInput
+  reminderNotificationCooldowns?: Prisma.ReminderNotificationCooldownUncheckedUpdateManyWithoutUserNestedInput
   activitiesCreated?: Prisma.OperationalActivityUncheckedUpdateManyWithoutCreatedByNestedInput
   activitiesAssigned?: Prisma.OperationalActivityUncheckedUpdateManyWithoutAssignedToNestedInput
   activitiesPerformed?: Prisma.OperationalActivityUncheckedUpdateManyWithoutPerformedByNestedInput
@@ -3525,6 +3762,7 @@ export type UserCountOutputType = {
   devicesCreated: number
   reminderRulesCreated: number
   reminderRulesAssigned: number
+  reminderNotificationCooldowns: number
   activitiesCreated: number
   activitiesAssigned: number
   activitiesPerformed: number
@@ -3545,6 +3783,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   devicesCreated?: boolean | UserCountOutputTypeCountDevicesCreatedArgs
   reminderRulesCreated?: boolean | UserCountOutputTypeCountReminderRulesCreatedArgs
   reminderRulesAssigned?: boolean | UserCountOutputTypeCountReminderRulesAssignedArgs
+  reminderNotificationCooldowns?: boolean | UserCountOutputTypeCountReminderNotificationCooldownsArgs
   activitiesCreated?: boolean | UserCountOutputTypeCountActivitiesCreatedArgs
   activitiesAssigned?: boolean | UserCountOutputTypeCountActivitiesAssignedArgs
   activitiesPerformed?: boolean | UserCountOutputTypeCountActivitiesPerformedArgs
@@ -3620,6 +3859,13 @@ export type UserCountOutputTypeCountReminderRulesCreatedArgs<ExtArgs extends run
  */
 export type UserCountOutputTypeCountReminderRulesAssignedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ReminderRuleWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountReminderNotificationCooldownsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ReminderNotificationCooldownWhereInput
 }
 
 /**
@@ -3708,6 +3954,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   devicesCreated?: boolean | Prisma.User$devicesCreatedArgs<ExtArgs>
   reminderRulesCreated?: boolean | Prisma.User$reminderRulesCreatedArgs<ExtArgs>
   reminderRulesAssigned?: boolean | Prisma.User$reminderRulesAssignedArgs<ExtArgs>
+  reminderNotificationCooldowns?: boolean | Prisma.User$reminderNotificationCooldownsArgs<ExtArgs>
   activitiesCreated?: boolean | Prisma.User$activitiesCreatedArgs<ExtArgs>
   activitiesAssigned?: boolean | Prisma.User$activitiesAssignedArgs<ExtArgs>
   activitiesPerformed?: boolean | Prisma.User$activitiesPerformedArgs<ExtArgs>
@@ -3748,6 +3995,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   devicesCreated?: boolean | Prisma.User$devicesCreatedArgs<ExtArgs>
   reminderRulesCreated?: boolean | Prisma.User$reminderRulesCreatedArgs<ExtArgs>
   reminderRulesAssigned?: boolean | Prisma.User$reminderRulesAssignedArgs<ExtArgs>
+  reminderNotificationCooldowns?: boolean | Prisma.User$reminderNotificationCooldownsArgs<ExtArgs>
   activitiesCreated?: boolean | Prisma.User$activitiesCreatedArgs<ExtArgs>
   activitiesAssigned?: boolean | Prisma.User$activitiesAssignedArgs<ExtArgs>
   activitiesPerformed?: boolean | Prisma.User$activitiesPerformedArgs<ExtArgs>
@@ -3772,6 +4020,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     devicesCreated: Prisma.$DevicePayload<ExtArgs>[]
     reminderRulesCreated: Prisma.$ReminderRulePayload<ExtArgs>[]
     reminderRulesAssigned: Prisma.$ReminderRulePayload<ExtArgs>[]
+    reminderNotificationCooldowns: Prisma.$ReminderNotificationCooldownPayload<ExtArgs>[]
     activitiesCreated: Prisma.$OperationalActivityPayload<ExtArgs>[]
     activitiesAssigned: Prisma.$OperationalActivityPayload<ExtArgs>[]
     activitiesPerformed: Prisma.$OperationalActivityPayload<ExtArgs>[]
@@ -4144,6 +4393,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   devicesCreated<T extends Prisma.User$devicesCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$devicesCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DevicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reminderRulesCreated<T extends Prisma.User$reminderRulesCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reminderRulesCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReminderRulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reminderRulesAssigned<T extends Prisma.User$reminderRulesAssignedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reminderRulesAssignedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReminderRulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  reminderNotificationCooldowns<T extends Prisma.User$reminderNotificationCooldownsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reminderNotificationCooldownsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReminderNotificationCooldownPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   activitiesCreated<T extends Prisma.User$activitiesCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$activitiesCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OperationalActivityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   activitiesAssigned<T extends Prisma.User$activitiesAssignedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$activitiesAssignedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OperationalActivityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   activitiesPerformed<T extends Prisma.User$activitiesPerformedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$activitiesPerformedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OperationalActivityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -4750,6 +5000,30 @@ export type User$reminderRulesAssignedArgs<ExtArgs extends runtime.Types.Extensi
   take?: number
   skip?: number
   distinct?: Prisma.ReminderRuleScalarFieldEnum | Prisma.ReminderRuleScalarFieldEnum[]
+}
+
+/**
+ * User.reminderNotificationCooldowns
+ */
+export type User$reminderNotificationCooldownsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ReminderNotificationCooldown
+   */
+  select?: Prisma.ReminderNotificationCooldownSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ReminderNotificationCooldown
+   */
+  omit?: Prisma.ReminderNotificationCooldownOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReminderNotificationCooldownInclude<ExtArgs> | null
+  where?: Prisma.ReminderNotificationCooldownWhereInput
+  orderBy?: Prisma.ReminderNotificationCooldownOrderByWithRelationInput | Prisma.ReminderNotificationCooldownOrderByWithRelationInput[]
+  cursor?: Prisma.ReminderNotificationCooldownWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ReminderNotificationCooldownScalarFieldEnum | Prisma.ReminderNotificationCooldownScalarFieldEnum[]
 }
 
 /**
