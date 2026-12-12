@@ -59,7 +59,7 @@ Perangkat mengirim heartbeat setiap 60 detik:
 }
 ```
 
-Header `Authorization: Bearer <deviceToken>`. Saat perangkat dimatikan secara normal, kirim `status: false`. Jika perangkat mati mendadak, watchdog menandai offline setelah 70 detik tanpa heartbeat. Pada server Node.js persisten, watchdog memeriksa setiap 10 detik.
+Header `Authorization: Bearer <deviceToken>`. Saat perangkat dimatikan secara normal, kirim `status: false`. Jika perangkat mati mendadak, watchdog menandai offline setelah 120 detik tanpa heartbeat. Pada server Node.js persisten, watchdog memeriksa setiap 30 detik.
 
 ## 4. Telemetry sensor kualitas air
 

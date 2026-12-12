@@ -206,6 +206,7 @@ function formatTime(value: string) {
     return new Intl.DateTimeFormat("en-GB", {
         hour: "2-digit",
         minute: "2-digit",
+        second: "2-digit",
         hourCycle: "h23",
         timeZone: "Asia/Jakarta",
     }).format(date);
@@ -1094,7 +1095,7 @@ export default function PondMonitoringDetail({
                         <p className="
                 mt-1 text-xs text-slate-500
                 ">
-                            Monitoring kualitas air dan sisa pakan feeder · pembaruan otomatis setiap 15 detik
+                            Monitoring kualitas air dan sisa pakan feeder
                         </p>
                     </div>
 

@@ -20,7 +20,7 @@ mengikuti root project `smart-pond-newest`.
 - Dispatcher feeder dan watchdog diberi pengaman agar tidak tumpang tindih di
   proses Node.js yang sama.
 - Interval heartbeat, watchdog, dan polling command memiliki nilai default
-  yang sesuai dengan perangkat yang mengirim telemetry tiap 15 detik.
+  heartbeat 60 detik, timeout 120 detik, watchdog 30 detik, dan polling 10 detik.
 - Ditambahkan indeks MySQL untuk pencarian metric feeder terbaru.
 - Ditambahkan `.gitignore` agar file environment tidak ikut commit.
 
@@ -48,7 +48,7 @@ mengikuti root project `smart-pond-newest`.
    `commands.status`.
 7. Ubah environment variables di Hostinger sesuai panduan. Restart aplikasi
    setelah perubahan environment.
-8. Sesuaikan firmware ESP32: polling command menjadi 15 detik jika interval ini
+8. Sesuaikan firmware ESP32: polling command menjadi 10 detik jika interval ini
    diterima. API tidak dapat mengubah delay yang di-hardcode pada firmware.
 9. Hapus `public/smart_pond_newest.sql` dari project dan hosting. File tersebut
    tidak disertakan dalam patch.

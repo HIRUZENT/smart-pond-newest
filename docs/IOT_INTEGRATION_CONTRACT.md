@@ -47,7 +47,7 @@ Kirim data sesuai pembacaan aktual; jangan mengirim `0` untuk sensor yang belum 
 { "deviceCode": "FEEDER-KOLAM-01", "status": true }
 ```
 
-Heartbeat dapat tetap dikirim sekitar setiap 60 detik. Konfigurasi default website memakai timeout 70 detik dan pemeriksaan watchdog setiap 10 detik (dapat diubah melalui environment variable). Status administratif `isActive` di MySQL berbeda dari status koneksi `isOnline` yang berasal dari presence Firebase. Watchdog website menandai perangkat offline jika heartbeat melewati timeout.
+Heartbeat dapat tetap dikirim sekitar setiap 60 detik. Konfigurasi default website memakai timeout 120 detik dan pemeriksaan watchdog setiap 30 detik (dapat diubah melalui environment variable). Status administratif `isActive` di MySQL berbeda dari status koneksi `isOnline` yang berasal dari presence Firebase. Watchdog website menandai perangkat offline jika heartbeat melewati timeout.
 
 ## 4. Telemetry sisa pakan hopper (wajib untuk Auto-Feeder)
 
@@ -70,7 +70,7 @@ Dokumentasi perangkat menyebut HC-SR04 menghasilkan persentase stok pakan. Agar 
 }
 ```
 
-Nilai harus berada pada rentang 0–100 dan dikirim setiap 5 detik. Website menggunakan batas minimum tetap 10%: nilai di atas 10% mengizinkan perintah throw, sedangkan nilai 10% atau kurang menolak eksekusi. Data juga harus berumur maksimal 15 detik saat validasi. Metric yang didukung hanya `HOPPER_REMAINING_PERCENT` dengan satuan `%`.
+Nilai harus berada pada rentang 0–100 dan dikirim setiap 30 detik. Website menggunakan batas minimum tetap 10%: nilai di atas 10% mengizinkan perintah throw, sedangkan nilai 10% atau kurang menolak eksekusi. Data juga harus berumur maksimal 60 detik saat validasi. Metric yang didukung hanya `HOPPER_REMAINING_PERCENT` dengan satuan `%`.
 
 **Catatan penting:** dokumentasi firmware v2.3.0 yang diserahkan belum menyatakan bahwa request `/api/iot/device-metrics` sudah dikirim oleh firmware. Endpoint website telah disiapkan, tetapi fungsi trigger hopper tidak akan berjalan otomatis sampai firmware menambahkan pengiriman metric tersebut.
 
@@ -78,9 +78,9 @@ Nilai harus berada pada rentang 0–100 dan dikirim setiap 5 detik. Website meng
 
 `GET /api/iot/feeder/commands?deviceCode=FEEDER-KOLAM-01`
 
-Polling dilakukan setiap 5 detik oleh feeder. Response berisi `executionId`, `idempotencyKey`, `command: "THROW"`. Setiap event pengingat hanya meminta satu siklus throw motor. Website tidak mengirim `feedItemId`, `doseGramsPerThrow`, atau jumlah lemparan dan tidak menghitung konsumsi persediaan. Firmware wajib menangani `executionId` secara idempotent sebelum mengaktifkan motor agar retry/reboot tidak menjalankan perintah yang sama dua kali.
+Polling dilakukan setiap 10 detik oleh feeder. Response berisi `executionId`, `idempotencyKey`, `command: "THROW"`. Setiap event pengingat hanya meminta satu siklus throw motor. Website tidak mengirim `feedItemId`, `doseGramsPerThrow`, atau jumlah lemparan dan tidak menghitung konsumsi persediaan. Firmware wajib menangani `executionId` secara idempotent sebelum mengaktifkan motor agar retry/reboot tidak menjalankan perintah yang sama dua kali.
 
-Sebelum perintah dikirim, website memeriksa `HOPPER_REMAINING_PERCENT` terbaru dari perangkat. Perintah hanya dikirim jika persentase lebih dari 10% dan data telemetry berumur maksimal 15 detik. Jika persentase 10% atau kurang, data tidak tersedia, atau data kedaluwarsa, perintah tidak dikirim dan alasan kegagalan dicatat pada aktivitas operasional.
+Sebelum perintah dikirim, website memeriksa `HOPPER_REMAINING_PERCENT` terbaru dari perangkat. Perintah hanya dikirim jika persentase lebih dari 10% dan data telemetry berumur maksimal 60 detik. Jika persentase 10% atau kurang, data tidak tersedia, atau data kedaluwarsa, perintah tidak dikirim dan alasan kegagalan dicatat pada aktivitas operasional.
 
 ## 6. Callback hasil eksekusi feeder
 

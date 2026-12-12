@@ -10,6 +10,7 @@ import {
 import {
   FEEDER_TELEMETRY_MAX_AGE_MS
 } from "@/lib/iot/config";
+import { readLatestFeederMetric } from "@/lib/iot/feeder-metrics";
 
 export { FEEDER_TELEMETRY_MAX_AGE_MS } from "@/lib/iot/config";
 export const FEEDER_MIN_REMAINING_PERCENT = 10;
@@ -197,8 +198,8 @@ export async function dispatchPendingFeederExecutions(limit = 100): Promise<{
   globalForFeederDispatcher.__smartPondFeederDispatcherBusy = true;
 
   try {
-    const pending = await prisma.feederExecution.findMany({
-      where: { status: "PENDING" },
+    const executions = await prisma.feederExecution.findMany({
+      where: { status: { in: ["PENDING", "SENT"] } },
       include: {
         device: { select: { id: true, name: true, deviceCode: true, type: true, isActive: true, pondId: true } },
         pond: { select: { id: true, isActive: true } },
@@ -211,7 +212,7 @@ export async function dispatchPendingFeederExecutions(limit = 100): Promise<{
     let failed = 0;
     let waiting = 0;
 
-    for (const execution of pending) {
+    for (const execution of executions) {
       if (
         !execution.device.isActive ||
         execution.device.type !== "FEEDER" ||
@@ -221,6 +222,31 @@ export async function dispatchPendingFeederExecutions(limit = 100): Promise<{
         await failExecution(execution.id, "DEVICE_OR_POND_INACTIVE", "Kolam atau perangkat Auto-Feeder tidak aktif. Perintah tidak dikirim.");
         failed++;
         continue;
+      }
+
+      if (execution.status === "SENT") {
+        const commandSentAtMs = execution.commandSentAt?.getTime() ?? 0;
+        if (!commandSentAtMs || Date.now() - commandSentAtMs < 120_000) continue;
+
+        try {
+          const commandRef = getFirebaseDatabase()
+            .ref(`devices/${execution.device.deviceCode}/commands/${execution.id}`);
+          const snapshot = await commandRef.get();
+          if (snapshot.exists()) continue;
+
+          const updated = await prisma.feederExecution.updateMany({
+            where: { id: execution.id, status: "SENT" },
+            data: { status: "PENDING", commandSentAt: null, errorCode: null, errorMessage: null },
+          });
+          if (updated.count !== 1) continue;
+        } catch (error) {
+          waiting++;
+          console.error("FEEDER_COMMAND_REQUEUE_CHECK_ERROR", {
+            executionId: execution.id,
+            error,
+          });
+          continue;
+        }
       }
 
       let presence;
@@ -238,12 +264,38 @@ export async function dispatchPendingFeederExecutions(limit = 100): Promise<{
         continue;
       }
 
+      const now = Date.now();
+      const hopper = await readLatestFeederMetric([{
+        id: execution.device.id,
+        name: execution.device.name,
+        deviceCode: execution.device.deviceCode,
+      }], now);
+
+      if (!hopper) {
+        await failExecution(execution.id, "HOPPER_DATA_MISSING", "Data hopper belum tersedia. Perintah feeder tidak dikirim.");
+        failed++;
+        continue;
+      }
+
+      const hopperMeasuredAt = new Date(hopper.measuredAt).getTime();
+      if (
+        !Number.isFinite(hopperMeasuredAt) ||
+        now - hopperMeasuredAt > FEEDER_TELEMETRY_MAX_AGE_MS ||
+        hopperMeasuredAt > now + 60_000
+      ) {
+        await failExecution(execution.id, "HOPPER_DATA_STALE", "Data hopper sudah tidak segar. Perintah feeder tidak dikirim.");
+        failed++;
+        continue;
+      }
+
+      if (hopper.value <= FEEDER_MIN_REMAINING_PERCENT) {
+        await failExecution(execution.id, "HOPPER_FEED_LOW", "Sisa pakan hopper 10% atau kurang. Perintah feeder tidak dikirim.");
+        failed++;
+        continue;
+      }
+
       // One reminder event represents one motor throw. No feed-item or dose
       // information is sent to the device and no inventory mutation is made.
-
-
-      // One reminder event represents one motor throw.
-      // No hopper telemetry is required to dispatch the command.
       const command = {
         executionId: execution.id,
         idempotencyKey: execution.idempotencyKey,
@@ -284,7 +336,7 @@ export async function dispatchPendingFeederExecutions(limit = 100): Promise<{
 
     }
 
-    return { checked: pending.length, sent, failed, waiting };
+    return { checked: executions.length, sent, failed, waiting };
   } finally {
     globalForFeederDispatcher.__smartPondFeederDispatcherBusy = false;
   }

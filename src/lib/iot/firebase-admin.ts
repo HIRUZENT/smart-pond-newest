@@ -10,17 +10,18 @@ function readPositiveEnv(name: string, fallback: number): number {
 }
 
 /**
- * SMART-POND perangkat mengirim telemetry sekitar setiap 15 detik.
- * Timeout 90 detik memberi toleransi hingga enam interval pengiriman.
+ * SMART-POND perangkat mengirim heartbeat sekitar setiap 60 detik.
+ * Timeout 120 detik memberi toleransi dua interval tanpa menandai perangkat
+ * sebagai offline terlalu cepat.
  */
 export const IOT_HEARTBEAT_INTERVAL_MS = readPositiveEnv(
   "IOT_HEARTBEAT_INTERVAL_MS",
-  15_000
+  60_000
 );
 
 export const IOT_HEARTBEAT_TIMEOUT_MS = readPositiveEnv(
   "IOT_HEARTBEAT_TIMEOUT_MS",
-  90_000
+  120_000
 );
 
 export const IOT_WATCHDOG_INTERVAL_MS = Math.max(
@@ -31,7 +32,7 @@ export const IOT_WATCHDOG_INTERVAL_MS = Math.max(
 /** Interval polling antrean perintah feeder yang direkomendasikan. */
 export const IOT_COMMAND_POLL_INTERVAL_MS = readPositiveEnv(
   "IOT_COMMAND_POLL_INTERVAL_MS",
-  15_000
+  10_000
 );
 
 export function getFirebaseDatabase(): Database {
